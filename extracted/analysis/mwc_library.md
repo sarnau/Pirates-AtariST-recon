@@ -164,7 +164,7 @@ Font and colour tables (`ghidra_scripts/ApplyFontTables.java`, contiguous 0x368A
 
 Line plot opcodes (`ghidra_scripts/ApplyLinePlotOps.java`, self-modifying): index = `fgColor`, or `fgColor + 16` in XOR mode
 (`GrafPort.mode` bit 1). Entries 0–15 use BSET/BCLR per plane (bit p of the colour), 16–31 BCHG/NOP. `gLinePlotRegOps`
-(0x302A0, `ushort[32][4]`, data) holds the register forms `bxxx d0,D1..D4`, copied over 0x2E75A for flat lines;
+(0x302A0, 32 × 4 one-word instructions, never executed in place) holds the register forms `bxxx d0,D1..D4`, copied over 0x2E75A for flat lines;
 `gPixelPlotOps` (0x300A0, 32 × 16 bytes of code: four `bxxx d0,n(a0)` + `rts`, labelled `PlotOps_Set<c>`/`PlotOps_Xor<c>`)
 is copied over 0x2E7DE for steep lines and also executed in place by the single-pixel routine at 0x2E836
 (`pea 0x2FAFA; pea entry; rts`).

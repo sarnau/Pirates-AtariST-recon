@@ -2,17 +2,13 @@
 / colour replace, screen copy / fill), the opcode tables of gfxprim.s and the
 / font and colour tables.
 /
-/ The opcode tables (0x300A0-0x303A0) are instruction words that DrawLineLow /
-/ SetPixel copy into their own code:
-/ * gPixelPlotOps + 16 * colour (PlotOps_Set*: set, PlotOps_Xor*: XOR mode):
-/   four bit operations on the plane words at (a0), 2(a0), 4(a0), 6(a0), then
-/   rts. 0x0190 / 0x01A8 n = bclr d0,(a0) / bclr d0,n(a0); 0x01D0 / 0x01E8 n =
-/   bset; 0x0150 / 0x0168 n = bchg; 0x4E71 0x4E71 (two nops) = plane unchanged.
-/ * gLinePlotRegOps: 4 words per colour for planes held in d1..d4:
-/   0x0181..0x0184 bclr d0,dn, 0x01C1..0x01C4 bset d0,dn (16 colours), then
-/   0x4E71 nop / 0x0141..0x0144 bchg d0,dn for the XOR mode.
-/
-/ These tables lie after ikbd.s's data, so they belong to a module after 44;
+/ The plot routines and templates (0x300A0-0x303A0) are code that gfxprim.s
+/ runs or copies into itself (self-modifying code):
+/ * gPixelPlotOps: 32 routines of 16 bytes, one per colour (PlotOps_Set*) and
+/   per colour in XOR mode (PlotOps_Xor*): four bit operations on the plane
+/   bytes at (a0), 2(a0), 4(a0), 6(a0), then rts.
+/ * gLinePlotRegOps: 32 templates of 4 one-word bit operations on d1..d4.
+/ These routines lie after ikbd.s's data, so they belong to a module after 44;
 / they are taken to be this one's (modules.md, open question 2).
 / Shared data: gFontWidths (byte[256]), gFontGlyphs (byte[8][256], row-major
 / over the characters, MSB = left pixel), gLeftEdgeMask / gRightEdgeMask,
@@ -654,90 +650,366 @@ L3008a:
 	move.l	d1, (a0)+
 	dbf	d2, L3008a
 	rts
+/ Pixel-plot routines, one per colour: four bit operations on the plane bytes
+/ (a0 = plane 0, then +2, +4, +6; d0 = the bit), then rts. 0-15 set colour c
+/ (bset where bit p of c is 1, bclr where it is 0); 16-31 are the XOR mode
+/ (bchg where bit p of c is 1, nops elsewhere, so the entry stays 16 bytes).
+/ SetPixel (gfxprim.s) runs an entry in place (pea UnshieldCursor; pea entry;
+/ rts), and DrawLineLow copies 14 bytes of one (all but the rts) over its own
+/ code at L2e7de for steep lines: self-modifying code.
 	.globl	gPixelPlotOps_
-gPixelPlotOps_:
-	.word	0x0190, 0x01A8, 0x0002, 0x01A8, 0x0004, 0x01A8, 0x0006, 0x4E75
+gPixelPlotOps_:			/ PlotOps_Set0: colour 0
+	bclr	d0, (a0)
+	bclr	d0, 2(a0)
+	bclr	d0, 4(a0)
+	bclr	d0, 6(a0)
+	rts
 PlotOps_Set1_:
-	.word	0x01D0, 0x01A8, 0x0002, 0x01A8, 0x0004, 0x01A8, 0x0006, 0x4E75
+	bset	d0, (a0)
+	bclr	d0, 2(a0)
+	bclr	d0, 4(a0)
+	bclr	d0, 6(a0)
+	rts
 PlotOps_Set2_:
-	.word	0x0190, 0x01E8, 0x0002, 0x01A8, 0x0004, 0x01A8, 0x0006, 0x4E75
+	bclr	d0, (a0)
+	bset	d0, 2(a0)
+	bclr	d0, 4(a0)
+	bclr	d0, 6(a0)
+	rts
 PlotOps_Set3_:
-	.word	0x01D0, 0x01E8, 0x0002, 0x01A8, 0x0004, 0x01A8, 0x0006, 0x4E75
+	bset	d0, (a0)
+	bset	d0, 2(a0)
+	bclr	d0, 4(a0)
+	bclr	d0, 6(a0)
+	rts
 PlotOps_Set4_:
-	.word	0x0190, 0x01A8, 0x0002, 0x01E8, 0x0004, 0x01A8, 0x0006, 0x4E75
+	bclr	d0, (a0)
+	bclr	d0, 2(a0)
+	bset	d0, 4(a0)
+	bclr	d0, 6(a0)
+	rts
 PlotOps_Set5_:
-	.word	0x01D0, 0x01A8, 0x0002, 0x01E8, 0x0004, 0x01A8, 0x0006, 0x4E75
+	bset	d0, (a0)
+	bclr	d0, 2(a0)
+	bset	d0, 4(a0)
+	bclr	d0, 6(a0)
+	rts
 PlotOps_Set6_:
-	.word	0x0190, 0x01E8, 0x0002, 0x01E8, 0x0004, 0x01A8, 0x0006, 0x4E75
+	bclr	d0, (a0)
+	bset	d0, 2(a0)
+	bset	d0, 4(a0)
+	bclr	d0, 6(a0)
+	rts
 PlotOps_Set7_:
-	.word	0x01D0, 0x01E8, 0x0002, 0x01E8, 0x0004, 0x01A8, 0x0006, 0x4E75
+	bset	d0, (a0)
+	bset	d0, 2(a0)
+	bset	d0, 4(a0)
+	bclr	d0, 6(a0)
+	rts
 PlotOps_Set8_:
-	.word	0x0190, 0x01A8, 0x0002, 0x01A8, 0x0004, 0x01E8, 0x0006, 0x4E75
+	bclr	d0, (a0)
+	bclr	d0, 2(a0)
+	bclr	d0, 4(a0)
+	bset	d0, 6(a0)
+	rts
 PlotOps_Set9_:
-	.word	0x01D0, 0x01A8, 0x0002, 0x01A8, 0x0004, 0x01E8, 0x0006, 0x4E75
+	bset	d0, (a0)
+	bclr	d0, 2(a0)
+	bclr	d0, 4(a0)
+	bset	d0, 6(a0)
+	rts
 PlotOps_Set10_:
-	.word	0x0190, 0x01E8, 0x0002, 0x01A8, 0x0004, 0x01E8, 0x0006, 0x4E75
+	bclr	d0, (a0)
+	bset	d0, 2(a0)
+	bclr	d0, 4(a0)
+	bset	d0, 6(a0)
+	rts
 PlotOps_Set11_:
-	.word	0x01D0, 0x01E8, 0x0002, 0x01A8, 0x0004, 0x01E8, 0x0006, 0x4E75
+	bset	d0, (a0)
+	bset	d0, 2(a0)
+	bclr	d0, 4(a0)
+	bset	d0, 6(a0)
+	rts
 PlotOps_Set12_:
-	.word	0x0190, 0x01A8, 0x0002, 0x01E8, 0x0004, 0x01E8, 0x0006, 0x4E75
+	bclr	d0, (a0)
+	bclr	d0, 2(a0)
+	bset	d0, 4(a0)
+	bset	d0, 6(a0)
+	rts
 PlotOps_Set13_:
-	.word	0x01D0, 0x01A8, 0x0002, 0x01E8, 0x0004, 0x01E8, 0x0006, 0x4E75
+	bset	d0, (a0)
+	bclr	d0, 2(a0)
+	bset	d0, 4(a0)
+	bset	d0, 6(a0)
+	rts
 PlotOps_Set14_:
-	.word	0x0190, 0x01E8, 0x0002, 0x01E8, 0x0004, 0x01E8, 0x0006, 0x4E75
+	bclr	d0, (a0)
+	bset	d0, 2(a0)
+	bset	d0, 4(a0)
+	bset	d0, 6(a0)
+	rts
 PlotOps_Set15_:
-	.word	0x01D0, 0x01E8, 0x0002, 0x01E8, 0x0004, 0x01E8, 0x0006, 0x4E75
+	bset	d0, (a0)
+	bset	d0, 2(a0)
+	bset	d0, 4(a0)
+	bset	d0, 6(a0)
+	rts
 PlotOps_Xor0_:
-	.word	0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E75
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	rts
 PlotOps_Xor1_:
-	.word	0x0150, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E75
+	bchg	d0, (a0)
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	rts
 PlotOps_Xor2_:
-	.word	0x4E71, 0x0168, 0x0002, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E75
+	nop
+	bchg	d0, 2(a0)
+	nop
+	nop
+	nop
+	nop
+	rts
 PlotOps_Xor3_:
-	.word	0x0150, 0x0168, 0x0002, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E75
+	bchg	d0, (a0)
+	bchg	d0, 2(a0)
+	nop
+	nop
+	nop
+	nop
+	rts
 PlotOps_Xor4_:
-	.word	0x4E71, 0x4E71, 0x4E71, 0x0168, 0x0004, 0x4E71, 0x4E71, 0x4E75
+	nop
+	nop
+	nop
+	bchg	d0, 4(a0)
+	nop
+	nop
+	rts
 PlotOps_Xor5_:
-	.word	0x0150, 0x4E71, 0x4E71, 0x0168, 0x0004, 0x4E71, 0x4E71, 0x4E75
+	bchg	d0, (a0)
+	nop
+	nop
+	bchg	d0, 4(a0)
+	nop
+	nop
+	rts
 PlotOps_Xor6_:
-	.word	0x4E71, 0x0168, 0x0002, 0x0168, 0x0004, 0x4E71, 0x4E71, 0x4E75
+	nop
+	bchg	d0, 2(a0)
+	bchg	d0, 4(a0)
+	nop
+	nop
+	rts
 PlotOps_Xor7_:
-	.word	0x0150, 0x0168, 0x0002, 0x0168, 0x0004, 0x4E71, 0x4E71, 0x4E75
+	bchg	d0, (a0)
+	bchg	d0, 2(a0)
+	bchg	d0, 4(a0)
+	nop
+	nop
+	rts
 PlotOps_Xor8_:
-	.word	0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x0168, 0x0006, 0x4E75
+	nop
+	nop
+	nop
+	nop
+	nop
+	bchg	d0, 6(a0)
+	rts
 PlotOps_Xor9_:
-	.word	0x0150, 0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x0168, 0x0006, 0x4E75
+	bchg	d0, (a0)
+	nop
+	nop
+	nop
+	nop
+	bchg	d0, 6(a0)
+	rts
 PlotOps_Xor10_:
-	.word	0x4E71, 0x0168, 0x0002, 0x4E71, 0x4E71, 0x0168, 0x0006, 0x4E75
+	nop
+	bchg	d0, 2(a0)
+	nop
+	nop
+	bchg	d0, 6(a0)
+	rts
 PlotOps_Xor11_:
-	.word	0x0150, 0x0168, 0x0002, 0x4E71, 0x4E71, 0x0168, 0x0006, 0x4E75
+	bchg	d0, (a0)
+	bchg	d0, 2(a0)
+	nop
+	nop
+	bchg	d0, 6(a0)
+	rts
 PlotOps_Xor12_:
-	.word	0x4E71, 0x4E71, 0x4E71, 0x0168, 0x0004, 0x0168, 0x0006, 0x4E75
+	nop
+	nop
+	nop
+	bchg	d0, 4(a0)
+	bchg	d0, 6(a0)
+	rts
 PlotOps_Xor13_:
-	.word	0x0150, 0x4E71, 0x4E71, 0x0168, 0x0004, 0x0168, 0x0006, 0x4E75
+	bchg	d0, (a0)
+	nop
+	nop
+	bchg	d0, 4(a0)
+	bchg	d0, 6(a0)
+	rts
 PlotOps_Xor14_:
-	.word	0x4E71, 0x0168, 0x0002, 0x0168, 0x0004, 0x0168, 0x0006, 0x4E75
+	nop
+	bchg	d0, 2(a0)
+	bchg	d0, 4(a0)
+	bchg	d0, 6(a0)
+	rts
 PlotOps_Xor15_:
-	.word	0x0150, 0x0168, 0x0002, 0x0168, 0x0004, 0x0168, 0x0006, 0x4E75
+	bchg	d0, (a0)
+	bchg	d0, 2(a0)
+	bchg	d0, 4(a0)
+	bchg	d0, 6(a0)
+	rts
+
+/ Line-plot templates, 4 one-word instructions per colour for the plane words
+/ held in d1..d4 (d0 = the bit). DrawLineLow copies the 8 bytes of the pen
+/ colour over its own code at L2e75a for flat lines (self-modifying code);
+/ they are never executed here. 0-15: bset / bclr per bit of the colour;
+/ 16-31: bchg / nop (XOR mode).
 	.globl	gLinePlotRegOps_
 gLinePlotRegOps_:
-	.word	0x0181, 0x0182, 0x0183, 0x0184, 0x01C1, 0x0182, 0x0183, 0x0184
-	.word	0x0181, 0x01C2, 0x0183, 0x0184, 0x01C1, 0x01C2, 0x0183, 0x0184
-	.word	0x0181, 0x0182, 0x01C3, 0x0184, 0x01C1, 0x0182, 0x01C3, 0x0184
-	.word	0x0181, 0x01C2, 0x01C3, 0x0184, 0x01C1, 0x01C2, 0x01C3, 0x0184
-	.word	0x0181, 0x0182, 0x0183, 0x01C4, 0x01C1, 0x0182, 0x0183, 0x01C4
-	.word	0x0181, 0x01C2, 0x0183, 0x01C4, 0x01C1, 0x01C2, 0x0183, 0x01C4
-	.word	0x0181, 0x0182, 0x01C3, 0x01C4, 0x01C1, 0x0182, 0x01C3, 0x01C4
-	.word	0x0181, 0x01C2, 0x01C3, 0x01C4, 0x01C1, 0x01C2, 0x01C3, 0x01C4
-	.word	0x4E71, 0x4E71, 0x4E71, 0x4E71, 0x0141, 0x4E71, 0x4E71, 0x4E71
-	.word	0x4E71, 0x0142, 0x4E71, 0x4E71, 0x0141, 0x0142, 0x4E71, 0x4E71
-	.word	0x4E71, 0x4E71, 0x0143, 0x4E71, 0x0141, 0x4E71, 0x0143, 0x4E71
-	.word	0x4E71, 0x0142, 0x0143, 0x4E71, 0x0141, 0x0142, 0x0143, 0x4E71
-	.word	0x4E71, 0x4E71, 0x4E71, 0x0144, 0x0141, 0x4E71, 0x4E71, 0x0144
-	.word	0x4E71, 0x0142, 0x4E71, 0x0144, 0x0141, 0x0142, 0x4E71, 0x0144
-	.word	0x4E71, 0x4E71, 0x0143, 0x0144, 0x0141, 0x4E71, 0x0143, 0x0144
-	.word	0x4E71, 0x0142, 0x0143, 0x0144, 0x0141, 0x0142, 0x0143, 0x0144
-
+	bclr	d0, d1	/ colour 0
+	bclr	d0, d2
+	bclr	d0, d3
+	bclr	d0, d4
+	bset	d0, d1	/ colour 1
+	bclr	d0, d2
+	bclr	d0, d3
+	bclr	d0, d4
+	bclr	d0, d1	/ colour 2
+	bset	d0, d2
+	bclr	d0, d3
+	bclr	d0, d4
+	bset	d0, d1	/ colour 3
+	bset	d0, d2
+	bclr	d0, d3
+	bclr	d0, d4
+	bclr	d0, d1	/ colour 4
+	bclr	d0, d2
+	bset	d0, d3
+	bclr	d0, d4
+	bset	d0, d1	/ colour 5
+	bclr	d0, d2
+	bset	d0, d3
+	bclr	d0, d4
+	bclr	d0, d1	/ colour 6
+	bset	d0, d2
+	bset	d0, d3
+	bclr	d0, d4
+	bset	d0, d1	/ colour 7
+	bset	d0, d2
+	bset	d0, d3
+	bclr	d0, d4
+	bclr	d0, d1	/ colour 8
+	bclr	d0, d2
+	bclr	d0, d3
+	bset	d0, d4
+	bset	d0, d1	/ colour 9
+	bclr	d0, d2
+	bclr	d0, d3
+	bset	d0, d4
+	bclr	d0, d1	/ colour 10
+	bset	d0, d2
+	bclr	d0, d3
+	bset	d0, d4
+	bset	d0, d1	/ colour 11
+	bset	d0, d2
+	bclr	d0, d3
+	bset	d0, d4
+	bclr	d0, d1	/ colour 12
+	bclr	d0, d2
+	bset	d0, d3
+	bset	d0, d4
+	bset	d0, d1	/ colour 13
+	bclr	d0, d2
+	bset	d0, d3
+	bset	d0, d4
+	bclr	d0, d1	/ colour 14
+	bset	d0, d2
+	bset	d0, d3
+	bset	d0, d4
+	bset	d0, d1	/ colour 15
+	bset	d0, d2
+	bset	d0, d3
+	bset	d0, d4
+	nop	/ XOR 0
+	nop
+	nop
+	nop
+	bchg	d0, d1	/ XOR 1
+	nop
+	nop
+	nop
+	nop	/ XOR 2
+	bchg	d0, d2
+	nop
+	nop
+	bchg	d0, d1	/ XOR 3
+	bchg	d0, d2
+	nop
+	nop
+	nop	/ XOR 4
+	nop
+	bchg	d0, d3
+	nop
+	bchg	d0, d1	/ XOR 5
+	nop
+	bchg	d0, d3
+	nop
+	nop	/ XOR 6
+	bchg	d0, d2
+	bchg	d0, d3
+	nop
+	bchg	d0, d1	/ XOR 7
+	bchg	d0, d2
+	bchg	d0, d3
+	nop
+	nop	/ XOR 8
+	nop
+	nop
+	bchg	d0, d4
+	bchg	d0, d1	/ XOR 9
+	nop
+	nop
+	bchg	d0, d4
+	nop	/ XOR 10
+	bchg	d0, d2
+	nop
+	bchg	d0, d4
+	bchg	d0, d1	/ XOR 11
+	bchg	d0, d2
+	nop
+	bchg	d0, d4
+	nop	/ XOR 12
+	nop
+	bchg	d0, d3
+	bchg	d0, d4
+	bchg	d0, d1	/ XOR 13
+	nop
+	bchg	d0, d3
+	bchg	d0, d4
+	nop	/ XOR 14
+	bchg	d0, d2
+	bchg	d0, d3
+	bchg	d0, d4
+	bchg	d0, d1	/ XOR 15
+	bchg	d0, d2
+	bchg	d0, d3
+	bchg	d0, d4
 	.shrd
 / gFontWidths: pixel width of each character of the 8-pixel proportional font (Mac Roman), 0 = not drawn, TextWidth adds 1 per character
 	.globl	gFontWidths_
