@@ -55,8 +55,10 @@ def install(tree: Path) -> None:
 
 
 class Tree:
-    def __init__(self, path: Path = ROOT / 'source/build/tree', fresh: bool = False):
-        self.path = Path(path)
+    def __init__(self, path: Path = None, fresh: bool = False):
+        # PIRATES_TREE selects a private tree, so several agents can each run their own emulator
+        import os
+        self.path = Path(path or os.environ.get('PIRATES_TREE') or ROOT / 'source/build/tree')
         if fresh and self.path.exists():
             shutil.rmtree(self.path)
         if not (self.path / 'bin/CC.TTP').exists():
