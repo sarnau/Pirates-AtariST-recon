@@ -23,14 +23,17 @@ ORIG = ROOT / 'extracted/files_DiskA/PIRATES.DAT'
 
 def module_files():
     """The modules in link (= text) order, from the module table in modules.md."""
+    """A row may name several files, in link order ("reopen.c, resprot.s, ..."): a module of the
+    map that the rebuild keeps as more than one source file (the bytes are the same as long as
+    the extra files bring no data of their own)."""
     out = []
     for line in (HERE.parent / 'dat/modules.md').read_text().splitlines():
-        m = re.match(r'\| (\d+) \| \**([\w.]+\.[cs])\** \|', line)
+        m = re.match(r'\| (\d+) \| \**([\w.]+\.[cs](?:, [\w.]+\.[cs])*)\** \|', line)
         if m:
-            out.append((int(m.group(1)), m.group(2)))
+            out.append((int(m.group(1)), [f.strip('* ') for f in m.group(2).split(',')]))
     out.sort()
     assert [n for n, _ in out] == list(range(1, 47)), 'module table incomplete'
-    return [f for _, f in out]
+    return [f for _, fs in out for f in fs]
 
 
 def compare(a: bytes, b: bytes):

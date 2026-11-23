@@ -1,7 +1,7 @@
 """Hand edits of compiler output that the original binary shows.
 
 Some code in PIRATES.DAT is compiler output that was edited by hand before it
-was assembled (resource.s is a whole module of it, kept as .s). For a C module
+was assembled (the protection in resprot.s is kept as .s). For a C module
 with only a small edit, the source stays C and the build applies the edit:
   cc -S module.c  ->  edit(text)  ->  as  ->  module.o
 EDITS maps a source file name to its edit function (assembly text -> text).
@@ -31,7 +31,23 @@ def filesel(s: str) -> str:
     return s[:start] + new_body + s[end:]
 
 
-EDITS = {'filesel.c': filesel}
+def closeres(s: str) -> str:
+    """CloseResFileHandles: the original tests the file handle with
+    `tst 20(a5); nop; ble.s skip`, where `map->fileRef >= 1` compiles to
+    `cmpi $1, 20(a5); blt.s skip` (the same 8 bytes). No C form we tried gives
+    a tst of the field (`> 0`, `!= 0`, `0 <`, `!(<= 0)` all load it into d0
+    first, 2 bytes short), so the compare becomes tst + nop: same behaviour,
+    the original's bytes."""
+    start = s.index('CloseResFileHandles_:')
+    end = s.index('unlk', start)
+    body = s[start:end]
+    m = re.search(r'\tcmpi\t\$1, 20\(a5\)\n\tblt\.s\t(L\d+)\n', body)
+    assert m, 'CloseResFileHandles: fileRef test not found'
+    body = body.replace(m.group(0), f'\ttst\t20(a5)\t/ hand edit: was cmpi $1, 20(a5) + blt.s\n\tnop\n\tble.s\t{m.group(1)}\n', 1)
+    return s[:start] + body + s[end:]
+
+
+EDITS = {'filesel.c': filesel, 'closeres.c': closeres}
 
 
 def prepare(tree, files):

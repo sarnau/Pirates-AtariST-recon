@@ -64,13 +64,15 @@ Not verified: the order of names inside one hash bucket, and whether `ld` suppor
   - `movem.w` (`ShowCursor`, `SetCursor`);
   - `dbf` (`TextWidth`, `SaveUnderCursor`, `RestoreUnderCursor`).
 - **Classification is per module.** `HideCursor` (0x2F948) would compile from C, but it sits inside the assembly mouse module.
-- **Module 34 (`resource.s`) is hand-edited compiler output.** Its functions are MWC-shaped (`ReopenResFile`, `GetResource` … `EnsureResFileOpen`), but the module contains:
-  - the protection code (`OpenResFile` with `movem -(sp)`, `.short`, `bsr`, the 4-byte `ori.b #0,d0` fillers, and the encrypted words);
+- **Module 34 is C with the protection edited into it.** Its plain functions are MWC output (`ReopenResFile`, `CloseResFileHandles`, `CloseResFiles` … `EnsureResFileOpen`) and are C again. The rest is compiler output edited by hand and stays assembly:
+  - the protection code (`OpenResFile` with `movem -(sp)`, `.short`, `bsr`, the 4-byte `ori.b #0,d0` fillers and the encrypted words, `DecryptOpenResFile`, `AfterDiskCheck_WipeProtection`);
   - a 4-byte `bra.w` trampoline at 0x2857C;
-  - an edited `CloseResFileHandles` (`tst.w 20(a5)` + `nop`, the size of a 6-byte `cmpi.w #0,20(a5)`);
+  - `ClearTraceVector` (an abs.w store after `jsr SupexecRestOfCaller`);
   - its two variables `gResFileList` (0x32012) and `gKeyDiskRetried` (0x32016) in **`.shrd`**. C would put them in `.prvd`.
 
-  Treat it as an `.s` file made with `cc -S` and then edited.
+  The rebuild keeps the module as six files, in link order: `reopen.c` (ReopenResFile), `tramp.s` (the trampoline), `closeres.c` (CloseResFileHandles), `resprot.s` (OpenResFile … AfterDiskCheck_WipeProtection, plus the `.shrd` data), `resource.c` (CloseResFiles … EnsureResFileOpen) and `trace.s` (ClearTraceVector). The C files have no data of their own, so the split gives the same layout as one module. Two consequences:
+  - `CloseResFileHandles` tests the file handle with `tst.w 20(a5)` + `nop` where `fileRef >= 1` compiles to `cmpi.w #1,20(a5)` + `blt.s` (the same 8 bytes). No C form gives that `tst`, so the build applies it as a hand edit (`tools/handedits.py`, `cc -S` then `as`, like filesel.c).
+  - The branches between the files (tramp.s → OpenResFile's `diskcheck_retry`, OpenResFile's decoy `ble EnsureResFileOpen`, `bsr ClearTraceVector`) are `.word` with their fixed displacement: `as` resolves a branch only within its own file.
 
 ## 3. Module table
 
@@ -116,7 +118,7 @@ Regions: sh = shared, pv = private (prvd | strn), bss = statics. "–" = none.
 | 31 | event.c | InitEventQueue 0x27BA6 | WaitMouseUp 0x27DF2 | C | – | 37B9E–37BAA (gEventQHead/Tail = &gEventQueue, gSysEvtMask, gGemdosKeyPoll) | 37E74–38004 (gEventQueue 380 bytes + 20) | Forced: ExpandFormatArgs' literals → event prvd, so a boundary is in 0x2744E…0x27BF8. gEventQueue is static and initialises gEventQHead, so InitEventQueue is in this module. 0x27BA6 if the buttons are in 30. | likely |
 | 32 | qdraw.c | OpenPort 0x27E36 | SysBeep 0x28248 | C | – | – | – | Content (QuickDraw-like) | guess |
 | 33 | toolutil.c | QuitGame 0x28260 | NumToString 0x28482 | C | – | 37BAA–37BB6 (gPowersOf10) | – | Content (Munger, BlockMove, NumToString) | guess |
-| 34 | resource.s | ReopenResFile 0x28528 | ClearTraceVector 0x28D78 | asm (edited cc output) | 32012–32018 (gResFileList, gKeyDiskRetried in .shrd) | – | – | Hand edits from 0x28580 on. The bsr from AfterDiskCheck to ClearTraceVector keeps 287A6–28D78 together. The start can be 0x28528 or 0x2857C. | likely |
+| 34 | reopen.c, tramp.s, closeres.c, resprot.s, resource.c, trace.s | ReopenResFile 0x28528 | ClearTraceVector 0x28D78 | C (ReopenResFile, CloseResFileHandles with a hand edit, CloseResFiles … EnsureResFileOpen) + asm (trampoline, OpenResFile … AfterDiskCheck_WipeProtection, ClearTraceVector) | 32012–32018 (gResFileList, gKeyDiskRetried in .shrd, defined in resprot.s) | – | – | The protection is edited cc output inside the module (0x2857C–0x28981). The bsr from AfterDiskCheck to ClearTraceVector keeps 287A6–28D78 together. The start can be 0x28528 or 0x2857C. Split into six files, see section 2. | likely |
 | 35 | memory.c | MergeFreeBlocks 0x28D88 | FreeHeapMemory 0x298A8 | C | – | – | 38004–38010 (gHeap, gMasterBlocks, gFreeMasters) | asm → C; statics shared by the whole heap manager | likely |
 | 36 | seaeng.s | SeaBattleStep 0x298BE | SeaBattleStepExit 0x2ADB0 | asm | – | – | – | C → asm; bsr helpers | certain |
 | 37 | mapeng.s | MapVoyageEngine 0x2ADBC | SetCursorFromHeading 0x2BC44 | asm | – | – | **38010–38080: gParty (28 bytes) + gOtherParties[3]** (placement guessed, see open questions) | Content | guess |
@@ -184,7 +186,7 @@ The same-module constraints, each certain:
   - Only the value reaches the image, so any expression giving 0x37D1C works.
 - **Protection:**
   - The CRCs cover module 17's bytes 0x1F37A–0x1F59F. They are checked in `main` (0x19B06, which also reads the code word at 0x1F59E), in `InitSystem` (0x1D36E) and by `OpenResFile`.
-  - `OpenResFile` (module 34) needs the post-link encryption step: 0x28682 stored as `BRA.W − 0xB083` = 0xAF7D, and the ±0x3E0F words listed in `extracted/analysis/disk_protection.md`.
+  - `OpenResFile` (module 34, `resprot.s`) holds, as on the disk, the encrypted words: 0x28682 stored as `BRA.W − 0xB083` = 0xAF7D, and the ±0x3E0F words listed in `extracted/analysis/disk_protection.md`.
   - The prompts and file-name tables that the protection uses (gKeyDiskPrompt, gResFileNames …) are initialised data of the C module filesel.c, not of the assembly.
 - **Data in text:**
   - sound-effect tables 0x2D2A0–0x2E42F (module 41);
@@ -196,6 +198,6 @@ The same-module constraints, each certain:
 2. **Which assembly module holds gParty/gOtherParties** (36–39, guessed 37), and which modules own the shared-region globals that C also uses: gMusicOn and gSoundInstalled (41), gCursors (44), the fonts, masks and row offsets (45, or a data-only module after 44).
 3. **Is 0x37D1C–0x37D38 really the tail of an 84-byte static in town.c** (42 towns × 2), or another module's BSS between modules 1 and 4? Nothing but the A5 base points into it.
 4. **Exact positions of the unforced boundaries.** These are the 27 "guess" rows; several C modules could be one file (25/26, 29/30, 31–33, 11/12/13). The same goes for the assembly split: seaeng/mapeng/meleeeng/asmutil could be one `engine.s`, and gfxprim/ikbd/blit/lzw one low-level file.
-5. **resource.s:** is it really edited `cc -S` output, and why are gResFileList/gKeyDiskRetried in `.shrd`? It could be a `readonly` declaration, or a hand move. Does its start include ReopenResFile (0x28528) or begin at the trampoline (0x2857C)?
+5. **Module 34:** its plain functions compile from C (reopen.c, closeres.c, resource.c), so the protection (resprot.s) is edited `cc -S` output inside a C module. Why are gResFileList/gKeyDiskRetried in `.shrd`? It could be a `readonly` declaration, or a hand move. Does the module start at ReopenResFile (0x28528) or at the trampoline (0x2857C)?
 6. **Commons:** the in-bucket order (newest first?) is not probed, and the common names must be chosen to fit the hash order. Do any of the 34 odd-address items come from `.comm` sizes that the compiler does not round?
 7. The cross-module `bsr` question (it would constrain the assembly boundaries) and the `jmp`-to-MIDI hint (module 42) are not tested.

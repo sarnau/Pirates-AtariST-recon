@@ -3,14 +3,14 @@
 / Hand-written. Reads track 79 of the key disk (Disk A) with Floprd and folds
 / the sectors into a CRC-16 key; checks that the junk exception vectors that
 / PIRATES.PRG installed are still in place (VerifyVectorsA/B). The key
-/ (0x3E0F on the original disk) decrypts OpenResFile (resource.s).
+/ (0x3E0F on the original disk) decrypts OpenResFile (resprot.s).
 /
 / Self-checking and self-modifying:
 / * the code 0x1F37A-0x1F59F is itself CRC-checked (by main, InitSystem and
 /   OpenResFile), so these bytes must not change;
 / * DiskProtectionCheck returns 16 bytes past its call site (addi.l $16,(a7));
 / * SaveTraceVector writes vector 0x24 into saved_trace_vector in this text;
-/ * after a passed check AfterDiskCheck (resource.s) overwrites
+/ * after a passed check AfterDiskCheck (resprot.s) overwrites
 /   DiskProtectionCheck with $4ED0 (jmp (a0)).
 / There is no data or BSS: the constants live in the text.
 /

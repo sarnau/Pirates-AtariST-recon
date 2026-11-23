@@ -24,7 +24,7 @@ Output conventions (MWC as syntax: '/' comments, '$' immediates, C names + '_'):
 Presets (MODULES) also give: data = data inside the text; fmts = row format of a
 data label ('b'/'w'/'l', + 'd' decimal or 's' signed, values per row); force =
 ranges always written as .word; decrypt = run-time patches of encrypted words
-(resource.s: the comments then show the decrypted instruction, which needs
+(resprot.s: the comments then show the decrypted instruction, which needs
 m68k-elf-objdump). --comments takes a TSV of Ghidra comments (address,
 eol/pre/plate, text with \\n) and puts them into the source.
 

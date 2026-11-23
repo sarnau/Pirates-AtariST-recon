@@ -41,6 +41,8 @@ Established while matching the game modules, each by compiling with the real com
 - **RANDOM with a shifted result:** `n ? (int)((unsigned)XbiosRandom() % n) : 0` gives `asr` instead of `lsr` when the result is shifted later. [D]
 - **Pointer differences** are 16-bit ints. `(long)p - (long)q` gives `sub.l`. [C]
 - **Enums are stored in the smallest type that holds their values** (0–4 → an unsigned byte: `.byte` data, `move.b` stores, `clr d0; move.b` loads). A variable kept as a word in the original was therefore not declared with such an enum type. Use an `enum` to name the values, and declare variables and parameters `int` (`enum SceneMode` / `gSceneMode`). Enumerators used as constants compile like `int` constants. [lead]
+- **Testing a word field:** `x >= 1` gives `cmpi #1,mem; blt`; `> 0` and `!= 0` load the field into d0 first. No C form gives `tst mem` (CloseResFileHandles: hand edit). [res]
+- **Returning a test:** `if ((r = f()) == -1) return 0; return 1;` gives `bne / clr / bra / moveq #1`; `return (r = f()) != -1;` the opposite order. [res]
 - **Bitfields:** `unsigned x:1` fields are allocated from the LSB. Single-bit tests on bytes become `btst`, as do `reg & 1` and `gGameFlags & 4`. [C][E]
 
 ## Constants
@@ -76,8 +78,8 @@ Established while matching the game modules, each by compiling with the real com
 - **Engine base 0x37D1C:** it lies inside town.c's 84-byte static `gMerchantPictureVariants[42][2]`. Other modules reach it as a symbol plus a constant (melee.c: `gFencingMoves - &gEngineA5Base`; seabtl.c: `(char *)&gParty - 0x2F4`). [A][D][E]
 - **Big globals that are single objects:** `gCityData` (CityResource, 1,210 bytes), `gPlayerState` (260 bytes), `gVoyageState` (160) and `gParty` (28). Many Ghidra names are fields inside these, which matters for ordering the commons. [C][E]
 
-## Unsolved
-- **ScanSaveFiles (filesel.c, 2 bytes):** the original loop is `trap Fsfirst; X: move.l d0,d0; bne out; body; trap Fsnext; bra X`, one test of d0 shared by both calls and no variable. Every C form tried gives `move.l d0,d0; beq body` after Fsnext, or a stored variable. The forms tried: do-while, `if (!Fsfirst()) for (;;) { …; if (Fsnext()) break; }`, gotos, long and register variables, a first-time flag. The original may be hand-edited compiler output, like resource.s.
+## Hand edits (no C form found; applied by tools/handedits.py)
+- **ScanSaveFiles (filesel.c, 2 bytes):** the original loop is `trap Fsfirst; X: move.l d0,d0; bne out; body; trap Fsnext; bra X`, one test of d0 shared by both calls and no variable. Every C form tried gives `move.l d0,d0; beq body` after Fsnext, or a stored variable. The forms tried: do-while, `if (!Fsfirst()) for (;;) { …; if (Fsnext()) break; }`, gotos, long and register variables, a first-time flag. The build applies it as a hand edit (`tools/handedits.py`), like `CloseResFileHandles`'s `tst` + `nop`.
 
 ## The assembler (MWC 3.0.5 `as`) [G]
 - **Absolute addresses:** a bare number or symbol is always abs.l. abs.w has no syntax (the manual's `e:s` is rejected): write those instructions as `.word` with the mnemonic in a comment.
@@ -86,6 +88,7 @@ Established while matching the game modules, each by compiling with the real com
   - `x(pc)` and `x(pc,dn)` work, forward references included.
   - `0(an,dn)` is a word index; `dn.l` gives a long index.
 - **Byte immediates:** a negative one is stored as 0xFFxx; write it unsigned (`$254`, not `$-2`).
+- **Branches across files are not resolved:** a `bra`/`bsr` to a label in another module has to be a `.word` with the fixed displacement. [res]
 - **Branches:** no relaxation. `bra` is always 16-bit, `bra.s` always 8-bit, and an 8-bit displacement of −128 is rejected.
 - **movep:** only `movep.l dn,d(an)` encodes correctly. The other movep forms are wrong: use `.word`.
 - **movem:** takes only `$mask`, and the mask is used raw for `-(a7)` too.

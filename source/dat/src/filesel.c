@@ -6,7 +6,7 @@
  * (sorted, with the description of each saved game for loading) and page
  * through them twelve at a time.  gDriveMode says where the game runs from:
  * 0 one floppy drive, 1 two floppy drives, 2 a hard disk.  The protection
- * (resource.s) uses the disk prompts and file-name tables defined here.
+ * (resprot.s) uses the disk prompts and file-name tables defined here.
  */
 #include <osbind.h>
 #include <ctype.h>

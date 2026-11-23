@@ -5,7 +5,7 @@ C and assembly source that the original compiler turns back into the shipped bin
 | Program | Status | Source |
 |---|---|---|
 | `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/vectors.s` |
-| `PIRATES.DAT` (the game, 169,339 bytes) | **byte-identical** (SHA-1 `8d874a32923a9504aeadb5bd78b29e0d381c36b7`) | `dat/src/`: 34 C and 12 assembly modules, the shared headers `pirates.h`, `qdraw.h`, `event.h`, `textedit.h` and `strbtn.h`, and the generated `commons.s`. See also the module map `dat/modules.md` and the idioms `dat/idioms.md` |
+| `PIRATES.DAT` (the game, 169,339 bytes) | **byte-identical** (SHA-1 `8d874a32923a9504aeadb5bd78b29e0d381c36b7`) | `dat/src/`: the 46 modules as 37 C and 14 assembly files (module 34 is split into six), the shared headers `pirates.h`, `qdraw.h`, `event.h`, `textedit.h` and `strbtn.h`, and the generated `commons.s`. See also the module map `dat/modules.md` and the idioms `dat/idioms.md` |
 
 ## Building
 
@@ -50,7 +50,7 @@ The result is copied to `build/PIRATES.DAT`; `build/pirates.unx` is the unstripp
   - No C module may define a common itself: this `ld` reserves space for a common even when another object defines the symbol. The C modules only declare these globals `extern`.
 - **The engines' A5 base, 0x37D1C,** lies inside town.c's static `gMerchantPictureVariants`, so it has no symbol of its own. The C and assembly modules reach it as `gParty − 0x2F4` (gParty is at 0x38010).
 - **The hand edit in `filesel.c`.** In `ScanSaveFiles`, `Fsfirst` and `Fsnext` share one test of d0. No C form compiles to that, so the build compiles the module with `cc -S` and replaces the bottom test with a branch (2 bytes). `resource.s` is a whole module of edited compiler output, kept as `.s`.
-- **The protection needs no post-link step.** `resource.s` holds `OpenResFile` encrypted, as it is on the disk, so the CRC-checked bytes come out the same.
+- **The protection needs no post-link step.** `resprot.s` holds `OpenResFile` encrypted, as it is on the disk, so the CRC-checked bytes come out the same.
 - **Symbol names** are cut to 16 characters (name + `_`). Names that would collide are renamed and listed in `tools/names_alias.tsv`.
 - **Post-processing:** the shipped binary was run through `strip`. That is why its symbol area holds exactly the 48-byte object header with flag 0x0400 set.
 

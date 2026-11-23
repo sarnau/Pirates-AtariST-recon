@@ -348,22 +348,22 @@ address	name	module	C/asm	note
 28272	Munger	33	C
 283d4	BlockMove	33	C
 28482	NumToString	33	C
-28528	ReopenResFile	34	asm	looks like MWC output; module is hand-edited compiler output (data in .shrd)
-2857c	trampoline_to_diskcheck	34	asm	bra.w trampoline
-28580	CloseResFileHandles	34	asm	MWC output edited: tst.w 20(a5) + nop
-285c6	OpenResFile	34	asm	OpenResFile: MWC-shaped frame + movem -(sp); words 0x28682, 0x28836, 0x28876-7F, 0x288BC, 0x288D6-F7 stored encrypted
-286e8	DecryptOpenResFile	34	asm	decryptor, wiped after use
-287a6	AfterDiskCheck_WipeProtection	34	asm	protection continuation (bsr ClearTraceVector)
-28982	CloseResFiles	34	asm
-28990	GetResource	34	asm
-28a0a	LoadResource	34	asm
-28b06	ReleaseResource	34	asm
-28b36	LoadPreloadResource	34	asm
-28c06	ReleaseResourceRef	34	asm
-28c2c	FindResRefByHandle	34	asm
-28ca2	PurgeResources	34	asm
-28d2a	EnsureResFileOpen	34	asm
-28d78	ClearTraceVector	34	asm
+28528	ReopenResFile	34	C	reopen.c
+2857c	trampoline_to_diskcheck	34	asm	tramp.s: bra.w trampoline into OpenResFile, written as .word (cross-file branch)
+28580	CloseResFileHandles	34	C	closeres.c; hand edit in handedits.py: tst.w 20(a5) + nop for cmpi #1,20(a5) + blt
+285c6	OpenResFile	34	asm	resprot.s: edited MWC output (protection): movem -(sp); words 0x28682, 0x28836, 0x28876-7F, 0x288BC, 0x288D6-F7 stored encrypted
+286e8	DecryptOpenResFile	34	asm	resprot.s: decryptor, wiped after use
+287a6	AfterDiskCheck_WipeProtection	34	asm	resprot.s: protection continuation (bsr ClearTraceVector)
+28982	CloseResFiles	34	C	resource.c
+28990	GetResource	34	C	resource.c
+28a0a	LoadResource	34	C	resource.c
+28b06	ReleaseResource	34	C	resource.c
+28b36	LoadPreloadResource	34	C	resource.c
+28c06	ReleaseResourceRef	34	C	resource.c
+28c2c	FindResRefByHandle	34	C	resource.c
+28ca2	PurgeResources	34	C	resource.c
+28d2a	EnsureResFileOpen	34	C	resource.c
+28d78	ClearTraceVector	34	asm	trace.s: abs.w store after SupexecRestOfCaller
 28d88	MergeFreeBlocks	35	C
 28dc0	FindFreeBlock	35	C
 28e56	FreeBlock	35	C

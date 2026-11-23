@@ -61,6 +61,55 @@
 #define RT_MAIN		0x4D61696EL	/* 'Main' */
 #define RT_PALC		0x50616C43L	/* 'PalC' */
 
+/*
+ * An open resource file (resource.c, resprot.s).  The files are laid out as
+ * on the Macintosh: a 16-byte header, the data, then the map.  OpenResFile
+ * reads the whole map into a pointer block and fills in the first 24 bytes
+ * (the copy of the header, the link and the file); the type list follows at
+ * +28, and the reference lists after it.
+ */
+typedef struct {
+	long	dataOffset;	/* +0: file offset of the data; the references count from here */
+	long	mapOffset;	/* +4: file offset of the map */
+	long	dataLength;	/* +8 */
+	long	mapLength;	/* +12: OpenResFile reads only its low 16 bits */
+} ResHeader;			/* 16 bytes */
+
+typedef struct {
+	long	type;		/* +0: RT_... */
+	int	countMinus1;	/* +4: resources of this type - 1 */
+	unsigned refListOffset;	/* +6: of its references, from the type list (+28) */
+} ResTypeEntry;			/* 8 bytes */
+
+typedef struct ResMap {
+	ResHeader	header;		/* +0: copy of the file header */
+	struct ResMap	*next;		/* +16: the next open file, NULL at the end */
+	int		fileRef;	/* +20: GEMDOS handle, -1 while closed */
+	int		fileIndex;	/* +22: 0 APIRATES.REZ, 1 BPIRATES.REZ */
+	int		typeListOffset;	/* +24: from the map (28); not read */
+	int		nameListOffset;	/* +26: not read */
+	int		numTypesMinus1;	/* +28: the type list starts here */
+	ResTypeEntry	types[1];	/* +30: numTypesMinus1 + 1 of them */
+} ResMap;
+
+typedef struct {
+	int		id;		/* +0 */
+	int		nameOffset;	/* +2: -1, the files have no names */
+	unsigned char	attributes;	/* +4: RES_... */
+	unsigned char	dataOffset24[3]; /* +5: from header.dataOffset: a long length, then the data */
+	Handle		handle;		/* +8: NULL until the resource is loaded */
+} ResRefEntry;			/* 12 bytes */
+
+/* ResRefEntry.attributes */
+#define RES_PRELOAD	0x04	/* loaded by OpenResFile */
+#define RES_LOCKED	0x10	/* moved high and locked once loaded */
+#define RES_PURGEABLE	0x20
+
+/* the data offset of a reference: the low 24 bits of the long at +4 */
+#define RES_DATAOFS(r)	(*(long *)&(r)->attributes & 0xFFFFFFL)
+
+extern ResMap *gResFileList;	/* resprot.s: the open files, newest first */
+
 /* 'Data' resources */
 #define DATA_INTRO_SCRIPTS	0
 #define DATA_FENCING_MOVES	1
