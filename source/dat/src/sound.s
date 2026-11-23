@@ -1,0 +1,1385 @@
+/ sound.s - module 41 (0x2CA60-0x2E430): the PSG / MIDI sound driver.
+/
+/ PlaySound(id) Supexecs gSoundStartTable[id]. A 60 Hz MFP Timer A interrupt
+/ (SoundTimerAInterrupt) steps the three PSG channels through 16-bit sound
+/ data (notes and FFxx opcodes, see mwc_library.md "PSG / MIDI sound driver").
+/ The driver patches its own code: SoundUpdateAll's first two words
+/ (0x2CD7E, 0x2CD80 = SoundOffSwitch) become rts while a sound is started /
+/ while the sound is off; MakeTune17PlayOnce patches tune 17's data.
+/
+/ Data in the text: gSoundStartTable (the 24 sound entry points), the effect records gSnd* and the tunes gTune12..21
+/ (ticks, note) pairs. Shared data: gMusicOn, gSoundInstalled and the PSG
+/ periods of MIDI keys 0x18..0x77 (gNotePeriods, one octave per row).
+/ BSS: gSoundStateStart .. gSoundOldTimerA (channels, saved volumes, conterm).
+/
+/ Source conventions (all assembly modules of PIRATES.DAT):
+/ * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
+/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
+/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
+/   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
+/   instructions are written as .word with the instruction in the comment
+/   ('0x24.w' = absolute short), relocated longs in them as .long. It stores
+/   a negative byte immediate as 0xFFxx, so byte immediates are unsigned.
+/ * Functions get the Ghidra name; the header above each one is the decompile's
+/   comment. Most take their arguments in registers, as the header says.
+/ * Converted with source/tools/dis2mwc.py from the listing, the relocation
+/   table and names_dat.tsv, then edited by hand; it assembles to the shipped
+/   bytes (trymodule.py prints MATCH).
+
+	.shri
+
+/ ----------------------------------------------------------------------
+/ short IsSoundPlaying(void)
+/
+/ ORs the ticksLeft of the 3 channels: non-zero while any channel plays.
+	.globl	IsSoundPlaying_
+IsSoundPlaying_:
+	lea	gSoundChannels_, a0
+	move	38(a0), d0
+	lea	gSoundChannels_+80, a0
+	or	38(a0), d0
+	lea	gSoundChannels_+160, a0
+	or	38(a0), d0
+	rts
+
+/ ----------------------------------------------------------------------
+/ void StopAllSounds(void)
+/
+/ Patches the sound interrupt switch at 0x2CD80 to rts (off), stops all three sound channels
+/ (0x2CB70) and
+/ zeroes the PSG registers except the mixer (0x2CA9E), then patches it back to nop (on).
+	.globl	StopAllSounds_
+StopAllSounds_:
+	lea	SoundOffSwitch_, a1
+	move	$0x4E75, (a1)	/ [SMC] 0x2cd80 = RTS: pause sound interrupt while (re)initialising
+	bsr	AllChannelsMidiNoteOff_
+	bsr	ResetSoundChip_
+	lea	SoundOffSwitch_, a1
+	move	$0x4E71, (a1)	/ [SMC] 0x2cd80 = NOP: resume sound interrupt
+	rts
+
+/ ----------------------------------------------------------------------
+/ void ResetSoundChip(void)
+/
+/ ClearSoundChannels, zeroes YM registers 13..0 except the mixer, then falls into
+/ YMMixerSetBits(0x3F): all tone and noise off.
+	.globl	ResetSoundChip_
+ResetSoundChip_:
+	bsr	ClearSoundChannels_
+	moveq	$13, d0
+	clr	d1
+L2caa6:
+	cmp	$7, d0
+	beq	L2cab2
+	bsr	YMWriteReg_
+L2cab2:
+	dbf	d0, L2caa6
+	moveq	$63, d2
+
+/ ----------------------------------------------------------------------
+/ void __killD012A3 YMMixerSetBits(short bits)
+/
+/ Mixer (reg 7) |= bits: turns tone/noise off.
+	.globl	YMMixerSetBits_
+YMMixerSetBits_:
+	moveq	$7, d0
+	jsr	YMReadReg_
+	or	d2, d1
+	bra	YMWriteReg_
+
+/ ----------------------------------------------------------------------
+/ void __killD012A3 YMMixerClearBits(short mask)
+/
+/ Mixer (reg 7) &= mask: turns tone/noise on.
+	.globl	YMMixerClearBits_
+YMMixerClearBits_:
+	moveq	$7, d0
+	jsr	YMReadReg_
+	and	d2, d1
+
+/ ----------------------------------------------------------------------
+/ void __killA3 YMWriteReg(byte reg,byte value)
+/
+/ Writes D1 to YM2149 register D0 (IPL 7 around it). Clobbers A3.
+	.globl	YMWriteReg_
+YMWriteReg_:
+	.word	0x47F8, 0x8800	/ lea 0x8800.w, a3
+	move	sr, -(a7)
+	ori	$1792, sr
+	move.b	d0, (a3)
+	move.b	d1, 2(a3)
+	move	(a7)+, sr
+	rts
+
+/ ----------------------------------------------------------------------
+/ byte __killD1A3 YMReadReg(byte reg)
+/
+/ Returns YM2149 register D0 in D1.b (upper D1 unchanged). Clobbers A3.
+	.globl	YMReadReg_
+YMReadReg_:
+	.word	0x47F8, 0x8800	/ lea 0x8800.w, a3
+	move	sr, -(a7)
+	ori	$1792, sr
+	move.b	d0, (a3)
+	move.b	(a3), d1
+	move	(a7)+, sr
+	rts
+
+/ ----------------------------------------------------------------------
+/ void ClearSoundChannels(void)
+/
+/ Zeroes 0x38082..0x38175: gSavedVolumes and the 3 gSoundChannels.
+	.globl	ClearSoundChannels_
+ClearSoundChannels_:
+	move.l	$122, d0
+	lea	gSoundStateStart_, a0
+L2cb02:
+	adda.l	d0, a0
+	adda.l	d0, a0
+	subq	$1, d0
+L2cb08:
+	clr	-(a0)
+	subq	$1, d0
+	bpl.s	L2cb08
+	rts
+
+/ ----------------------------------------------------------------------
+/ ushort __killD012A3 YMReadReg16(short reg)
+/
+/ Reads registers reg (low) and reg+1 (high) as one word, D0 ends as reg+1.
+	.globl	YMReadReg16_
+YMReadReg16_:
+	jsr	YMReadReg_
+	move.b	d1, d2
+	addq	$1, d0
+	jsr	YMReadReg_
+	asl	$8, d1
+	move.b	d2, d1
+L2cb24:
+	rts
+
+/ ----------------------------------------------------------------------
+/ void __killD012A3 YMWriteReg16(short reg,ushort value)
+/
+/ Writes value to registers reg (low byte) and reg+1 (high byte), D0 ends as reg+1.
+	.globl	YMWriteReg16_
+YMWriteReg16_:
+	jsr	YMWriteReg_
+	lsr	$8, d1
+	addq	$1, d0
+	bra.s	YMWriteReg_
+
+/ ----------------------------------------------------------------------
+/ void SoundOff(void)
+/
+/ Sound command 10. Unless already off: patches 0x2CD80 to rts (the channel update stops),
+/ saves PSG volumes 8..10 in gSavedVolumes and zeroes them, then falls into AllChannelsMidiNoteOff.
+	.globl	SoundOff_
+SoundOff_:
+	lea	SoundOffSwitch_, a1
+	cmpi	$0x4E75, (a1)
+	beq.s	L2cb24
+	move	$0x4E75, (a1)	/ [SMC] 0x2cd80 = RTS: sound off
+	moveq	$8, d0
+	bsr.s	YMReadReg_
+	move.b	d1, gSavedVolumes_
+	clr	d1
+	.word	0x6180	/ bsr.s YMWriteReg_ (128 bytes back: 'as' says it cannot reach)
+	addq	$1, d0
+	bsr.s	YMReadReg_
+	move.b	d1, gSavedVolumes_+1
+	clr	d1
+	bsr	YMWriteReg_
+	addq	$1, d0
+	.word	0x6180	/ bsr.s YMReadReg_ (128 bytes back: 'as' says it cannot reach)
+	move.b	d1, gSavedVolumes_+2
+	clr	d1
+	bsr	YMWriteReg_
+
+/ ----------------------------------------------------------------------
+/ void AllChannelsMidiNoteOff(void)
+/
+/ ChannelMidiNoteOff for channels 0, 1, 2 (the last one by falling through).
+	.globl	AllChannelsMidiNoteOff_
+AllChannelsMidiNoteOff_:
+	lea	gSoundChannels_, a0
+	bsr	ChannelMidiNoteOff_
+	lea	gSoundChannels_+80, a0
+	bsr	ChannelMidiNoteOff_
+	lea	gSoundChannels_+160, a0
+
+/ ----------------------------------------------------------------------
+/ void __saveall ChannelMidiNoteOff(SoundChannel *ch)
+/
+/ If ch->midiNote has bit 15 set: velocity 0 and MidiSend3(ch) (falls into the thunk).
+	.globl	ChannelMidiNoteOff_
+ChannelMidiNoteOff_:
+	tst	0(a0)
+	bpl.s	L2cb24
+	clr	2(a0)
+
+/ ----------------------------------------------------------------------
+/ void __saveall MidiSend3(byte *msg)
+/
+/ Thunk: JMP 0x2E47A MidiSend3 (msg in A0). Called (JSR) by SoundUpdateChannel,
+/ the RTS after it at 0x2CB9A is never reached.
+	.globl	MidiSend3Thunk_
+MidiSend3Thunk_:
+	jmp	MidiSend3_
+	rts
+
+/ ----------------------------------------------------------------------
+/ void SoundOn(void)
+/
+/ Sound command 11. Unless already on: patches 0x2CD80 back to nop and restores the volumes.
+	.globl	SoundOn_
+SoundOn_:
+	lea	SoundOffSwitch_, a1
+	cmpi	$0x4E71, (a1)
+	beq	L2cb24
+	move	$0x4E71, (a1)	/ [SMC] 0x2cd80 = NOP: sound on
+	moveq	$8, d0
+	move.b	gSavedVolumes_, d1
+	bsr	YMWriteReg_
+	addq	$1, d0
+	move.b	gSavedVolumes_+1, d1
+	bsr	YMWriteReg_
+	addq	$1, d0
+	move.b	gSavedVolumes_+2, d1
+	bra	YMWriteReg_
+
+/ ----------------------------------------------------------------------
+/ void PlaySound(SoundId id)
+/
+/ Sound driver entry: ids above 0x17 are ignored, otherwise Supexec(gSoundStartTable[id])
+/ with D1-D3/A0-A3 saved. See ApplySoundDriver.java for the id list.
+	.globl	PlaySound_
+PlaySound_:
+	cmpi	$23, 4(a7)
+	bgt	L2cb24
+	move	4(a7), d0
+	add	d0, d0
+	add	d0, d0
+	movem.l	$0x70f0, -(a7)	/ d1-d3/a0-a3
+	move.l	gSoundStartTable_(pc,d0), -(a7)
+	move	$38, -(a7)
+	trap	$14	/ XBIOS Supexec
+	addq	$6, a7
+	movem.l	(a7)+, $0xf0e	/ d1-d3/a0-a3
+	rts
+gSoundStartTable_:
+	.long	PlayCannonLow_
+	.long	PlayCannonSample_
+	.long	PlayShipHitSample_
+	.long	PlayShotMissSound_
+	.long	PlaySwingSound_
+	.long	PlayBlowPlayerSample_
+	.long	PlayBlowOpponentSample_
+	.long	PlayParrySound_
+	.long	ReplayNoiseBurst_
+	.long	StopAllSounds_
+	.long	SoundOff_
+	.long	SoundOn_
+	.long	PlayTune12_
+	.long	PlayTune13_
+	.long	PlayTune14_
+	.long	PlayTune15_
+	.long	PlayTune16_
+	.long	PlayTune17_
+	.long	PlayTune18_
+	.long	PlayTune19_
+	.long	PlayTune20_
+	.long	PlayTune21_
+	.long	PlayVolleyDefendersSound_
+	.long	PlayVolleyPiratesSound_
+
+/ ----------------------------------------------------------------------
+/ void SoundInit(void)
+/
+/ Once (gSoundInstalled): Supexec(SoundSaveConterm), ClearSoundChannels, MidiInstall,
+/ PlaySound(9), Supexec(SoundInstallTimerA).
+	.globl	SoundInit_
+SoundInit_:
+	move	gSoundInstalled_, d0
+	cmp	$-1, d0
+	beq	L2cb24
+	move	$-1, gSoundInstalled_
+	pea	SoundSaveConterm_
+	move	$38, -(a7)
+	trap	$14	/ XBIOS Supexec
+	addq	$6, a7
+	bsr	ClearSoundChannels_
+	jsr	MidiInstall_
+	move	$9, -(a7)
+	jsr	PlaySound_
+	addq	$2, a7
+	pea	SoundInstallTimerA_(pc)
+	move	$38, -(a7)
+	trap	$14	/ XBIOS Supexec
+	addq	$6, a7
+	rts
+
+/ ----------------------------------------------------------------------
+/ void SoundInstallTimerA(void)
+/
+/ Supexec callback: IPL 7, saves vector 0x134 in gSoundOldTimerA, installs
+/ SoundTimerAInterrupt, enables and unmasks Timer A, TADR 0xCC, TACR 7 (/200: 2457600/200/204 =
+/ 60.2 Hz), IPL 3.
+	.globl	SoundInstallTimerA_
+SoundInstallTimerA_:
+	move	$0x2700, sr
+	.word	0x23F8, 0x0134	/ move.l 0x134.w, gSoundOldTimerA_
+	.long	gSoundOldTimerA_
+	.word	0x21FC	/ move.l $SoundTimerAInterrupt_, 0x134.w
+	.long	SoundTimerAInterrupt_
+	.word	0x0134
+	.word	0x41F8, 0xFA00	/ lea 0xfa00.w, a0
+	bset	$5, 19(a0)
+	bset	$5, 7(a0)
+	bclr	$5, 15(a0)
+	move.b	$204, 31(a0)
+	move.b	$7, 25(a0)
+	move	$0x2300, sr
+	rts
+
+/ ----------------------------------------------------------------------
+/ void SoundShutdown(void)
+/
+/ If installed: PlaySound(9), Supexec(SoundRemoveTimerA), Supexec(SoundRestoreConterm),
+/ then jumps to MidiRemove.
+	.globl	SoundShutdown_
+SoundShutdown_:
+	move	gSoundInstalled_, d0
+	cmp	$0, d0
+	beq	L2cb24
+	move	$0, gSoundInstalled_
+	move	$9, -(a7)
+	jsr	PlaySound_
+	addq	$2, a7
+	pea	SoundRemoveTimerA_(pc)
+	move	$38, -(a7)
+	trap	$14	/ XBIOS Supexec
+	addq	$6, a7
+	pea	SoundRestoreConterm_
+	move	$38, -(a7)
+	trap	$14	/ XBIOS Supexec
+	addq	$6, a7
+	jmp	MidiRemove_
+
+/ ----------------------------------------------------------------------
+/ void SoundRemoveTimerA(void)
+/
+/ Supexec callback: restores vector 0x134, disables and masks Timer A.
+	.globl	SoundRemoveTimerA_
+SoundRemoveTimerA_:
+	move	$0x2700, sr
+	.word	0x21F9	/ move.l gSoundOldTimerA_, 0x134.w
+	.long	gSoundOldTimerA_
+	.word	0x0134
+	.word	0x41F8, 0xFA00	/ lea 0xfa00.w, a0
+	bclr	$5, 19(a0)
+	bclr	$5, 7(a0)
+	move	$0x2300, sr
+	rts
+
+/ ----------------------------------------------------------------------
+/ void SoundTimerAInterrupt(void)
+/
+/ Timer A interrupt: saves all registers, SoundUpdateChannels, clears the in-service bit, rte.
+	.globl	SoundTimerAInterrupt_
+SoundTimerAInterrupt_:
+	movem.l	$0xfffe, -(a7)	/ d0-a6
+	jsr	SoundUpdateAll_
+	movem.l	(a7)+, $0x7fff	/ d0-a6
+	.word	0x08B8, 0x0005, 0xFA0F	/ bclr $5, 0xfa0f.w
+	rte
+
+/ ----------------------------------------------------------------------
+/ void SoundSaveConterm(void)
+/
+/ Supexec callback: saves conterm in gSavedConterm, then key click off, key repeat off,
+/ bell on.
+	.globl	SoundSaveConterm_
+SoundSaveConterm_:
+	.word	0x1038, 0x0484	/ move.b 0x484.w, d0
+	move.b	d0, gSavedConterm_
+	bclr	$0, d0
+	bset	$2, d0
+	bclr	$1, d0
+	.word	0x11C0, 0x0484	/ move.b d0, 0x484.w
+	rts
+
+/ ----------------------------------------------------------------------
+/ void SoundRestoreConterm(void)
+/
+/ Supexec callback: conterm = gSavedConterm.
+	.globl	SoundRestoreConterm_
+SoundRestoreConterm_:
+	.word	0x11F9	/ move.b gSavedConterm_, 0x484.w
+	.long	gSavedConterm_
+	.word	0x0484
+	rts
+
+/ ----------------------------------------------------------------------
+/ void SoundUpdateChannels(void)
+/
+/ Two patchable words: 0x2CD7E (rts while a sound is being started) and 0x2CD80
+/ (rts while the sound is off). Then SoundUpdateChannel for channels 0, 1 and 2 (falls through for
+/ 2).
+/ (Ghidra name SoundUpdateChannels, renamed: 16-character symbol limit)
+	.globl	SoundUpdateAll_
+SoundUpdateAll_:
+/ SMC target: Timer A sound tick entry, NOP<->RTS switch (0x2cf26/0x2cf34)
+	nop
+SoundOffSwitch_:
+/ SMC target: Timer A sound tick, NOP<->RTS on/off switch (0x2ca86..0x2cbaa)
+	nop	/ nop / rts: patched by SoundOff, SoundOn, StopAllSounds
+	lea	gSoundChannels_, a0
+	clr.l	d3
+	bsr	SoundUpdateChan_
+	lea	gSoundChannels_+80, a0
+	moveq	$1, d3
+	bsr	SoundUpdateChan_
+	lea	gSoundChannels_+160, a0
+	moveq	$2, d3
+
+/ ----------------------------------------------------------------------
+/ void SoundUpdateChannel(SoundChannel *ch,short channel)
+/
+/ One tick of a channel: if ticksLeft: --ticksLeft. At 0 the next note is read (ParseSoundCommands
+/ first, a 0 or
+/ an unknown opcode mutes the channel, volume 0 and clears the record). ticksLeft == midiOffTime:
+/ MIDI note off.
+/ Then pitch slide, noise step and volume step.
+/ (Ghidra name SoundUpdateChannel, renamed: 16-character symbol limit)
+	.globl	SoundUpdateChan_
+SoundUpdateChan_:
+	tst	38(a0)
+	beq	L2cb24
+	subq	$1, 38(a0)
+	tst	38(a0)
+	beq	L2ce3a
+	move	36(a0), d0
+	cmp	38(a0), d0
+	bne	L2cdca
+	clr	2(a0)
+	bsr	MidiSend3Thunk_
+L2cdca:
+	tst	4(a0)
+	beq	L2cde6
+	move	d3, d0
+	add	d0, d0
+	move	d0, -(a7)
+	bsr	YMReadReg16_
+	add	4(a0), d1
+	move	(a7)+, d0
+	bsr	YMWriteReg16_
+L2cde6:
+	tst.l	16(a0)
+	beq	L2ce10
+	subq	$1, 16(a0)
+	bne	L2ce10
+	move	18(a0), 16(a0)
+	move	$6, d0
+	bsr	YMReadReg_
+	add	14(a0), d1
+	and	$31, d1
+	bsr	YMWriteReg_
+L2ce10:
+	tst.l	10(a0)
+	beq	L2cb24
+	subq	$1, 10(a0)
+	bne	L2cb24
+	move	12(a0), 10(a0)
+	move	d3, d0
+	addq	$8, d0
+	bsr	YMReadReg_
+	add	6(a0), d1
+	and	$15, d1
+	bra	YMWriteReg_
+L2ce3a:
+	movea.l	26(a0), a2
+	tst	(a2)
+	bne	L2cf4e
+L2ce44:
+	bsr	SoundChannelMixerOff_
+	clr	d1
+	move	d3, d0
+	addq	$8, d0
+	bsr	YMWriteReg_
+	moveq	$40, d0
+	bra	L2cb02
+
+/ ----------------------------------------------------------------------
+/ void __killD012A3 SoundChannelMixerOff(short channel)
+/
+/ Mixer |= 9 rol channel: tone and noise of that channel off.
+	.globl	SoundChannelMixerOff_
+SoundChannelMixerOff_:
+	move	$9, d2
+	rol.b	d3, d2
+	bra	YMMixerSetBits_
+
+/ ----------------------------------------------------------------------
+/ void StartSoundOnFreeChannel(ushort *data)
+/
+/ Starts data on the first idle channel (0, 1, 2), does nothing if all play.
+	.globl	StartSoundOnFreeChannel_
+StartSoundOnFreeChannel_:
+	cmpi	$0, gSoundChannels_+38
+	beq	StartSoundOnCh0_
+	cmpi	$0, gSoundChannels_+118
+	beq	StartSoundOnCh1_
+	cmpi	$0, gSoundChannels_+198
+	beq	StartSoundOnCh2_
+	rts
+
+/ ----------------------------------------------------------------------
+/ void PlayNoiseBurst(ushort level)
+/
+/ StartNoiseBurst(level) with D1-D3/A0-A3 saved (not via Supexec). MapVoyageEngine calls it every
+/ frame
+/ with VoyageState.noiseLevel: the sea noise while sailing (0 loud .. 0xFC silent).
+	.globl	PlayNoiseBurst_
+PlayNoiseBurst_:
+	clr.l	d0
+	move	4(a7), d0
+	movem.l	$0x70f0, -(a7)	/ d1-d3/a0-a3
+	bsr	StartNoiseBurst_
+	movem.l	(a7)+, $0xf0e	/ d1-d3/a0-a3
+	rts
+
+/ ----------------------------------------------------------------------
+/ void StartNoiseBurst(ulong level)
+/
+/ level 0 (loud) .. 255 (silent): ticks = max(5, level >> 3) (quieter bursts last longer) and the
+/ three
+/ FFE0 volumes = gDigiVolumeTable[level], patched into gSndNoiseBurst, falls into ReplayNoiseBurst
+/ (noise period 0x1F on channels 2, 1, 0).
+	.globl	StartNoiseBurst_
+StartNoiseBurst_:
+	move.l	d0, d1
+	lsr	$3, d0
+	cmp	$5, d0
+	bgt	L2ceac
+	move	$5, d0
+L2ceac:
+	move	d0, L2d2b6	/ [data-in-text] writes sound-effect parameters into tables at 0x2d2ae..0x2d2da (data, not code)
+	move	d0, L2d2c8
+	move	d0, L2d2da
+/ D0 = level * 3: gDigiVolumeTable[level] -> FFE0 volumes of the 3 gSndNoiseBurst records
+	move.l	d1, d0
+	add.l	d0, d0
+	add.l	d1, d0
+	lea	gDigiVolumeTable_, a0
+	adda.l	d0, a0
+	clr	d0
+	move.b	(a0)+, d0
+	move	d0, L2d2ae
+	move.b	(a0)+, d0
+	move	d0, L2d2c0
+	move.b	(a0), d0
+	move	d0, L2d2d2
+
+/ ----------------------------------------------------------------------
+/ void ReplayNoiseBurst(void)
+/
+/ Sound command 8: starts the three gSndNoiseBurst records on channels 2, 1, 0.
+	.globl	ReplayNoiseBurst_
+ReplayNoiseBurst_:
+	lea	L2d2d0, a2
+	bsr	StartSoundOnCh2_
+	lea	L2d2be, a2
+	bsr	StartSoundOnCh1_
+	lea	gSndNoiseBurst_, a2
+
+/ ----------------------------------------------------------------------
+/ void StartSoundOnChannel0(ushort *data)
+/
+/ StartChannelSound(&gSoundChannels[0], data) with 0x2CD7E patched to rts
+/ around it (shared tail at 0x2CF20).
+/ (Ghidra name StartSoundOnChannel0, renamed: 16-character symbol limit)
+	.globl	StartSoundOnCh0_
+StartSoundOnCh0_:
+	lea	gSoundChannels_, a0
+	clr.l	d3
+	bra	L2cf20
+
+/ ----------------------------------------------------------------------
+/ void StartSoundOnChannel1(ushort *data)
+/
+/ As StartSoundOnChannel0 for channel 1.
+/ (Ghidra name StartSoundOnChannel1, renamed: 16-character symbol limit)
+	.globl	StartSoundOnCh1_
+StartSoundOnCh1_:
+	lea	gSoundChannels_+80, a0
+	moveq	$1, d3
+	bra	L2cf20
+
+/ ----------------------------------------------------------------------
+/ void StartSoundOnChannel2(ushort *data)
+/
+/ As StartSoundOnChannel0 for channel 2, holds the shared tail.
+/ (Ghidra name StartSoundOnChannel2, renamed: 16-character symbol limit)
+	.globl	StartSoundOnCh2_
+StartSoundOnCh2_:
+	lea	gSoundChannels_+160, a0
+	moveq	$2, d3
+L2cf20:
+	lea	SoundUpdateAll_, a1
+	move	$0x4E75, (a1)	/ [SMC] 0x2cd7e = RTS: lock sound interrupt while starting a sound
+	bsr	StartChannelSound_
+	lea	SoundUpdateAll_, a1
+	move	$0x4E71, (a1)	/ [SMC] 0x2cd7e = NOP: unlock sound interrupt
+	rts
+
+/ ----------------------------------------------------------------------
+/ void __saveall StartChannelSound(SoundChannel *ch,ushort *data)
+/
+/ dataStart = loopStart = dataPtr = data, ticksLeft = 1 (starts next tick).
+	.globl	StartChannelSound_
+StartChannelSound_:
+	move.l	a2, 30(a0)
+	move.l	a2, 22(a0)
+	move.l	a2, 26(a0)
+	move	$1, 38(a0)
+	rts
+L2cf4e:
+	clr.l	d1
+	bsr	ParseSoundCommands_
+	cmpi	$0xF000, (a2)
+	bhi	L2ce44
+	move	(a2)+, 38(a0)
+	move	(a2)+, d1
+	cmp	$-1, d1
+	bne	L2cf7c
+L2cf6a:
+	move	d3, d0
+	addq	$8, d0
+	clr.l	d1
+	move	d1, 6(a0)
+	bsr	YMWriteReg_
+	bra	L2cfd4
+L2cf7c:
+	tst	d1
+	bpl	L2cfb0
+	move	d1, 0(a0)
+	and.l	$255, d1
+	move	$0x4000, 2(a0)
+	bsr	MidiSend3Thunk_
+/ MIDI note: sent above, if gMusicOn the PSG plays it too, period gNotePeriods[key - 0x18]
+/ (no range check), else the PSG channel rests (volume 0).
+	cmpi	$0, gMusicOn_
+	beq.s	L2cf6a
+	sub	$24, d1
+	lea	gNotePeriods_, a1
+	add.l	d1, d1
+	adda.l	d1, a1
+	move	(a1), d1
+L2cfb0:
+	and.l	$4095, d1
+	move	d3, d0
+	add	d0, d0
+	bsr	YMWriteReg16_
+	move	8(a0), d1
+	move	d1, 6(a0)
+	move	34(a0), d1
+	move	$8, d0
+	add	d3, d0
+	bsr	YMWriteReg_
+L2cfd4:
+	move.l	a2, 26(a0)
+	rts
+
+/ ----------------------------------------------------------------------
+/ ushort * __killD012A2A3 ParseSoundCommands(SoundChannel *ch,ushort *data,short channel)
+/
+/ Executes the FFxx opcodes at data (list in ApplySoundDriver.java)
+/ and returns the position of the first non-opcode word (or of an unknown opcode).
+	.globl	ParseSoundCommands_
+ParseSoundCommands_:
+	cmpi	$0xF000, (a2)
+	bhi	L2cfe4
+	rts
+L2cfe4:
+	move	(a2)+, d0
+	cmp	$-1, d0
+	bne	L2cff4
+	move	(a2)+, 4(a0)
+	bra.s	ParseSoundCommands_
+L2cff4:
+	cmp	$-2, d0
+	bne	L2d002
+	clr	4(a0)
+	bra.s	ParseSoundCommands_
+L2d002:
+	cmp	$-3, d0
+	bne	L2d01c
+	move	(a2), 12(a0)
+	move	(a2)+, 10(a0)
+	move	(a2), 8(a0)
+	move	(a2)+, 6(a0)
+	bra.s	ParseSoundCommands_
+L2d01c:
+	cmp	$-4, d0
+	bne	L2d02a
+	clr	6(a0)
+	bra.s	ParseSoundCommands_
+L2d02a:
+	cmp	$-5, d0
+	bne	L2d040
+	move	(a2), 18(a0)
+	move	(a2)+, 16(a0)
+	move	(a2)+, 14(a0)
+	bra.s	ParseSoundCommands_
+L2d040:
+	cmp	$-6, d0
+	bne	L2d04e
+	clr	14(a0)
+	bra.s	ParseSoundCommands_
+L2d04e:
+	cmp	$-32, d0
+	bne	L2d068
+	move	(a2)+, d1
+L2d058:
+	move	d1, 34(a0)
+	move	d3, d0
+	addq.l	$8, d0
+	bsr	YMWriteReg_
+	bra	ParseSoundCommands_
+L2d068:
+	cmp	$-34, d0
+	bne	L2d086
+	move	(a2)+, d1
+	moveq	$11, d0
+	bsr	YMWriteReg16_
+	move	(a2)+, d1
+	moveq	$13, d0
+	bsr	YMWriteReg_
+	move	$16, d1
+	bra.s	L2d058
+L2d086:
+	cmp	$-7, d0
+	bne	L2d0bc
+	move	(a2)+, d0
+	tst	d0
+	bne	L2d09e
+L2d096:
+	move.l	a2, 22(a0)
+	bra	ParseSoundCommands_
+L2d09e:
+	tst	20(a0)
+	beq	L2d0b0
+	subq	$1, 20(a0)
+	bne	L2d0b4
+	bra.s	L2d096
+L2d0b0:
+	move	d0, 20(a0)
+L2d0b4:
+	movea.l	22(a0), a2
+	bra	ParseSoundCommands_
+L2d0bc:
+	cmp	$-64, d0
+	bne	L2d0d2
+	clr.l	4(a0)
+	clr	14(a0)
+	movea.l	30(a0), a2
+	bra.s	L2d096
+L2d0d2:
+	cmp	$-65, d0
+	bne	L2d0e6
+	move	(a2)+, d1
+	moveq	$6, d0
+	bsr	YMWriteReg_
+	bra	ParseSoundCommands_
+L2d0e6:
+	cmp	$-33, d0
+	bne	L2d0fe
+	bsr	SoundChannelMixerOff_
+	move	(a2)+, d2
+	rol.b	d3, d2
+	bsr	YMMixerClearBits_
+	bra	ParseSoundCommands_
+L2d0fe:
+	cmp	$-8, d0
+	bne	L2d10e
+	move	(a2)+, 36(a0)
+	bra	ParseSoundCommands_
+L2d10e:
+	rts
+
+/ ----------------------------------------------------------------------
+/ void PlayTune12(void)
+/
+/ Supexec'd by PlaySound: sound 12: tune on channels 0-2 (two channels for 14).
+	.globl	PlayTune12_
+PlayTune12_:
+	lea	gTune12_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune12_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune12_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune13(void)
+/
+/ Supexec'd by PlaySound: sound 13.
+	.globl	PlayTune13_
+PlayTune13_:
+	lea	gTune13_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune13_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune13_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune14(void)
+/
+/ Supexec'd by PlaySound: sound 14 (channels 0 and 1).
+	.globl	PlayTune14_
+PlayTune14_:
+	lea	gTune14_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune14_ch1_, a2
+	bra	StartSoundOnCh1_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune15(void)
+/
+/ Supexec'd by PlaySound: sound 15.
+	.globl	PlayTune15_
+PlayTune15_:
+	lea	gTune15_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune15_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune15_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune16(void)
+/
+/ Supexec'd by PlaySound: sound 16.
+	.globl	PlayTune16_
+PlayTune16_:
+	lea	gTune16_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune16_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune16_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune17(void)
+/
+/ Supexec'd by PlaySound: sound 17.
+	.globl	PlayTune17_
+PlayTune17_:
+	lea	gTune17_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune17_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune17_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune18(void)
+/
+/ Supexec'd by PlaySound: sound 18.
+	.globl	PlayTune18_
+PlayTune18_:
+	lea	gTune18_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune18_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune18_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune19(void)
+/
+/ Supexec'd by PlaySound: sound 19.
+	.globl	PlayTune19_
+PlayTune19_:
+	lea	gTune19_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune19_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune19_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune20(void)
+/
+/ Supexec'd by PlaySound: sound 20.
+	.globl	PlayTune20_
+PlayTune20_:
+	lea	gTune20_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune20_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune20_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayTune21(void)
+/
+/ Supexec'd by PlaySound: sound 21.
+	.globl	PlayTune21_
+PlayTune21_:
+	lea	gTune21_ch0_, a2
+	bsr	StartSoundOnCh0_
+	lea	gTune21_ch1_, a2
+	bsr	StartSoundOnCh1_
+	lea	gTune21_ch2_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayShotMissSound(void)
+/
+/ Supexec'd by PlaySound: sound 3: gSndShotMiss on a free channel.
+	.globl	PlayShotMissSound_
+PlayShotMissSound_:
+	lea	gSndShotMiss_, a2
+	bra	StartSoundOnFreeChannel_
+
+/ ----------------------------------------------------------------------
+/ void PlayParrySound(void)
+/
+/ Supexec'd by PlaySound: sound 7: gSndParry on channel 1.
+	.globl	PlayParrySound_
+PlayParrySound_:
+	lea	gSndParry_, a2
+	bra	StartSoundOnCh1_
+
+/ ----------------------------------------------------------------------
+/ void PlaySwingSound(void)
+/
+/ Supexec'd by PlaySound: sound 4: gSndSwing on channel 0.
+	.globl	PlaySwingSound_
+PlaySwingSound_:
+	lea	gSndSwing_, a2
+	bra	StartSoundOnCh0_
+
+/ ----------------------------------------------------------------------
+/ void PlayVolleyDefendersSound(void)
+/
+/ Supexec'd by PlaySound: sound 22: gSndVolleyDefenders on channel 2.
+	.globl	PlayVolleyDefendersSound_
+PlayVolleyDefendersSound_:
+	lea	gSndVolleyDefenders_, a2
+	bra	StartSoundOnCh2_
+
+/ ----------------------------------------------------------------------
+/ void PlayVolleyPiratesSound(void)
+/
+/ Supexec'd by PlaySound: sound 23: gSndVolleyPirates on channel 2.
+	.globl	PlayVolleyPiratesSound_
+PlayVolleyPiratesSound_:
+	lea	gSndVolleyPirates_, a2
+	bra	StartSoundOnCh2_
+gSndSwing_:
+	.word	0xFFE0, 0x000E, 0xFFDF, 0x00F6, 0xFFFD, 0x0002, 0xFFFF, 0xFFBF
+	.word	0x0001, 0x0012, 0x0014, 0x0000
+gSndShotMiss_:
+	.word	0xFFE0, 0x000C, 0xFFDF, 0x00F7, 0xFFFD, 0x0009, 0xFFFF, 0xFFBF
+	.word	0x0001, 0x005A, 0x0000, 0x0000
+gSndParry_:
+	.word	0xFFE0, 0x000B, 0xFFDF, 0x00F7, 0xFFFB, 0x0001, 0x000A, 0xFFBF
+	.word	0x0000, 0x0004, 0x0000, 0x0000
+gSndNoiseBurst_:
+	.word	0xFFE0
+L2d2ae:
+	.word	0x0001, 0xFFDF, 0x00F7, 0xFFBF
+L2d2b6:
+	.word	0x001F, 0x001E, 0x0000, 0x0000
+L2d2be:
+	.word	0xFFE0
+L2d2c0:
+	.word	0x0001, 0xFFDF, 0x00F7, 0xFFBF
+L2d2c8:
+	.word	0x001F, 0x001E, 0x0000, 0x0000
+L2d2d0:
+	.word	0xFFE0
+L2d2d2:
+	.word	0x0001, 0xFFDF, 0x00F7, 0xFFBF
+L2d2da:
+	.word	0x001F, 0x001E, 0x0000, 0x0000
+gSndVolleyDefenders_:
+	.word	0xFFE0, 0x000F, 0xFFDF, 0x00F6, 0xFFFD, 0x0004, 0xFFFF, 0xFFBF
+	.word	0x001F, 0x003B, 0x0000, 0x0000
+gSndVolleyPirates_:
+	.word	0xFFE0, 0x000D, 0xFFDF, 0x00F7, 0xFFFD, 0x0004, 0xFFFF, 0xFFBF
+	.word	0x001A, 0x0032, 0x0000, 0x0000
+
+/ ----------------------------------------------------------------------
+/ void MakeTune17PlayOnce(void)
+/
+/ Replaces the final FFC0 (restart) opcode of tune 17's three channels with 0 (end), so tune 17
+/ plays
+/ once from now on. Called once at the end of InitSystem: during start-up the resource preloader
+/ loops tune 17
+/ (PlaySelectedSound(4, 1)), afterwards it is the one-shot promotion fanfare. Never undone.
+	.globl	MakeTune17PlayOnce_
+MakeTune17PlayOnce_:
+	moveq	$0, d0
+	move	d0, gTune17_ch0_end_	/ [data-in-text] clears words 0x2dabe/0x2db36/0x2db9a in sound tables (data, not code)
+	move	d0, gTune17_ch1_end_
+	move	d0, gTune17_ch2_end_
+	rts
+gTune12_ch0_:
+	.word	0xFFF8, 0x0001, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x001C, 0x904A, 0x002A, 0x904A, 0x000E, 0x904A, 0x000E
+	.word	0x904B, 0x000E, 0x904D, 0x000E, 0x904F, 0x000E, 0x904B, 0x000E
+	.word	0x904D, 0x000E, 0x904A, 0x001C, 0x9048, 0x002A, 0x904D, 0x000E
+	.word	0x904B, 0x000E, 0x904A, 0x000E, 0x9048, 0x000E, 0x904B, 0x000E
+	.word	0x904A, 0x000E, 0x9048, 0x000E, 0x9046, 0x001C, 0x904F, 0x0038
+	.word	0x904F, 0x000E, 0x9048, 0x000E, 0x904A, 0x000E, 0x904B, 0x000E
+	.word	0x9048, 0x000E, 0x904A, 0x000E, 0x9046, 0x000E, 0x9045, 0x000E
+	.word	0x904F, 0x000E, 0x904E, 0x000E, 0x904C, 0x000E, 0x904A, 0x000E
+	.word	0x9048, 0x000E, 0x9046, 0x000E, 0x9045, 0x0010, 0x9048, 0x0010
+	.word	0x9046, 0x0012, 0x9045, 0x0036, 0x9043, 0x0000
+gTune12_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x001C, 0x9046, 0x0038, 0x9046, 0x001C, 0x9048, 0x002A
+	.word	0x9046, 0x000E, 0x9046, 0x001C, 0x9045, 0x0038, 0x9045, 0x001C
+	.word	0x9041, 0x001C, 0x9046, 0x001C, 0x9041, 0x001C, 0x9046, 0x0038
+	.word	0x9046, 0x001C, 0x9048, 0x001C, 0x9045, 0x001C, 0x9046, 0x001C
+	.word	0x9045, 0x0038, 0x9045, 0x001C, 0x9042, 0x0054, 0x903E, 0x0000
+gTune12_ch2_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x001C, 0x9037, 0x001C, 0x9043, 0x001C, 0x9041, 0x001C
+	.word	0x903F, 0x000E, 0x903E, 0x000E, 0x903C, 0x000E, 0x903E, 0x000E
+	.word	0x903F, 0x001C, 0x9041, 0x000E, 0x9035, 0x000E, 0x9033, 0x000E
+	.word	0x9032, 0x000E, 0x9030, 0x001C, 0x902E, 0x001C, 0x9030, 0x001C
+	.word	0x9032, 0x000E, 0x9033, 0x000E, 0x903A, 0x000E, 0x9033, 0x000E
+	.word	0x9032, 0x000E, 0x9030, 0x000E, 0x902E, 0x000E, 0x902D, 0x000E
+	.word	0x902E, 0x000E, 0x9030, 0x000E, 0x902D, 0x000E, 0x902E, 0x000E
+	.word	0x9030, 0x001C, 0x9032, 0x001C, 0x9032, 0x001C, 0x903E, 0x001C
+	.word	0x9032, 0x0054, 0x9037, 0x0000
+gTune13_ch0_:
+	.word	0xFFF8, 0x0001, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0012, 0xFFFF, 0x0009, 0x904E, 0x0009, 0x904F, 0x0012
+	.word	0x9051, 0x0012, 0x9048, 0x0012, 0x9047, 0x0009, 0x904C, 0x0009
+	.word	0x904E, 0x0012, 0x904F, 0x0012, 0x9047, 0x0012, 0x9045, 0x0009
+	.word	0x904A, 0x0009, 0x904C, 0x0012, 0x904E, 0x0012, 0x9045, 0x0009
+	.word	0x9043, 0x0009, 0x904E, 0x0009, 0x904C, 0x0009, 0x904A, 0x000A
+	.word	0x9049, 0x000A, 0x9053, 0x000B, 0x9051, 0x0011, 0x904F, 0x0030
+	.word	0x904E, 0x0000
+gTune13_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0012, 0xFFFF, 0x005A, 0x9045, 0x0048, 0x9043, 0x002D
+	.word	0x9042, 0x0009, 0x9045, 0x0009, 0x9043, 0x0009, 0x9042, 0x002D
+	.word	0x9040, 0x0030, 0x9045, 0x0000
+gTune13_ch2_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0009, 0x903E, 0x0009, 0x903D, 0x0009, 0x903E, 0x0009
+	.word	0x9040, 0x0009, 0x9042, 0x0009, 0x9043, 0x0009, 0x9042, 0x0009
+	.word	0x9040, 0x0009, 0x903F, 0x0009, 0x903B, 0x0009, 0x903D, 0x0009
+	.word	0x903F, 0x0009, 0x9040, 0x0009, 0x9042, 0x0009, 0x9040, 0x0009
+	.word	0x903E, 0x0009, 0x903D, 0x0009, 0x9039, 0x0009, 0x903B, 0x0009
+	.word	0x903D, 0x0009, 0x903E, 0x0009, 0x9040, 0x0009, 0x903E, 0x0009
+	.word	0x903D, 0x0012, 0x903B, 0x0012, 0x9043, 0x0014, 0x9045, 0x0016
+	.word	0x9039, 0x0030, 0x9032, 0x0000
+gTune14_ch0_:
+	.word	0xFFF8, 0x0001, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x000C, 0x9043, 0x000C, 0x9047, 0xFFF9, 0x0000, 0x000C
+	.word	0x904A, 0x000C, 0x9047, 0x000C, 0x9043, 0xFFF9, 0x0001, 0x0008
+	.word	0x904F, 0x0004, 0x904E, 0x0004, 0x904F, 0x0018, 0x904E, 0x000C
+	.word	0x904A, 0xFFF9, 0x0000, 0x000C, 0x9051, 0x000C, 0x904E, 0x000C
+	.word	0x904A, 0xFFF9, 0x0001, 0x000C, 0x904F, 0x000C, 0x904A, 0x000C
+	.word	0x9047, 0xFFF9, 0x0000, 0x000C, 0x904D, 0x000C, 0x904A, 0x000C
+	.word	0x9047, 0xFFF9, 0x0001, 0x000C, 0x9058, 0x000C, 0x9054, 0x000C
+	.word	0x9051, 0x000C, 0x904E, 0x000C, 0x9051, 0x000C, 0x9054, 0x000C
+	.word	0x9058, 0x000C, 0x9056, 0x000C, 0x9054, 0x000C, 0x9056, 0x000C
+	.word	0x9053, 0x000C, 0x904F, 0x000C, 0x904C, 0x000C, 0x904F, 0x000C
+	.word	0x9053, 0x000C, 0x9056, 0x000C, 0x9054, 0x000C, 0x9053, 0x000C
+	.word	0x9054, 0x000C, 0x9051, 0x000C, 0x904E, 0x000C, 0x904A, 0x000C
+	.word	0x904E, 0x000C, 0x9051, 0x000E, 0x9054, 0x0010, 0x9053, 0x0012
+	.word	0x9051, 0x0009, 0x9053, 0x0009, 0x9054, 0x0036, 0x9053, 0x0000
+gTune14_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0070, 0xFFFF, 0x000C, 0x903E, 0x000C, 0x9042, 0xFFF9
+	.word	0x0000, 0x000C, 0x9045, 0x000C, 0x9042, 0x000C, 0x903E, 0xFFF9
+	.word	0x0001, 0x0004, 0x9048, 0x0004, 0x9047, 0x0004, 0x9048, 0x0018
+	.word	0x9047, 0x000C, 0x9043, 0xFFF9, 0x0000, 0x000C, 0x904A, 0x000C
+	.word	0x9047, 0x000C, 0x9043, 0xFFF9, 0x0001, 0x000C, 0x9048, 0x000C
+	.word	0x904C, 0x000C, 0x9048, 0x000C, 0x9045, 0x000C, 0x9048, 0x000C
+	.word	0x9045, 0x000C, 0x9042, 0x000C, 0x9043, 0x000C, 0x9045, 0x000C
+	.word	0x9047, 0x000C, 0x904A, 0x000C, 0x9047, 0x000C, 0x9043, 0x000C
+	.word	0x9047, 0x000C, 0x9043, 0x000C, 0x9040, 0x000C, 0x9042, 0x000C
+	.word	0x9043, 0x000C, 0x9045, 0x000C, 0x9048, 0x000C, 0x9045, 0x000C
+	.word	0x9042, 0x000C, 0x9045, 0x000C, 0x9042, 0x000E, 0x903E, 0x0010
+	.word	0x9040, 0x0020, 0x9042, 0x0036, 0x9043, 0x0000
+gTune15_ch0_:
+	.word	0xFFF8, 0x0001, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0090, 0xFFFF, 0x0024, 0x904F, 0x0004, 0x9054, 0x0004
+	.word	0x9053, 0x002E, 0x9054, 0x0009, 0x9053, 0x0009, 0x9051, 0x0009
+	.word	0x9053, 0x0009, 0x9051, 0x0009, 0x904F, 0x0009, 0x904E, 0x002D
+	.word	0x904F, 0x0009, 0x904D, 0x0009, 0x904C, 0x0009, 0x904A, 0x002D
+	.word	0x904C, 0x0009, 0x904A, 0x0009, 0x9048, 0x0009, 0x9047, 0x002F
+	.word	0x9045, 0x000B, 0x9048, 0x000B, 0x9047, 0x0011, 0x9045, 0x0048
+	.word	0x9047, 0x0000
+gTune15_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0024, 0x9047, 0x0004, 0x904C, 0x0004, 0x904A, 0x002E
+	.word	0x904C, 0x0009, 0x904A, 0x0009, 0x9048, 0x0009, 0x904A, 0x0009
+	.word	0x9048, 0x0009, 0x9047, 0x0009, 0x9045, 0x0036, 0x9043, 0x0012
+	.word	0x9051, 0x0012, 0x904E, 0x0012, 0x904A, 0x002D, 0xFFFF, 0x0009
+	.word	0x904A, 0x0009, 0x9048, 0x0009, 0x904C, 0x0012, 0x904A, 0x001B
+	.word	0x9047, 0x0009, 0x9045, 0x0009, 0x9043, 0x0009, 0x9047, 0x0012
+	.word	0x9045, 0x001B, 0x9043, 0x0009, 0x9042, 0x0009, 0x9040, 0x0009
+	.word	0x9043, 0x002F, 0x9042, 0x0048, 0x9043, 0x0000
+gTune15_ch2_:
+	.word	0xFFF8, 0x0003, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0012, 0x9043, 0x0012, 0x9042, 0x0012, 0x9043, 0x0012
+	.word	0x9040, 0x0012, 0x9042, 0x0012, 0x9040, 0x0012, 0x9042, 0x0012
+	.word	0x903E, 0x0012, 0x9040, 0x0012, 0x903E, 0x0012, 0x9040, 0x0012
+	.word	0x903C, 0x0012, 0x903E, 0x0012, 0x9032, 0x0009, 0x903E, 0x0009
+	.word	0x903C, 0x0009, 0x903B, 0x0009, 0x9039, 0x0012, 0x903B, 0x0012
+	.word	0x9039, 0x0012, 0x903B, 0x0012, 0x9037, 0x0012, 0x903C, 0x0012
+	.word	0x903B, 0x0012, 0x903C, 0x0012, 0x9039, 0x0012, 0x903E, 0x0012
+	.word	0x903C, 0x0016, 0x903E, 0x0016, 0x9032, 0x0048, 0x9037, 0x0000
+gTune16_ch0_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0012, 0xFFFF, 0x0012, 0x9053, 0x0012, 0x904F, 0x0012
+	.word	0x9056, 0x0012, 0x9051, 0x0012, 0x9056, 0x0048, 0x905B, 0x0012
+	.word	0x905A, 0x005A, 0xFFFF, 0x0012, 0x9048, 0x0012, 0x904C, 0x0012
+	.word	0x9045, 0x0012, 0x9051, 0x001F, 0x9054, 0x000B, 0x9051, 0x0016
+	.word	0x9053, 0x0000
+gTune16_ch1_:
+	.word	0xFFF8, 0x0003, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0048, 0xFFFF, 0x0012, 0x904A, 0x0012, 0x904E, 0x0012
+	.word	0x9047, 0x0012, 0x904F, 0x0012, 0x9054, 0x0009, 0x9053, 0x0009
+	.word	0x904F, 0x0012, 0x9051, 0x0024, 0xFFFF, 0x0012, 0x9043, 0x0012
+	.word	0x9047, 0x0012, 0x9040, 0x0012, 0x9045, 0x0024, 0x9043, 0x0009
+	.word	0x9042, 0x0009, 0x9040, 0x0012, 0x9042, 0x002C, 0x903E, 0x0000
+gTune16_ch2_:
+	.word	0xFFF8, 0x0004, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0036, 0x9037, 0x0036, 0x9036, 0x0012, 0x9034, 0x0012
+	.word	0x903B, 0x0012, 0x9037, 0x0012, 0x903E, 0x0012, 0x9032, 0x0012
+	.word	0x9036, 0x0036, 0x902F, 0x0036, 0x9030, 0x0012, 0x9032, 0x0024
+	.word	0x903E, 0x002C, 0x9037, 0x0000
+gTune17_ch0_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x001C, 0x904D, 0x000E, 0x9048, 0x000E, 0x9048, 0x000E
+	.word	0x9048, 0x000E, 0x9048, 0x001C, 0x9048, 0x000E, 0x9046, 0x000E
+	.word	0x9045, 0x000E, 0x9043, 0x000E, 0x9041, 0x000E, 0x904D, 0x000E
+	.word	0x904F, 0x001C, 0x9051, 0x001C, 0x9051, 0x0054, 0x9051, 0x000E
+	.word	0x9051, 0x000E, 0x9052, 0x001C, 0x9054, 0x001C, 0x9054, 0x0038
+	.word	0x9054, 0x001C, 0x904D, 0x001C, 0x9052, 0x002A, 0x9051, 0x000E
+	.word	0x9052, 0x0054, 0x904F
+gTune17_ch0_end_:
+	.word	0xFFC0
+gTune17_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x001C, 0x9045, 0x000E, 0x9045, 0x000E, 0x9045, 0x000E
+	.word	0x9045, 0x000E, 0x9045, 0x001C, 0x9045, 0x000E, 0x9046, 0x000E
+	.word	0x9045, 0x000E, 0x9043, 0x000E, 0x9041, 0x000E, 0x9045, 0x000E
+	.word	0x9048, 0x001C, 0x904D, 0x001C, 0x904D, 0x0054, 0x904D, 0x000E
+	.word	0x904D, 0x000E, 0x904F, 0x001C, 0x9051, 0x001C, 0x9051, 0x0038
+	.word	0x9051, 0x001C, 0x904D, 0x001C, 0x9048, 0x002A, 0x9048, 0x000E
+	.word	0x904D, 0x0054, 0x904C
+gTune17_ch1_end_:
+	.word	0xFFC0
+gTune17_ch2_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0054, 0x9035, 0x001C, 0x9041, 0x000E, 0x9041, 0x000E
+	.word	0x9041, 0x000E, 0x9041, 0x000E, 0x9041, 0x001C, 0x9041, 0x001C
+	.word	0x903C, 0x001C, 0x9039, 0x001C, 0x9035, 0x001C, 0x9039, 0x001C
+	.word	0x903C, 0x0054, 0x9041, 0x001C, 0x9035, 0x001C, 0x9039, 0x001C
+	.word	0x903E, 0x001C, 0x9037, 0x001C, 0x9039, 0x001C, 0x9035, 0x0054
+	.word	0x9030
+gTune17_ch2_end_:
+	.word	0xFFC0
+gTune18_ch0_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x000E, 0x9048, 0x000E, 0x9045, 0x000E, 0x904A, 0x000E
+	.word	0x9048, 0x000E, 0x904D, 0x000E, 0x904C, 0x000E, 0x9051, 0x000E
+	.word	0x904F, 0x000E, 0x9046, 0x000E, 0x9045, 0x000E, 0x904D, 0x0003
+	.word	0x904F, 0x0003, 0x9051, 0x0008, 0x904F, 0x0007, 0x904D, 0x0007
+	.word	0x904C, 0x000E, 0x904D, 0x000E, 0x9048, 0x000E, 0x9041, 0x0007
+	.word	0x9043, 0x0007, 0x9041, 0x000E, 0x9040, 0x000E, 0x9045, 0x000E
+	.word	0x9043, 0x000E, 0x9048, 0x000E, 0x9047, 0x000E, 0x904C, 0x0007
+	.word	0x904A, 0x0007, 0x904C, 0x000E, 0x904D, 0x0007, 0x904C, 0x0007
+	.word	0x904D, 0x000E, 0x904F, 0x000E, 0x9043, 0x000E, 0x9047, 0x002A
+	.word	0x9048, 0xFFF9, 0x0001, 0x000E, 0x904F, 0x000E, 0x904C, 0x000E
+	.word	0x9051, 0x000E, 0x904F, 0x000E, 0x9046, 0x000E, 0x9045, 0x000E
+	.word	0x904A, 0x000E, 0x9049, 0x000E, 0x904D, 0x000E, 0x904C, 0x000E
+	.word	0x9051, 0x0003, 0x904F, 0x0003, 0x9051, 0x0008, 0x904F, 0x0007
+	.word	0x904D, 0x0007, 0x904C, 0x0007, 0x904D, 0x0007, 0x904F, 0x000E
+	.word	0x9051, 0x000E, 0x904A, 0x000E, 0x904E, 0x0007, 0x904F, 0x0007
+	.word	0x9051, 0x000E, 0x9052, 0x000E, 0x904A, 0x000E, 0x904F, 0x0007
+	.word	0x9034, 0x0007, 0x904D, 0x000E, 0x904F, 0x000E, 0x9048, 0x000E
+	.word	0x9046, 0x0007, 0x9045, 0x0007, 0x9046, 0x000E, 0x9048, 0x000E
+	.word	0x9043, 0x000E, 0x9041, 0x0007, 0x9040, 0x0007, 0x9041, 0x000E
+	.word	0x9043, 0x000E, 0x903C, 0x000E, 0x9048, 0x000E, 0x9045, 0x000E
+	.word	0x904A, 0x000E, 0x9048, 0x000E, 0x904D, 0x000E, 0x904C, 0x000E
+	.word	0x9051, 0x0007, 0x904F, 0x0007, 0x9051, 0x000E, 0x9052, 0x0003
+	.word	0x9051, 0x0003, 0x9052, 0x0008, 0x9051, 0x0007, 0x904F, 0x0007
+	.word	0x904D, 0x0007, 0x904C, 0x0007, 0x904D, 0x0008, 0x904F, 0x0003
+	.word	0x904D, 0x0003, 0x904F, 0x000E, 0x904D, 0x0007, 0x904C, 0x0007
+	.word	0x904A, 0x000E, 0x9048, 0x000E, 0x9046, 0x0008, 0x9045, 0x0008
+	.word	0x9046, 0x0010, 0x9048, 0x0012, 0x9045, 0x000A, 0x9043, 0x000A
+	.word	0x9041, 0x003C, 0x9041, 0x0000
+gTune18_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x000E, 0x9030, 0x000E, 0x9035, 0x000E, 0x903A, 0x000E
+	.word	0x9039, 0x000E, 0x9035, 0x000E, 0x903C, 0x000E, 0x9041, 0x000E
+	.word	0x9040, 0x000E, 0x903C, 0x000E, 0x9041, 0x000E, 0x903E, 0x000E
+	.word	0x903A, 0x000E, 0x903C, 0x002A, 0x9035, 0x000E, 0x9039, 0x000E
+	.word	0x903C, 0x000E, 0x9041, 0x000E, 0x9040, 0x000E, 0x903C, 0x000E
+	.word	0x9037, 0x000E, 0x903C, 0x000E, 0x903B, 0x000E, 0x9037, 0x000E
+	.word	0x903C, 0x000E, 0x9040, 0x000E, 0x9043, 0x000E, 0x9037, 0x000E
+	.word	0x903C, 0x000E, 0x903E, 0x000E, 0x9040, 0xFFF9, 0x0001, 0x000E
+	.word	0x9030, 0x000E, 0x903C, 0x000E, 0x9035, 0x000E, 0x9034, 0x000E
+	.word	0x9030, 0x000E, 0x9035, 0x000E, 0x9032, 0x000E, 0x9039, 0x000E
+	.word	0x9032, 0x000E, 0x9037, 0x000E, 0x9035, 0x000E, 0x9034, 0x000E
+	.word	0x9039, 0x000E, 0x9032, 0x000E, 0x903E, 0x000E, 0x903E, 0x000E
+	.word	0x903C, 0x000E, 0x903A, 0x000E, 0x9037, 0x0007, 0x9037, 0x0007
+	.word	0x9039, 0x000E, 0x903A, 0x000E, 0x903C, 0x000E, 0x9030, 0x0007
+	.word	0x9030, 0x0007, 0x9032, 0x000E, 0x9034, 0x000E, 0x9035, 0x000E
+	.word	0x902D, 0x0007, 0x902E, 0x0007, 0x9030, 0x000E, 0x9032, 0x000E
+	.word	0x9030, 0x000E, 0x902E, 0x000E, 0x902D, 0x000E, 0x902B, 0x000E
+	.word	0x9029, 0x000E, 0x902E, 0x000E, 0x902D, 0x000E, 0x9029, 0x000E
+	.word	0x9030, 0x000E, 0x9035, 0x000E, 0x9034, 0x000E, 0x9030, 0x000E
+	.word	0x9035, 0x000E, 0x9039, 0x000E, 0x903C, 0x000E, 0x9030, 0x000E
+	.word	0x9032, 0x000E, 0x903A, 0x000E, 0x9034, 0x000E, 0x903C, 0x0010
+	.word	0x9035, 0x0010, 0x902D, 0x0012, 0x9030, 0x0014, 0x9024, 0x003C
+	.word	0x9029, 0x0000
+gTune18_ch2_:
+	.word	0xFFF8, 0x0001, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x01C0, 0xFFFF, 0x0007, 0x905D, 0x0007, 0x905E, 0x0007
+	.word	0x9060, 0x0007, 0x905E, 0x0007, 0x905D, 0x0007, 0x905B, 0x000E
+	.word	0x9059, 0x000E, 0x905B, 0x002A, 0x9054, 0x0007, 0x9056, 0x0007
+	.word	0x9058, 0x0007, 0x9059, 0x0007, 0x9058, 0x0007, 0x9056, 0x0007
+	.word	0x9054, 0x0007, 0x9052, 0x0007, 0x9051, 0x0007, 0x9052, 0x0007
+	.word	0x9054, 0x002A, 0x9051, 0x0007, 0x904C, 0x0007, 0x904D, 0x0007
+	.word	0x904F, 0x0007, 0x904D, 0x0007, 0x904C, 0x0007, 0x904A, 0x000E
+	.word	0x9048, 0x000E, 0x904A, 0x002A, 0x9043, 0x0007, 0x9045, 0x0007
+	.word	0x9047, 0x0007, 0x9048, 0x0007, 0x9047, 0x0007, 0x9045, 0x0007
+	.word	0x9043, 0x0007, 0x9041, 0x0007, 0x9040, 0x0007, 0x9041, 0x0007
+	.word	0x9043, 0x002A, 0x9040, 0x01C0, 0xFFFF, 0x0007, 0x9056, 0x0007
+	.word	0x9058, 0x0007, 0x9059, 0x0007, 0x9058, 0xFFF9, 0x0000, 0x0007
+	.word	0x9056, 0x0007, 0x9054, 0xFFF9, 0x0001, 0x0007, 0x9052, 0x0007
+	.word	0x9051, 0xFFF9, 0x0001, 0x0007, 0x904F, 0x0007, 0x904D, 0xFFF9
+	.word	0x0001, 0x0007, 0x904C, 0x0007, 0x904A, 0x0007, 0x9048, 0x0007
+	.word	0x904D, 0x0007, 0x904C, 0x0007, 0x904A, 0x0007, 0x9048, 0x0007
+	.word	0x904A, 0x000E, 0x904C, 0x000E, 0x9056, 0x0007, 0x9054, 0x0007
+	.word	0x9052, 0x0007, 0x9051, 0x0007, 0x9052, 0x000E, 0x9054, 0x0008
+	.word	0x9059, 0x0008, 0x905B, 0x0010, 0x905D, 0x0012, 0x9059, 0x000A
+	.word	0x9058, 0x000A, 0x9059, 0x003C, 0x9059, 0x0000
+gTune19_ch0_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0010, 0x9051, 0x0010, 0x9053, 0x0010, 0x904F, 0x0010
+	.word	0x904C, 0x0008, 0x904E, 0x0008, 0x904F, 0x0010, 0x9051, 0x0010
+	.word	0x904E, 0x0010, 0x904A, 0x0008, 0x904C, 0x0008, 0x904E, 0x0010
+	.word	0x904F, 0x0010, 0x904E, 0x0010, 0x904C, 0x0010, 0x904A, 0x0008
+	.word	0x904C, 0x0008, 0x904A, 0x0008, 0x904C, 0x0008, 0x904E, 0x0010
+	.word	0x904C, 0x0008, 0x904E, 0x0008, 0x904F, 0x0004, 0x9051, 0x0004
+	.word	0x9053, 0x0008, 0x9051, 0x0008, 0x904E, 0x0008, 0x904F, 0x0010
+	.word	0x9051, 0x0008, 0x904F, 0x0008, 0x904E, 0x0004, 0x904F, 0x0004
+	.word	0x9051, 0x0008, 0x904F, 0x0008, 0x904C, 0x0008, 0x904E, 0x0010
+	.word	0x904F, 0x0008, 0x904E, 0x0008, 0x904C, 0x0012, 0x904E, 0x0012
+	.word	0x904A, 0x0004, 0x904C, 0x0004, 0x904E, 0x0004, 0x904C, 0x0004
+	.word	0x904E, 0x0010, 0x904C, 0x000C, 0x904A, 0x0048, 0x904A, 0x0000
+gTune19_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0010, 0xFFFF, 0x0020, 0x9043, 0x0020, 0x9049, 0x0020
+	.word	0x9042, 0x0010, 0x9042, 0x0008, 0x9043, 0x0008, 0x9045, 0x0030
+	.word	0x9047, 0x0010, 0x9047, 0x0020, 0x9049, 0x0040, 0x9049, 0x0040
+	.word	0x904A, 0x0020, 0x9049, 0x0038, 0x904A, 0x0018, 0x9049, 0x0048
+	.word	0x904A, 0x0000
+gTune19_ch2_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0010, 0x9039, 0x0020, 0x9037, 0x0010, 0x9039, 0x0010
+	.word	0x9037, 0x0010, 0x9036, 0x0008, 0x9037, 0x0008, 0x9039, 0x0010
+	.word	0x903B, 0x0010, 0x9037, 0x0010, 0x9034, 0x0010, 0x9036, 0x0010
+	.word	0x9031, 0x0010, 0x9032, 0x0020, 0x902D, 0x0010, 0x9039, 0x0010
+	.word	0x9037, 0x0020, 0x9036, 0x0020, 0x903B, 0x0020, 0x9034, 0x0020
+	.word	0x9039, 0x0012, 0x903E, 0x0012, 0x9036, 0x0014, 0x9039, 0x0018
+	.word	0x902D, 0x0048, 0x9032, 0x0000
+gTune20_ch0_:
+	.word	0xFFF8, 0x0001, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x000A
+	.word	0xFFFF, 0x0008, 0x9065, 0x0008, 0x9062, 0x0008, 0x9060, 0x0008
+	.word	0x905E, 0x0008, 0x905D, 0x0008, 0x905B, 0x0008, 0x9059, 0x0008
+	.word	0x9058, 0x0008, 0x9056, 0x0008, 0x9059, 0x0008, 0x9051, 0x0008
+	.word	0x9056, 0x0008, 0x904D, 0x0008, 0x9051, 0x0008, 0x904D, 0x0008
+	.word	0x904A, 0x0008, 0x904D, 0x0008, 0x904A, 0x0008, 0x9047, 0x0008
+	.word	0x904A, 0x0008, 0x9044, 0x0008, 0x9047, 0x0008, 0x9045, 0x000E
+	.word	0x9044, 0x002A, 0x905B, 0x0016, 0x905D, 0x0030, 0x9059, 0x0018
+	.word	0x9058, 0x003C, 0x9058, 0x0022, 0x9056, 0x0060, 0x9056, 0x0000
+gTune20_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x000A
+	.word	0xFFFF, 0x00C3, 0xFFFF, 0x0040, 0x904C, 0x0048, 0x904A, 0x005A
+	.word	0x9049, 0x0060, 0x9045, 0x0000
+gTune20_ch2_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x000A
+	.word	0xFFFF, 0x00C0, 0xFFFF, 0x0010, 0x903D, 0x0010, 0x9040, 0x0010
+	.word	0x903D, 0x0010, 0x9039, 0x0009, 0x903E, 0x0009, 0x903C, 0x0009
+	.word	0x903A, 0x0009, 0x9039, 0x0012, 0x9037, 0x0012, 0x9043, 0x0016
+	.word	0x9045, 0x0016, 0x9043, 0x0016, 0x9045, 0x0016, 0x9039, 0x0060
+	.word	0x903E, 0x0000
+gTune21_ch0_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x0009
+	.word	0xFFFF, 0x0008, 0xFFFF, 0x0008, 0x9047, 0x0008, 0x904A, 0x0008
+	.word	0x904F, 0x0008, 0x904A, 0x0008, 0x9047, 0x0008, 0x904A, 0xFFF9
+	.word	0x0000, 0x0008, 0x9047, 0x0008, 0xFFFF, 0xFFF9, 0x0002, 0x0008
+	.word	0x9047, 0x0008, 0x904A, 0x0008, 0x904D, 0x0008, 0x904A, 0x0008
+	.word	0x9047, 0x0008, 0x904A, 0xFFF9, 0x0000, 0x0008, 0x9047, 0x0008
+	.word	0xFFFF, 0xFFF9, 0x0002, 0x0008, 0x9043, 0x0008, 0x9048, 0x0008
+	.word	0x904B, 0x0008, 0x9048, 0x0008, 0x9043, 0x0008, 0x9048, 0xFFF9
+	.word	0x0000, 0x0008, 0x9043, 0x0008, 0xFFFF, 0xFFF9, 0x0002, 0x0008
+	.word	0x9042, 0x0008, 0x9048, 0x0008, 0x904B, 0x0008, 0x9048, 0x0008
+	.word	0x9042, 0x0008, 0x9048, 0x0008, 0x9042, 0x0008, 0xFFFF, 0x0008
+	.word	0x9042, 0x0008, 0xFFFF, 0x0008, 0x9042, 0x0008, 0xFFFF, 0xFFF9
+	.word	0x0001, 0x0008, 0x9043, 0x0008, 0x9047, 0x0008, 0x904A, 0x0009
+	.word	0x9047, 0x0009, 0x9043, 0x0009, 0x9047, 0x0009, 0x904A, 0x000B
+	.word	0x904B, 0x000B, 0x9048, 0x000D, 0x9045, 0x0015, 0x904E, 0x0060
+	.word	0x904F, 0x0000
+gTune21_ch1_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x000D
+	.word	0xFFFF, 0x0040, 0x9037, 0x0010, 0x9043, 0x0010, 0x903E, 0x0040
+	.word	0x9037, 0x0010, 0x9044, 0x0010, 0x9041, 0xFFF9, 0x0000, 0x0040
+	.word	0x9037, 0x0010, 0x903F, 0x0010, 0x903C, 0xFFF9, 0x0002, 0x0078
+	.word	0x9037, 0x0060, 0x9037, 0x0000
+gTune21_ch2_:
+	.word	0xFFF8, 0x0002, 0xFFE0, 0x000A, 0xFFDF, 0x00FE, 0xFFFD, 0x000D
+	.word	0xFFFF, 0xFFF9, 0x0000, 0x0060, 0x902B, 0xFFF9, 0x0004, 0x0074
+	.word	0x902B, 0x0060, 0x902B, 0x0000
+
+	.shrd
+	.globl	gMusicOn_
+gMusicOn_:
+	.word	0xFFFF	/ -1: tune notes also play on the PSG, 0: MIDI only. Alt+M toggles it
+gSoundInstalled_:
+	.word	0x0000	/ -1 after SoundInit, 0 after SoundShutdown
+/ gNotePeriods[key - 0x18]: equal-temperament YM2149 periods, C1 (0xEEE) .. B8 (0xF).
+/ Tunes use keys 0x24..0x65 only. No range check in SoundUpdateChannel.
+gNotePeriods_:
+	.word	0x0EEE, 0x0E17, 0x0D4D, 0x0C8E, 0x0BD9, 0x0B2F, 0x0A8E, 0x09F7, 0x0967, 0x08E0, 0x0861, 0x07E8
+	.word	0x0777, 0x070B, 0x06A6, 0x0647, 0x05EC, 0x0597, 0x0547, 0x04FB, 0x04B3, 0x0470, 0x0430, 0x03F4
+	.word	0x03BB, 0x0385, 0x0353, 0x0323, 0x02F6, 0x02CB, 0x02A3, 0x027D, 0x0259, 0x0238, 0x0218, 0x01FA
+	.word	0x01DD, 0x01C2, 0x01A9, 0x0191, 0x017B, 0x0165, 0x0151, 0x013E, 0x012C, 0x011C, 0x010C, 0x00FD
+	.word	0x00EE, 0x00E1, 0x00D4, 0x00C8, 0x00BD, 0x00B2, 0x00A8, 0x009F, 0x0096, 0x008E, 0x0086, 0x007E
+	.word	0x0077, 0x0070, 0x006A, 0x0064, 0x005E, 0x0059, 0x0054, 0x004F, 0x004B, 0x0047, 0x0043, 0x003F
+	.word	0x003B, 0x0038, 0x0035, 0x0032, 0x002F, 0x002C, 0x002A, 0x0027, 0x0025, 0x0023, 0x0021, 0x001F
+	.word	0x001D, 0x001C, 0x001A, 0x0019, 0x0017, 0x0016, 0x0015, 0x0013, 0x0012, 0x0011, 0x0010, 0x000F	/ PSG tone period for MIDI keys 0x18..0x77 (C1..B8): 125000 / f, truncated, only user SoundUpdateChannel
+gNotePeriodsTail_:
+	.word	0x001D, 0x001C, 0x001A, 0x0019, 0x0017, 0x0016, 0x0015, 0x0013, 0x0012, 0x0011, 0x0010, 0x000F
+	.word	0x000E, 0x000E, 0x000D, 0x000C, 0x000B, 0x000B, 0x000A, 0x0009, 0x0009, 0x0008, 0x0008, 0x0007	/ unreferenced: not a continuation of the scale (restarts at the entry-84 value 0x1D)
+
+	.bssd
+gSoundStateStart_:
+	.blkb	1	/ ClearSoundChannels zeroes 0x38082 .. gSavedConterm (0xF4 bytes)
+gSavedVolumes_:
+	.blkb	3	/ PSG volumes 8..10 saved by SoundOff, restored by SoundOn
+gSoundChannels_:
+	.blkb	240	/ channels 0..2 = PSG A..C
+gSavedConterm_:
+	.blkb	2	/ conterm (0x484) saved by SoundSaveConterm
+gSoundOldTimerA_:
+	.blkb	4	/ Timer A vector before SoundInstallTimerA
