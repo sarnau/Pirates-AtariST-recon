@@ -1,3 +1,13 @@
 # Source names that differ from the Ghidra names in names_dat.tsv (name<TAB>hex address<TAB>why)
 VerifyVectorsA	1f4c2	VerifyLoaderVectors_A: renamed, collides with _B within 15 characters
 VerifyVectorsB	1f538	VerifyLoaderVectors_B
+ShiftToPlayer	2c69e	MaybeMeleeShiftToPlayer
+ShiftToEnemy	2c6dc	MaybeMeleeShiftToEnemy
+DrawNumPadReg	2c844	DrawNumberPaddedReg
+SoundUpdateAll	2cd7e	SoundUpdateChannels: collides with SoundUpdateChannel within 15 characters
+SoundUpdateChan	2cda2	SoundUpdateChannel
+StartSoundOnCh0	2cf00	StartSoundOnChannel0: the three collide within 15 characters
+StartSoundOnCh1	2cf0c	StartSoundOnChannel1
+StartSoundOnCh2	2cf18	StartSoundOnChannel2
+PlayCannonLow	2e5cc	PlayCannonSampleLow
+MidiSend3Thunk	2cb94	new name: jmp MidiSend3 (0x2E47A) in sound.s, unnamed in Ghidra
