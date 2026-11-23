@@ -1,0 +1,397 @@
+# function_names_2.txt - proposed names for the remaining FUN_ functions of PIRATES.DAT (base 0x10000)
+# Format: 0xADDRESS Name  description (evidence). "Maybe" prefix = lower confidence.
+# The support library mirrors the classic Mac Toolbox (Memory Manager, Resource Manager, QuickDraw ports,
+# Event Manager, TextEdit, controls), so Mac names are used where the behaviour matches.
+# Not named (empty stubs, no evidence): 0x201e2, 0x2adb0, 0x2bc38, 0x2c7a2.
+
+# ======== GAME CODE ========
+# ---- Startup, title, main flow
+0x18218 PlayCareer  runs one career: after a load restores state (0x18284) and either opens the travel menu or starts a new expedition, then GameMainLoop (called from main)
+0x18284 RestoreStateAfterLoad  rebuilds derived state from a loaded save: town count, date from the last log entry, second-cargo CStr 0x4b-0x4d, current city, morale
+0x183b4 GameMainLoop  setjmp(0x37d3c) loop: SailVoyage -> CheckCrewAndHold -> ArriveAtTown -> ShowTownArrival -> TownMenu -> LeaveTown until 0xff
+0x1af0e TitleMenu  start menu CStr 0x80 (new career / continue saved game / famous expedition / Hall of Fame), then name, difficulty (CStr 0x86), special skill (CStr 0x87) and RunIntroScript
+0x1b084 ClearGameState  zeroes voyage state, prisoners, player state, gParty, mission, villains, hidden sites, other parties
+0x1b138 InitLoadedEra  after loading: town count, LoadMainTables(gEra), current city (marked known), LoadMapData
+0x1b306 ChooseEraAndStart  CStr 0x82/0x83 (special historical period / select time period), LoadCities + LoadMainTables + ChooseStartingSetup + ApplyStartingSetup
+0x1b85c AskFamilyName  dialog CStr 0x85 "What is your family name" with a TextEdit field preset to CStr 0x42 "Incognito" and a Continue button
+0x1f5a8 InitNewCareerRandomState  reputations -16, random "known" city flags by difficulty, clears city runtime fields, picks a random schedule entry (returned for the intro quiz)
+0x1d36a InitSystem  tamper CRC check, screen/port setup, InitMemoryManager, MoreMasters, sprites, anim buffer, event queue, mouse, SoundInit, DetectDriveMode, title picture, OpenResFile(0)
+0x1d53a QuitToDesktop  closes resource files, swaps back disk A in floppy mode, frees heap, removes mouse driver and sound, Pterm
+0x1d5ea ClearScreen  fills the screen with colour 0 and sets the arrow cursor (also stops town animations 0x39bae)
+0x1d630 ShowTitlePicture  loads xpirates.rez, LZW_Decompress, dissolves the title picture in, plays sound 1, draws the version text
+# ---- Text windows / menus (CStr text with '$n' colour codes and choice lines)
+0x1a278 ShowCStrMenu  GetCStr(id) and ShowMenuHandle at (x,y); returns the chosen line or -1
+0x1a2b4 ShowMenuHandle  locks a text handle and runs ShowTextMenu on it
+0x1a2f2 ShowTextMenu  draws a text window and lets the player pick one of the choice lines (8-pixel rows); disabled rows in mask 0x3d798
+0x1a33c ShowTextMenuDoubleRows  like ShowTextMenu but with 16-pixel choice rows
+0x1a386 ShowCStrWindow  GetCStr(id) and ShowTextWindowHandle at (x,y)
+0x1a3b4 ShowTextWindow  draws a text window at (x,y) (no input)
+0x1a3d8 ShowTextWindowHandle  locks a text handle and draws it as a text window
+0x1a416 RandomFrameStyle  random window frame colour 1..5 (3 replaced by 1)
+0x1a446 DrawTextWindow  word-wraps the text, positions/clamps the box (x=-1 centres), optionally saves the background, fills, frames and draws the lines; returns the first choice line
+0x1a610 TextWidthNoCodes  TextWidth of a string ignoring '$n' colour codes
+0x1a678 WordWrapText  measures lines and inserts CRs so the text fits (max width 0xbe), returns width, line count and first choice line
+0x1a8ba DrawWindowFrame  DrawWindowFrameEx(rect, colour, 0)
+0x1a8da DrawWindowFrameEx  draws the triple/double frame with corner notches in a colour
+0x1ab6e DrawWrappedLines  draws the text lines inside a window, switching colours on '$n' codes and greying disabled choices
+0x1ac94 TrackMenuChoice  hilites the choice row under the mouse (RecolorRect 4<->9) until a click; returns the row
+0x1ae1c WaitClickToContinue  waits up to 420 VBLs for a click; then shows CStr 0xff "Click to continue..." and waits for the button
+0x1280e DrawCaptionBox  draws a string centred in an 80x22 framed box (date box of MonthlyUpdate: CStr 0x55 "%s %d")
+0x1a05a DrawHorizontalBorderTiles  random decorative border tiles (0x84.. / 0x89..) along the top (y 0) and bottom (y 0xc0) rows
+0x1a0f4 DrawVerticalBorderTiles  random decorative border tiles down the left and right edges
+0x1a17e DrawBorderQuadrant  draws one quarter of the decorative screen border (selected by bits 0/1)
+0x19b72 SelectTileTable  chooses the tile table 0x3757c (0x3ea, treasure-map style) or 0x3755c (normal map)
+# ---- Travel menu, status, maps, log
+0x13ad2 TravelMenu  CStr 0x8a menu with date: continue travels, party status, personal status, ship's log, maps, cities, take sun sight, CSt# 33 extra (search/save game/divide/join party)
+0x13f48 ShowPersonalStatus  CStr 0x8c: standing with each nation (CStr 0x4e, CSt# 4/9/0x81), age, health (CSt# 8), wealth, land, reputation, married (CStr 0x4f)
+0x140e2 SearchForTreasure  three days digging (AdvanceDays 3) at a hidden site: buried gold (CStr 0x135), rescued relative (CStr 0x136), Inca treasure (CStr 0x137) or nothing (CStr 0x13b)
+0x145d4 ShowTreasureMap  draws the map section around a hidden site with the treasure-map tiles, MSpr 0x14/0x15 and CSt# 0x8c text ("Pirate treasure map", "Map to lost %s", "Somewhere near %s")
+0x11782 CityInformationScreen  CSt# 0x84 "City Information / Select a city:" list of known towns coloured by nation; shows ShowCityInfo for the clicked one
+0x11c30 SelectCityFromList  mouse tracking over the 3-column city list, returns the city index or -1 (Continue button)
+0x11d8c GetCityListItemRect  rectangle of entry n in the 3-column city list (column x table 0x3741e)
+0x11df8 CityListColumnFromX  column index for an x coordinate (table 0x37420)
+0x187c0 ShowShipsLog  CSt# 0x1e "Ship's log / Tavern news / Ship's news" + up to 19 log entries formatted with CSt# 0x80 (mode 0 = log)
+0x18504 BuildShipListText  handle with CStr prefix + one line per ship of a party (CSt# 11 type names, "(damaged)")
+0x18ecc InquireAboutVillains  CStr 0x117 menu of villains seen in the town (CSt# 0x1c people), answers CStr 0x8e "left for %s" / 0x8f "is now in %s", logs event 9
+0x192b8 AddTreasureMapPiece  creates a hidden site from 'Data' 2 if needed (random point not near the current town), adds a map piece bit and shows ShowTreasureMap
+0x1942c CheckCareerOver  CStr 0x11c (crew squanders the gold) / 0x11d (too old and ill) then longjmp 0xff to end the career
+0x1c53a SelectMonthFromGrid  mouse selection in the 2x6 month grid of AskMonth (CSt# 0x1f), returns the month 0..11
+0x1c6e6 GetMonthCellRect  rectangle of month n in the AskMonth grid
+# ---- Party division
+0x147e4 DivideParty  splits ships/crew/gold/food into a land party (gOtherParties) via SelectShipsToLeave (CStr 0xa5) and TradeScreen; CStr 0xa6 if the hold is too full
+0x14aea RejoinParty  merges the divided party back (ships, crew, gold, cargo); CStr 0xa7 asks which ship to abandon over 8 ships
+0x14d88 SelectShipsToLeave  check-list dialog CStr 0xa5 "Select the ships you want to leave behind", returns a ship bit mask
+0x14e92 TrackCheckListRow  hilites the list row under the mouse and returns the clicked row
+0x15024 DrawCheckBox  draws the check-box glyph 0xca/0xcb in front of a list row
+# ---- Town / tavern
+0x10122 ShowTownArrival  logs the visit (event 1), marks the city known, ShowCityInfo and the town picture 0x5c (by sea) / 0x5d (overland)
+0x10dd0 CheckEvilSpaniardInTown  if a villain is in the town: CStr 0x100 and a duel; on victory CStr 0x101 tells where the relative is and gives a map piece
+0x1c040 SailingMasterAdvice  CStr 0x88/0x89: the nearest city of every other nation with distance (CStr 0x47/0x48) and direction (CSt# 0x1b)
+0x21b40 TavernTellExploits  tavern portrait (Anim 0x32) and CStr 0xa2 "The tavernkeeper listens ... as you describe %s" with the last notable log event (CSt# 0x8e)
+0x21fb2 TavernMapSeller  1 in 5: CStr 0x116 scruffy pirate sells part of a treasure map for 500 gold (PayGold 50, AddTreasureMapPiece 0)
+0x1509c PlaceCastawayOnIsland  after losing the last ship: searches near the party for a sea point enclosed by land and moves the party there (CStr 0x11e context)
+0x151f8 PlacePartyNextToTown  puts the party on a sea point next to the town (after imprisonment/escape); returns 1 if none found
+# ---- Trade screen helpers
+0x2227c DrawTradeArrows  draws the arrow glyphs (0x376be) of a trade row
+0x22898 DrawTradeRowLabel  draws a trade row name and the CSt# 0x12 unit words ("tons", "pieces")
+0x23054 TradeHitTest  maps the mouse position to a trade row (1..4/5) and side (-1 buy / +1 sell)
+0x2310a DrawTradeGold  draws the two gold amounts (6-digit padded)
+0x23194 DrawTradeRowValues  draws the two quantities of a row (and the price column)
+0x23284 DrawTradeAllValues  redraws all quantities, crew/morale row and the hold space
+0x233ee FormatUnsigned6  formats an unsigned number into 6 chars right-aligned, blank-padded (0xca)
+0x2344a FormatSigned4  formats a signed number (clamped to 9999/-999) into 4 chars, blank-padded
+# ---- Land battle / sea battle panels
+0x1564c DrawLandBattlePanel  bottom panel CSt# 0x8d: Pirate party / Defenders, men/muskets, Terrain:, Morale: (CSt# 0x19)
+0x168ea UpdateLandBattlePanel  draws men/musket counts of the two selected units and looks up their terrain effect (gTileEffect)
+0x16aa0 LandBattleInitSelection  first step: selects unit 1 and enemy unit 4 and copies their records
+0x1ea36 DrawSeaBattlePanel  bottom panel: both ship types (CSt# 11 or Fort), "guns, men", CSt# 0x8a labels
+0x1ecb8 DrawShipDamage  damage lines CSt# 0x17 (Sail damage / Lost a mast / Hull leaking) for both ships
+0x1edfc DrawWindInfo  "%s winds from the %s" (CSt# 0x15 strength, CSt# 0x16 direction) and the wind sprite
+0x1efb2 SeaBattleStatusMessage  shows a CSt# 0x8a status (Reloading, Guns loaded, Battle sails, Full sails, ...) or damage/wind info by code
+0x1d240 PlaceRandomTerrainTile  coastal battle map generation: drops a feature tile at a random spot around a centre
+0x1d302 GetShipTileEffect  gTileEffect of the screen tile under a ship (+0x68/+0x6a) into +0x28
+0x1d34c Sign  returns -1, 0 or 1
+# ---- Input / steering
+0x17c2a MouseMoveDirection  direction (-1/0/1 per axis) of the mouse movement since the last call, re-centres the mouse
+0x17d0e MouseZoneDirection  direction from the screen third the mouse is in
+0x17d9e MouseHeadingTurn  heading from the screen centre to the mouse (Atan2) and the turn direction towards it
+0x17e5c GetSteeringInput  combined mouse/keyboard/joystick steering input for the scene modes (space = pause)
+0x1807e ReadSteeringKeys  checks the 13 steering keys (table 0x37466) in the key map; sets the fire flag 0x3a49e
+0x18122 PauseGame  sound off, special cursor, waits for SPACE, restores cursor/mouse, sound on
+0x18208 IsFireButton  returns the fire/button flag 0x3a49e
+0x20710 SetSceneMode  sets the scene/sprite mode 0x37614
+0x20720 GetSceneMode  returns the scene/sprite mode 0x37614
+# ---- Sun sight
+0x1f9d8 TakeSunSight  latitude reading screen (CStr 0x5f, apprentice hint CStr 0x60), MSpr 0x12/0x13/0x1c/0x2c/0x2d, runs SunSightLoop, AdvanceDays 1
+0x1fdba SunSightLoop  sun-sight mini game: moves the sextant with the steering input and shows the latitude reading
+# ---- MSpr sprite engine (16 slots of 0x4e bytes at 0x3dfae, offscreen 0x3d772)
+0x20044 CopyBitsClipped  CopyBits of the smaller of two rects
+0x200c2 DrawSpriteMasked  draws a sprite with its mask into a bitmap, clipped to 0x3760a
+0x20128 InitSprites  allocates the 320x200 offscreen bitmap and the 16 sprite save buffers once, then copies the screen into it
+0x201b8 CopyScreenToOffscreen  copies the screen into the offscreen bitmap
+0x201ea EraseSprites  restores the saved backgrounds of all drawn sprites in the offscreen bitmap
+0x20258 SpriteSetImage  loads MSpr id into a sprite slot (frame size, data pointers)
+0x20330 SpriteRelease  clears a sprite slot's flags
+0x20372 SpriteSetPosition  positions a sprite (with hotspot) and clips its rect to 0x3760a
+0x204bc DrawSprites  saves backgrounds, draws all visible sprites (tint, frame) into the offscreen bitmap and copies dirty rects to the screen
+0x2072e AnimateSprites  per frame: updates the 8 actor slots from ids 0x3e48e / positions 0x3d776, 0x3d786 / flags 0x3a48e, sparkles, DrawSprites
+0x208e4 ResetSprites  InitSprites and clears the 8 actor slots
+0x2094c ShutdownSprites  erases and releases all sprite slots
+0x2098a SetSpriteClipRect  sets the sprite clip rect 0x3760a
+0x209b2 SpriteUpdateAttachment  positions the attached sprite (flag/smoke/weapon, MSpr 0x100+dir) next to its owner by direction 0x3d5b0
+0x20b70 DrawWindIndicator  shows MSpr 0x44c in sprite 0x3e1d0 at the wind direction position (table 0x37656)
+0x20bee NewBitmap  allocates a handle with a 14-byte bitmap header + w x h 4-plane image
+0x20c72 DisposeBitmap  DisposeHandle of a bitmap
+0x20c86 InitSeaSparkles  starts the water glitter effect (6 or 12 sparkles)
+0x20cf8 StopSeaSparkles  turns the glitter effect off
+0x20d06 PlaceSparkle  random sea tile position for one sparkle
+0x20d98 DrawSeaSparkles  draws/animates the sparkle pixels
+0x211c8 CycleWaterColors  every other frame rotates two palette entries (Setcolor) for animated water
+# ---- Anim pictures (town scenes, portraits)
+0x234da AnimateScenes  every 5 VBLs advances the active Anim scripts (0x3b08a, count 0x3efc8) when 0x39bae is set
+0x2354e RunAnimScript  interprets the next Anim script command (repeat counts, frame letters, table 0x31f38)
+0x23898 DrawAnimFrame  copies an Anim frame bitmap to the screen (with wrap-around split)
+0x239ea SkipAnimParens  returns the index after the matching ')' in an Anim script
+0x23f28 InitAnimBuffer  allocates the 0x5f50-byte picture buffer once and resets it
+0x23f68 AllocAnimBuffer  bump-allocates from the picture buffer
+0x24012 DrawPicture  DrawPictureEx(x, y, id, 0, 0)
+0x24034 DrawPictureEx  computes the frame rect (wide pictures 100/101/103, 0x5a/0x5b variants) and calls LoadAnimPicture
+0x24108 CopyBits  CopyBitsLow when width and height are non-zero
+0x24146 StopAnimsInRect  stops Anim sprites overlapping a rect (before drawing a window over them)
+0x24298 ApplyPalCVariant  applies a PalC group: variant 0 -> random 1..5, Setcolor(entry.index, entry.colours[variant-1]) per entry (was MaybeChooseAnimVariant)
+0x242f8 GetLastPictureVariants  returns the variants 0x376c8/0x376ca used by the last picture (stored per town)
+# ---- Save / load
+0x243aa SaveGameDialog  SaveFileSelector, creat, WriteSaveHeader (description CStr 0x5a) + WriteSaveGame, FileErrorAlert retry
+0x24784 LoadGameDialog  LoadFileSelector, open, ReadSaveHeader + ReadSaveGame, FileErrorAlert retry
+0x24ab4 BuildSaveDescription  CStr 0x5a: name, town, year, difficulty, gold
+0x24b44 FileErrorAlert  "Can't write/create/read/open game file" alert with Try again / Cancel
+0x24ef6 DrawLoadDialog  frame, title, current path, file list and description boxes of the load selector
+0x25090 DrawSaveDialog  frame, title, path, file list and name field of the save selector
+0x25272 SetupFileDialogButtons  Page Up / Page Down / Cancel / Load|Save buttons
+0x2539c DrawFileList  draws up to 12 file names of the list
+0x2542a DrawFileDescription  draws the two description lines of a save file
+0x254e6 HiliteFileListItem  (un)hilites a file name row
+0x2557e FileListClick  selects the clicked file row and shows its description
+0x25644 FileListPage  pages the file list up/down and updates the buttons
+0x25710 ReadSaveFileInfo  opens a file, checks the 'mPir' tag and reads its description into a list node
+0x2588c FreeFileList  frees all file list nodes
+0x258bc InsertFileSorted  inserts a node into the alphabetically sorted file list
+0x25932 ScanSaveFiles  Fsfirst/Fsnext over *.PIR, builds the sorted list and numbers it
+0x259bc FileExists  Fsfirst test for a file name
+0x259e8 LoadFileSelector  file selector for loading ("a disk with saved games")
+0x25cb2 SaveFileSelector  file selector for saving with a name field, ".PIR", "Replace existing ...?"
+# ---- misc stubs
+0x278c8 MaybeDisposeSingleButton  empty stub called after single-button dialogs
+0x27e86 ClosePort  empty stub paired with OpenPort
+0x31910 MaybeDoubleToIntCore  MWC soft-float helper: unpacks a double exponent/mantissa and jumps to the conversion continuation (A0); used by idcvt/udcvt/vdcvt/ldcvt
+
+# ======== SUPPORT LIBRARY ========
+# ---- Dialog / alert boxes and disk prompts (0x261de-0x26830)
+0x261de GetCurrentDirPath  builds "X:\path\" of the current drive/dir via GEMDOS Dgetdrv/Dgetpath (writes 'Z',':' then path + '\')
+0x262ce AlertBox  modal message box at (x,y) with wrapped text and one/two buttons, returns pressed button (Return = 1); saves/restores screen under it (callers: disk errors, "Can't open the resource file")
+0x265e0 DetectDriveMode  sets 0x37816 install mode: 2 = hard disk (Dgetdrv>1), 1 = two floppy drives (_nflops==2), else single floppy
+0x2661e IsFloppyMode  returns 1 when the drive mode 0x37816 < 2 (playing from floppies)
+0x26636 OpenResFileWithDiskPrompt  opens gResFileNames[n]; on failure shows "Can't open the resource file ... hard disk" (HD mode, exits) or PromptInsertDisk and retries
+0x26782 ShowCenteredMessage  draws a centred one-line framed message box with the given string (TextWidth + FillRect + frame)
+0x26830 DiskErrorAlert  AlertBox "This disk is write protected..." (err -13) or "This drive is not responding..." with "Continue"
+# ---- TextEdit-like single-line edit field (record 0x2a bytes, text handle +0x26)
+0x26884 TEHideCaret  draws the caret line in the background colour (port+0x14), clears +0x20 caret-visible flag
+0x268e2 TEShowCaret  draws the caret line in colour 9, sets +0x20 caret-visible flag
+0x2693c TEShowSelection  if no caret mode (+0x22==0) inverts the selection rect, else shows caret
+0x26968 TEHideSelection  inverse of TEShowSelection (invert selection or hide caret)
+0x26994 TECalcSelection  recomputes caret/selection pixel positions from selStart/selEnd with TextWidth
+0x26a0c TENew  allocates the edit record handle (0x2a) and a text handle (0x29), copies the rect, timestamps with VBL counter 0x3820c
+0x26a90 TESetText  copies up to 40 chars into the edit text handle and sets selection/length
+0x26aea TEUpdate  redraws the whole text of the edit field (MoveTo + DrawText)
+0x26b28 TEActivate  wrapper: TEShowSelection(*h)
+0x26b3e TESetSelect  sets selStart/selEnd (clamped to length) and recalculates
+0x26b7c TEIdle  blinks the caret every 30 VBLs (0x3820c)
+0x26bcc TEDeleteSelection  removes the selected characters from the text buffer
+0x26c1a TEInsertChar  inserts/replaces one character at the selection
+0x26cac TEEraseFromCaret  fills the rest of the field rect with the background colour
+0x26ce2 TEDrawFromCaret  draws the text from selStart to the end
+0x26d32 TEKey  handles a typed key: backspace (8) or printable (_ctype / '_' / ' '), redraws, shows caret
+0x26e20 TEPixelToChar  converts an x coordinate into a character index using CharWidth
+0x26e76 TEClick  mouse click: moves the caret to the clicked character
+0x26ec2 TEGetText  returns the text handle (+0x26) of an edit record
+0x26ed4 TEDeactivate  wrapper: TEHideSelection(*h)
+0x26eea TEDispose  disposes the text handle and the edit record handle
+# ---- Strings / formatting (0x26f10-0x2757e)
+0x26f10 GetCStr  GetResource('CStr', id) and loads it if purged; returns the handle
+0x26fce DrawCString  draws a NUL-terminated string at the pen position (strlen + DrawText)
+0x26ff8 FormatCaptainName  "<rank> <surname>": bit7 clear -> CSt#4 rank ((id&7)+2) + surname list 0x3e4c7 index id>>3; bit7 set -> name from list 0x3e4c7+1
+0x27088 AppendHandleToString  strips the trailing NUL of a string handle and appends another handle (HandAndHand)
+0x270ca AppendCStringToHandle  strips the trailing NUL of a string handle and appends a C string incl. NUL (PtrAndHand)
+0x27120 FormatHandle  copies a format-string handle (HandToHand) and expands %-args into a new handle
+0x27174 FormatCString  copies a C format string into a new handle (PtrToHand) and expands %-args
+0x271c0 ExpandFormatArgs  printf-like formatter: finds the next '%' and dispatches through the 9-entry table at 0x31fdc (%s %d %u %h %c %n ...)
+0x2744e ShowCStrMenuFormatted  formats CStr id with printf-style args and shows it with ShowTextMenu (returns the chosen line); returns -1 if no CStr
+0x274ea ShowCStrWindowFormatted  formats CStr id with printf-style args and shows it with ShowTextWindow at (x,y)
+0x2757e ConfirmAction  shows CStr 0x90 "Are you sure you want to %h? Yes No" with the given CStr as argument at (0x50,0x88); returns 1 when the first choice (0) was taken
+0x275b4 GetNextEventHotkeys  GetNextEvent wrapper that also handles Alt-Q (quit: sound off + exit) and Alt-M (toggles music flag 0x321bc)
+0x27652 SaveScreenBits  copies a screen area at (x,y) into an offscreen bitmap (CopyBits with cursor hidden)
+0x2769c RestoreScreenBits  copies the offscreen bitmap back to the screen at (x,y)
+0x276e6 PreloadResource  GetResource(type,id) and LoadResource if not in memory (used with 'Anim'/'CStr')
+0x27718 LoadResourceNoPurge  loads a resource and marks it non-purgeable (HNoPurge)
+0x2775c ReleaseResourceById  GetResource then HUnlock + HPurge (marks it purgeable again)
+# ---- Controls / buttons (32-byte button records)
+0x27792 FrameRoundRect  draws a rectangle outline with cut (rounded) corners using MoveTo/LineTo
+0x2783a ShowSingleButton  sets up the single button at 0x37e50 (rect + CStr title) and draws it
+0x27894 PtInSingleButton  PtInRect(pt, button 0x37e50)
+0x278ae TrackSingleButton  TrackButton on the single button 0x37e50
+0x278d0 SetButtonHilite  changes a button's state (+10) and redraws it (insets by -1/-2 first)
+0x2791c DrawButton  draws a button: fill, rounded frame, optional double frame, centred title (+0xc); flags +0xa: 1 default, 2 dimmed, 4 hidden
+0x27a22 ButtonHit  returns 1 if the point is inside an enabled, visible button
+0x27a60 TrackButton  inverts the button while the mouse button is held, returns 1 if released inside
+0x27adc GetButtonList  returns the current button array/count (0x37e70/0x37b74)
+0x27af4 SetButtonList  sets the current button array and count
+0x27b0c ClearButtonList  sets the button count to 0
+0x27b1a DrawButtonList  draws all buttons of the current list
+0x27b50 FindAndTrackButton  finds the button under the point, tracks it and returns its id (+8) or -1
+# ---- Event queue (Mac-style; 20 entries at 0x37e74)
+0x27ba6 InitEventQueue  links the 19 free event records into a ring at 0x37e74
+0x27be6 FlushEvents  empties the event queue (head = tail)
+0x27bf8 PostEvent  appends {what, message, mouse x/y, modifiers 0x381c6, VBL time} if the type is enabled in mask 0x37ba6
+0x27c70 GetOSEvent  dequeues the next event, or builds a null event with mouse position/time
+0x27cf4 GetNextEvent  dequeues events until one matches the mask
+0x27d22 EventAvail  peeks for a matching event without removing it
+0x27d72 Button  returns mouse-button-down state (0x38204 & 2)
+0x27d84 GetMouse  returns the mouse position in local coordinates (minus origin 0x3a074/76)
+0x27db2 StillDown  true while the button is down and no mouse-up event is queued
+0x27df2 WaitMouseUp  consumes a queued mouse-up event; returns whether the button is still down
+# ---- QuickDraw-like port / rect primitives (port = PTR 0x375d2: +0 bitmap, +0xe pen, +0x12 fg colour, +0x14 bg colour)
+0x27e36 OpenPort  initialises a graf port on the screen bitmap 0x3d79c, makes it current, fg 9 / bg 6
+0x27e8e SetPortBits  copies a 14-byte bitmap descriptor into the current port
+0x27eb0 FillRectColor  fills a rect (local coords) with the given colour
+0x27f22 FrameRect  draws a rectangle outline with MoveTo/LineTo
+0x27f94 InvertRect  XOR-inverts a rect on the current port
+0x27fe2 RecolorRect  replaces pixels of one colour by another inside a rect
+0x28038 InsetRect  insets a rect by dh,dv
+0x28066 UnionRect  bounding rect of two rects
+0x280d8 PtInRect  1 if (x,y) lies inside the rect
+0x28114 SetOrigin  sets the local-coordinate origin 0x3a074/0x3a076
+0x2812c LocalToGlobal  adds the origin to a point
+0x2814e GlobalToLocal  subtracts the origin from a point
+0x28170 SetPt  stores x,y into a point
+0x2818a SubPt  subtracts dx,dy from a point
+0x281a8 MoveTo  sets the pen position (local coords)
+0x281d8 LineTo  draws a line from the pen to (x,y)
+0x28206 Line  draws a line relative to the pen
+0x28248 SysBeep  Bconout(2,7) bell
+0x28260 QuitGame  exit(0)
+0x28272 Munger  Mac-style Munger: search a pattern in a handle and replace/insert bytes (resizes the handle)
+0x28482 NumToString  converts a long to decimal ASCII
+# ---- Resource manager (file handles, reference lookup)
+0x28528 ReopenResFile  re-opens the resource file of a ResMap (file index & 1) after a disk swap; stores the GEMDOS handle in +0x14
+0x28580 CloseResFileHandles  floppy mode: closes all open resource-file handles in gResFileList and marks them -1
+0x28982 CloseResFiles  thunk to CloseResFileHandles (called before quitting / disk swaps)
+0x28b06 ReleaseResource  finds the reference entry of a resource handle, disposes the handle and clears the entry
+0x28c06 ReleaseResourceRef  disposes the handle stored in a resource reference entry (+8) and clears it
+0x28c2c FindResRefByHandle  searches all ResMaps/types for the reference entry holding a handle (optionally returns the map)
+0x28ca2 PurgeResources  empties every loaded, unlocked, purgeable (flag 0x40) resource handle
+0x28d2a EnsureResFileOpen  makes sure the odd-indexed (disk B) resource file is open, re-opening or prompting for it
+# ---- Memory manager (Mac-style relocatable heap at 0x38004, master pointers 0x3800c)
+0x28d88 MergeFreeBlocks  coalesces a free heap block with following free blocks
+0x28dc0 FindFreeBlock  first-fit search of the heap for a free block of the size, splits it
+0x28e56 FreeBlock  marks a heap block free and merges it
+0x28e72 NewMasterPointer  takes a master pointer from the free list 0x3800c (MoreMasters if empty)
+0x28ea6 AllocHeapBlock  allocates a block (compacting/purging the heap if needed) and binds it to a master pointer
+0x28f14 ResizeHeapBlock  grows/shrinks a heap block in place or by moving it
+0x29052 CompactHeap  slides unlocked relocatable blocks down, returns the largest free block
+0x29136 PurgeHeap  empties purgeable unlocked handles until enough space is free
+0x291f4 MaxMem  compacts (and purges if needed) and returns the available size
+0x2922a MoreMasters  allocates a block of 63 master pointers (NewPtr 0x100) and links them into the free list
+0x29294 NewHandle  allocates a relocatable block and returns its handle
+0x292be DisposeHandle  frees a handle's block and returns the master pointer to the free list
+0x2934c SetHandleSize  resizes the block of a handle (keeps the flag byte)
+0x29394 ReallocHandle  empties then reallocates the block of a handle with a new size
+0x293c6 EmptyHandle  frees the block of a handle but keeps the master pointer (NIL)
+0x293f6 MaybeMoveHHi  moves an unlocked handle's block into free space higher in the heap (compaction helper)
+0x29578 HLock  sets the lock bit (0x80) of a handle
+0x2959a HUnlock  clears the lock bit of a handle
+0x295bc HPurge  sets the purgeable bit (0x40) of a handle
+0x295de HNoPurge  clears the purgeable bit of a handle
+0x29600 HSetRBit  sets the resource bit (0x20) of a handle
+0x29614 HClrRBit  clears the resource bit of a handle
+0x2965e DisposePtr  frees a non-relocatable block allocated by NewPtr
+0x29676 GetPtrSize  size of a NewPtr block (header length minus padding)
+0x296ac HandToHand  replaces *h by a new handle holding a copy of its data
+0x296fc PtrToHand  creates a new handle holding a copy of a buffer
+0x29732 PtrAndHand  appends a buffer to a handle
+0x2977e HandAndHand  appends the data of one handle to another
+0x297dc InitMemoryManager  supervisor setup, Malloc()s the heap (0x38004) and creates the first master pointers
+0x298a8 FreeHeapMemory  Mfree(0x38004) the whole heap on exit
+# ---- Sound driver (YM2149, Timer A, MIDI out)
+0x2c9d8 StopCurrentSound  if a sound/music is selected (0x38080) sends driver command 9 (silence)
+0x2c9f4 SelectSound  stops the current sound and selects sound number from table 0x37bb6[(group-1)*4 + index]
+0x2ca32 PlaySelectedSound  optionally selects (group,index) then PlaySound(selected)
+0x2ca60 IsSoundPlaying  ORs the active counters (+0x26) of the 3 channel records 0x38086/0x380d6/0x38126
+0x2cab8 YMMixerSetBits  reads YM reg 7 and ORs D2 into it (disables tone/noise of channels)
+0x2cac6 YMMixerClearBits  reads YM reg 7 and ANDs D2 into it (enables channels)
+0x2cad0 YMWriteReg  writes D1 into YM register D0 (0xff8800/0xff8802, interrupts masked)
+0x2cae4 YMReadReg  reads YM register D0 into D1
+0x2caf6 ClearSoundChannels  zeroes the 3 channel records (0x38082..0x38176)
+0x2cb10 YMReadReg16  reads two consecutive YM registers as a word (fine/coarse period)
+0x2cb26 YMWriteReg16  writes a word into two consecutive YM registers
+0x2cbd2 PlaySound  sound driver entry: commands 0..23 dispatched in supervisor mode through the table at 0x2cbfa (9 reset/silence, 10 sound off, 11 sound on, digitised samples, effects)
+0x2cc5a SoundInit  installs the Timer A sound interrupt (0x2cd42) and the MIDI handler, clears channels, silences
+0x2ccde SoundShutdown  silences, restores the Timer A vector and removes the MIDI handler
+0x2cd42 SoundTimerAInterrupt  Timer A ISR: runs the channel update (0x2cd7e) and acknowledges the MFP
+0x2cd7e SoundUpdateChannels  per-interrupt sequencer for the 3 channels (patchable NOP/RTS lock at 0x2cd80)
+0x2cda2 SoundUpdateChannel  advances one channel: envelopes/vibrato counters, next note, MIDI note on/off
+0x2ce58 SoundChannelMixerOff  thunk to YMMixerSetBits (mutes a channel)
+0x2ce88 PlayChordSound  thunk to 0x2ce9c
+0x2ce9c StartChordSound  sets the three effect records 0x2d2ae.. from the note table 0x322b0 (D0) and starts them on the 3 channels with the interrupt locked
+0x2cf0c StartChannelSoundLockedB  starts a sound record on a channel with the Timer A update locked out (RTS patch)
+0x2cf18 StartChannelSoundLockedA  same as 0x2cf0c (separate entry used by StartChordSound)
+0x2cf3a StartChannelSound  stores the sound-data pointer (A2) into a channel record and sets its counter to 1
+0x2cfda ParseSoundCommands  interprets sound-data opcodes 0xFFxx (loops, envelopes, vibrato, noise, mixer, MIDI)
+0x2d312 ResetSoundLoopCounters  clears the loop words of three effect records (0x2dabe/0x2db36/0x2db9a)
+# ---- MIDI / digitised samples / keyboard / mouse (0x2e400-0x2fb00)
+0x2e47a MidiSend3  queues 3 bytes (A0) into the MIDI transmit ring 0x38194 and enables the ACIA TX interrupt
+0x2e4be MidiInstall  clears the MIDI ring, sets the ACIA (Supexec 0x2e4b0) and hooks Kbdvbase midisys (+0x1c) with the TX handler 0x2e430
+0x2e4fa MidiRemove  resets the ACIA and restores the original midisys vector
+0x2e518 DigiSampleInterrupt  Timer A ISR for digitised samples: writes the next sample byte via table 0x322b0 into YM volume regs, stops at the end
+0x2e686 DrawLineLow  4-plane Bresenham LineTo on a port (pen +0xe/+0x10), patches its BSET/BCLR plot opcodes for the colour (SMC)
+0x2e818 PlotPixel  C entry (port, h, v) for SetPixel: loads A5/D0/D1; unused in this game (was PlotPixelThunk)
+0x2e836 SetPixel  plots one pixel by jumping into the colour opcode table 0x300a0 (SMC trick)
+0x2e87c PixelBitIndex  returns 15-(x&15), the bit number of a pixel inside its plane word (also computes the address)
+0x2e8a2 FillRectLow  fills a rectangle on a bitmap with the port colour (+0x12) using the 4-plane masks 0x371a0/0x371c0
+0x2e9d8 InvertRectLow  XOR-inverts a rectangle on a bitmap (all 4 planes)
+0x2eaba DrawText  draws len chars of the 8-pixel proportional font (widths 0x368a0, glyphs 0x369a0) at the port pen, wraps at x 320
+0x2ed24 CharWidth  pixel width of a character (font width + 1, 0 for undefined)
+0x2ed38 TextWidth  pixel width of len characters starting at offset
+0x2ed68 CopyBitsLow  shifts and copies a rectangle between two 4-plane bitmaps (with the cursor shielded)
+0x2f082 GetKeys  copies the 128-bit key-down map 0x381b6 (Mac GetKeys)
+0x2f096 IsKeyInMap  tests one scan-code bit in a key map
+0x2f222 InstallKeyboardHandler  hooks Kbdvbase ikbdsys (+0x20) with 0x2f0b4 (key map, modifiers 0x381c6, PostEvent), fetches Keytbl
+0x2f278 RemoveKeyboardHandler  restores the original ikbdsys vector
+0x2f3ba MoveCursorByKeys  moves the mouse position 0x381e2/e4 with the cursor keys (slower with modifier bit 2)
+0x2f442 DrawMouseCursor  draws the mouse cursor sprite (mask + image at 0x381de) at the mouse position
+0x2f638 SaveUnderCursor  saves the 16x20 screen area under the cursor into 0x38218
+0x2f6e6 RestoreUnderCursor  restores the screen area saved under the cursor
+0x2f840 InitMouseDriver  hooks joyvec/mousevec, installs the keyboard handler, sets screen + cursor, clears mouse state and VBL counter
+0x2f908 RemoveMouseDriver  hides the cursor and restores the keyboard/mouse/joystick vectors
+0x2f948 HideCursor  increments the cursor hide level, restores the background on the first hide
+0x2f966 ShowCursor  decrements the hide level and redraws the cursor when it reaches 0
+0x2f9a2 GetCursorLevel  returns -(hide level)
+0x2f9ac SetCursor  sets the cursor shape (0x381de), redrawing it if visible; flags the animated cursors 0x36708/0x36570
+0x2fa22 InitCursor  sets the standard arrow cursor 0x363d8
+0x2fa7c SetMousePosition  requests a new mouse position (applied by the VBL handler)
+0x2fa8e ShieldCursor  hides the cursor if it overlaps the rect about to be drawn (A0)
+0x2fafa UnshieldCursor  shows the cursor again if ShieldCursor hid it
+0x2fb0e DissolveCopy  copies a rect between bitmaps pixel by pixel in LFSR pseudo-random order (dissolve fade)
+0x2fbdc DrawMaskedBitmap  clipped 4-plane blit with a 1-plane mask (optional XOR mode), used for MSpr sprites
+0x2ff3c ReplaceColorInRect  low-level: sets every pixel of colour A inside a rect to colour B
+0x3004e CopyScreen  copies 32000 bytes (a full screen) between buffers
+0x30070 FillScreenColor  fills a 32000-byte screen with one colour
+# ---- engine-module helper routines (A3 = 0xA0-byte engine block, A5 = 0x37d1c base)
+0x2a91c SeaBattlePlayPendingSound  plays the sound queued in block +0x58 unless 0xff
+0x2a932 SeaBattleRecenterOrEscape  a ship left the view: either re-centres all coordinates on 16000 or (when distance large) ends the battle (state 6) writing back party position/result
+0x2aa2e SeaBattleDrawStatusNumbers  draws the four crew/cannon numbers of the status panel, sets state 7
+0x2ba2c MapEngineInitPosition  map-sailing start: sets fine position from gParty x/y, cursor heading, clears other-party sprites
+0x2bb20 MapEngineNearestTown  NearestTown of the current fine position, stores the city pointer in +0x2e
+0x2bb42 MapToScreenCoords  converts map fine coordinates into screen coordinates relative to the view, clamped
+0x2bb8a MapFindPartyAtPosition  index (1..3) of another party standing on the current map point, else 0
+0x2bbd0 MapPlaceOtherParties  places sprites for the other land parties (gOtherParties) on the screen
+0x2bc44 SetCursorFromHeading  stores heading 0x3d652 and puts the mouse on a circle of radius 100 around (160,100)
+0x2c69e MaybeMeleeShiftToPlayer  fencing/melee: moves one point from the enemy (+0x72) to the player (+0xa); enemy at 0 -> result 1
+0x2c6dc MaybeMeleeShiftToEnemy  inverse: moves one point from the player (+0xa) to the enemy (+0x72); player at 0 -> result 3
+0x2c71a MeleeInitPositions  sets the start positions of both fencers and a random first move
+0x2c76e MeleePlayPendingSound  plays the queued sound (+0x3e) or flags the special clash sounds 5/6
+0x2c7ae SinMulThunk  thunk to SinMul
+0x2c7b8 CosMul  r * cos(angle) using the 8-bit sine table 0x3213c (angle+0x40), stack args
+0x2c7c0 CosMulReg  register version of CosMul (D0 angle, D1 radius)
+0x2c7c4 SinMul  r * sin(angle) with the sine table 0x3213c (register args)
+0x2c7e2 IntToPString  converts a word to a Pascal string (length byte + digits)
+0x2c82e BlockMoveBackward  copies D0 bytes from A0 to A1 backwards (overlap-safe)
+0x2c83c DrawNumberPadded  draws an integer right-aligned to a width, padded with 0xCA (blank) or '0' (negative width)
+0x2c844 DrawNumberPaddedReg  register version of DrawNumberPadded (D0 value, D1 width)
+0x2c8d4 WaitTicks  busy-waits n VBL ticks (0x3820c)
+0x2c8d8 WaitTicksReg  register version of WaitTicks (D0)
+0x2c8f0 XbiosRandom  XBIOS Random() >> 8
+0x201e2 SpriteShutdownNop  empty function (link/unlk/rts) called once from ShutdownSprites
+0x2adb0 SeaBattleStepExit  shared exit: SP from fp-4, pop d6-d7/a3-a5, rts; bra/jsr target that aborts SeaBattleStep
+0x2bc38 MapVoyageEngineExit  shared exit of MapVoyageEngine (same pattern)
+0x2c7a2 MeleeStepExit  shared exit of MeleeStep (same pattern)
+0x1d302 GetUnitTileEffect  terrain effect under a ship or land unit (was GetShipTileEffect; used by the land battle too)

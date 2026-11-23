@@ -1,0 +1,15 @@
+F 10000 _start CRTS0.O crt0_2.1.7
+F 10518 exit exit.o libc_3.0.9
+F 10532 _finish _finish.o libc_3.0.9
+F 1053a _exit _exit.o libc_3.0.9
+F 1054e dup dup.o libc_3.0.9
+F 1059c dup2 dup2.o libc_3.0.9
+F 105f4 _getfhtype _fhtype.o libc_3.0.9
+F 1064c _setfhtype _fhtype.o libc_3.0.9
+F 10680 _aliasfh _fhtype.o libc_3.0.9
+F 106e8 _seterrno _seterrno.o libc_3.0.9
+F 10122 main (user) crt0-callee
+D 10722 errno
+D 10728 _stksize
+D 107bc _iovector
+D 107de _cmdname

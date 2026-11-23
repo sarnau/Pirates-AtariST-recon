@@ -1,0 +1,422 @@
+<meta charset="utf-8">
+<title>Pirates! ST Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one long chart-room page — a sticky section bar over stacked sections, each a plate of game material with a short caption */
+:root {
+  --sea: #e8eef7;          /* page ground: pale chart paper with a blue bias */
+  --deep: #ffffff;         /* plates */
+  --ink: #14233d;          /* text */
+  --muted: #55657e;
+  --rule: #c9d4e4;
+  --gold: #a5730c;         /* Spanish gold, the accent */
+  --gold-soft: #f3e6c4;
+  --spain: #c9971a; --england: #c8372d; --france: #2f55c9; --holland: #d9711f;
+  --display: "Alegreya SC", "Iowan Old Style", Georgia, serif;
+  --body: "Alegreya Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --sea: #0b1426; --deep: #111d35; --ink: #e3e9f4; --muted: #95a3bd; --rule: #24355a;
+  --gold: #e7b53c; --gold-soft: #3a2e12; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --sea: #0b1426; --deep: #111d35; --ink: #e3e9f4; --muted: #95a3bd; --rule: #24355a;
+  --gold: #e7b53c; --gold-soft: #3a2e12; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--sea); color: var(--ink); font: 17px/1.55 var(--body); margin: 0 }
+img { image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100% }
+a { color: var(--gold) }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .01em }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem) }
+h3 { font-size: 1.15rem }
+p { margin: 0; max-width: 66ch }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.label { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums }
+
+/* hero */
+.hero { padding-block: 2.5rem 2rem; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: center }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1 }
+.hero h1 span { color: var(--gold) }
+.hero p { margin-top: 1rem; color: var(--muted) }
+.hero .screen { border: 6px solid var(--ink); border-radius: 4px; background: #000; width: 100%; aspect-ratio: 320 / 200 }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1.4rem }
+.facts div { display: grid }
+.facts b { font-family: var(--display); font-size: 1.6rem; line-height: 1.1 }
+
+/* section bar */
+nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sea); border-bottom: 1px solid var(--rule) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sea) }
+nav .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .5rem; scrollbar-width: none }
+nav a { font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); text-decoration: none; padding: .35rem .7rem; border-radius: 3px; white-space: nowrap }
+nav a:hover, nav a:focus-visible { color: var(--ink); background: var(--deep); outline: none }
+
+section { padding-block: 3rem 1rem; scroll-margin-top: 3.5rem }
+.head { display: grid; gap: .5rem; margin-bottom: 1.2rem }
+.plate { background: var(--deep); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem }
+
+/* buttons / filters */
+.seg { display: flex; flex-wrap: wrap; gap: .35rem }
+.seg button { font: 500 .85rem var(--mono); color: var(--ink); background: var(--deep); border: 1px solid var(--rule); border-radius: 3px; padding: .35rem .7rem; cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1b1404 }
+.seg button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
+select { font: .85rem var(--mono); background: var(--deep); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: .3rem .5rem }
+
+/* map */
+.map-frame { margin-top: .8rem; background: #0039a6; border-radius: 4px; overflow: hidden }
+.map-frame img { display: block; width: 100%; image-rendering: auto }
+.chart-scroll { overflow: auto; max-height: 70vh; border-radius: 4px; margin-top: .8rem; background: #0000e0 }
+.chart-scroll img { max-width: none; width: 5120px; display: block }
+
+/* tables */
+.table-scroll { overflow-x: auto; margin-top: .8rem }
+table { border-collapse: collapse; width: 100%; font-size: .92rem }
+th, td { padding: .4rem .6rem; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap }
+th { font: 500 .72rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); cursor: pointer; position: sticky; top: 0; background: var(--deep) }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums }
+.flag { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .45rem; vertical-align: -.05rem }
+.chip { font: .72rem var(--mono); padding: .1rem .4rem; border-radius: 3px; background: var(--gold-soft); color: var(--ink) }
+
+/* scenes */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; margin-top: 1rem }
+.card { background: var(--deep); border: 1px solid var(--rule); border-radius: 6px; padding: .6rem; display: grid; gap: .4rem; cursor: pointer; text-align: left; color: inherit; font: inherit }
+.card:focus-visible { outline: 2px solid var(--gold) }
+.card img { width: 100%; aspect-ratio: 144 / 112; background: #000; border-radius: 2px }
+.card .row { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline }
+
+/* fencing / sprites */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start }
+.keypad img { width: 100%; background: #282828 }
+.moves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-top: .6rem }
+.moves figure { margin: 0; display: grid; gap: .2rem }
+.moves img { width: 100%; background: #282828; border-radius: 2px }
+figcaption { font: .75rem var(--mono); color: var(--muted) }
+.sheet img { width: 100%; background: #5a5a5a; border-radius: 2px }
+
+/* sound */
+.tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: .8rem; margin-top: 1rem }
+.track { background: var(--deep); border: 1px solid var(--rule); border-radius: 6px; padding: .8rem; display: grid; gap: .4rem }
+.track audio { width: 100% }
+
+/* lightbox */
+dialog { border: 1px solid var(--rule); border-radius: 8px; background: var(--deep); color: var(--ink); padding: 1rem; max-width: min(960px, 94vw) }
+dialog::backdrop { background: rgb(5 10 20 / .7) }
+dialog img { width: 100%; background: #000 }
+dialog .close { float: right }
+
+footer { padding-block: 3rem; color: var(--muted); font-size: .9rem }
+ul.notes { padding-left: 1.1rem; margin: 0; display: grid; gap: .4rem; max-width: 80ch }
+
+@media (max-width: 760px) { .hero, .two { grid-template-columns: minmax(0, 1fr) } .moves { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+</style>
+
+<header class="wrap hero">
+  <div>
+    <div class="label">MicroProse / MPS Labs · Atari ST · 1989</div>
+    <h1><span>Pirates!</span> on the Atari ST</h1>
+    <p>Everything inside the two original floppy disks, taken apart: the Caribbean sea chart in the game's own tiles, every town of six eras, all animated scenes played with the game's scripts and timing, the sword fight, the music and sound, and the numbers behind the game.</p>
+    <div class="facts">
+      <div><b class="mono">225</b><span class="label">towns, 6 eras</span></div>
+      <div><b class="mono">65</b><span class="label">scenes</span></div>
+      <div><b class="mono">143</b><span class="label">sprites</span></div>
+      <div><b class="mono">10</b><span class="label">tunes</span></div>
+    </div>
+  </div>
+  <img class="screen" src="img/XPIRATES_screen_with_patch.png" alt="The Pirates! title screen as it appears on the Atari ST">
+</header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#map">Sea chart</a><a href="#towns">Towns</a><a href="#scenes">Scenes</a><a href="#fencing">Sword fight</a><a href="#sea">Sea battle</a>
+  <a href="#sprites">Sprites</a><a href="#sound">Music</a><a href="#setups">Starts</a><a href="#fame">Hall of Fame</a><a href="#inside">Inside</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="map">
+  <div class="head">
+    <div class="label">Data 3 + Data 4 · 160 × 200 map points · 4 × 2 tiles per point</div>
+    <h2>The sea chart</h2>
+    <p>The world is a grid of 160 by 200 points, each sea, shoal, land or town. The game draws every point as eight 8×8 tiles, picks tile variants with a seeded random number and adds coast pieces where water meets land. Pick an era to see its towns, owners and the routes of the Spanish treasure fleet and silver train.</p>
+  </div>
+  <div class="seg" id="era-buttons" role="group" aria-label="Era"></div>
+  <div class="map-frame"><img id="era-map" src="img/map/cities_1660.svg" alt="Map of the Caribbean with towns coloured by nation"></div>
+  <h3 style="margin-top:2rem">The full chart, tile for tile</h3>
+  <p class="label" style="margin-top:.3rem">5120 × 3200 pixels — scroll inside the frame</p>
+  <div class="chart-scroll" tabindex="0" aria-label="Full-size sea chart"><img src="img/map/caribbean_tiles.png" alt="The complete Caribbean sea chart drawn with the game's map tiles" loading="lazy"></div>
+</section>
+
+<section id="towns">
+  <div class="head">
+    <div class="label">City resources · 28-byte records</div>
+    <h2>Towns</h2>
+    <p>Each era has its own list of towns with an owner, forts, garrison, population, treasury and prosperity. Some towns sell food, goods or the second cargo (hides, tobacco or sugar, by era) cheaply or dearly.</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center">
+    <label class="label" for="town-era">Era</label><select id="town-era"></select>
+    <label class="label" for="town-nation">Nation</label>
+    <select id="town-nation"><option value="">All</option><option>Spain</option><option>England</option><option>France</option><option>Holland</option></select>
+  </div>
+  <div class="plate table-scroll"><table id="town-table"><thead><tr>
+    <th data-k="name">Town</th><th data-k="nation">Nation</th><th class="num" data-k="forts">Forts</th><th class="num" data-k="soldiers">Soldiers</th>
+    <th class="num" data-k="citizens">Citizens</th><th class="num" data-k="gold">Gold</th><th data-k="economy">Economy</th><th data-k="cheap">Cheap</th><th data-k="expensive">Dear</th>
+  </tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="scenes">
+  <div class="head">
+    <div class="label">Anim resources · LZW + PackBits · scripted groups</div>
+    <h2>Scenes</h2>
+    <p>Sixty-five pictures, thirty-eight of which move. Each moving part runs a tiny script — letters show frames, numbers repeat, brackets choose at random — stepped eight times a second, exactly as the game does. Click a scene to enlarge it; seventeen also have five-by-five colour variations for faces and clothes.</p>
+  </div>
+  <div class="seg" id="scene-filter" role="group" aria-label="Filter scenes">
+    <button type="button" data-f="all" aria-pressed="true">All 65</button>
+    <button type="button" data-f="anim" aria-pressed="false">Animated 38</button>
+    <button type="button" data-f="still" aria-pressed="false">Portraits and stills</button>
+  </div>
+  <div class="grid" id="scene-grid"></div>
+</section>
+
+<section id="fencing">
+  <div class="head">
+    <div class="label">Data 1 · 39 states × 24 bytes · YOU / HIM sprites</div>
+    <h2>The sword fight</h2>
+    <p>The duel is a state machine. Every state names three body parts and their offsets, the next state for each joystick direction, its attack and its guard. You fight on the right, facing your opponent in green. Laid out the way you push the joystick (forward is to the left), these are the moves you get by holding each direction from the guard position, then letting go; your opponent stays in guard so you can see the reach of each move.</p>
+  </div>
+  <div class="two">
+    <div class="plate keypad"><img src="img/fencing/moves_keypad.gif" alt="Nine sword-fight moves arranged like a keypad"></div>
+    <div class="plate"><div class="label">Every pose, player</div><div class="sheet" style="margin-top:.5rem"><img src="img/fencing/poses_player.png" alt="All 35 poses of the player's fencer" loading="lazy"></div>
+      <div class="label" style="margin-top:1rem">Every pose, opponent</div><div class="sheet" style="margin-top:.5rem"><img src="img/fencing/poses_opponent.png" alt="All 35 poses of the opponent" loading="lazy"></div></div>
+  </div>
+  <div class="moves" id="moves"></div>
+  <div class="two" style="margin-top:2rem">
+    <div><h3>How the opponent fights</h3>
+      <p>The opponent has no plan of its own: it copies you. The game remembers your last sixteen moves and the opponent replays one of them after a random delay — up to fifteen frames against a novice, three against a master, almost none once you are worn out. When the gap between you is wider than 48 pixels it simply walks in.</p>
+      <p>A blow lands when the defender's guard does not cover its line (high, middle or low) and the attacker is within reach: 36 pixels with a rapier, 32 with a longsword, 28 with a cutlass. Heavier blades push the balance further per hit. A blow that is guarded close in is parried and the attacker recoils. Drive your opponent off the left edge, or wear them down until a last hit disarms them, and you win.</p></div>
+    <div><h3>The land battle</h3>
+      <p>Attacking a town overland puts up to three bands of pirates against the garrison: infantry, cavalry and an immovable fort. The field is a stock coastline with random woods and swamps. Woods hide a unit and halve its losses; swamps and water slow it, and water doubles losses.</p>
+      <p>Every sixteen frames each unit fires at the nearest enemy it can see, or fights hand to hand within 32 pixels. Losses cut both men and morale, and a unit whose morale falls below 16 with an enemy near routs. Reach the fort and you storm the town (a sword fight with the commander follows); lose your men, or dither for a thousand frames, and the attack fails.</p></div>
+  </div>
+  <h3 style="margin-top:2rem">Battlefields</h3>
+  <p>Every town with a fort and more than ninety soldiers can be attacked overland. The coast comes from one of sixteen stock spots, picked by the side you come from and which neighbours of the town are land; woods (white and green trees), swamps (yellow) and the town (houses) are scattered at random, so each attack looks different — these use a fixed seed. Your bands (blue) start on the near side; the fort and all defenders start stacked at the town.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center">
+    <label class="label" for="lb-era">Era</label><select id="lb-era"></select>
+    <label class="label" for="lb-town">Town</label><select id="lb-town"></select>
+  </div>
+  <div class="plate" style="margin-top:.8rem"><img id="lb-img" alt="Land battlefield" style="width:100%"><div class="label" id="lb-units" style="margin-top:.5rem"></div></div>
+</section>
+
+<section id="sea">
+  <div class="head">
+    <div class="label">Main resource · 8 ship types × 16 points of sail · BARQ / GALL sprites</div>
+    <h2>The sea battle</h2>
+    <p>Each ship type has a speed for each of sixteen headings relative to the wind. Full sails add half again, a strong wind helps the slow-turning big ships most, and a ship that cannot make way drifts downwind. Small ships turn three steps every second frame, galleons only one. Below, a sloop and a galleon each hold the helm hard over for one full turn in 1660, with the wind blowing towards the top.</p>
+  </div>
+  <div class="two">
+    <div class="plate"><div class="label">Sloop · turn rate 3</div><img src="img/sea_battle/sloop_turning.gif" alt="A sloop sailing a tight full circle" style="width:100%;margin-top:.5rem"></div>
+    <div class="plate"><div class="label">Galleon · turn rate 1</div><img src="img/sea_battle/galleon_turning.gif" alt="A galleon sailing a wide full circle" style="width:100%;margin-top:.5rem"></div>
+  </div>
+  <h3 style="margin-top:2rem">Speed by course</h3>
+  <p>Red dots mark headings where the ship cannot sail. Only the frigate gets faster over time, from 1640.</p>
+  <div class="seg" id="sea-era" role="group" aria-label="Era"></div>
+  <div class="plate"><img id="sea-chart" src="img/sea_battle/sailing_speed_1660.svg" alt="Polar charts of sailing speed for eight ship types" style="width:100%;image-rendering:auto"></div>
+</section>
+
+<section id="sprites">
+  <div class="head">
+    <div class="label">MSpr resources · Font 16</div>
+    <h2>Sprites and map tiles</h2>
+    <p>Sprites carry no colours of their own; they use the game's main palette. Disk A holds the fencers, disk B the ships, landing parties and map markers. The 72 map tiles are drawn by the game as text characters.</p>
+  </div>
+  <div class="two">
+    <div class="plate sheet"><div class="label">Disk A sprites</div><img style="margin-top:.5rem" src="img/sprites/MSpr_APIRATES_sheet.png" alt="Sprite sheet from disk A" loading="lazy"></div>
+    <div class="plate sheet"><div class="label">Disk B sprites</div><img style="margin-top:.5rem" src="img/sprites/MSpr_BPIRATES_sheet.png" alt="Sprite sheet from disk B" loading="lazy"></div>
+  </div>
+  <div class="plate sheet" style="margin-top:1.2rem;max-width:520px"><div class="label">Map tiles</div><img style="margin-top:.5rem" src="img/sprites/Font_mapfont_8x8_tiles.png" alt="The 72 map tiles" loading="lazy"></div>
+</section>
+
+<section id="sound">
+  <div class="head">
+    <div class="label">YM2149 · Timer A 60.24 Hz · 3 voices</div>
+    <h2>Music and sound</h2>
+    <p>The tunes are stored as MIDI note numbers and played on the ST's sound chip by a three-voice driver; these recordings come from an emulation of that driver and chip. The sampled effects drive all three volume registers at once to play 8-bit sound at up to 15 kHz.</p>
+  </div>
+  <div class="tracks" id="tracks"></div>
+</section>
+
+<section id="setups">
+  <div class="head">
+    <div class="label">Char resources · 82 bytes</div>
+    <h2>Starting setups</h2>
+    <p>Sixteen ordinary starts, offered four at a time by nation, and six famous expeditions whose start dates land on their historical years.</p>
+  </div>
+  <div class="plate table-scroll"><table id="setup-table"><thead><tr>
+    <th>Setup</th><th>Nation</th><th>Year</th><th class="num">Crew</th><th class="num">Cannon</th><th class="num">Gold</th><th>Ships</th>
+  </tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="fame">
+  <div class="head">
+    <div class="label">HALL_O_F.AME · disk B</div>
+    <h2>Hall of Fame</h2>
+    <p>The ten entries shipped on the disk. The title is worked out from pirate points: 19 minus a fifth of the points picks it from a list running from King's advisor down to beggar.</p>
+  </div>
+  <div class="plate table-scroll" style="max-width:560px"><table id="fame-table"><thead><tr><th class="num">#</th><th>Captain</th><th>Retired as</th><th class="num">Points</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="inside">
+  <div class="head">
+    <div class="label">PIRATES.DAT · Mark Williams C 3.0 · 68000</div>
+    <h2>Inside the disks</h2>
+  </div>
+  <ul class="notes">
+    <li>The AUTO-folder loader shows the MPS Labs logo, fills fourteen exception vectors with pieces of the copyright text and starts the game; the game checks those vectors with CRCs and wipes memory if they are wrong.</li>
+    <li>Track 79 of disk A holds twelve sectors, including a sector hidden inside another. Its checksum is the key that decrypts the routine which opens the main resource file.</li>
+    <li>The resource files are classic Macintosh resource forks; pictures are LZW-compressed, and text is in Mac Roman.</li>
+    <li>Doubles use the DEC-style format of Mark Williams C, so the game's 2.3 is stored as 41 13 33 33 33 33 33 33.</li>
+    <li>Prices change with the seasons, promotions need a reputation of (rank + 1)² + 2, and a ship sinks at 80 points of damage.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="wrap">Extracted and decoded from the original disk images; every picture, table and recording on this page is generated from the game's own data.</footer>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <button class="seg close" type="button" id="viewer-close" style="font:500 .85rem var(--mono);background:var(--deep);color:var(--ink);border:1px solid var(--rule);border-radius:3px;padding:.3rem .6rem;cursor:pointer">Close</button>
+  <h3 id="viewer-title"></h3>
+  <p class="label" id="viewer-meta" style="margin:.3rem 0 .8rem"></p>
+  <img id="viewer-img" alt="">
+  <div id="viewer-variants" hidden><div class="label" style="margin:1rem 0 .4rem">Colour variations</div><img id="viewer-var" alt="All colour variations of this scene"></div>
+</dialog>
+
+<script>
+const ERAS = [1560, 1600, 1620, 1640, 1660, 1680];
+const ERA_NAMES = {1560: 'The Silver Empire', 1600: 'Merchants and Smugglers', 1620: 'The New Colonists', 1640: 'War for Profit', 1660: 'The Buccaneer Heroes', 1680: "Pirates' Sunset"};
+const NATION_VAR = {Spain: 'var(--spain)', England: 'var(--england)', France: 'var(--france)', Holland: 'var(--holland)'};
+const fmt = n => n.toLocaleString('en-US');
+const getJSON = p => fetch(p).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
+
+// map era buttons
+const eraBox = document.getElementById('era-buttons'), eraMap = document.getElementById('era-map');
+ERAS.forEach(y => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = `${y} · ${ERA_NAMES[y]}`;
+  b.setAttribute('aria-pressed', y === 1660); b.onclick = () => {
+    eraMap.src = `img/map/cities_${y}.svg`; eraMap.alt = `Map of the Caribbean in ${y}`;
+    eraBox.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const s = document.getElementById('town-era'); s.value = y; renderTowns();
+  };
+  eraBox.appendChild(b);
+});
+
+// towns
+let towns = [], sortKey = 'name', sortDir = 1;
+const townEra = document.getElementById('town-era'), townNation = document.getElementById('town-nation');
+ERAS.forEach(y => townEra.add(new Option(`${y} — ${ERA_NAMES[y]}`, y)));
+townEra.value = 1660;
+function renderTowns() {
+  const era = +townEra.value, nat = townNation.value;
+  const rows = towns.filter(t => t.era === era && (!nat || t.nation === nat))
+    .sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * sortDir);
+  document.querySelector('#town-table tbody').innerHTML = rows.map(t => `<tr>
+    <td>${t.name}${t.overland ? ' <span class="chip">inland</span>' : ''}</td>
+    <td><span class="flag" style="background:${NATION_VAR[t.nation]}"></span>${t.nation}</td>
+    <td class="num">${t.forts}</td><td class="num">${fmt(t.soldiers)}</td><td class="num">${fmt(t.citizens)}</td>
+    <td class="num">${fmt(t.gold)}</td><td>${t.economy}</td><td>${(t.cheap || '').replace('cargo2', 'second cargo')}</td><td>${(t.expensive || '').replace('cargo2', 'second cargo')}</td></tr>`).join('');
+}
+townEra.onchange = renderTowns; townNation.onchange = renderTowns;
+document.querySelectorAll('#town-table th').forEach(th => th.onclick = () => {
+  const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (['name','nation','economy','cheap','expensive'].includes(k) ? 1 : -1); sortKey = k; renderTowns();
+});
+getJSON('data/towns.json').then(d => { towns = d; renderTowns(); }).catch(() => {});
+
+// scenes
+let scenes = [];
+const grid = document.getElementById('scene-grid'), viewer = document.getElementById('viewer');
+function renderScenes(f) {
+  grid.innerHTML = '';
+  scenes.filter(s => f === 'all' || (f === 'anim') === s.animated).forEach(s => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'card';
+    c.innerHTML = `<img src="img/scenes/${s.file}" alt="${s.name}" loading="lazy">
+      <div class="row"><strong>${s.name}</strong><span class="label">${s.disk}·${s.id}</span></div>
+      <div class="row"><span class="label">${s.animated ? 'animated' : 'still'}</span>${s.variants ? '<span class="chip">25 colourings</span>' : ''}</div>`;
+    c.onclick = () => {
+      document.getElementById('viewer-title').textContent = s.name;
+      document.getElementById('viewer-meta').textContent = `Anim ${s.id} “${s.code}” · disk ${s.disk} · ${s.animated ? 'animated' : 'still'}`;
+      const im = document.getElementById('viewer-img'); im.src = `img/scenes/${s.file}`; im.alt = s.name;
+      const v = document.getElementById('viewer-variants'); v.hidden = !s.variants;
+      if (s.variants) document.getElementById('viewer-var').src = `img/scenes/${s.variants}`;
+      viewer.showModal();
+    };
+    grid.appendChild(c);
+  });
+}
+document.getElementById('viewer-close').onclick = () => viewer.close();
+viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+document.querySelectorAll('#scene-filter button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#scene-filter button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderScenes(b.dataset.f);
+});
+getJSON('data/scenes.json').then(d => { scenes = d; renderScenes('all'); }).catch(() => {});
+
+// fencing moves
+const MOVES = [[3, 'up_forward', 'Up + forward: high thrust'], [2, 'up', 'Up: high guard'], [1, 'up_back', 'Up + back'],
+               [6, 'forward', 'Forward: middle thrust'], [4, 'back', 'Back'], [9, 'down_forward', 'Down + forward: low thrust'],
+               [8, 'down', 'Down: low guard'], [7, 'down_back', 'Down + back']];
+document.getElementById('moves').innerHTML = MOVES.map(([n, k, t]) =>
+  `<figure><img src="img/fencing/move_${n}_${k}.gif" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');
+
+// sound
+const SOUND_NOTES = {12: 'Title theme', 13: 'Nation tune', 14: 'Nation tune', 15: 'Alternating tune', 16: 'Nation tune',
+  17: 'Plays while the disk loads (loops)', 18: 'Nation tune — the longest piece', 19: 'Nation tune', 20: 'Nation tune', 21: 'Nation tune'};
+getJSON('data/sounds.json').then(list => {
+  const order = {music: 0, effect: 1, sample: 2};
+  document.getElementById('tracks').innerHTML = list.filter(s => s.kind !== 'control')
+    .sort((a, b) => order[a.kind] - order[b.kind] || a.number - b.number).map(s => {
+      const file = s.file.replace('.wav', '.mp3');
+      const title = s.kind === 'music' ? `Tune ${s.number}` : s.kind === 'effect' ? `Effect ${s.number}` : `Sample ${s.number}`;
+      const meta = s.kind === 'music' ? `${SOUND_NOTES[s.number] || ''} · ${s.voices.length} voices · ${s.seconds} s`
+        : s.kind === 'effect' ? `${s.voices.length} voice${s.voices.length > 1 ? 's' : ''} · ${s.seconds} s` : `8-bit, ${fmt(s.rate)} Hz · ${s.seconds} s`;
+      return `<div class="track"><div class="row" style="display:flex;justify-content:space-between;gap:.5rem"><strong>${title}</strong><span class="label">${s.kind}</span></div>
+        <span class="label" style="text-transform:none;letter-spacing:0">${meta}</span><audio controls preload="none" src="audio/${file}"></audio></div>`;
+    }).join('');
+}).catch(() => {});
+
+// setups
+getJSON('data/setups.json').then(list => {
+  document.querySelector('#setup-table tbody').innerHTML = list.map(s => `<tr>
+    <td>${s.name}${+s.id >= 17 ? ' <span class="chip">expedition</span>' : ''}</td>
+    <td><span class="flag" style="background:${NATION_VAR[s.nation]}"></span>${s.nation}</td>
+    <td class="mono">${s.start_year ? Math.floor(+s.start_year) : 'any'}</td>
+    <td class="num">${fmt(+s.crew)}</td><td class="num">${s.cannon}</td><td class="num">${fmt(+s.gold)}</td>
+    <td style="white-space:normal;min-width:16rem">${s.ships.replaceAll(' + ', ', ')}</td></tr>`).join('');
+}).catch(() => {});
+
+// hall of fame
+getJSON('data/hall_of_fame.json').then(list => {
+  document.querySelector('#fame-table tbody').innerHTML = list.map((h, i) =>
+    `<tr><td class="num">${i + 1}</td><td>${h.name}</td><td>${h.title}</td><td class="num">${h.points}</td></tr>`).join('');
+}).catch(() => {});
+const seaBox = document.getElementById('sea-era'), seaChart = document.getElementById('sea-chart');
+[1560, 1600, 1620, 1640, 1660, 1680].forEach(y => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = y;
+  b.setAttribute('aria-pressed', y === 1660);
+  b.onclick = () => { seaChart.src = `img/sea_battle/sailing_speed_${y}.svg`;
+    seaBox.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  seaBox.appendChild(b);
+});
+fetch('img/land_battle/land_battles.json').then(r => r.json()).then(lb => {
+  const era = document.getElementById('lb-era'), town = document.getElementById('lb-town'),
+        img = document.getElementById('lb-img'), info = document.getElementById('lb-units');
+  const eras = [...new Set(lb.map(b => b.era))];
+  era.innerHTML = eras.map(y => `<option${y === 1660 ? ' selected' : ''}>${y}</option>`).join('');
+  const show = () => { const b = lb.find(b => b.era == era.value && b.town === town.value); if (!b) return;
+    img.src = 'img/land_battle/' + b.file; img.alt = `Land battlefield of ${b.town}, ${b.era}`;
+    const names = {pirates: 'pirates', infantry: 'infantry', cavalry: 'cavalry', fort: 'fort garrison'};
+    info.textContent = `Attack from the ${b.side} · ` + b.units.map(u => `${u.men} ${names[u.kind]}`).join(' · '); };
+  const fill = () => { town.innerHTML = lb.filter(b => b.era == era.value).map(b => `<option>${b.town}</option>`).join(''); show(); };
+  era.onchange = fill; town.onchange = show; fill();
+});
+</script>

@@ -1,0 +1,606 @@
+{
+ "PRG": {
+  "funcs": [
+   [
+    65536,
+    "_start",
+    "CRTS0.O",
+    "crt0 2.1.7"
+   ],
+   [
+    66840,
+    "exit",
+    "exit.o",
+    "libc 3.0.9"
+   ],
+   [
+    66866,
+    "_finish",
+    "_finish.o",
+    "libc 3.0.9"
+   ],
+   [
+    66874,
+    "_exit",
+    "_exit.o",
+    "libc 3.0.9"
+   ],
+   [
+    66894,
+    "dup",
+    "dup.o",
+    "libc 3.0.9"
+   ],
+   [
+    66972,
+    "dup2",
+    "dup2.o",
+    "libc 3.0.9"
+   ],
+   [
+    67060,
+    "_getfhtype",
+    "_fhtype.o",
+    "libc 3.0.9"
+   ],
+   [
+    67148,
+    "_setfhtype",
+    "_fhtype.o",
+    "libc 3.0.9"
+   ],
+   [
+    67200,
+    "_aliasfh",
+    "_fhtype.o",
+    "libc 3.0.9"
+   ],
+   [
+    67304,
+    "_seterrno",
+    "_seterrno.o",
+    "libc 3.0.9"
+   ]
+  ],
+  "data": [
+   [
+    67362,
+    "errno"
+   ],
+   [
+    67368,
+    "_stksize"
+   ],
+   [
+    67516,
+    "_iovector"
+   ],
+   [
+    67550,
+    "_cmdname"
+   ]
+  ]
+ },
+ "DAT": {
+  "funcs": [
+   [
+    65536,
+    "_start",
+    "CRTS0.O",
+    "crt0 2.1.7"
+   ],
+   [
+    197844,
+    "pow",
+    "pow.o",
+    "libm 2.1.7"
+   ],
+   [
+    198442,
+    "sqrt",
+    "sqrt.o",
+    "libm 2.1.7"
+   ],
+   [
+    198704,
+    "_two",
+    "two.o",
+    "libm 2.1.7"
+   ],
+   [
+    199136,
+    "log10",
+    "log10.o",
+    "libm 2.1.7"
+   ],
+   [
+    199594,
+    "_pol",
+    "pol.o",
+    "libm 2.1.7"
+   ],
+   [
+    199780,
+    "srand",
+    "rand.o",
+    "libc 3.0.9"
+   ],
+   [
+    199800,
+    "rand",
+    "rand.o",
+    "libc 3.0.9"
+   ],
+   [
+    199858,
+    "setjmp",
+    "setjmp.o",
+    "libc 3.0.9"
+   ],
+   [
+    199872,
+    "longjmp",
+    "setjmp.o",
+    "libc 3.0.9"
+   ],
+   [
+    199888,
+    "strcat",
+    "strcat.o",
+    "libc 3.0.9"
+   ],
+   [
+    199910,
+    "strcmp",
+    "strcmp.o",
+    "libc 3.0.9"
+   ],
+   [
+    199934,
+    "strcpy",
+    "strcpy.o",
+    "libc 3.0.9"
+   ],
+   [
+    199950,
+    "strlen",
+    "strlen.o",
+    "libc 3.0.9"
+   ],
+   [
+    199968,
+    "strncpy",
+    "strncpy.o",
+    "libc 3.0.9"
+   ],
+   [
+    200004,
+    "toupper",
+    "toupper.o",
+    "libc 3.0.9"
+   ],
+   [
+    200030,
+    "exit",
+    "exit.o",
+    "libc 3.0.9"
+   ],
+   [
+    200056,
+    "_finish",
+    "_finish.o",
+    "libc 3.0.9"
+   ],
+   [
+    200064,
+    "peekw",
+    "peekw.o",
+    "libc 3.0.9"
+   ],
+   [
+    200110,
+    "_exit",
+    "_exit.o",
+    "libc 3.0.9"
+   ],
+   [
+    200130,
+    "close",
+    "close.o",
+    "libc 3.0.9"
+   ],
+   [
+    200206,
+    "creat",
+    "creat.o",
+    "libc 3.0.9"
+   ],
+   [
+    200304,
+    "dup",
+    "dup.o",
+    "libc 3.0.9"
+   ],
+   [
+    200382,
+    "dup2",
+    "dup2.o",
+    "libc 3.0.9"
+   ],
+   [
+    200470,
+    "lseek",
+    "lseek.o",
+    "libc 3.0.9"
+   ],
+   [
+    200510,
+    "open",
+    "open.o",
+    "libc 3.0.9"
+   ],
+   [
+    200610,
+    "read",
+    "read.o",
+    "libc 3.0.9"
+   ],
+   [
+    200944,
+    "unlink",
+    "unlink.o",
+    "libc 3.0.9"
+   ],
+   [
+    200974,
+    "write",
+    "write.o",
+    "libc 3.0.9"
+   ],
+   [
+    201076,
+    "_getfhtype",
+    "_fhtype.o",
+    "libc 3.0.9"
+   ],
+   [
+    201164,
+    "_setfhtype",
+    "_fhtype.o",
+    "libc 3.0.9"
+   ],
+   [
+    201216,
+    "_aliasfh",
+    "_fhtype.o",
+    "libc 3.0.9"
+   ],
+   [
+    201320,
+    "_seterrno",
+    "_seterrno.o",
+    "libc 3.0.9"
+   ],
+   [
+    201354,
+    "ddladd",
+    "ddl.o",
+    "libc 3.0.9"
+   ],
+   [
+    201362,
+    "ddlsub",
+    "ddl.o",
+    "libc 3.0.9"
+   ],
+   [
+    201370,
+    "ddldiv",
+    "ddl.o",
+    "libc 3.0.9"
+   ],
+   [
+    201378,
+    "ddlmul",
+    "ddl.o",
+    "libc 3.0.9"
+   ],
+   [
+    201410,
+    "ddradd",
+    "ddr.o",
+    "libc 3.0.9"
+   ],
+   [
+    201418,
+    "ddrsub",
+    "ddr.o",
+    "libc 3.0.9"
+   ],
+   [
+    201426,
+    "ddrdiv",
+    "ddr.o",
+    "libc 3.0.9"
+   ],
+   [
+    201434,
+    "ddrmul",
+    "ddr.o",
+    "libc 3.0.9"
+   ],
+   [
+    201466,
+    "dladd",
+    "dl.o",
+    "libc 3.0.9"
+   ],
+   [
+    201474,
+    "dlsub",
+    "dl.o",
+    "libc 3.0.9"
+   ],
+   [
+    201482,
+    "dldiv",
+    "dl.o",
+    "libc 3.0.9"
+   ],
+   [
+    201490,
+    "dlmul",
+    "dl.o",
+    "libc 3.0.9"
+   ],
+   [
+    201518,
+    "dmul",
+    "dmul.o",
+    "libc 3.0.9"
+   ],
+   [
+    201832,
+    "dradd",
+    "dr.o",
+    "libc 3.0.9"
+   ],
+   [
+    201840,
+    "drsub",
+    "dr.o",
+    "libc 3.0.9"
+   ],
+   [
+    201848,
+    "drdiv",
+    "dr.o",
+    "libc 3.0.9"
+   ],
+   [
+    201856,
+    "drmul",
+    "dr.o",
+    "libc 3.0.9"
+   ],
+   [
+    201884,
+    "dicvt",
+    "dxcvt.o",
+    "libc 3.0.9"
+   ],
+   [
+    201894,
+    "ducvt",
+    "dxcvt.o",
+    "libc 3.0.9"
+   ],
+   [
+    201906,
+    "dlcvt",
+    "dxcvt.o",
+    "libc 3.0.9"
+   ],
+   [
+    201986,
+    "dvcvt",
+    "dxcvt.o",
+    "libc 3.0.9"
+   ],
+   [
+    201996,
+    "frexp",
+    "frexp.o",
+    "libc 3.0.9"
+   ],
+   [
+    202036,
+    "ircmp",
+    "ixcmp.o",
+    "libc 3.0.9"
+   ],
+   [
+    202042,
+    "ilcmp",
+    "ixcmp.o",
+    "libc 3.0.9"
+   ],
+   [
+    202104,
+    "ldexp",
+    "ldexp.o",
+    "libc 3.0.9"
+   ],
+   [
+    202172,
+    "modf",
+    "modf.o",
+    "libc 3.0.9"
+   ],
+   [
+    202550,
+    "modfs",
+    "modfs.o",
+    "libc 3.0.9"
+   ],
+   [
+    202652,
+    "lldiv",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202658,
+    "lrdiv",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202706,
+    "vrdiv",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202712,
+    "vldiv",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202732,
+    "llrem",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202738,
+    "lrrem",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202778,
+    "vrrem",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202784,
+    "vlrem",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202806,
+    "vdiv",
+    "ldiv.o",
+    "libc 3.0.9"
+   ],
+   [
+    202842,
+    "llmul",
+    "lmul.o",
+    "libc 3.0.9"
+   ],
+   [
+    202850,
+    "lrmul",
+    "lmul.o",
+    "libc 3.0.9"
+   ],
+   [
+    202886,
+    "vlmul",
+    "lmul.o",
+    "libc 3.0.9"
+   ],
+   [
+    202894,
+    "vrmul",
+    "lmul.o",
+    "libc 3.0.9"
+   ],
+   [
+    202902,
+    "vmul",
+    "lmul.o",
+    "libc 3.0.9"
+   ],
+   [
+    202928,
+    "idcvt",
+    "xdcvt.o",
+    "libc 3.0.9"
+   ],
+   [
+    202962,
+    "udcvt",
+    "xdcvt.o",
+    "libc 3.0.9"
+   ],
+   [
+    202980,
+    "vdcvt",
+    "xdcvt.o",
+    "libc 3.0.9"
+   ],
+   [
+    203000,
+    "ldcvt",
+    "xdcvt.o",
+    "libc 3.0.9"
+   ],
+   [
+    203092,
+    "strchr",
+    "strchr.o",
+    "libc 3.0.9"
+   ],
+   [
+    203140,
+    "dsub",
+    "dadd.o",
+    "libc 3.0.9"
+   ],
+   [
+    203150,
+    "dadd",
+    "dadd.o",
+    "libc 3.0.9"
+   ],
+   [
+    203380,
+    "ddiv",
+    "ddiv.o",
+    "libc 3.0.9"
+   ]
+  ],
+  "data": [
+   [
+    226328,
+    "errno"
+   ],
+   [
+    226496,
+    "_stksize"
+   ],
+   [
+    228406,
+    "_ctype"
+   ],
+   [
+    228540,
+    "_iovector"
+   ],
+   [
+    228574,
+    "_etv_term_jbp"
+   ],
+   [
+    228578,
+    "_cmdname"
+   ]
+  ]
+ }
+}

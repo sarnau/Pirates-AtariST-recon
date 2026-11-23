@@ -1,0 +1,576 @@
+{
+ "0": [
+  "Montalban",
+  "Delgado",
+  "Vasquez",
+  "La Mancha",
+  "Fielding",
+  "Moodyford",
+  "Holcroft",
+  "Thatcher",
+  "Raynale",
+  "de Coligny",
+  "le Crozat",
+  "Galoise",
+  "vaan Ryhn",
+  "Ruyters",
+  "Tromper",
+  "de Vranck"
+ ],
+ "1": [
+  "de Silva",
+  "Almagro",
+  "Delgado",
+  "Orgonez",
+  "Culliford",
+  "Roberts",
+  "Alexander",
+  "Gilford",
+  "Carriere",
+  "Ribault",
+  "le Grand",
+  "Olonais",
+  "de Graff",
+  "Brugmans",
+  "van Hudde",
+  "Haakles"
+ ],
+ "2": [
+  "de Loyola",
+  "de Nieva",
+  "Alvarado",
+  "Sanchez",
+  "Rackham",
+  "Howards",
+  "Randolph",
+  "Glatsby",
+  "Desmaret",
+  "de Lavale",
+  "du Clarion",
+  "la Salle",
+  "der Wee",
+  "van Neck",
+  "Houtman",
+  "de Vries"
+ ],
+ "3": [
+  "de Toledo",
+  "Valdez",
+  "Mendoza",
+  "Enriquez",
+  "Clinton",
+  "Wilsons",
+  "O'Gilby",
+  "Thornbill",
+  "Fenelon",
+  "du Tertre",
+  "de Ville",
+  "Roberval",
+  "Huyghen",
+  "de Witt",
+  "Bruegel",
+  "van Rapp"
+ ],
+ "4": [
+  "Mr.",
+  "Ensign",
+  "Captain",
+  "Major",
+  "Colonel",
+  "Admiral",
+  "Baron",
+  "Count",
+  "Marquis",
+  "Duke"
+ ],
+ "5": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec"
+ ],
+ "6": [
+  "cowardly",
+  "promising",
+  "well known",
+  "famous",
+  "notorious",
+  "infamous"
+ ],
+ "7": [
+  "apprentice",
+  "journeyman",
+  "adventurer",
+  "swashbuckler",
+  "apprentice"
+ ],
+ "8": [
+  "fine",
+  "good",
+  "fair",
+  "poor"
+ ],
+ "9": [
+  "$3Spanish",
+  "$4English",
+  "$1French",
+  "$2Dutch",
+  "$0pirate",
+  "$0unknown"
+ ],
+ "10": [
+  "angry",
+  "unhappy",
+  "pleased",
+  "happy"
+ ],
+ "11": [
+  "Pinnace",
+  "Sloop",
+  "Barque",
+  "Cargo fluyt",
+  "Merchantman",
+  "Frigate",
+  "War galleon",
+  "Galleon",
+  "Fast galleon",
+  "Fort",
+  " (damaged)"
+ ],
+ "12": [
+  "$3Spain",
+  "$4England",
+  "$1France",
+  "$2Holland"
+ ],
+ "13": [
+  "sister",
+  "father",
+  "mother",
+  "uncle"
+ ],
+ "14": [
+  "struggling",
+  "surviving",
+  "prospering",
+  "wealthy"
+ ],
+ "15": [
+  "s",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five"
+ ],
+ "16": [
+  "a $3Spanish",
+  "an $4English",
+  "a $1French",
+  "a $2Dutch",
+  "a pirate"
+ ],
+ "17": [
+  "an apprentice",
+  "a journeyman",
+  "an adventurer",
+  "a swashbuckler",
+  "an apprentice"
+ ],
+ "18": [
+  "Price",
+  "Gold",
+  "Food",
+  "Goods",
+  "Cannon",
+  "Space in hold: ",
+  " gold pieces plundered!",
+  "",
+  "pieces",
+  "tons",
+  "days",
+  "Men"
+ ],
+ "19": [
+  "a pinnace",
+  "a sloop",
+  "a barque",
+  "a cargo fluyt",
+  "a merchantman",
+  "a frigate",
+  "a war galleon",
+  "a galleon",
+  "a fast galleon"
+ ],
+ "20": [
+  "once",
+  "twice",
+  "%s times"
+ ],
+ "21": [
+  "light",
+  "medium",
+  "strong"
+ ],
+ "22": [
+  "S",
+  "SSW",
+  "SW",
+  "WSW",
+  "W",
+  "WNW",
+  "NW",
+  "NNW",
+  "N",
+  "NNE",
+  "NE",
+  "ENE",
+  "E",
+  "ESE",
+  "SE",
+  "SSE"
+ ],
+ "23": [
+  "Sail damage",
+  "Lost a mast",
+  "Hull leaking"
+ ],
+ "24": [
+  "Guard",
+  "Suitor",
+  "Mutineer",
+  "Enemy captain",
+  "Captain"
+ ],
+ "25": [
+  "Panic",
+  "Shaken",
+  "Angry",
+  "Firm",
+  "Strong",
+  "Wild"
+ ],
+ "26": [
+  "Some",
+  "Much",
+  "Most"
+ ],
+ "27": [
+  "north",
+  "south",
+  "east",
+  "west"
+ ],
+ "28": [
+  "citizens",
+  "patrons",
+  "travellers",
+  "crewmen"
+ ],
+ "29": [
+  "Merchant",
+  "Overboard",
+  "Leave behind",
+  "Town",
+  "Main party"
+ ],
+ "30": [
+  "Ship’s log:\r",
+  "Tavern news:\r",
+  "Ship’s news:\r",
+  "  (no entries)\r"
+ ],
+ "31": [
+  "“January”",
+  "“February”",
+  "“March”",
+  "“April”",
+  "“May”",
+  "“June”",
+  "“July”",
+  "“August”",
+  "“September”",
+  "“October”",
+  "“November”",
+  "“December”"
+ ],
+ "32": [
+  "Rapier",
+  "Longsword",
+  "Cutlass"
+ ],
+ "33": [
+  "Search",
+  "Save game",
+  "Divide party",
+  "Join party"
+ ],
+ "128": [
+  "%s %d:  %s\r",
+  "Visited %s.",
+  "Titled as %s$0 %s.",
+  "Plundered %s.",
+  "Captured %s$0 %s.",
+  "Sank %s$0 %s.",
+  "Engaged %s$0 %s.",
+  "Found the lost Inca treasure!",
+  "Found buried treasure!",
+  "%s in %s.",
+  "%s$0 offers pirate amnesty!",
+  "Indians attack %s.",
+  "New gold mine at %s.",
+  "Malaria strikes %s.",
+  "New governor in %s.",
+  "Pirates plunder %s.",
+  "%s$0 at war with %s$0.",
+  "%s$0 and %s$0 make peace.",
+  "%s$0 allies with %s$0.",
+  "%s$0 captures %s.",
+  "Treasure fleet in %s.",
+  "Silver train in %s.",
+  "Captured %s for %s$0.",
+  "Failed to capture %s.",
+  "Captured the treasure fleet!",
+  "Captured the silver train!",
+  "Rescued my %s.",
+  "",
+  "Accepted letter for %s.",
+  "Accepted papers for %s.",
+  "Pirate %n off %s.",
+  "Accepted rescue mission to %s.",
+  "Delivered letter to %s.",
+  "Delivered papers to %s.",
+  "Captured the pirate %n.",
+  "Rescued prisoner from %s.",
+  "Governor displeased by failure."
+ ],
+ "129": [
+  "Letter of Marque",
+  "(no title)",
+  "wary",
+  "hostile"
+ ],
+ "130": [
+  "Prisoners:\r",
+  "  %n (hunter)\r",
+  "  %n (pirate)\r",
+  "Ships:\r"
+ ],
+ "131": [
+  "%c %s\r  (%s$0)\r%h  %d soldiers\r  %d citizens\r%h  %s\r",
+  "%s\r  $0(no info)\r",
+  "  %s fort%s\r",
+  "  %u,000 gold\r"
+ ],
+ "132": [
+  "City Information",
+  "Select a city:",
+  ""
+ ],
+ "133": [
+  "“My dear %s %s",
+  ", we are $2allied$0 with the ",
+  ", %swe are at $4war$0 with the ",
+  "%s$0",
+  "%s$0 and the %s$0",
+  "%s$0, the %s$0, and the %s$0",
+  ". $0I charge you to seek out and destroy our enemy’s ships and towns!”",
+  "and ",
+  ".”\r"
+ ],
+ "134": [
+  "After dinner, you visit your %s. “I’ve made note of the latest news and gossip at the governor’s house,” she says. “Look...”",
+  "informant",
+  "wife"
+ ],
+ "135": [
+  "The %h is in %s.",
+  "Spain",
+  "Peru"
+ ],
+ "136": [
+  "Would you care to sell any ships?\r",
+  "Would you like any ships repaired?\r",
+  "  No, thanks\r",
+  "  %s%s: %u0 gold pieces\r",
+  "  %s (no damage)\r",
+  "  Ship sold  \r",
+  "  Ship repaired  \r"
+ ],
+ "137": [
+  "One fort guards the harbor entrance.\r",
+  "%s forts guard the harbor entrance.\r",
+  "The treasure fleet is in the harbor!\r",
+  "The silver train is in town!\r",
+  "Sail into the harbor",
+  "March into town",
+  "inland village",
+  "seaside town",
+  "One fort guards the approach to the town.\r",
+  "%s forts guard the approach to the town.\r"
+ ],
+ "138": [
+  "Reloading",
+  "Guns loaded",
+  "Battle sails",
+  "Full sails",
+  "Raising sail",
+  "Lowering sail",
+  "No damage",
+  "the enemy captain",
+  "%s winds",
+  "from the %s",
+  "   guns,     men"
+ ],
+ "139": [
+  "%s vs. %s%s",
+  "Force:",
+  "Morale:",
+  "     men",
+  "the ship",
+  "Weapon:"
+ ],
+ "140": [
+  "Pirate treasure map",
+  "Map to lost %s",
+  "Map to lost Inca treasure",
+  "(missing)",
+  "\rSomewhere near %s"
+ ],
+ "141": [
+  "clear",
+  "cover",
+  "swamp",
+  "water",
+  "",
+  "    men,     muskets",
+  "Pirate party",
+  "Defenders",
+  "Terrain:",
+  "Morale:"
+ ],
+ "142": [
+  "your promising plans",
+  "your recent visit to %s",
+  "your pride at being made %s$0 %s",
+  "your gleeful men as they plundered %s",
+  "your bold capture of %s$0 %s",
+  "your masterful sinking of %s$0 %s",
+  "your heroic engagement of %s$0 %s",
+  "your discovery of the lost Inca treasure",
+  "your discovery of buried treasure",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "your capture of %s for the %s$0 crown",
+  "your failed attack on %s",
+  "your daring capture of the treasure fleet",
+  "your daring capture of the silver train",
+  "the thrilling rescue of your %s"
+ ],
+ "256": [
+  "You failed to achieve a rank",
+  "You achieved the title of ",
+  "%s$0 %s",
+  " and %s$0 %s",
+  "an undistinguished",
+  "a little-known",
+  "an average",
+  "a creditable",
+  "a well respected",
+  "a greatly admired",
+  "a very important",
+  "an extremely important"
+ ],
+ "257": [
+  "You accumulated the sum of %u0 gold pieces %hduring your career, making you %s.",
+  "and %u acres of land ",
+  "a penniless pauper",
+  "a very poor man",
+  "a man of average wealth",
+  "a somewhat prosperous man",
+  "a rather wealthy man",
+  "a very wealthy man",
+  "an extremely wealthy man"
+ ],
+ "258": [
+  "Your exploits on the high seas leave you with a reputation as %s captain.",
+  "Your share of the expedition’s plunder is %u0 gold pieces. Your performance in this voyage leaves you with a reputation as %s captain.",
+  "a cautious and cowardly",
+  "a quiet and cautious",
+  "a competent and active",
+  "an active and daring",
+  "a daring and bold",
+  "a bold and fearless",
+  "a brave, bold, and fearless"
+ ],
+ "259": [
+  "You were unable to find a bride.\r",
+  "Your bride is %s.\r",
+  "a shrewish and pestersome creature",
+  "a friendly and attractive wench",
+  "a lovely and cheerful girl",
+  "an exciting and beautiful woman"
+ ],
+ "260": [
+  "In the course of your travels, you become %s.\r",
+  "sad and bitter",
+  "lonely and quiet",
+  "quiet and contented",
+  "contented and cheerful",
+  "cheerful and happy",
+  "happy and fun-loving"
+ ],
+ "261": [
+  "Your pirating days are at an end. As a result of your seafaring exploits, you become a %s%s.",
+  " (baron)",
+  " (count)",
+  " (marquis)",
+  " (duke)",
+  " (prince)"
+ ],
+ "262": [
+  "King’s advisor",
+  "Governor",
+  "Lt. governor",
+  "Fleet admiral",
+  "Rich banker",
+  "Plantation owner",
+  "Wealthy merchant",
+  "General",
+  "Sugar planter",
+  "Merchant captain",
+  "Council member",
+  "Colonel",
+  "Shop owner",
+  "Major",
+  "Tavernkeeper",
+  "Sailing master",
+  "Sergeant",
+  "Bartender",
+  "Sailor",
+  "Farm hand",
+  "Rogue",
+  "Scoundrel",
+  "Pauper",
+  "Beggar"
+ ]
+}

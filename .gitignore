@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Java build output
+*.class
+
+# Ghidra: lock files and temporary files while the project is open
+*.lock
+*.lock~
+Pirates.rep/**/tmp*
+Pirates.rep/**/*.ps
+
+# Claude Code local settings
+.claude/settings.local.json

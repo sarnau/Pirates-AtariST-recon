@@ -1,0 +1,23 @@
+id,name,nation,era,start_year,crew,cannon,gold,food,goods_tons,cargo2_tons,ships,fleet_points,reputation_spain_england_france_holland_pirates,rank_per_nation,nation_matrix,start_positions,start_day,discontent
+1,English Seahawk,England,any,,156,20,1000,5120,50,0,Frigate + Pinnace,14,0 10 0 0 0,Mr. / Captain / Mr. / Mr.,00 ff ff 00 ff 00 00 00 ff 00 00 00 00 00 00 00,"(148,172) (148,172) (148,172) (148,172)",0,0
+2,French Corsair,France,any,,80,6,4000,7680,0,0,Barque + Pinnace,8,0 0 2 0 0,Mr. / Mr. / Mr. / Mr.,00 ff ff 00 ff 00 00 00 ff 00 00 00 00 00 00 00,"(65,50) (66,4) (75,34) (66,4)",0,0
+3,Dutch Privateer,Holland,any,,175,22,4000,5120,0,0,Frigate,12,0 0 0 2 0,Mr. / Mr. / Mr. / Mr.,00 00 00 ff 00 00 00 01 00 00 00 00 ff 01 00 00,"(115,159) (65,50) (115,159) (148,172)",0,0
+4,English Explorer,England,any,,80,8,2000,5120,30,0,Merchantman,10,0 1 0 0 0,Mr. / Mr. / Mr. / Mr.,00 00 00 00 00 00 00 01 00 00 00 00 00 01 00 00,"(148,172) (148,172) (148,172) (148,172)",0,0
+5,French Adventurer,France,any,,40,8,5000,2560,10,0,Barque + Pinnace,6,0 0 1 0 0,Mr. / Mr. / Mr. / Mr.,00 00 ff 00 00 00 00 01 ff 00 00 00 00 01 00 00,"(148,172) (148,172) (85,51) (75,34)",0,0
+6,Dutch Trader,Holland,any,,20,6,8000,5120,25,0,Cargo fluyt,8,1 1 1 1 0,Mr. / Mr. / Mr. / Mr.,00 00 00 00 00 00 00 01 00 00 00 00 00 01 00 00,"(148,172) (148,172) (148,172) (148,172)",0,0
+7,Spanish Renegade,Spain,any,,60,6,1000,2560,0,0,Pinnace,2,0 0 0 0 0,Mr. / Mr. / Mr. / Mr.,00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 00 00,"(71,183) (124,172) (127,102) (75,80)",0,0
+8,English Adventurer,England,any,,40,10,4000,4608,0,0,Barque,6,0 2 0 0 0,Mr. / Mr. / Mr. / Mr.,00 ff 00 00 ff 00 00 01 00 00 00 00 00 01 00 00,"(155,146) (85,51) (141,113) (155,146)",0,0
+9,French Huguenot,France,any,,56,8,4500,3072,10,0,Barque,6,0 0 0 0 0,Mr. / Mr. / Mr. / Mr.,00 00 00 ff 00 00 ff 00 00 ff 00 00 ff 00 00 00,"(140,111) (140,111) (99,90) (99,105)",0,0
+10,French Privateer,France,any,,48,10,3000,3072,0,0,Pinnace + Pinnace,4,0 0 2 0 0,Mr. / Mr. / Mr. / Mr.,00 00 ff ff 00 00 00 01 ff 00 00 00 ff 01 00 00,"(99,90) (99,105) (145,121) (148,134)",0,0
+11,Dutch Adventurer,Holland,any,,40,8,4000,3840,15,0,Sloop,4,0 0 0 1 0,Mr. / Mr. / Mr. / Mr.,00 00 00 00 00 00 ff 00 00 ff 00 00 00 00 00 00,"(115,159) (115,159) (141,108) (139,105)",0,0
+12,English Buccaneer,England,any,,40,8,2000,3584,0,0,Sloop,4,0 2 0 0 0,Mr. / Mr. / Mr. / Mr.,00 ff 00 00 ff 00 00 ff 00 00 00 00 00 ff 00 00,"(83,111) (83,111) (140,111) (155,146)",0,0
+13,French Buccaneer,France,any,,48,8,1000,3328,0,0,Sloop,4,0 0 2 0 0,Mr. / Mr. / Mr. / Mr.,00 ff ff 00 ff 00 ff 00 ff ff 00 00 00 00 00 00,"(99,90) (99,105) (145,121) (148,134)",0,0
+14,Dutch Adventurer,Holland,any,,40,6,2000,5120,0,0,Sloop,4,0 0 0 2 0,Mr. / Mr. / Mr. / Mr.,00 00 00 00 00 00 00 ff 00 00 00 00 00 ff 00 00,"(115,159) (115,159) (141,108) (139,105)",0,0
+15,English Pirate,England,any,,56,8,1000,3072,0,0,Sloop,4,0 0 0 0 0,Mr. / Mr. / Mr. / Mr.,00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00,"(80,48) (80,48) (80,48) (80,48)",0,0
+16,Spanish Costa Garda,Spain,any,,50,8,2000,3072,0,0,Sloop,4,4 0 0 0 0,Ensign / Mr. / Mr. / Mr.,00 00 ff 00 00 00 00 00 ff 00 00 00 00 00 00 00,"(127,102) (127,102) (127,102) (127,102)",0,0
+17,John Hawkins,England,1560,1569.0,308,36,5000,19200,240,0,Galleon + Merchantman + Pinnace + Pinnace + Pinnace + Pinnace,34,-6 4 0 0 0,Mr. / Captain / Mr. / Mr.,00 ff ff 00 ff 00 00 00 ff 00 00 00 00 00 00 00,"(148,166) (148,166) (148,166) (148,166)",3241,3
+18,Francis Drake,England,1560,1572.5,73,18,2500,7680,0,0,Merchantman + Pinnace,12,-6 6 0 0 0,Mr. / Captain / Mr. / Mr.,00 ff 00 00 ff 00 00 00 00 00 00 00 00 00 00 00,"(84,186) (84,186) (84,186) (84,186)",4500,0
+19,Piet Heyn,Holland,1620,1628.1,700,48,5000,51200,0,0,Frigate + Frigate + Frigate + Frigate + Sloop + Sloop,56,-6 0 0 30 0,Mr. / Mr. / Mr. / Admiral,00 ff ff ff ff 00 00 01 ff 00 00 00 ff 01 00 00,"(66,58) (66,58) (66,58) (66,58)",2906,1
+20,L’Ollonais,France,1660,1666.3,400,10,3000,15360,0,0,Sloop + Pinnace + Pinnace + Pinnace + Pinnace + Pinnace,14,-6 0 1 0 0,Mr. / Mr. / Mr. / Mr.,00 00 ff 00 00 00 ff ff ff ff 00 01 00 ff 01 00,"(100,90) (100,90) (100,90) (100,90)",2251,3
+21,Henry Morgan,England,1660,1670.7,600,30,3000,15360,0,0,Frigate + Merchantman + Merchantman + Barque + Sloop + Sloop + Pinnace,48,-6 34 2 0 0,Mr. / Admiral / Mr. / Mr.,00 ff ff 00 ff 00 00 00 ff 00 00 00 00 00 00 00,"(96,110) (96,110) (96,110) (96,110)",3834,0
+22,De Pointis,France,1680,1697.3,1200,40,2500,51200,0,0,Frigate + Frigate + Frigate + Frigate + Frigate + Sloop,64,-6 0 40 0 0,Mr. / Mr. / Baron / Mr.,00 00 ff 00 00 00 ff 00 ff ff 00 00 00 00 00 00,"(96,110) (96,110) (96,110) (96,110)",6223,3

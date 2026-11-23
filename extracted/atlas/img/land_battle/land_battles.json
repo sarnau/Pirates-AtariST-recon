@@ -1,0 +1,3085 @@
+[
+{
+"era": 1560,
+"town": "Borburata",
+"file": "1560_Borburata.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 46
+},
+{
+"kind": "infantry",
+"men": 69
+},
+{
+"kind": "infantry",
+"men": 70
+}
+]
+},
+{
+"era": 1560,
+"town": "Campeche",
+"file": "1560_Campeche.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1560,
+"town": "Cartagena",
+"file": "1560_Cartagena.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1560,
+"town": "Cumaná",
+"file": "1560_Cumana.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1560,
+"town": "Havana",
+"file": "1560_Havana.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1560,
+"town": "Maracaibo",
+"file": "1560_Maracaibo.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 31
+},
+{
+"kind": "infantry",
+"men": 94
+}
+]
+},
+{
+"era": 1560,
+"town": "Margarita",
+"file": "1560_Margarita.png",
+"side": "left",
+"coast": 3,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 33
+},
+{
+"kind": "infantry",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 51
+}
+]
+},
+{
+"era": 1560,
+"town": "Nombre de Dios",
+"file": "1560_Nombre_de_Dios.png",
+"side": "left",
+"coast": 14,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 31
+},
+{
+"kind": "infantry",
+"men": 94
+}
+]
+},
+{
+"era": 1560,
+"town": "Panama",
+"file": "1560_Panama.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1560,
+"town": "Pto. Príncipe",
+"file": "1560_Pto_Principe.png",
+"side": "left",
+"coast": 15,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 31
+},
+{
+"kind": "infantry",
+"men": 94
+}
+]
+},
+{
+"era": 1560,
+"town": "Rio de Hacha",
+"file": "1560_Rio_de_Hacha.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 41
+},
+{
+"kind": "infantry",
+"men": 62
+},
+{
+"kind": "infantry",
+"men": 62
+}
+]
+},
+{
+"era": 1560,
+"town": "San Juan",
+"file": "1560_San_Juan.png",
+"side": "left",
+"coast": 14,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 76
+},
+{
+"kind": "infantry",
+"men": 114
+},
+{
+"kind": "infantry",
+"men": 57
+},
+{
+"kind": "cavalry",
+"men": 58
+}
+]
+},
+{
+"era": 1560,
+"town": "Santo Domingo",
+"file": "1560_Santo_Domingo.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 126
+},
+{
+"kind": "infantry",
+"men": 189
+},
+{
+"kind": "infantry",
+"men": 95
+},
+{
+"kind": "cavalry",
+"men": 95
+}
+]
+},
+{
+"era": 1560,
+"town": "Santiago",
+"file": "1560_Santiago.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 113
+},
+{
+"kind": "infantry",
+"men": 171
+},
+{
+"kind": "infantry",
+"men": 85
+},
+{
+"kind": "cavalry",
+"men": 86
+}
+]
+},
+{
+"era": 1560,
+"town": "Vera Cruz",
+"file": "1560_Vera_Cruz.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 88
+},
+{
+"kind": "infantry",
+"men": 133
+},
+{
+"kind": "infantry",
+"men": 67
+},
+{
+"kind": "cavalry",
+"men": 67
+}
+]
+},
+{
+"era": 1600,
+"town": "Campeche",
+"file": "1600_Campeche.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 56
+},
+{
+"kind": "infantry",
+"men": 84
+},
+{
+"kind": "infantry",
+"men": 85
+}
+]
+},
+{
+"era": 1600,
+"town": "Caracas",
+"file": "1600_Caracas.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 76
+},
+{
+"kind": "infantry",
+"men": 114
+},
+{
+"kind": "infantry",
+"men": 57
+},
+{
+"kind": "cavalry",
+"men": 58
+}
+]
+},
+{
+"era": 1600,
+"town": "Cartagena",
+"file": "1600_Cartagena.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1600,
+"town": "Cumaná",
+"file": "1600_Cumana.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1600,
+"town": "Havana",
+"file": "1600_Havana.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 126
+},
+{
+"kind": "infantry",
+"men": 189
+},
+{
+"kind": "infantry",
+"men": 95
+},
+{
+"kind": "cavalry",
+"men": 95
+}
+]
+},
+{
+"era": 1600,
+"town": "Maracaibo",
+"file": "1600_Maracaibo.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 33
+},
+{
+"kind": "infantry",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 51
+}
+]
+},
+{
+"era": 1600,
+"town": "Panama",
+"file": "1600_Panama.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1600,
+"town": "Pto. Bello",
+"file": "1600_Pto_Bello.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 38
+},
+{
+"kind": "infantry",
+"men": 58
+},
+{
+"kind": "infantry",
+"men": 59
+}
+]
+},
+{
+"era": 1600,
+"town": "Pto. Príncipe",
+"file": "1600_Pto_Principe.png",
+"side": "left",
+"coast": 15,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 31
+},
+{
+"kind": "infantry",
+"men": 94
+}
+]
+},
+{
+"era": 1600,
+"town": "Rio de Hacha",
+"file": "1600_Rio_de_Hacha.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1600,
+"town": "San Juan",
+"file": "1600_San_Juan.png",
+"side": "left",
+"coast": 14,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 71
+},
+{
+"kind": "infantry",
+"men": 107
+},
+{
+"kind": "infantry",
+"men": 53
+},
+{
+"kind": "cavalry",
+"men": 54
+}
+]
+},
+{
+"era": 1600,
+"town": "Santiago",
+"file": "1600_Santiago.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1600,
+"town": "Santo Domingo",
+"file": "1600_Santo_Domingo.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1600,
+"town": "St. Augustine",
+"file": "1600_St_Augustine.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 26
+},
+{
+"kind": "infantry",
+"men": 79
+}
+]
+},
+{
+"era": 1600,
+"town": "Vera Cruz",
+"file": "1600_Vera_Cruz.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 76
+},
+{
+"kind": "infantry",
+"men": 114
+},
+{
+"kind": "infantry",
+"men": 57
+},
+{
+"kind": "cavalry",
+"men": 58
+}
+]
+},
+{
+"era": 1620,
+"town": "Campeche",
+"file": "1620_Campeche.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1620,
+"town": "Caracas",
+"file": "1620_Caracas.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1620,
+"town": "Cartagena",
+"file": "1620_Cartagena.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1620,
+"town": "Cumaná",
+"file": "1620_Cumana.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 48
+},
+{
+"kind": "infantry",
+"men": 73
+},
+{
+"kind": "infantry",
+"men": 74
+}
+]
+},
+{
+"era": 1620,
+"town": "Havana",
+"file": "1620_Havana.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 111
+},
+{
+"kind": "infantry",
+"men": 167
+},
+{
+"kind": "infantry",
+"men": 83
+},
+{
+"kind": "cavalry",
+"men": 84
+}
+]
+},
+{
+"era": 1620,
+"town": "Maracaibo",
+"file": "1620_Maracaibo.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 36
+},
+{
+"kind": "infantry",
+"men": 54
+},
+{
+"kind": "infantry",
+"men": 55
+}
+]
+},
+{
+"era": 1620,
+"town": "Panama",
+"file": "1620_Panama.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 76
+},
+{
+"kind": "infantry",
+"men": 114
+},
+{
+"kind": "infantry",
+"men": 57
+},
+{
+"kind": "cavalry",
+"men": 58
+}
+]
+},
+{
+"era": 1620,
+"town": "Pto. Bello",
+"file": "1620_Pto_Bello.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 41
+},
+{
+"kind": "infantry",
+"men": 62
+},
+{
+"kind": "infantry",
+"men": 62
+}
+]
+},
+{
+"era": 1620,
+"town": "Pto. Príncipe",
+"file": "1620_Pto_Principe.png",
+"side": "left",
+"coast": 15,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 33
+},
+{
+"kind": "infantry",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 51
+}
+]
+},
+{
+"era": 1620,
+"town": "Rio de Hacha",
+"file": "1620_Rio_de_Hacha.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1620,
+"town": "San Juan",
+"file": "1620_San_Juan.png",
+"side": "left",
+"coast": 14,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 68
+},
+{
+"kind": "infantry",
+"men": 103
+},
+{
+"kind": "infantry",
+"men": 52
+},
+{
+"kind": "cavalry",
+"men": 52
+}
+]
+},
+{
+"era": 1620,
+"town": "Santo Domingo",
+"file": "1620_Santo_Domingo.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 83
+},
+{
+"kind": "infantry",
+"men": 126
+},
+{
+"kind": "infantry",
+"men": 63
+},
+{
+"kind": "cavalry",
+"men": 63
+}
+]
+},
+{
+"era": 1620,
+"town": "Santiago",
+"file": "1620_Santiago.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 91
+},
+{
+"kind": "infantry",
+"men": 137
+},
+{
+"kind": "infantry",
+"men": 68
+},
+{
+"kind": "cavalry",
+"men": 69
+}
+]
+},
+{
+"era": 1620,
+"town": "Vera Cruz",
+"file": "1620_Vera_Cruz.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1640,
+"town": "Barbados",
+"file": "1640_Barbados.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 46
+},
+{
+"kind": "infantry",
+"men": 69
+},
+{
+"kind": "infantry",
+"men": 70
+}
+]
+},
+{
+"era": 1640,
+"town": "Campeche",
+"file": "1640_Campeche.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 56
+},
+{
+"kind": "infantry",
+"men": 84
+},
+{
+"kind": "infantry",
+"men": 85
+}
+]
+},
+{
+"era": 1640,
+"town": "Caracas",
+"file": "1640_Caracas.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1640,
+"town": "Cartagena",
+"file": "1640_Cartagena.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1640,
+"town": "Curaçao",
+"file": "1640_Curacao.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1640,
+"town": "Cumaná",
+"file": "1640_Cumana.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1640,
+"town": "Guadeloupe",
+"file": "1640_Guadeloupe.png",
+"side": "left",
+"coast": 2,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 26
+},
+{
+"kind": "infantry",
+"men": 79
+}
+]
+},
+{
+"era": 1640,
+"town": "Havana",
+"file": "1640_Havana.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 106
+},
+{
+"kind": "infantry",
+"men": 159
+},
+{
+"kind": "infantry",
+"men": 80
+},
+{
+"kind": "cavalry",
+"men": 80
+}
+]
+},
+{
+"era": 1640,
+"town": "Maracaibo",
+"file": "1640_Maracaibo.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1640,
+"town": "Martinique",
+"file": "1640_Martinique.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 26
+},
+{
+"kind": "infantry",
+"men": 79
+}
+]
+},
+{
+"era": 1640,
+"town": "Panama",
+"file": "1640_Panama.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 88
+},
+{
+"kind": "infantry",
+"men": 133
+},
+{
+"kind": "infantry",
+"men": 67
+},
+{
+"kind": "cavalry",
+"men": 67
+}
+]
+},
+{
+"era": 1640,
+"town": "Pto. Bello",
+"file": "1640_Pto_Bello.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1640,
+"town": "Pto. Príncipe",
+"file": "1640_Pto_Principe.png",
+"side": "left",
+"coast": 15,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 41
+},
+{
+"kind": "infantry",
+"men": 62
+},
+{
+"kind": "infantry",
+"men": 62
+}
+]
+},
+{
+"era": 1640,
+"town": "Rio de Hacha",
+"file": "1640_Rio_de_Hacha.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 41
+},
+{
+"kind": "infantry",
+"men": 62
+},
+{
+"kind": "infantry",
+"men": 62
+}
+]
+},
+{
+"era": 1640,
+"town": "San Juan",
+"file": "1640_San_Juan.png",
+"side": "left",
+"coast": 14,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 66
+},
+{
+"kind": "infantry",
+"men": 99
+},
+{
+"kind": "infantry",
+"men": 50
+},
+{
+"kind": "cavalry",
+"men": 50
+}
+]
+},
+{
+"era": 1640,
+"town": "Santiago",
+"file": "1640_Santiago.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 88
+},
+{
+"kind": "infantry",
+"men": 133
+},
+{
+"kind": "infantry",
+"men": 67
+},
+{
+"kind": "cavalry",
+"men": 67
+}
+]
+},
+{
+"era": 1640,
+"town": "Santo Domingo",
+"file": "1640_Santo_Domingo.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 73
+},
+{
+"kind": "infantry",
+"men": 111
+},
+{
+"kind": "infantry",
+"men": 55
+},
+{
+"kind": "cavalry",
+"men": 56
+}
+]
+},
+{
+"era": 1640,
+"town": "St. Eustatius",
+"file": "1640_St_Eustatius.png",
+"side": "left",
+"coast": 2,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 28
+},
+{
+"kind": "infantry",
+"men": 87
+}
+]
+},
+{
+"era": 1640,
+"town": "Tortuga",
+"file": "1640_Tortuga.png",
+"side": "left",
+"coast": 2,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 38
+},
+{
+"kind": "infantry",
+"men": 58
+},
+{
+"kind": "infantry",
+"men": 59
+}
+]
+},
+{
+"era": 1640,
+"town": "Vera Cruz",
+"file": "1640_Vera_Cruz.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1660,
+"town": "Barbados",
+"file": "1660_Barbados.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 38
+},
+{
+"kind": "infantry",
+"men": 58
+},
+{
+"kind": "infantry",
+"men": 59
+}
+]
+},
+{
+"era": 1660,
+"town": "Campeche",
+"file": "1660_Campeche.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1660,
+"town": "Caracas",
+"file": "1660_Caracas.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1660,
+"town": "Cartagena",
+"file": "1660_Cartagena.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1660,
+"town": "Cumaná",
+"file": "1660_Cumana.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 46
+},
+{
+"kind": "infantry",
+"men": 69
+},
+{
+"kind": "infantry",
+"men": 70
+}
+]
+},
+{
+"era": 1660,
+"town": "Curaçao",
+"file": "1660_Curacao.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 46
+},
+{
+"kind": "infantry",
+"men": 69
+},
+{
+"kind": "infantry",
+"men": 70
+}
+]
+},
+{
+"era": 1660,
+"town": "Guadeloupe",
+"file": "1660_Guadeloupe.png",
+"side": "left",
+"coast": 2,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 41
+},
+{
+"kind": "infantry",
+"men": 62
+},
+{
+"kind": "infantry",
+"men": 62
+}
+]
+},
+{
+"era": 1660,
+"town": "Havana",
+"file": "1660_Havana.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 113
+},
+{
+"kind": "infantry",
+"men": 171
+},
+{
+"kind": "infantry",
+"men": 85
+},
+{
+"kind": "cavalry",
+"men": 86
+}
+]
+},
+{
+"era": 1660,
+"town": "Maracaibo",
+"file": "1660_Maracaibo.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 31
+},
+{
+"kind": "infantry",
+"men": 94
+}
+]
+},
+{
+"era": 1660,
+"town": "Martinique",
+"file": "1660_Martinique.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 41
+},
+{
+"kind": "infantry",
+"men": 62
+},
+{
+"kind": "infantry",
+"men": 62
+}
+]
+},
+{
+"era": 1660,
+"town": "Panama",
+"file": "1660_Panama.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1660,
+"town": "Pto. Bello",
+"file": "1660_Pto_Bello.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1660,
+"town": "Pto. Príncipe",
+"file": "1660_Pto_Principe.png",
+"side": "left",
+"coast": 15,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 56
+},
+{
+"kind": "infantry",
+"men": 84
+},
+{
+"kind": "infantry",
+"men": 85
+}
+]
+},
+{
+"era": 1660,
+"town": "Rio de Hacha",
+"file": "1660_Rio_de_Hacha.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 31
+},
+{
+"kind": "infantry",
+"men": 94
+}
+]
+},
+{
+"era": 1660,
+"town": "San Juan",
+"file": "1660_San_Juan.png",
+"side": "left",
+"coast": 14,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1660,
+"town": "Santiago",
+"file": "1660_Santiago.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 76
+},
+{
+"kind": "infantry",
+"men": 114
+},
+{
+"kind": "infantry",
+"men": 57
+},
+{
+"kind": "cavalry",
+"men": 58
+}
+]
+},
+{
+"era": 1660,
+"town": "Santo Domingo",
+"file": "1660_Santo_Domingo.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 71
+},
+{
+"kind": "infantry",
+"men": 107
+},
+{
+"kind": "infantry",
+"men": 53
+},
+{
+"kind": "cavalry",
+"men": 54
+}
+]
+},
+{
+"era": 1660,
+"town": "Vera Cruz",
+"file": "1660_Vera_Cruz.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 76
+},
+{
+"kind": "infantry",
+"men": 114
+},
+{
+"kind": "infantry",
+"men": 57
+},
+{
+"kind": "cavalry",
+"men": 58
+}
+]
+},
+{
+"era": 1680,
+"town": "Barbados",
+"file": "1680_Barbados.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 46
+},
+{
+"kind": "infantry",
+"men": 69
+},
+{
+"kind": "infantry",
+"men": 70
+}
+]
+},
+{
+"era": 1680,
+"town": "Campeche",
+"file": "1680_Campeche.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 61
+},
+{
+"kind": "infantry",
+"men": 92
+},
+{
+"kind": "infantry",
+"men": 92
+}
+]
+},
+{
+"era": 1680,
+"town": "Caracas",
+"file": "1680_Caracas.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1680,
+"town": "Cartagena",
+"file": "1680_Cartagena.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 88
+},
+{
+"kind": "infantry",
+"men": 133
+},
+{
+"kind": "infantry",
+"men": 67
+},
+{
+"kind": "cavalry",
+"men": 67
+}
+]
+},
+{
+"era": 1680,
+"town": "Cumaná",
+"file": "1680_Cumana.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 41
+},
+{
+"kind": "infantry",
+"men": 62
+},
+{
+"kind": "infantry",
+"men": 62
+}
+]
+},
+{
+"era": 1680,
+"town": "Curaçao",
+"file": "1680_Curacao.png",
+"side": "right",
+"coast": 5,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 41
+},
+{
+"kind": "infantry",
+"men": 62
+},
+{
+"kind": "infantry",
+"men": 62
+}
+]
+},
+{
+"era": 1680,
+"town": "Guadeloupe",
+"file": "1680_Guadeloupe.png",
+"side": "left",
+"coast": 2,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1680,
+"town": "Léogâne",
+"file": "1680_Leogane.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 28
+},
+{
+"kind": "infantry",
+"men": 87
+}
+]
+},
+{
+"era": 1680,
+"town": "Havana",
+"file": "1680_Havana.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 101
+},
+{
+"kind": "infantry",
+"men": 152
+},
+{
+"kind": "infantry",
+"men": 76
+},
+{
+"kind": "cavalry",
+"men": 76
+}
+]
+},
+{
+"era": 1680,
+"town": "Maracaibo",
+"file": "1680_Maracaibo.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 38
+},
+{
+"kind": "infantry",
+"men": 58
+},
+{
+"kind": "infantry",
+"men": 59
+}
+]
+},
+{
+"era": 1680,
+"town": "Martinique",
+"file": "1680_Martinique.png",
+"side": "right",
+"coast": 13,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 51
+},
+{
+"kind": "infantry",
+"men": 77
+},
+{
+"kind": "infantry",
+"men": 77
+}
+]
+},
+{
+"era": 1680,
+"town": "Panama",
+"file": "1680_Panama.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 113
+},
+{
+"kind": "infantry",
+"men": 171
+},
+{
+"kind": "infantry",
+"men": 85
+},
+{
+"kind": "cavalry",
+"men": 86
+}
+]
+},
+{
+"era": 1680,
+"town": "Port-de-Paix",
+"file": "1680_Port-de-Paix.png",
+"side": "left",
+"coast": 14,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 38
+},
+{
+"kind": "infantry",
+"men": 58
+},
+{
+"kind": "infantry",
+"men": 59
+}
+]
+},
+{
+"era": 1680,
+"town": "Port Royale",
+"file": "1680_Port_Royale.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 31
+},
+{
+"kind": "infantry",
+"men": 94
+}
+]
+},
+{
+"era": 1680,
+"town": "Pto. Bello",
+"file": "1680_Pto_Bello.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 63
+},
+{
+"kind": "infantry",
+"men": 96
+},
+{
+"kind": "infantry",
+"men": 96
+}
+]
+},
+{
+"era": 1680,
+"town": "Pto. Príncipe",
+"file": "1680_Pto_Principe.png",
+"side": "left",
+"coast": 15,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 56
+},
+{
+"kind": "infantry",
+"men": 84
+},
+{
+"kind": "infantry",
+"men": 85
+}
+]
+},
+{
+"era": 1680,
+"town": "Rio de Hacha",
+"file": "1680_Rio_de_Hacha.png",
+"side": "right",
+"coast": 12,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 31
+},
+{
+"kind": "infantry",
+"men": 94
+}
+]
+},
+{
+"era": 1680,
+"town": "San Juan",
+"file": "1680_San_Juan.png",
+"side": "left",
+"coast": 14,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 66
+},
+{
+"kind": "infantry",
+"men": 99
+},
+{
+"kind": "infantry",
+"men": 50
+},
+{
+"kind": "cavalry",
+"men": 50
+}
+]
+},
+{
+"era": 1680,
+"town": "Santiago",
+"file": "1680_Santiago.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 76
+},
+{
+"kind": "infantry",
+"men": 114
+},
+{
+"kind": "infantry",
+"men": 57
+},
+{
+"kind": "cavalry",
+"men": 58
+}
+]
+},
+{
+"era": 1680,
+"town": "Santo Domingo",
+"file": "1680_Santo_Domingo.png",
+"side": "left",
+"coast": 7,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 76
+},
+{
+"kind": "infantry",
+"men": 114
+},
+{
+"kind": "infantry",
+"men": 57
+},
+{
+"kind": "cavalry",
+"men": 58
+}
+]
+},
+{
+"era": 1680,
+"town": "Vera Cruz",
+"file": "1680_Vera_Cruz.png",
+"side": "left",
+"coast": 10,
+"units": [
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "pirates",
+"men": 60
+},
+{
+"kind": "fort",
+"men": 71
+},
+{
+"kind": "infantry",
+"men": 107
+},
+{
+"kind": "infantry",
+"men": 53
+},
+{
+"kind": "cavalry",
+"men": 54
+}
+]
+}
+]

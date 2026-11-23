@@ -1,0 +1,95 @@
+# PalC = two groups of colour variations for a picture. Each entry: colour index,
+# then 5 alternative ST colours (0RGB, 0-7 per gun). The game picks variant 1-5
+# per group (random when the caller passes 0) and Setcolor()s it (LoadPalC 0x24206).
+
+== APIRATES 0050_tavern.bin
+   group 1: colour 13 -> 501 651 000 320 111
+   group 2: colour 10 -> 120 003 203 112 301
+   group 2: colour 11 -> 343 035 435 134 431
+
+== APIRATES 0051_governor.bin
+   group 1: colour  5 -> 303 032 310 300 003
+   group 1: colour  8 -> 203 021 210 203 102
+   group 2: colour 11 -> 003 300 022 430 131
+   group 2: colour 13 -> 036 522 044 650 353
+   group 2: colour 14 -> 004 402 033 540 242
+
+== APIRATES 0053_question.bin
+   group 1: colour  5 -> 303 003 300 023 304
+   group 2: colour 11 -> 111 541 321 410 541
+
+== BPIRATES 0000_award.bin
+   group 1: colour  5 -> 303 032 310 300 003
+   group 1: colour  8 -> 203 021 210 203 102
+   group 2: colour 11 -> 003 300 022 430 131
+   group 2: colour 13 -> 036 522 044 650 353
+   group 2: colour 14 -> 004 402 033 540 242
+
+== BPIRATES 0002_daught1.bin
+   group 1: colour 15 -> 221 321 321 321 321
+   group 1: colour 14 -> 541 512 111 210 111
+   group 2: colour  5 -> 313 021 203 301 203
+   group 2: colour  8 -> 332 322 432 232 432
+   group 2: colour 13 -> 212 010 102 211 102
+
+== BPIRATES 0003_daught2.bin
+   group 1: colour 14 -> 541 512 111 311 311
+   group 1: colour 11 -> 635 633 622 623 623
+   group 2: colour  5 -> 313 031 103 301 301
+   group 2: colour 15 -> 321 321 321 221 221
+   group 2: colour  8 -> 332 433 432 232 232
+   group 2: colour 10 -> 404 042 205 422 422
+   group 2: colour 13 -> 212 020 002 211 211
+
+== BPIRATES 0004_daught3.bin
+   group 1: colour  5 -> 622 633 620 633 622
+   group 1: colour 14 -> 542 510 111 320 542
+   group 2: colour 15 -> 756 576 557 634 756
+   group 2: colour  8 -> 434 343 334 301 434
+   group 2: colour 11 -> 635 465 336 532 635
+   group 2: colour 13 -> 414 244 223 402 414
+
+== BPIRATES 0005_daught4.bin
+   group 1: colour 13 -> 761 510 000 320 510
+   group 2: colour 15 -> 707 053 307 701 053
+   group 2: colour 10 -> 506 030 004 602 030
+   group 2: colour 11 -> 313 020 002 401 020
+
+== BPIRATES 0007_crew.bin
+   group 1: colour 13 -> 022 020 210 300 002
+   group 2: colour 10 -> 004 400 044 440 030
+   group 2: colour 11 -> 003 300 033 330 020
+
+== BPIRATES 0010_happy.bin
+   group 1: colour 11 -> 111 442 320 410 511
+   group 2: colour  5 -> 303 003 300 022 304
+   group 2: colour 13 -> 540 421 321 232 550
+
+== BPIRATES 0012_map.bin
+   group 1: colour 10 -> 235 631 243 413 244
+   group 1: colour 11 -> 104 521 132 302 033
+   group 1: colour 13 -> 103 310 021 201 022
+
+== BPIRATES 0013_merchant.bin
+   group 1: colour  5 -> 400 030 033 103 033
+   group 2: colour 13 -> 320 412 430 520 430
+
+== BPIRATES 0016_reunionF.bin
+   group 1: colour 10 -> 223 232 000 000 000
+   group 1: colour 14 -> 430 411 000 000 000
+
+== BPIRATES 0017_reunionM.bin
+   group 1: colour 15 -> 666 765 000 000 000
+   group 1: colour 14 -> 777 776 000 000 000
+
+== BPIRATES 0028_spainard.bin
+   group 1: colour 10 -> 003 022 020 301 203
+
+== BPIRATES 0032_informant.bin
+   group 1: colour  5 -> 201 202 112 221 201
+   group 2: colour 10 -> 303 301 233 230 303
+   group 2: colour 11 -> 202 200 122 120 202
+
+== BPIRATES 0090_town2.bin
+   group 1: colour  5 -> 005 040 000 000 000
+   group 1: colour 14 -> 047 252 000 000 000

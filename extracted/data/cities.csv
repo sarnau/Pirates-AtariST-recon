@@ -1,0 +1,226 @@
+era,index,name,x,y,nation,forts,soldiers,citizens,gold,prosperity,economy,known,overland,cheap,expensive,flags,waypoint
+1560,0,Borburata,125,173,Spain,1,180,2100,10000,100,surviving,0,0,,,0x00,0
+1560,1,Campeche,26,90,Spain,1,250,3000,40000,150,prospering,0,0,,goods,0x10,0
+1560,2,Cartagena,89,178,Spain,4,400,4500,40000,180,prospering,0,0,,,0x00,0
+1560,3,Coro,113,165,Spain,0,100,1300,10000,90,surviving,0,0,,,0x00,0
+1560,4,Cumaná,137,172,Spain,1,200,1600,25000,150,prospering,0,0,,goods,0x10,0
+1560,5,Eleuthera,85,50,England,0,10,100,0,10,struggling,0,0,,,0x20,0
+1560,6,Florida Keys,65,49,France,0,10,200,0,15,struggling,0,0,,,0x20,0
+1560,7,Gibraltar,108,183,Spain,0,50,1600,0,70,surviving,0,0,cargo2,,0x01,0
+1560,8,Gran Granada,44,160,Spain,0,250,1800,15000,90,surviving,0,1,,,0x40,0
+1560,9,Grand Bahama,75,33,France,0,10,200,0,10,struggling,0,0,,,0x20,0
+1560,10,Havana,60,64,Spain,3,250,2000,50000,130,prospering,0,0,,goods cargo2,0x18,0
+1560,11,Isabella,107,93,Spain,0,50,1000,0,70,surviving,0,0,cargo2,,0x01,0
+1560,12,Maracaibo,105,174,Spain,1,120,1200,15000,130,prospering,0,0,,goods,0x10,0
+1560,13,Margarita,139,167,Spain,1,130,800,25000,90,surviving,0,0,,,0x00,0
+1560,14,Nassau,80,47,England,0,10,100,0,10,struggling,0,0,,,0x20,0
+1560,15,Nombre de Dios,72,184,Spain,1,120,1300,15000,110,surviving,0,0,,,0x00,0
+1560,16,Panama,71,189,Spain,1,250,5000,50000,200,wealthy,0,0,,goods,0x10,0
+1560,17,Pto. Cabello,121,174,Spain,1,80,1000,10000,80,surviving,0,0,food cargo2,,0x05,0
+1560,18,Pto. Príncipe,78,79,Spain,1,120,2500,15000,130,prospering,0,1,food,,0x44,0
+1560,19,Rio de Hacha,99,166,Spain,1,160,2200,30000,150,prospering,0,0,,,0x00,0
+1560,20,San Juan,127,103,Spain,3,300,3200,6000,170,prospering,0,0,,goods cargo2,0x18,0
+1560,21,Santo Domingo,111,104,Spain,4,500,4000,10000,180,prospering,0,0,,goods cargo2,0x18,0
+1560,22,Santiago,86,91,Spain,3,450,5000,90000,200,wealthy,0,0,,goods cargo2,0x18,0
+1560,23,Santiago Vega,83,110,Spain,0,20,600,0,40,struggling,0,0,food cargo2,,0x05,0
+1560,24,Santa Marta,94,168,Spain,1,80,1800,12000,90,surviving,0,0,food,,0x04,0
+1560,25,St. Augustine,65,4,France,0,150,600,0,25,struggling,0,0,,,0x20,0
+1560,26,Trinidad,149,172,Spain,0,10,500,0,40,struggling,0,0,goods,,0x22,0
+1560,27,Vera Cruz,4,92,Spain,2,350,3000,50000,170,prospering,0,0,,goods,0x10,0
+1560,28,Villa Hermosa,17,104,Spain,0,200,2000,20000,90,surviving,0,1,,,0x40,0
+1560,29,Yaguana,102,103,Spain,0,30,800,0,50,struggling,0,0,cargo2,,0x01,0
+1560,30,Florida Channel,67,51,Spain,0,0,0,0,250,wealthy,0,0,,,0x00,1
+1560,31,Florida Channel,71,33,Spain,0,0,0,0,230,wealthy,0,0,,,0x00,1
+1600,0,Campeche,26,90,Spain,1,220,2800,30000,140,prospering,0,0,,goods,0x10,0
+1600,1,Caracas,125,173,Spain,1,300,2500,5000,110,surviving,0,0,,goods,0x10,0
+1600,2,Cartagena,89,178,Spain,4,400,4600,50000,190,prospering,0,0,,,0x00,0
+1600,3,Coro,113,165,Spain,0,80,900,0,70,surviving,0,0,cargo2,,0x01,0
+1600,4,Cumaná,137,172,Spain,1,200,1800,15000,85,surviving,0,0,,goods,0x10,0
+1600,5,Eleuthera,85,50,France,0,50,200,0,15,struggling,0,0,,,0x20,0
+1600,6,Gibraltar,108,183,Spain,0,60,1600,0,80,surviving,0,0,cargo2,,0x01,0
+1600,7,Gran Granada,44,160,Spain,0,230,2200,30000,130,prospering,0,1,,goods,0x50,0
+1600,8,Grand Bahama,75,33,France,0,50,200,0,15,struggling,0,0,,,0x20,0
+1600,9,Grenada,148,157,England,0,10,300,0,10,struggling,0,0,,,0x20,0
+1600,10,Havana,60,64,Spain,4,500,6000,50000,200,wealthy,0,0,,goods cargo2,0x18,0
+1600,11,La Vega,107,93,Spain,0,50,200,0,55,struggling,0,0,food cargo2,,0x05,0
+1600,12,Maracaibo,105,174,Spain,1,130,1700,10000,130,prospering,0,0,,goods,0x10,0
+1600,13,Margarita,139,167,Spain,0,110,900,10000,75,surviving,0,0,,,0x00,0
+1600,14,Panama,71,189,Spain,1,250,5000,70000,210,wealthy,0,0,,goods,0x10,0
+1600,15,Pto. Bello,70,184,Spain,2,150,1200,10000,100,surviving,0,0,,,0x00,0
+1600,16,Pto. Cabello,121,174,Spain,1,80,1000,0,70,surviving,0,0,food cargo2,,0x05,0
+1600,17,Pto. Príncipe,78,79,Spain,1,120,2300,15000,130,prospering,0,1,food,,0x44,0
+1600,18,Rio de Hacha,99,166,Spain,1,200,2500,30000,140,prospering,0,0,cargo2,goods,0x11,0
+1600,19,San Juan,127,103,Spain,3,280,2600,6000,160,prospering,0,0,,goods cargo2,0x18,0
+1600,20,Santa Marta,94,168,Spain,1,90,1800,10000,90,surviving,0,0,food cargo2,,0x05,0
+1600,21,Santiago,86,91,Spain,3,400,4500,90000,170,prospering,0,0,,goods cargo2,0x18,0
+1600,22,Santiago Vega,83,110,Spain,0,20,600,0,50,struggling,0,0,food,,0x04,0
+1600,23,Santo Domingo,111,104,Spain,4,400,4200,10000,170,prospering,0,0,,goods cargo2,0x18,0
+1600,24,St. Augustine,65,4,Spain,1,100,600,0,50,struggling,0,0,,,0x20,0
+1600,25,St. Lucia,149,138,England,0,10,300,0,10,struggling,0,0,,,0x20,0
+1600,26,St. Thomé,146,187,Spain,0,40,200,0,30,struggling,0,1,food,,0x44,0
+1600,27,Trinidad,149,172,Spain,0,30,1100,0,50,struggling,0,0,goods,cargo2,0x2a,0
+1600,28,Vera Cruz,4,92,Spain,2,300,2800,45000,160,prospering,0,0,,goods,0x10,0
+1600,29,Villa Hermosa,17,104,Spain,0,180,2100,20000,120,surviving,0,1,,goods,0x50,0
+1600,30,Florida Channel,67,51,Spain,0,0,0,0,240,wealthy,0,0,,,0x00,1
+1600,31,Florida Channel,71,33,Spain,0,0,0,0,220,wealthy,0,0,,,0x00,1
+1620,0,Barbados,156,146,England,1,70,1800,2000,65,surviving,0,0,,cargo2,0x08,0
+1620,1,Campeche,26,90,Spain,1,200,2500,30000,130,prospering,0,0,,goods,0x10,0
+1620,2,Caracas,125,173,Spain,1,250,2200,5000,100,surviving,0,0,cargo2,,0x01,0
+1620,3,Cartagena,89,178,Spain,4,400,4500,50000,190,prospering,0,0,,goods,0x10,0
+1620,4,Coro,113,165,Spain,0,70,700,0,60,struggling,0,0,cargo2,,0x01,0
+1620,5,Cumaná,137,172,Spain,1,190,1700,15000,80,surviving,0,0,,goods,0x10,0
+1620,6,Curaçao,116,159,Holland,1,90,800,0,100,surviving,0,0,goods,cargo2,0x0a,0
+1620,7,Eleuthera,85,50,England,0,40,300,0,15,struggling,0,0,,,0x00,0
+1620,8,Florida Keys,65,49,Holland,0,30,100,0,10,struggling,0,0,,,0x20,0
+1620,9,Gran Granada,44,160,Spain,0,180,2100,28000,130,prospering,0,1,,goods,0x50,0
+1620,10,Grand Bahama,75,33,Holland,0,30,100,0,10,struggling,0,0,,,0x20,0
+1620,11,Gibraltar,108,183,Spain,0,50,1500,0,75,surviving,0,0,cargo2,,0x01,0
+1620,12,Havana,60,64,Spain,4,440,5800,70000,190,prospering,0,0,,goods cargo2,0x18,0
+1620,13,La Vega,107,93,Spain,0,10,300,0,55,struggling,0,0,food,,0x04,0
+1620,14,Maracaibo,105,174,Spain,1,140,1700,12000,130,prospering,0,0,,goods,0x10,0
+1620,15,Margarita,139,167,Spain,0,90,900,10000,60,struggling,0,0,,,0x00,0
+1620,16,Nevis,142,113,England,0,40,500,0,40,struggling,0,0,,,0x00,0
+1620,17,Panama,71,189,Spain,1,300,5500,75000,210,wealthy,0,0,,goods,0x10,0
+1620,18,Petit-Goâve,99,106,France,0,50,300,0,25,struggling,0,0,,,0x00,0
+1620,19,Providence,63,150,England,1,80,700,2000,65,surviving,0,0,,,0x00,0
+1620,20,Pto. Bello,70,184,Spain,2,160,1700,18000,130,prospering,0,0,,goods,0x10,0
+1620,21,Pto. Cabello,121,174,Spain,1,70,900,0,70,surviving,0,0,food cargo2,,0x05,0
+1620,22,Pto. Príncipe,78,79,Spain,2,130,2200,10000,120,surviving,0,1,food,,0x44,0
+1620,23,Rio de Hacha,99,166,Spain,1,200,2000,25000,130,prospering,0,0,cargo2,,0x01,0
+1620,24,San Juan,127,103,Spain,3,270,2800,5000,150,prospering,0,0,,goods cargo2,0x18,0
+1620,25,Santo Domingo,111,104,Spain,3,330,3800,9000,160,prospering,0,0,,goods cargo2,0x18,0
+1620,26,Santa Marta,94,168,Spain,1,90,1600,10000,90,surviving,0,0,food cargo2,,0x05,0
+1620,27,Santiago,86,91,Spain,3,360,4200,60000,160,prospering,0,0,,goods cargo2,0x18,0
+1620,28,Santiago Vega,83,110,Spain,0,30,700,0,60,struggling,0,0,food,,0x04,0
+1620,29,St. Augustine,65,4,Spain,1,80,800,0,45,struggling,0,0,,,0x20,0
+1620,30,St. Christophe,141,111,France,0,40,900,0,70,surviving,0,0,,,0x00,0
+1620,31,St. Thomé,146,187,Spain,0,20,500,0,40,struggling,0,1,food,,0x44,0
+1620,32,Tortuga,99,91,France,0,70,300,0,30,struggling,0,0,,,0x00,0
+1620,33,Trinidad,149,172,Spain,0,20,800,0,70,surviving,0,0,goods,cargo2,0x0a,0
+1620,34,Vera Cruz,4,92,Spain,3,250,2600,40000,150,prospering,0,0,,goods,0x10,0
+1620,35,Villa Hermosa,17,104,Spain,0,160,1800,20000,110,surviving,0,1,,goods,0x50,0
+1620,36,Florida Channel,67,51,Spain,0,0,0,0,230,wealthy,0,0,,,0x00,1
+1620,37,Florida Channel,71,33,Spain,0,0,0,0,210,wealthy,0,0,,,0x00,1
+1640,0,Antigua,145,114,England,0,20,600,0,45,struggling,0,0,,,0x00,0
+1640,1,Barbados,156,146,England,2,180,3000,12000,130,prospering,0,0,goods,cargo2,0x0a,0
+1640,2,Bermuda,131,3,England,0,30,600,0,50,struggling,0,0,,,0x20,0
+1640,3,Campeche,26,90,Spain,2,220,2000,25000,125,surviving,0,0,,goods,0x10,0
+1640,4,Caracas,125,173,Spain,2,200,2500,10000,120,surviving,0,0,,goods,0x10,0
+1640,5,Cartagena,89,178,Spain,4,400,5000,50000,190,prospering,0,0,,goods,0x10,0
+1640,6,Curaçao,116,159,Holland,2,200,2100,8000,140,prospering,0,0,goods,cargo2,0x0a,0
+1640,7,Cumaná,137,172,Spain,2,200,2000,10000,90,surviving,0,0,,,0x00,0
+1640,8,Eleuthera,85,50,England,0,50,600,0,30,struggling,0,0,,,0x00,0
+1640,9,Florida Keys,65,49,France,0,10,100,0,10,struggling,0,0,,,0x20,0
+1640,10,Gran Granada,44,160,Spain,0,220,2000,25000,130,prospering,0,1,,goods,0x50,0
+1640,11,Guadeloupe,146,121,France,1,100,1200,2000,95,surviving,0,0,,cargo2,0x08,0
+1640,12,Gibraltar,108,183,Spain,0,60,1700,0,85,surviving,0,0,cargo2,,0x01,0
+1640,13,Havana,60,64,Spain,4,420,6400,65000,205,wealthy,0,0,,goods cargo2,0x18,0
+1640,14,La Vega,107,93,Spain,0,40,600,0,40,struggling,0,0,food,,0x04,0
+1640,15,Maracaibo,105,174,Spain,2,200,2000,15000,125,surviving,0,0,,goods,0x10,0
+1640,16,Margarita,139,167,Spain,0,90,800,6000,70,surviving,0,0,,,0x00,0
+1640,17,Martinique,149,134,France,1,100,1200,2000,95,surviving,0,0,,cargo2,0x08,0
+1640,18,Montserrat,144,116,England,0,20,600,0,45,struggling,0,0,,,0x00,0
+1640,19,Nevis,142,113,England,1,110,1900,0,90,surviving,0,0,,,0x00,0
+1640,20,Panama,71,189,Spain,1,350,5500,75000,210,wealthy,0,0,,goods,0x10,0
+1640,21,Petit-Goâve,99,106,France,0,70,300,2000,60,struggling,0,0,,,0x00,0
+1640,22,Pto. Bello,70,184,Spain,2,250,2500,20000,130,prospering,0,0,,goods,0x10,0
+1640,23,Pto. Príncipe,78,79,Spain,2,160,2500,10000,130,prospering,0,1,,,0x40,0
+1640,24,Rio de Hacha,99,166,Spain,1,160,1900,20000,105,surviving,0,0,cargo2,,0x01,0
+1640,25,San Juan,127,103,Spain,3,260,2700,5000,120,surviving,0,0,,goods cargo2,0x18,0
+1640,26,Santa Catalina,63,150,Spain,2,140,800,0,50,struggling,0,0,,,0x00,0
+1640,27,Santa Marta,94,168,Spain,0,100,1700,10000,85,surviving,0,0,food goods,,0x06,0
+1640,28,Santiago,86,91,Spain,3,350,4500,50000,170,prospering,0,0,,goods cargo2,0x18,0
+1640,29,Santiago Vega,83,110,Spain,0,50,900,0,70,surviving,0,0,food,,0x04,0
+1640,30,Santo Domingo,111,104,Spain,3,290,3400,9000,130,prospering,0,0,,goods cargo2,0x18,0
+1640,31,St. Augustine,65,4,Spain,1,70,700,0,40,struggling,0,0,,,0x00,0
+1640,32,St. Eustatius,141,109,Holland,1,110,1500,7000,120,surviving,0,0,goods,,0x02,0
+1640,33,St. Kitts,141,111,England,2,140,2300,4000,110,surviving,0,0,,cargo2,0x08,0
+1640,34,St. Martin,140,105,Holland,0,70,800,0,65,surviving,0,0,,,0x00,0
+1640,35,Tortuga,99,91,France,2,150,1600,8000,95,surviving,0,0,,,0x00,0
+1640,36,Trinidad,149,172,Spain,0,40,1000,0,80,surviving,0,0,,,0x00,0
+1640,37,Vera Cruz,4,92,Spain,3,250,2500,40000,140,prospering,0,0,,goods,0x10,0
+1640,38,Villa Hermosa,17,104,Spain,0,180,1500,18000,110,surviving,0,1,,goods,0x50,0
+1640,39,Florida Channel,67,51,Spain,0,0,0,0,220,wealthy,0,0,,,0x00,1
+1640,40,Florida Channel,71,33,Spain,0,0,0,0,200,wealthy,0,0,,,0x00,1
+1660,0,Antigua,145,114,England,0,60,1200,2000,80,surviving,0,0,,,0x00,0
+1660,1,Barbados,156,146,England,2,150,2900,18000,150,prospering,0,0,,cargo2,0x08,0
+1660,2,Bermuda,131,3,England,0,30,700,1000,70,surviving,0,0,,,0x20,0
+1660,3,Campeche,26,90,Spain,3,250,2000,20000,120,surviving,0,0,,goods,0x10,0
+1660,4,Caracas,125,173,Spain,2,250,2800,12000,120,surviving,0,0,,goods,0x10,0
+1660,5,Cartagena,89,178,Spain,4,400,5000,55000,180,prospering,0,0,,goods,0x10,0
+1660,6,Cumaná,137,172,Spain,2,180,2100,10000,85,surviving,0,0,goods,cargo2,0x0a,0
+1660,7,Curaçao,116,159,Holland,2,180,2200,15000,150,prospering,0,0,,,0x00,0
+1660,8,Eleuthera,85,50,England,0,20,600,1000,35,struggling,0,0,,,0x20,0
+1660,9,Gran Granada,44,160,Spain,0,200,2000,25000,130,prospering,0,1,,goods,0x50,0
+1660,10,Gibraltar,108,183,Spain,0,50,1400,1000,80,surviving,0,0,cargo2,,0x01,0
+1660,11,Guadeloupe,146,121,France,2,160,1900,10000,110,surviving,0,0,,cargo2,0x08,0
+1660,12,Havana,60,64,Spain,4,450,6500,60000,195,wealthy,0,0,,goods cargo2,0x18,0
+1660,13,Léogâne,100,104,France,0,60,800,2000,60,struggling,0,0,,,0x00,0
+1660,14,Maracaibo,105,174,Spain,2,120,1800,15000,130,prospering,0,0,,goods,0x10,0
+1660,15,Margarita,139,167,Spain,0,80,900,6000,75,surviving,0,0,,,0x00,0
+1660,16,Martinique,149,134,France,2,160,1900,10000,110,surviving,0,0,,cargo2,0x08,0
+1660,17,Montserrat,144,116,England,1,60,1200,2000,80,surviving,0,0,,,0x00,0
+1660,18,Nevis,142,113,England,1,80,2000,2000,110,surviving,0,0,,,0x00,0
+1660,19,Panama,71,189,Spain,1,400,6000,80000,200,wealthy,0,0,,goods,0x10,0
+1660,20,Petit-Goâve,99,106,France,0,80,1300,5000,90,surviving,0,0,,,0x00,0
+1660,21,Port-de-Paix,99,93,France,1,90,1600,8000,110,surviving,0,0,food,,0x04,0
+1660,22,Port Royale,83,110,England,1,80,1500,4000,110,surviving,0,0,,,0x00,0
+1660,23,Pto. Bello,70,184,Spain,2,250,2500,15000,120,surviving,0,0,,goods,0x10,0
+1660,24,Pto. Príncipe,78,79,Spain,2,220,3000,10000,130,prospering,0,1,food,,0x44,0
+1660,25,Rio de Hacha,99,166,Spain,1,120,1800,18000,100,surviving,0,0,cargo2,,0x01,0
+1660,26,San Juan,127,103,Spain,3,250,2400,4000,110,surviving,0,0,,goods,0x10,0
+1660,27,Santa Catalina,63,150,Spain,1,70,600,0,40,struggling,0,0,,,0x20,0
+1660,28,Santa Marta,94,168,Spain,1,80,1600,10000,80,surviving,0,0,food cargo2,,0x05,0
+1660,29,Santiago,86,91,Spain,3,300,4000,40000,170,prospering,0,0,,goods cargo2,0x18,0
+1660,30,Santo Domingo,111,104,Spain,3,280,3100,8000,120,surviving,0,0,,goods,0x10,0
+1660,31,St. Augustine,65,4,Spain,1,80,1000,0,55,struggling,0,0,,,0x20,0
+1660,32,St. Eustatius,141,109,Holland,2,80,1500,12000,160,prospering,0,0,goods,cargo2,0x0a,0
+1660,33,St. Kitts,141,111,England,2,100,2500,6000,130,prospering,0,0,,cargo2,0x08,0
+1660,34,St. Martin,140,105,Holland,1,60,1300,3000,100,surviving,0,0,,,0x00,0
+1660,35,Tortuga,99,91,France,1,70,1300,5000,90,surviving,0,0,,,0x00,0
+1660,36,Trinidad,149,172,Spain,0,50,1000,0,80,surviving,0,0,,,0x00,0
+1660,37,Vera Cruz,4,92,Spain,4,300,2500,35000,130,prospering,0,0,,goods,0x10,0
+1660,38,Villa Hermosa,17,104,Spain,0,150,1600,15000,100,surviving,0,1,,goods,0x50,0
+1660,39,Florida Channel,67,51,Spain,0,0,0,0,200,wealthy,0,0,,,0x00,1
+1660,40,Florida Channel,71,33,Spain,0,0,0,0,170,prospering,0,0,,,0x00,1
+1680,0,Antigua,145,114,England,0,60,1500,2000,110,surviving,0,0,,,0x00,0
+1680,1,Barbados,156,146,England,3,180,2700,15000,155,prospering,0,0,goods,cargo2,0x0a,0
+1680,2,Belize,34,111,England,0,20,1000,0,50,struggling,0,0,,,0x00,0
+1680,3,Bermuda,131,3,England,0,30,800,2000,75,surviving,0,0,,,0x00,0
+1680,4,Campeche,26,90,Spain,3,240,2100,20000,110,surviving,0,0,,goods,0x10,0
+1680,5,Caracas,125,173,Spain,2,250,3000,10000,110,surviving,0,0,,goods,0x10,0
+1680,6,Cartagena,89,178,Spain,4,350,4000,60000,160,prospering,0,0,,goods,0x10,0
+1680,7,Cumaná,137,172,Spain,2,160,2100,8000,80,surviving,0,0,,,0x00,0
+1680,8,Curaçao,116,159,Holland,3,160,2000,20000,150,prospering,0,0,goods,cargo2,0x0a,0
+1680,9,Eleuthera,85,50,England,0,40,700,2000,40,struggling,0,0,,,0x00,0
+1680,10,Gran Granada,44,160,Spain,0,180,1800,25000,110,surviving,0,1,,goods,0x50,0
+1680,11,Guadeloupe,146,121,France,3,200,2300,10000,140,prospering,0,0,goods,cargo2,0x0a,0
+1680,12,Léogâne,100,104,France,2,110,1800,3000,100,surviving,0,0,,,0x00,0
+1680,13,Havana,60,64,Spain,4,400,6000,60000,200,wealthy,0,0,,goods cargo2,0x18,0
+1680,14,Maracaibo,105,174,Spain,3,150,1500,0,100,surviving,0,0,,goods,0x10,0
+1680,15,Margarita,139,167,Spain,1,60,900,4000,70,surviving,0,0,,,0x00,0
+1680,16,Martinique,149,134,France,3,200,2300,10000,140,prospering,0,0,goods,cargo2,0x0a,0
+1680,17,Montserrat,144,116,England,1,60,1500,0,110,surviving,0,0,,,0x00,0
+1680,18,Nassau,80,47,England,1,50,700,4000,50,struggling,0,0,,,0x00,0
+1680,19,Nevis,142,113,England,1,100,1800,2000,120,surviving,0,0,goods,cargo2,0x0a,0
+1680,20,Panama,71,189,Spain,2,450,5000,50000,170,prospering,0,0,,goods,0x10,0
+1680,21,Petit-Goâve,99,106,France,0,100,1500,4000,70,surviving,0,0,,,0x00,0
+1680,22,Port-de-Paix,99,93,France,2,150,2000,10000,120,surviving,0,0,food,goods,0x14,0
+1680,23,Port Royale,83,110,England,2,120,2500,22000,180,prospering,0,0,,,0x00,0
+1680,24,Pto. Bello,70,184,Spain,2,250,2000,10000,100,surviving,0,0,,goods,0x10,0
+1680,25,Pto. Príncipe,78,79,Spain,2,220,3000,10000,130,prospering,0,1,food,,0x44,0
+1680,26,Rio de Hacha,99,166,Spain,1,120,1800,4000,80,surviving,0,0,,,0x00,0
+1680,27,San Juan,127,103,Spain,3,260,2300,4000,90,surviving,0,0,,,0x00,0
+1680,28,Santa Marta,94,168,Spain,1,70,1200,0,60,struggling,0,0,food,,0x04,0
+1680,29,Santiago,86,91,Spain,2,300,4000,35000,160,prospering,0,0,,,0x00,0
+1680,30,Santo Domingo,111,104,Spain,3,300,3000,8000,100,surviving,0,0,,,0x00,0
+1680,31,St. Augustine,65,4,Spain,2,90,1100,1000,60,struggling,0,0,,,0x20,0
+1680,32,St. Eustatius,141,109,Holland,1,60,1400,10000,120,surviving,0,0,goods,,0x02,0
+1680,33,St. Kitts,141,111,England,1,120,2400,8000,140,prospering,0,0,goods,cargo2,0x0a,0
+1680,34,St. Martin,140,105,Holland,1,50,1200,4000,110,surviving,0,0,,,0x00,0
+1680,35,Tortuga,99,91,France,1,80,1500,10000,60,struggling,0,0,,,0x00,0
+1680,36,Trinidad,149,172,Spain,0,50,1000,0,85,surviving,0,0,,,0x00,0
+1680,37,Vera Cruz,4,92,Spain,4,280,2600,35000,120,surviving,0,0,,goods,0x10,0
+1680,38,Villa Hermosa,17,104,Spain,0,140,1500,15000,80,surviving,0,1,,goods,0x50,0
+1680,39,Florida Channel,67,51,Spain,0,0,0,0,150,prospering,0,0,,,0x00,1
+1680,40,Florida Channel,71,33,Spain,0,0,0,0,110,surviving,0,0,,,0x00,1

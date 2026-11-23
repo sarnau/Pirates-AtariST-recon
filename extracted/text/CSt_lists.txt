@@ -1,0 +1,575 @@
+# 56 CSt# string lists from APIRATES.REZ
+
+[   0] 16 strings
+     0  Montalban
+     1  Delgado
+     2  Vasquez
+     3  La Mancha
+     4  Fielding
+     5  Moodyford
+     6  Holcroft
+     7  Thatcher
+     8  Raynale
+     9  de Coligny
+    10  le Crozat
+    11  Galoise
+    12  vaan Ryhn
+    13  Ruyters
+    14  Tromper
+    15  de Vranck
+
+[   1] 16 strings
+     0  de Silva
+     1  Almagro
+     2  Delgado
+     3  Orgonez
+     4  Culliford
+     5  Roberts
+     6  Alexander
+     7  Gilford
+     8  Carriere
+     9  Ribault
+    10  le Grand
+    11  Olonais
+    12  de Graff
+    13  Brugmans
+    14  van Hudde
+    15  Haakles
+
+[   2] 16 strings
+     0  de Loyola
+     1  de Nieva
+     2  Alvarado
+     3  Sanchez
+     4  Rackham
+     5  Howards
+     6  Randolph
+     7  Glatsby
+     8  Desmaret
+     9  de Lavale
+    10  du Clarion
+    11  la Salle
+    12  der Wee
+    13  van Neck
+    14  Houtman
+    15  de Vries
+
+[   3] 16 strings
+     0  de Toledo
+     1  Valdez
+     2  Mendoza
+     3  Enriquez
+     4  Clinton
+     5  Wilsons
+     6  O'Gilby
+     7  Thornbill
+     8  Fenelon
+     9  du Tertre
+    10  de Ville
+    11  Roberval
+    12  Huyghen
+    13  de Witt
+    14  Bruegel
+    15  van Rapp
+
+[   4] 10 strings
+     0  Mr.
+     1  Ensign
+     2  Captain
+     3  Major
+     4  Colonel
+     5  Admiral
+     6  Baron
+     7  Count
+     8  Marquis
+     9  Duke
+
+[   5] 12 strings
+     0  Jan
+     1  Feb
+     2  Mar
+     3  Apr
+     4  May
+     5  Jun
+     6  Jul
+     7  Aug
+     8  Sep
+     9  Oct
+    10  Nov
+    11  Dec
+
+[   6] 6 strings
+     0  cowardly
+     1  promising
+     2  well known
+     3  famous
+     4  notorious
+     5  infamous
+
+[   7] 5 strings
+     0  apprentice
+     1  journeyman
+     2  adventurer
+     3  swashbuckler
+     4  apprentice
+
+[   8] 4 strings
+     0  fine
+     1  good
+     2  fair
+     3  poor
+
+[   9] 6 strings
+     0  $3Spanish
+     1  $4English
+     2  $1French
+     3  $2Dutch
+     4  $0pirate
+     5  $0unknown
+
+[  10] 4 strings
+     0  angry
+     1  unhappy
+     2  pleased
+     3  happy
+
+[  11] 11 strings
+     0  Pinnace
+     1  Sloop
+     2  Barque
+     3  Cargo fluyt
+     4  Merchantman
+     5  Frigate
+     6  War galleon
+     7  Galleon
+     8  Fast galleon
+     9  Fort
+    10   (damaged)
+
+[  12] 4 strings
+     0  $3Spain
+     1  $4England
+     2  $1France
+     3  $2Holland
+
+[  13] 4 strings
+     0  sister
+     1  father
+     2  mother
+     3  uncle
+
+[  14] 4 strings
+     0  struggling
+     1  surviving
+     2  prospering
+     3  wealthy
+
+[  15] 6 strings
+     0  s
+     1  One
+     2  Two
+     3  Three
+     4  Four
+     5  Five
+
+[  16] 5 strings
+     0  a $3Spanish
+     1  an $4English
+     2  a $1French
+     3  a $2Dutch
+     4  a pirate
+
+[  17] 5 strings
+     0  an apprentice
+     1  a journeyman
+     2  an adventurer
+     3  a swashbuckler
+     4  an apprentice
+
+[  18] 12 strings
+     0  Price
+     1  Gold
+     2  Food
+     3  Goods
+     4  Cannon
+     5  Space in hold: 
+     6   gold pieces plundered!
+     7  
+     8  pieces
+     9  tons
+    10  days
+    11  Men
+
+[  19] 9 strings
+     0  a pinnace
+     1  a sloop
+     2  a barque
+     3  a cargo fluyt
+     4  a merchantman
+     5  a frigate
+     6  a war galleon
+     7  a galleon
+     8  a fast galleon
+
+[  20] 3 strings
+     0  once
+     1  twice
+     2  %s times
+
+[  21] 3 strings
+     0  light
+     1  medium
+     2  strong
+
+[  22] 16 strings
+     0  S
+     1  SSW
+     2  SW
+     3  WSW
+     4  W
+     5  WNW
+     6  NW
+     7  NNW
+     8  N
+     9  NNE
+    10  NE
+    11  ENE
+    12  E
+    13  ESE
+    14  SE
+    15  SSE
+
+[  23] 3 strings
+     0  Sail damage
+     1  Lost a mast
+     2  Hull leaking
+
+[  24] 5 strings
+     0  Guard
+     1  Suitor
+     2  Mutineer
+     3  Enemy captain
+     4  Captain
+
+[  25] 6 strings
+     0  Panic
+     1  Shaken
+     2  Angry
+     3  Firm
+     4  Strong
+     5  Wild
+
+[  26] 3 strings
+     0  Some
+     1  Much
+     2  Most
+
+[  27] 4 strings
+     0  north
+     1  south
+     2  east
+     3  west
+
+[  28] 4 strings
+     0  citizens
+     1  patrons
+     2  travellers
+     3  crewmen
+
+[  29] 5 strings
+     0  Merchant
+     1  Overboard
+     2  Leave behind
+     3  Town
+     4  Main party
+
+[  30] 4 strings
+     0  Ship’s log: / 
+     1  Tavern news: / 
+     2  Ship’s news: / 
+     3    (no entries) / 
+
+[  31] 12 strings
+     0  “January”
+     1  “February”
+     2  “March”
+     3  “April”
+     4  “May”
+     5  “June”
+     6  “July”
+     7  “August”
+     8  “September”
+     9  “October”
+    10  “November”
+    11  “December”
+
+[  32] 3 strings
+     0  Rapier
+     1  Longsword
+     2  Cutlass
+
+[  33] 4 strings
+     0  Search
+     1  Save game
+     2  Divide party
+     3  Join party
+
+[ 128] 37 strings
+     0  %s %d:  %s / 
+     1  Visited %s.
+     2  Titled as %s$0 %s.
+     3  Plundered %s.
+     4  Captured %s$0 %s.
+     5  Sank %s$0 %s.
+     6  Engaged %s$0 %s.
+     7  Found the lost Inca treasure!
+     8  Found buried treasure!
+     9  %s in %s.
+    10  %s$0 offers pirate amnesty!
+    11  Indians attack %s.
+    12  New gold mine at %s.
+    13  Malaria strikes %s.
+    14  New governor in %s.
+    15  Pirates plunder %s.
+    16  %s$0 at war with %s$0.
+    17  %s$0 and %s$0 make peace.
+    18  %s$0 allies with %s$0.
+    19  %s$0 captures %s.
+    20  Treasure fleet in %s.
+    21  Silver train in %s.
+    22  Captured %s for %s$0.
+    23  Failed to capture %s.
+    24  Captured the treasure fleet!
+    25  Captured the silver train!
+    26  Rescued my %s.
+    27  
+    28  Accepted letter for %s.
+    29  Accepted papers for %s.
+    30  Pirate %n off %s.
+    31  Accepted rescue mission to %s.
+    32  Delivered letter to %s.
+    33  Delivered papers to %s.
+    34  Captured the pirate %n.
+    35  Rescued prisoner from %s.
+    36  Governor displeased by failure.
+
+[ 129] 4 strings
+     0  Letter of Marque
+     1  (no title)
+     2  wary
+     3  hostile
+
+[ 130] 4 strings
+     0  Prisoners: / 
+     1    %n (hunter) / 
+     2    %n (pirate) / 
+     3  Ships: / 
+
+[ 131] 4 strings
+     0  %c %s /   (%s$0) / %h  %d soldiers /   %d citizens / %h  %s / 
+     1  %s /   $0(no info) / 
+     2    %s fort%s / 
+     3    %u,000 gold / 
+
+[ 132] 3 strings
+     0  City Information
+     1  Select a city:
+     2  
+
+[ 133] 9 strings
+     0  “My dear %s %s
+     1  , we are $2allied$0 with the 
+     2  , %swe are at $4war$0 with the 
+     3  %s$0
+     4  %s$0 and the %s$0
+     5  %s$0, the %s$0, and the %s$0
+     6  . $0I charge you to seek out and destroy our enemy’s ships and towns!”
+     7  and 
+     8  .” / 
+
+[ 134] 3 strings
+     0  After dinner, you visit your %s. “I’ve made note of the latest news and gossip at the governor’s house,” she says. “Look...”
+     1  informant
+     2  wife
+
+[ 135] 3 strings
+     0  The %h is in %s.
+     1  Spain
+     2  Peru
+
+[ 136] 7 strings
+     0  Would you care to sell any ships? / 
+     1  Would you like any ships repaired? / 
+     2    No, thanks / 
+     3    %s%s: %u0 gold pieces / 
+     4    %s (no damage) / 
+     5    Ship sold   / 
+     6    Ship repaired   / 
+
+[ 137] 10 strings
+     0  One fort guards the harbor entrance. / 
+     1  %s forts guard the harbor entrance. / 
+     2  The treasure fleet is in the harbor! / 
+     3  The silver train is in town! / 
+     4  Sail into the harbor
+     5  March into town
+     6  inland village
+     7  seaside town
+     8  One fort guards the approach to the town. / 
+     9  %s forts guard the approach to the town. / 
+
+[ 138] 11 strings
+     0  Reloading
+     1  Guns loaded
+     2  Battle sails
+     3  Full sails
+     4  Raising sail
+     5  Lowering sail
+     6  No damage
+     7  the enemy captain
+     8  %s winds
+     9  from the %s
+    10     guns,     men
+
+[ 139] 6 strings
+     0  %s vs. %s%s
+     1  Force:
+     2  Morale:
+     3       men
+     4  the ship
+     5  Weapon:
+
+[ 140] 5 strings
+     0  Pirate treasure map
+     1  Map to lost %s
+     2  Map to lost Inca treasure
+     3  (missing)
+     4   / Somewhere near %s
+
+[ 141] 10 strings
+     0  clear
+     1  cover
+     2  swamp
+     3  water
+     4  
+     5      men,     muskets
+     6  Pirate party
+     7  Defenders
+     8  Terrain:
+     9  Morale:
+
+[ 142] 27 strings
+     0  your promising plans
+     1  your recent visit to %s
+     2  your pride at being made %s$0 %s
+     3  your gleeful men as they plundered %s
+     4  your bold capture of %s$0 %s
+     5  your masterful sinking of %s$0 %s
+     6  your heroic engagement of %s$0 %s
+     7  your discovery of the lost Inca treasure
+     8  your discovery of buried treasure
+     9  
+    10  
+    11  
+    12  
+    13  
+    14  
+    15  
+    16  
+    17  
+    18  
+    19  
+    20  
+    21  
+    22  your capture of %s for the %s$0 crown
+    23  your failed attack on %s
+    24  your daring capture of the treasure fleet
+    25  your daring capture of the silver train
+    26  the thrilling rescue of your %s
+
+[ 256] 12 strings
+     0  You failed to achieve a rank
+     1  You achieved the title of 
+     2  %s$0 %s
+     3   and %s$0 %s
+     4  an undistinguished
+     5  a little-known
+     6  an average
+     7  a creditable
+     8  a well respected
+     9  a greatly admired
+    10  a very important
+    11  an extremely important
+
+[ 257] 9 strings
+     0  You accumulated the sum of %u0 gold pieces %hduring your career, making you %s.
+     1  and %u acres of land 
+     2  a penniless pauper
+     3  a very poor man
+     4  a man of average wealth
+     5  a somewhat prosperous man
+     6  a rather wealthy man
+     7  a very wealthy man
+     8  an extremely wealthy man
+
+[ 258] 9 strings
+     0  Your exploits on the high seas leave you with a reputation as %s captain.
+     1  Your share of the expedition’s plunder is %u0 gold pieces. Your performance in this voyage leaves you with a reputation as %s captain.
+     2  a cautious and cowardly
+     3  a quiet and cautious
+     4  a competent and active
+     5  an active and daring
+     6  a daring and bold
+     7  a bold and fearless
+     8  a brave, bold, and fearless
+
+[ 259] 6 strings
+     0  You were unable to find a bride. / 
+     1  Your bride is %s. / 
+     2  a shrewish and pestersome creature
+     3  a friendly and attractive wench
+     4  a lovely and cheerful girl
+     5  an exciting and beautiful woman
+
+[ 260] 7 strings
+     0  In the course of your travels, you become %s. / 
+     1  sad and bitter
+     2  lonely and quiet
+     3  quiet and contented
+     4  contented and cheerful
+     5  cheerful and happy
+     6  happy and fun-loving
+
+[ 261] 6 strings
+     0  Your pirating days are at an end. As a result of your seafaring exploits, you become a %s%s.
+     1   (baron)
+     2   (count)
+     3   (marquis)
+     4   (duke)
+     5   (prince)
+
+[ 262] 24 strings
+     0  King’s advisor
+     1  Governor
+     2  Lt. governor
+     3  Fleet admiral
+     4  Rich banker
+     5  Plantation owner
+     6  Wealthy merchant
+     7  General
+     8  Sugar planter
+     9  Merchant captain
+    10  Council member
+    11  Colonel
+    12  Shop owner
+    13  Major
+    14  Tavernkeeper
+    15  Sailing master
+    16  Sergeant
+    17  Bartender
+    18  Sailor
+    19  Farm hand
+    20  Rogue
+    21  Scoundrel
+    22  Pauper
+    23  Beggar

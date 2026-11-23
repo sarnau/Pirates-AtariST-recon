@@ -1,0 +1,535 @@
+# 196 CStr resources from APIRATES.REZ (Mac Roman; "$n" = colour code)
+
+[   1] Through long, hard work, you become a merchant captain. Full of ambition, you cast covetous eyes on the vast wealth of the Spanish Main. The final step is an audience at court for royal approval.
+
+[   2] “My loyal Captain,” says your patron, “I can finance this voyage. However, I must be assured you are the right man for the task. Do you know when the %h arrives at %s in %u, Mr. %s?”
+
+[   3] Your vast knowledge encourages your patron. In a few months you are running before the trade winds with a fast, powerful warship beneath your feet. “Land ho!” cries the lookout. You have made landfall in the West Indies!
+
+[   4] Discouraged by the error, your patron’s support is minimal. At sea, your ignorance becomes plain to the officers and crew. They are less forgiving. One day you awake to the worst fears of a ship’s captain: mutiny!
+
+[   5] Defeated, you and a few supporters are put in a small, leaky boat. Taunts, jeers, and laughter ring out across the water as you sail away, your face flushed with shame.
+
+[   6] You have gotten off to a rather unpromising start in your career. Perhaps you should start over, paying heed to your Silver Train and Treasure Fleet notes this time.  Will you...
+      start over?
+      continue an unpromising career?
+
+[   7] One night, playing cards in a tavern, you overhear an old sea captain. “Mates, the Spanish conquered Peru years ago. Some of the treasure never reached Spain. A fortune in Incan gold awaits a bold man in the Caribbean!”
+
+[   8] Inspired by the tale, you seek support for a voyage from aristocratic friends. “What do you know of the West Indies?” they demand. “Do you know when the %h arrives at %s in %u, Mr. %s?”
+
+[   9] Your correct answer wins powerful support. Soon you have a royal charter for a new colony in the Indies. But the land is poor, the colonists are discouraged. “Turn back,” they demand. You must face their leader, sword in hand!
+
+[  10] Victorious, you and your friends put the malcontents ashore. Now it’s time to set course for adventure, fame, and fortune along the fabled Spanish Main!
+
+[  11] Dismayed by your ignorance, your supporters withdraw. Still, the lure of the West Indies calls. Undaunted, you sign on as a junior officer, on a ship bound for the Caribbean.
+
+[  12] You discover the captain is an evil pirate! Finally, his torture of innocent prisoners enrages you beyond reason. Sword in hand, you bravely face him on the quarterdeck while the crew looks on.
+
+[  13] Years ago your family was poor and starving. Your future lay in the New World, a land of opportunity and hope. Entering the Caribbean, a hurricane wrecks the ship. Clinging to a spar, you are rescued by the Spanish.
+
+[  14] You are indentured to hard labor on a sugar plantation. One day you chance upon some smugglers in a far corner of the fields. They casually ask, “When does the %h arrive at %s in %u, Mr. %s?”
+
+[  15] Impressed by your knowledge, the smugglers elect you Captain on the spot. That night you lead the sturdy band in a sneak attack on a small ship riding at anchor!
+
+[  16] The smugglers sneer at your ignorance, but need a strong back to haul cargoes ashore. Eager to escape debt slavery, you join. But alas, your comrades have more surprises in store for you!
+
+[  17] You sail to a friendly port nearby. A family friend introduces you to the governor. He provides a “Letter of Marque” authorizing attacks on enemy ships. Now you are ready to seek your fame and fortune on the Spanish Main!
+
+[  18] Young and poor, you seek your fortune in the New World. To purchase passage, you indenture yourself, binding you to work on a sugar plantation for five years as payment. But on the plantation your debts only grow.
+
+[  19] You decide to escape this life of debt slavery. You ask some local seamen about joining the “brethren of the coast.” “Aye, mate,” they reply, “but do you know when the %h arrives at %s in %u, Mr. %s?”
+
+[  20] The seamen are really buccaneers! In need of knowledge, they invite you to join their party. But the voyage is unprofitable. The men decide new leadership is required. They nominate you to duel the captain for command of the ship!
+
+[  21] You are happy living as an honest seamen, but your uncle gambles away all the family’s money. To help feed your starving mother you steal a piece of bread from the back door of an aristocrat’s mansion — and are caught!
+
+[  22] After months waiting in a foul prison, the Judge hears your case. “You common scum don’t take the law seriously!” he snarls. “Transportation to the colonies for ten years hard labor will teach you some honest work!”
+
+[  23] You and your sturdy band sail to a friendly port. There you arm and provision the ship. Your charismatic personality brings flocks of recruits from the taverns, each seeking new wealth on the Spanish Main!
+
+[  24] The governor of San Juan pockets your gold and smiles. “It gives me great pleasure to award you this commission as ensign in the Costa Garda.” He laughs. “Now you can legally repay those foreign devils we’ve suffered from for too long.”
+
+[  25] “Of course,” the governor continues, “you are obliged to protect our shipping too. But to be sure you know the difference, perhaps you will tell me when the %h arrives at %s in %u, Mr. %s?”
+
+[  26] On your first voyage a small convoy of enemy ships falls to your squadron. One enemy cuts grapples and starts away. “Take that ship,” your Captain yells, “and she’s yours!” Your party jumps aboard just in time!
+
+[  27] Victorious, you take the ship to a friendly port, where you repair, rearm, and provision it. With your promising reputation, finding a crew at the local tavern is no problem. In just a few weeks your sturdy band clamors to set sail!
+
+[  28] Your answer is wrong! Distrustful of you, your commander assigns you to the place of greatest danger in the first battle. You must lead a leaky pinnace against a powerful warship manned by trained soldiers!
+
+[  29] Defeated and seriously wounded, you are put ashore to recover. From that day forth you are called “unlucky.” Credit for ships and stores is unavailable, and only the lowest, most desperate seamen sign with you.
+
+[  31] As a Protestant sea captain in Catholic France, you and your family are imprisoned by order of Cardinal Richelieu. Finally, an old friend of high station visits. You plead with him, “Let me leave France for the New World!”
+
+[  32] Years ago your family settled in the New World. Then a rich, grasping nobleman used a corrupt judge to seize the family lands and imprison you. You escape and begin a long search for your lost family.
+
+[  33] Finally, you encounter sailors in a portside tavern, down to their last few gold doubloons. “Mate,” they call, “help us refill our purses. Come tell us, when does the %h arrive at %s in %u, Mr. %s?”
+
+[  34] Your skill as a merchant captain is famous throughout Europe. The best traders employ you. Finally, an officer of the powerful West Indies Company approaches you with a proposition to command a voyage to the Indies.
+
+[  35] A few months later your sturdy ship and crew are in the West Indies. You encounter a Spanish ship and hail them, only to find yourself boarded! “Foreign heretic scum aren’t permitted here,” says their leader, drawing his sword.
+
+[  36] Born into a family of sailors, you too wish to seek your fortune at sea. The current war offers many opportunities in the West Indies for an enterprising young man. The tales of old, wealthy privateer captains stir your blood.
+
+[  37] You decide to seek a life of adventure. In a seaside tavern you meet a famous captain. “I need recent news,” he says; “pray tell, when does the %h arrive at %s in %u, Mr. %s?”
+
+[  38] As a young man you fled your family’s debt slavery on a sugar plantation. You live among the buccaneers of the coast, learning to shoot, to handle a sword, to handle a ship. Most importantly, you learn bravery and leadership.
+
+[  39] You are born into a merchant sailor family, inheriting a ship. Alas, the new restrictive trade laws of England and France make most voyages unprofitable. Then you hear that enforcement of these regulations is lax in the Indies.
+
+[  40] On the eve of a great expedition, the leader falls ill! You claim knowledge of the West Indies and volunteer to take command of the voyage. “If you are so smart,” a patron asks, “tell me when the %h arrives at %s in %u, Mr. %s!”
+
+[  41] You carefully consult your
+    notes and reply:
+
+[  42] “To be more precise, it will arrive...
+      early in the month.”
+      late in the month.”
+
+[  43] Your grasp of Spanish affairs pleases your patron. Soon you are commanding a trim ship, westward bound. But below decks, a rival plots against you. One calm evening the challenger steps forward, sword in hand!
+
+[  44] A few days later you encounter a Spanish ship. You hail them, only to find yourself boarded! “Foreign heretic scum aren’t permitted here,” says their leader, drawing his sword.
+
+[  64] Silver Train
+
+[  65] Treasure Fleet
+
+[  66] Incognito
+
+[  67] Continue
+
+[  71] a few
+
+[  72] many
+
+[  75] Hides
+
+[  76] Tobacco
+
+[  77] Sugar
+
+[  78]   %s %s
+    
+
+[  79] (married)
+
+[  80] Ships:
+    
+
+[  85]   %s %d  
+    
+
+[  86] Not enough gold!
+    
+
+[  87] divide the plunder
+
+[  88] end the game
+
+[  89]   advance to %s level?
+    
+
+[  90] %s in %s (%u)
+    %s; %u0 gold pieces.
+
+[  94] %n and 
+
+[  95] Latitude: 00°N
+
+[  96] Dead reckoning longitude: %u°W
+
+[ 104] -hunter
+
+[ 128] Welcome to Pirates!™ Return with us to the golden age of buccaneering on the Spanish Main.
+    Do you wish to...
+      start a new career?
+      continue a saved game?
+      command a famous expedition?
+      view the Hall of Fame?
+
+[ 129] Select an expedition:
+      Battle of San Juan de Ulúa
+         (John Hawkins, 1569)
+      The Silver Train Ambush
+         (Francis Drake, 1573)
+      The Treasure Fleet
+         (Piet Heyn, 1628)
+      The Sack of Maracaibo
+         (L’Ollonais, 1666)
+      The King’s Pirate
+         (Henry Morgan, 1671)
+      The Last Expedition
+         (Baron de Pointis, 1697)
+
+[ 130] Do you wish to select a special historical period?
+      No, thanks
+      Yes
+
+[ 131] Select a time period:
+      The Silver Empire (1560)
+      Merchants and Smugglers (1600)
+      The New Colonists (1620)
+      War for Profit (1640)
+      The Buccaneer Heroes (1660)
+      Pirates’ Sunset (1680)
+
+[ 133] What is your family name
+    (Smith, Jones, etc.)?
+
+[ 134] Mr. %s, which difficulty level will you choose?
+      Apprentice
+      Journeyman
+      Adventurer
+      Swashbuckler
+
+[ 135] Which special ability do you have?
+      Skill at fencing
+      Skill at navigation
+      Skill at gunnery
+      Wit and charm
+      Skill at medicine
+
+[ 136] The sailing master takes you aside. “Here in %s, you’ll probably be wantin’ to see the %s$0 governor and visit a tavern or two. The men’ll be anxious for plunder and adventure, so we needn’t be sightseein’ for too long.
+    
+
+[ 137] “The closest %s$0 city is %s, which lies %h days to the %s%s.
+    
+
+[ 138] %s %u, %u
+      Continue travels
+      Party status
+      Personal status
+      Ship’s log
+      Maps
+      Cities
+      Take sun sight
+      %s
+
+[ 139] %s’s party
+      Crew:  %u men
+      Cannon:  %u
+      $5Gold:  %u0 pieces
+      $2Food:  %u days
+      $0Crew is %s
+      $1Goods:  %u tons
+      $3%h:  %u tons$0
+
+[ 140] Personal status:  %h
+    %h  $0Age:  %u, %s health
+      $5Wealth:  %u0 gold pieces
+      $2Land:  %u acres
+      $0Reputation:
+        $1%s %s$0
+
+[ 141] %s is bustling with activity. What will you do?
+      Visit the governor
+      Visit a tavern
+      Trade with a merchant
+      Divide up the plunder
+      Check information
+      Leave town
+
+[ 142] %n left for %s a few months ago.
+
+[ 143] %n is now in %s.
+
+[ 144] Are you sure you want to %h?
+      Yes
+      No
+
+[ 145] Roll call reveals that %d crew members have deserted.
+
+[ 146] %n jumps overboard and escapes!
+
+[ 147] “We do not trade with pirates!”
+
+[ 148] Your crew is too small to man all your ships! Which one will you abandon?
+    
+
+[ 149] You have more cargo than will fit in your hold! You must throw some overboard!
+
+[ 150] You have arrived at the lovely
+    %s of %s.
+    %hThe %s$0 flag flies over the town.
+    %h
+
+[ 151] What will you do?
+      %s
+      Attack the town
+      Sneak into town
+      Leave town
+
+[ 152] As you approach the town, the fort opens fire!
+
+[ 153] One of your ships is sunk!
+
+[ 154] “Sail ho!” The lookout reports a sail on the horizon. %hShall we...
+      investigate?
+      continue our voyage?
+
+[ 155] “We’re in %s waters,” the master reminds you. 
+
+[ 156] She looks like %s, captain.  Shall we...
+      investigate?
+      sail away?
+
+[ 157] “Arrgh! It’s the %s pirate%h, %n! He’s chasing us, captain!”
+
+[ 158] She’s flying %s colors, Captain. Shall we...
+      close for battle?
+      hail for news?
+      sail away?
+
+[ 159] We have %d men and %d cannon ready for battle. Winds are %s. Which ship will you command?
+    %h
+
+[ 160] Which weapon will you use?
+      Rapier
+      Longsword
+      Cutlass
+
+[ 161] Captain, we have only %d days food left!
+
+[ 162] The tavernkeeper listens with interest as you describe %s.
+
+[ 163] “He’s overtaking us, captain!  We’ll have to fight!”
+
+[ 164] You do not have enough crewmen to man your last ship, so regretfully you abandon it.
+
+[ 165] Select the ships you want to leave behind:
+      Continue
+    
+
+[ 166] “We don’t have enough room in our main holds now,” says the sailing master. “You’ll have to leave more cargo behind.”
+
+[ 167] You do not have enough lieutenants to command all of your ships! Which one will you abandon?
+    
+
+[ 192] The lure of the sea is strong, and you may still have a few good years left in you. Will you...
+      remain in retirement?
+      return to the pirate life?
+
+[ 193] Do you wish to have your exploits recorded in the Pirate Hall of Fame?
+      Yes
+      No
+
+[ 194] The Further Adventures
+    of the Pirate %s...
+
+[ 195] %s%h, making you %s member of your community.
+
+[ 196] You retired from privateering at the age of %d.
+    
+
+[ 197] You succeeded in rescuing %s member%s of your family.
+    
+
+[ 198] You were wounded %h.
+    
+
+[ 199] Pirate points: %d/100
+
+[ 200] Do you wish to play another game of Pirates?
+      Yes
+      No
+
+[ 201] Thank you and goodbye.
+
+[ 254] Which nationality will you choose?
+    
+
+[ 255]   Click to continue...  
+
+[ 256] You spot the evil Spaniard %n sneaking out a back entrance. He draws his sword as you rush after him!
+
+[ 257] “You are a skilled and able swordsman. I will tell you what I know. Your %s is held captive on a remote plantation. This map may help you on your quest.”
+
+[ 258] “So you have brought me that despicable pirate, %n,” the governor observes. “The king will be very pleased at this news.”
+
+[ 259] The governor presents you with an elaborately written proclamation. “In recognition of your brave and loyal service to the %s$0 crown, I do gladly confer upon you the title of %s!”
+
+[ 260] “I shall also grant you %u acres of land in recognition of your noble deeds,” the governor adds.
+
+[ 261] “%n’s family will pay a ransom of %u0 gold pieces for his safe return,” the governor informs you.
+      Take the gold
+      Wait for a better offer
+
+[ 262] “I have recently had news of your long-lost %s,” the governor says. “The evil Spaniard %n knows your %s’s whereabouts!”
+
+[ 263] “He was last seen in the city of %s,” the governor adds.
+
+[ 264] Your lieutenant confronts you on the quarterdeck. “Captain, ye’re a skulker and a coward. I am taking this ship to search for plunder and Spanish gold!” You draw your sword and attack the mutinous lieutenant.
+
+[ 265] The sailing master warns you, “The men be growin’ restless, Cap’n. If ye don’t find us plunder soon, methinks they’ll mutiny!”
+
+[ 266] The governor introduces you to his young daughter. She is presently being courted by %n, but she seems interested in you! Do you...
+      make pleasant conversation?
+      propose marriage?
+
+[ 267] “Well! What cheek! Hrmmmph! Just what kind of a lady do you take me for? You are but a poor, unknown, %s ship’s captain, and I am a lady of beauty and refinement,” she exclaims.
+
+[ 268] “Oh! That’s so very nice,” she replies, “but my suitor is a wealthy and very distinguished man. Perhaps when you also have distinguished yourself, we can speak of this again.”
+
+[ 269] “You have captured my heart, %s %s. Would that I could be your bride. My suitor, however, is a very jealous man. He will likely challenge you to a duel!”
+      Fight the duel
+      Retract your proposal
+
+[ 270] Amid merriment and celebration you and your lovely bride are married.
+
+[ 271] The governor’s daughter is overwhelmed by your charm and wit. She agrees to gather information for you at the governor’s house.
+
+[ 272] Over a delicious dinner, the governor offers you %s$0 Letter of Marque for %u0 pieces of gold. Will you pay?
+      Yes
+      No
+
+[ 273] “Though you have offended the %s$0 crown, we may forgive your piratical offenses for %u0 pieces of gold.” Will you pay?
+      Yes
+      No
+
+[ 274] You converse with the governor about various issues.
+
+[ 275] Nothing happens at the tavern.
+
+[ 276] “Look! It’s that %s sea-dog: %s %s!” A rowdy group of %d men asks to join your crew. Do you...
+      sign them up?
+      turn them away?
+
+[ 277] A traveller from %s offers to sell you information for %u0 gold pieces. Do you agree?
+      Yes
+      No
+
+[ 278] In a dark corner of the tavern, a scruffy pirate offers to sell you part of an old treasure map for 500 gold pieces.
+      Buy the map
+      No, thanks
+
+[ 279] The %s are quite familiar with recent comings and goings of prominent persons of %s. Do you wish to inquire about...
+    %h  no one?
+
+[ 280] Amid great anticipation, the plunder is counted and divided. Each crew member’s share comes to %u0 gold pieces. Most of the crew feels quite %s with their portion.
+
+[ 281] As captain (%s) of the the party, you receive %d officer’s portions, totaling %u0 gold pieces.
+
+[ 282] The crew swaggers off to squander their hard-won gold. The local taverns resound to the din of drunken sea-chanteys! Do you...
+      plan another expedition?
+      retire from privateering?
+    
+
+[ 283] Your ship is careened and refitted; provisions are collected and stowed. News of your expedition spreads among the islands. Small groups of hardy men return to join your band.
+
+[ 284] The crew rushes off to squander their hard-won gold. The local taverns resound with the clamor of drunken sailors! Your adventure on the Spanish Main is complete.
+
+[ 285] Your crew scatters to the winds. Advancing age and old battle wounds combine to sap your strength. Your ship’s officers sign on with a younger, more active captain. You reluctantly decide it is time to retire.
+
+[ 286] With your last ship gone, you are washed ashore on an uncharted island. The local Indians feed you and help you to regain your strength. Many months pass...
+
+[ 287] One day, a small ship arrives at the island to resupply. You recognize some of your former crew members! They agree to take you back as %s captain.
+
+[ 288] As you sneak into town, you are recognized by one of the governor’s guards. “Halt, you cowardly pirate scum!” he cries.
+
+[ 289] Captain, we’ve captured %ha %d gun %s of %d tons. We have space for %d tons in the hold. Shall we keep her?
+      Yes, send a prize crew
+      No, plunder and sink her
+
+[ 290] “I have information which may be of value to you,” %n says. Do you...
+      ask about the treasure fleet?
+      ask about the silver train?
+      hold him for ransom?
+
+[ 291] Captain, %d sailors wish to join our crew.
+      Take them
+      Leave them
+
+[ 292] Your ship is holed in a dozen places, and gradually sinks beneath the waves.
+
+[ 293] The enemy ship catches fire, and is destroyed as the flames reach the gunpowder magazine.
+
+[ 294] After a long chase, the sun sets, ending the battle.
+
+[ 295] As you approach the enemy ship, a white banner shoots to the top of the mast.  “They’ve struck their colors, captain!” the crew cheers.
+
+[ 298] The two ships crash together. Through the smoke, you spot %s approaching.
+
+[ 299] As you flee the battle, the undamaged enemy ship overtakes a slow sailing %s from your fleet and captures it!
+
+[ 300] You beach your ship far from the fort; your men refuse to march, and return to their ships.
+
+[ 301] You have disgraced yourself in personal combat! Your reputation is ruined! It will take many brave deeds to cleanse this blot on your honor.
+
+[ 302] Your men flee in panic as the tide of battle turns against them. You bravely fight on and are wounded. You are imprisoned in %s. Months pass as you await your fate...
+
+[ 303] The months pass quickly as you search for a way out of your predicament. Fortunately, you are still young and healthy.
+
+[ 304] The passing months take their toll on your spirits and vitality. There is much yet to be done, and little time to waste.
+
+[ 305] The months pass slowly, with frequent periods of discouragement and illness. Perhaps it is time to quit this life and settle down.
+
+[ 306] Each month seems an eternity; advancing age and old battle wounds combine to sap your strength. Perhaps you can complete one more voyage...
+
+[ 307] The crew is starving! A surly group steals a boat and deserts, taking a portion of the plunder.
+
+[ 308] With a jarring crash, one of your ships grinds onto a shallow reef and rapidly fills with water!
+
+[ 309] Your digging uncovers a chest of solid oak! Opening the box, you find %u0 gleaming pieces of gold and silver.
+
+[ 310] Your %s is rescued! After years of searching, you are reunited at last. “I have a mysterious and exciting tale to tell,” your %s exclaims.
+
+[ 311] You have found the lost Inca treasure! Riches beyond your wildest dreams are laid before you! A hundred thousand gold pieces are collected and carried aboard your ship.
+
+[ 312] You have captured the royal Spanish treasure fleet! A flood of gold and jewels pours into the hold of your ship.
+
+[ 313] You have captured the silver train, bearing a fortune in silver from the mines of Peru! The crew sings lustily as they haul it aboard.
+
+[ 314] “Many years ago, the Spanish plundered the ancient Inca capital. While transporting the great riches to Spain, a treasure galleon foundered and sank. By luck and craft, I acquired part of a map to this incredible treasure.”
+
+[ 315] After three days of fruitless digging, the search is called off. There is no treasure here.
+
+[ 316] Your former comrades take pity on you, and trade you for a nobleman they have captured. They agree to take you back as %s captain.
+
+[ 317] Your men are scattered and exhausted. The attack on %s has failed.
+
+[ 318] Your men scale the walls of the fort. As the battle rages, the fort’s commander attacks you with his sword.
+
+[ 319] The once-proud town of %s is at your mercy as the remainder of the garrison flees. Your crew begins to round up gold and valuables.
+
+[ 320] The local governor flees at the sight of your victorious mob. You may install a new governor. Shall he be...
+      Spanish?
+      English?
+      French?
+      Dutch?
+
+[ 321] The town has had warning of your party’s approach. %s of their gold has been hidden away.
+
+[ 322] An accurate salvo of cannon fire from the fort drives you back to the open sea.
+
+[ 323] Your ship sails out of range of the enemy; the battle is over.
+
+[ 324] Using full sails and skillful seamanship, the enemy vessel pulls out of range.
+
+[ 325] “I am disappointed that you have failed to complete the mission I gave to you,” the governor says.
+
+[ 326] “I have an urgent mission for you,” the governor says. Do you...
+      accept the mission?
+      decline the mission?
+
+[ 327] “You must deliver this letter to my cousin who lives in the city of %s.  Please hurry.”
+
+[ 328] “You must deliver these secret documents to my half-brother, who is acting as a spy for our king in the city of %s. His future depends upon your haste.”
+
+[ 329] “The pirate %n is again roaming the seas off the coast of %s.  You must capture him and his band of cutthroats.”
+
+[ 330] “My son is held captive by our king’s enemies in the city of %s.  I charge you to capture the town and free my son!”
+
+[ 331] The cousin of the governor of %s accepts the letter you have brought him.  “The governor will surely reward you for this service, ” he adds with a smile.
+
+[ 332] The half-brother of the governor of %s quietly accepts the secret documents you have brought him. “The king will be greatly pleased by your efforts,” he whispers.
+
+[ 333] The governor of %s will be greatly pleased by your capture of the evil pirate %n and his crew.
+
+[ 334] The son of the governor of %s is freed from his dark prison cell.  “My father will reward you handsomely for this noble deed,” he cries.
+
+[ 335] “I am greatly pleased that you have fulfilled the mission I gave you,” the governor says. “Your service will be remembered.”
+
+[ 336] The sailing master warns you, “We’ve been sailin’ for many a month, cap’n. The men are anxious to be dividin’ up the plunder.”
+
+[ 337] As you and your men enter the town, you encounter an armed band of citizens. The leader steps forward, brandishing his sword.
