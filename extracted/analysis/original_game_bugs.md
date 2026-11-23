@@ -27,11 +27,14 @@ Groups:
 * **Where:** game_rules.md 1.2; mwc_library.md "SackTown and TradeScreen", "UI library, formatting, heap and libc
   locals" (DrawTradeScreen).
 
-### 1.2 Completing a mission lowers the governor's attitude — `0x1366E Missions` [dec]
-* **What:** when a mission is reached, MissionReached (0x19A22) sets `type = −type`. On the report back the code does
-  `fromTown.attitude += gMission.type`, with type still negative.
+### 1.2 Completing a mission lowers the governor's attitude — `0x1366E Missions` [dec] [asm]
+* **What:** when a mission is reached, MissionReached (0x19A22) sets `type = −type` (0x19AEA `neg.w`). On the report
+  back (type ≤ 0, 0x1369E) the code does `fromTown.attitude += gMission.type` with type still negative, an unclamped
+  `add.b` (0x13744–0x1374C).
 * **Effect:** the governor town's attitude drops by 1..4 (the mission type) instead of rising; the reputation +1 works.
-  A failed mission also gives attitude −1, so success and failure both hurt the attitude.
+  A failed mission also gives attitude −1, so success and failure both hurt the attitude. Since Missions only offers a
+  mission while attitude ≥ 0 (0x1387C `blt`) and a new career starts at 0, a completed mission usually stops that
+  governor's missions until something else raises his attitude.
 * **Where:** mwc_library.md "Mission fields"; game_rules.md 4.5.
 
 ### 1.3 PlacePartyNextToTown tries the wrong squares — `0x151F8 PlacePartyNextToTown` [dec] [run]
@@ -54,12 +57,19 @@ Groups:
   town; the intended preference for well-guarded towns is reversed for the best-guarded ones.
 * **Where:** mwc_library.md "MoveVillains and the villain trail".
 
-### 1.5 villainPresent stays set after the evil Spaniard is beaten or flees — `0x10DD0 CheckEvilSpaniardInTown` [dec]
-* **What:** when you meet a villain in town, his `town` becomes `Random() % gTownCount` before the duel, but the old
-  town's `City.villainPresent` is not cleared. Only MoveVillains (for the town a villain leaves) and
-  InitNewCareerRandomState clear it.
-* **Effect:** that town keeps +128 defenders in a land fight, and no villain can move there, for the rest of the
-  career (unless a villain later leaves it through MoveVillains, which cannot happen since none can enter).
+### 1.5 villainPresent stays set after the evil Spaniard is beaten or flees — `0x10DD0 CheckEvilSpaniardInTown` [dec] [asm]
+* **What:** when you meet a villain in town, his `town` becomes `Random() % gTownCount` (any town, 0x10E68) before the
+  duel; a win only clears `nationPlus1` (0x10E94). Nothing clears the old town's `City.villainPresent` (+0xA) or sets
+  it on the new one. The flag is set and cleared only by MoveVillains (0x12538 clears the town left, 0x12550 sets the
+  town entered) and cleared by InitNewCareerRandomState. So a town is flagged only if the villain arrived there
+  through MoveVillains; creation does not set it (3.6), and neither does an earlier flee.
+* **Effect:** if the villain had moved into this town, it keeps +128 defenders in a land fight (0x1CFE6–0x1CFEA) and
+  is no MoveVillains target (0x12388). This lasts until a villain that got there another way (created there by
+  LostRelativeNews, or fled there from CheckEvilSpaniardInTown, neither of which checks the flag) leaves it through
+  MoveVillains, or until a new career.
+  * The fled villain's new town is unflagged, so a second villain can move in; the fled villain's next MoveVillains
+    step clears that town (trail[0]), which can remove the second villain's valid flag.
+  * A rescue (SearchForTreasure) frees all villains without clearing their flags either.
 * **Where:** mwc_library.md "CheckEvilSpaniardInTown, InquireAboutVillains and gNameListSel", "Villain fields";
   land_and_melee.md B.2 (the 128·villainPresent defenders).
 
@@ -126,28 +136,39 @@ Groups:
 
 ## 2. Latent bugs
 
-### 2.1 Save-file description lengths are not checked — `0x25710 ReadSaveFileInfo`, `0x24876 ReadSaveHeader` [dec]
-* **What:** both read the description length word from the file and then `read(fh, desc, descLen)` into a 120-byte
-  (ReadSaveFileInfo) or 256-byte (ReadSaveHeader) stack buffer, unchecked. ReadSaveFileInfo then copies line 1 up to
-  the first CR into the 45-byte `line1` without a bound; a description without a CR leaves descLen = 0, so
-  `descLen − 1 ≠ 0` gives a line-2 count of −2 and the 16-bit loop copies 65,534 bytes. ReadSaveHeader does not
-  check the 'mPir' tag either.
-* **Effect:** only foreign or corrupt .PIR files trigger it (the game's own descriptions are short and contain a CR):
-  they overwrite `line2`, the list links and the stack, and can crash the load dialog.
+### 2.1 Save-file description lengths are not checked — `0x25710 ReadSaveFileInfo`, `0x24876 ReadSaveHeader` [dec] [asm]
+* **What:** both read the description length word and then `read(fh, desc, descLen)` into a 120-byte
+  (ReadSaveFileInfo, −0x84(A6), 0x257E4–0x257F8) or 256-byte (ReadSaveHeader, −0x106(A6), 0x248B2–0x248CA) stack
+  buffer, unchecked. MWC read sign-extends the count (0x310C0), so a length ≥ 0x8000 reads the rest of the file.
+* ReadSaveFileInfo then copies line 1 up to the first CR into the 45-byte heap `line1` (node + 0xF) without a bound.
+  With no CR, or with length 0, the counter leaves the line-1 loop as −1 (decrement before the test, 0x25820), the CR
+  skip makes it −2, and the line-2 loop copies 65,534 bytes (0x2581E–0x2584E). With a CR, line 2 gets one byte less
+  than follows the CR; that is the NUL, which WriteSaveHeader counts in the length.
+* ReadSaveHeader does not check the 'mPir' tag.
+* **Effect:** only foreign or corrupt .PIR files trigger it (the game's own descriptions are short and contain a CR).
+  * A long description overwrites `line2`, the node's prev / next (+0x6A / +0x6E; InsertFileSorted does not always
+    rewrite both) and the heap after the 0x74-byte node.
+  * A length over 120 / 256 overwrites the stack frame, including descLen itself (so the "ok" compare uses the
+    overwritten value); over 132 / 262 it reaches the saved A6 and the return address, and can crash the load dialog.
 * **Where:** mwc_library.md "File dialogs, disk prompts, critical-error handler", "Career setup, intro, log, Hall of
   Fame and save / load locals".
 
-### 2.2 Resource lengths are cut to 16 bits — `0x28A0A LoadResource`, `0x28B36 LoadPreloadResource`, `0x285C6 OpenResFile` [dec]
-* **What:** the 4-byte length in front of the resource data is read into a long `Size`, but `read()` (MWC: 16-bit
-  `int` count) gets only its low word. OpenResFile likewise allocates `mapLength` but reads only its low 16 bits.
-* **Effect:** a resource (or map) over 65,535 bytes would be read short. It never triggers with the shipped files:
+### 2.2 Resource lengths are cut to 16 bits — `0x28A0A LoadResource`, `0x28B36 LoadPreloadResource`, `0x285C6 OpenResFile` [dec] [asm]
+* **What:** the 4-byte length in front of the resource data is read into a long `Size` and allocated in full, but
+  `read()` (MWC: 16-bit `int` count) gets only its low word (0x28BA2, 0x28AA4). OpenResFile likewise allocates
+  `mapLength` but reads only its low 16 bits (0x288B6; these words are not encrypted).
+* **Effect:** a resource (or map) of 32,768 bytes or more is mishandled. If the low word is ≥ 0x8000, MWC read
+  sign-extends the count (0x310C0) and Fread reads to the end of the file, overrunning the block; otherwise (≥ 65,536)
+  it is read short. It never triggers with the shipped files:
   walking the data areas of APIRATES.REZ (373 resources) and BPIRATES.REZ (144) gives a largest resource of 15,451 bytes
   [checked against the files].
 * **Where:** mwc_library.md "Leftover fixes", "Remaining struct fields" (ResHeader).
 
-### 2.3 NearestTown returns garbage for an empty list — `0x1788E NearestTown` [dec]
-* **What:** `best` is not initialised; with `count == 0` the loop never runs and the function returns stack garbage.
-* **Effect:** none in a normal game, since the callers pass gTownCount (> 0).
+### 2.3 NearestTown returns garbage for an empty list — `0x1788E NearestTown` [dec] [asm]
+* **What:** `best` (−2(A6)) is written only inside the loop (0x178FA); with `count ≤ 0` (signed `bge`, 0x178A6) the
+  loop never runs and the function returns stack garbage (0x17906).
+* **Effect:** none in a normal game: AddTreasureMapPiece and ApplyStartingSetup pass gTownCount, MapEngineNearestTown
+  passes VoyageState.townCount (set from gTownCount), and gTownCount is > 0.
 * **Where:** mwc_library.md "Land battle, melee, voyage, sun sight and calendar locals", "Pointer types and indirect
   jumps".
 
@@ -176,19 +197,40 @@ Groups:
   The first crew-roll loss clamps menP to 1.
 * **Where:** sea_battle.md 4.
 
-### 2.7 Unchecked buffers in the picture and sound code [dec]
-* `0x23F68 AllocAnimBuffer`: a bump allocator; `gAnimBufFree` is decremented but never read, so blocks beyond the
-  24,400-byte buffer overrun the NewPtr block. AllocBitmap's NULL check can only fire if InitAnimBuffer's NewPtr failed.
+### 2.7 Unchecked buffers in the picture and sound code [dec] [asm]
+* `0x23F68 AllocAnimBuffer`: a bump allocator; `gAnimBufFree` (0x3B086) is decremented (0x23F88) but never read, so
+  blocks beyond the 24,400-byte buffer overrun the NewPtr block. AllocBitmap's NULL check can only fire if
+  InitAnimBuffer's NewPtr failed. AllocBitmap also cuts the size to a signed word (`muls.w` + `ext.l`, 0x23FB0), so a
+  bitmap over 32,767 bytes gets a negative size.
 * `0x23E3E ParseAnimGroupHeader`: the Pascal script length (up to 255) is not checked against the 252-byte `script`
-  buffer (the longest script in the data is 42).
-* `0x23CCA DecodePackBitsPlanarBitmap`: `planeRows[4][40]` limits pictures to 320 pixels wide, unchecked; a full
-  picture buffer is not detected.
-* `0x303A0 LZW_Decompress`: the output is unbounded, and the first code after a (re)start adds an entry whose prefix
-  is the uninitialised previous code.
-* `0x2E47A MidiSend3`: copies 3 bytes into the 30-byte MIDI ring with no overflow check.
-* **Effect:** none with the game's own data.
+  (+0x40 of the 0x13C-byte AnimGroup). It copies len + 1 bytes when len is even and writes the NUL at script[len]
+  (0x23ECC–0x23EFE), so up to 4 bytes spill into the next group's x / y. The longest script in the data is 42.
+* `0x23CCA DecodePackBitsPlanarBitmap`: `planeRows[4][40]` (−0x1B4(A6)) limits pictures to 320 pixels wide, unchecked
+  (0x23D32–0x23DCA); plane 3 then runs into rowOut, bm and the input window. A full picture buffer is not detected.
+* `0x303A0 LZW_Decompress`: the output is unbounded (0x3042A), and the maximum code width (src[1], 0x30462) is not
+  checked against the 2048-entry tables; over 11, prefix writes into suffix and suffix past 0x39B5A (the MWC
+  console-read buffer). The first code after a start adds an entry whose prefix is the uninitialised previous code
+  (0x30438); after a restart it is the previous round's last code.
+* `0x2E47A MidiSend3`: copies 3 bytes into the 30-byte MIDI ring without comparing the tail with the head
+  (0x2E48C–0x2E49E). The index wraps at 30, so nothing is written outside the ring, but with more than 29 bytes
+  pending the tail overtakes the head and queued messages are lost.
+* **Effect:** none with the game's own data. The MIDI loss depends on timing, not data [L].
 * **Where:** mwc_library.md "Mac Toolbox types" (picture buffer, animation groups), "ShowTitlePicture" (LoadAnimPicture
   details), "MIDI output driver".
+
+### 2.8 Munger never advances after a partial match — `0x28272 Munger` [asm]
+* **What:** the search scans for the first pattern byte (0x282BE–0x282D6), then compares the rest. On a mismatch after
+  a partial match, 0x28310–0x2831E (`bcs 0x282be`) branches back with A3 unchanged, the first byte matches again at
+  0x282C6, and the compare repeats for ever.
+* **Trigger:** ExpandFormatArgs 0x271C0 is the only caller (0x27230, 0x273B8). Its four callers (FormatHandle,
+  FormatCString, ShowCStrMenuFormatted, ShowCStrWindowFormatted) copy the format into `dst`, and each conversion calls
+  `Munger(dst, pos, "%x", 2, text, len)` with `pos` past the text inserted by the previous one (0x283C6). So text from
+  an argument is never searched again, and "%%" (table entry 0, 0x2742E) is safe. The only '%' that can lie between
+  `pos` and the conversion being searched for is one the formatter skipped: an unknown `%x`, which the default entry
+  of the table at 0x31FDC (0x271D4) passes over without a Munger call. A format with an unknown `%x` followed later by
+  any known conversion (%c %d %h %l %n %s %u %%) therefore hangs.
+* **Effect:** none seen; whether any game text contains an unknown `%x` before another conversion is not checked [L].
+* **Where:** mwc_library.md "UI library, formatting, heap and libc locals" (Format expansion).
 
 ## 3. Quirks
 
@@ -199,21 +241,27 @@ Groups:
 * **Effect:** at close range the enemy's stance every 128 frames is whatever those bytes say.
 * **Where:** open_data.md (Main +0x080 / +0x0D1); game_data.md; sea_battle.md 6; game_rules.md 3.5.
 
-### 3.2 Defenders are fast on water — `0x15CC8 LandBattleStep` [dec]
-* **What:** the move speed is `2·(9 / (u + 2))` with `u = effect + 1`, and `u &= 3` for defenders, so water (effect 3,
-  u = 4) becomes u = 0: speed 8 instead of 2.
-* **Effect:** defenders cross water faster than clear ground. They are drawn as a BOAT there, so this may be intended.
+### 3.2 Defenders are fast on water — `0x15CC8 LandBattleStep`, 0x15EE4–0x15F02 [dec] [asm]
+* **What:** the move speed is `2·(9 / (u + 2))` with `u = effect + 1`, and `u &= 3` for defenders (units 4..7), so
+  water (effect 3, u = 4) becomes u = 0: speed 8 instead of 2. Clear ground (effect 0) gives 6, plus 4 for cavalry.
+* **Effect:** defenders cross water at speed 8, faster than any terrain except clear ground for cavalry (10). They are
+  drawn as a BOAT there, so this may be intended.
 * **Where:** land_and_melee.md B.1; game_rules.md 3.7.
 
-### 3.3 Missions of type 5 are rolled and dropped — `0x1366E Missions` [dec]
-* **What:** `type = rnd(5) + 1`, but an offer needs `type != 5` (and `type ≤ rep >> 2`, attitude ≥ 0).
-* **Effect:** one visit in five that qualifies offers nothing.
+### 3.3 Missions of type 5 are rolled and dropped — `0x1366E Missions`, 0x13776 / 0x13868 [dec] [asm]
+* **What:** `type = rnd(5) + 1`, but an offer needs `type != 5` (and `type ≤ rep >> 2`, attitude ≥ 0). Type 5 also
+  goes through the target search before it is dropped.
+* **Effect:** with reputation ≥ 20 and attitude ≥ 0, one visit in five offers nothing; at lower reputation type 5 is
+  rejected by the reputation test as well.
 * **Where:** mwc_library.md "Town, governor, tavern and retirement locals", "Mission fields".
 
-### 3.4 CaptureShip's free crew and unreduced cannon — `0x1DE5A CaptureShip` [dec]
-* After storing the new ship in slot k, `if (crew < 8·k) crew = 8·k` tops the crew up for free.
+### 3.4 CaptureShip's free crew and unreduced cannon — `0x1DE5A CaptureShip`, 0x1E068–0x1E078, 0x1E2C4–0x1E32A [dec] [asm]
+* After storing the new ship in slot k (0..8), `if (crew < 8·k) crew = 8·k` tops the crew up for free. With a full
+  fleet the menu lists 9 ships; letting the prize itself go (k = 8) writes it into ships[8] = spareShip, the fleet
+  points net to 0, and the crew is still topped up to 64 [L: reasoning from the code, not run].
 * To fit the hold it reduces only food, goods and cargo2 in turn; the cannon entry (guns / 2, counted at half its
-  value) is never reduced.
+  value) is never reduced. The loop counts down once per pass whether or not an entry could be reduced, so the total
+  can stay above the capacity.
 * **Where:** mwc_library.md "Sea battle, encounter and capture locals"; game_rules.md 3.8.
 
 ### 3.5 GovernorsDaughter re-enables the plunder division — `0x13192 GovernorsDaughter`, 0x13566 [asm]
@@ -221,36 +269,44 @@ Groups:
 * **Effect:** after sneaking into town, winning her as an informant makes "Divide up the plunder" available again.
 * **Where:** mwc_library.md "Sea-battle panel layout and the visit flags".
 
-### 3.6 Villain creation does not mark the start town — `0x12C0C LostRelativeNews` [dec]
-* **What:** a new villain's `town` is set, but that town's `City.villainPresent` is not; only MoveVillains sets it.
+### 3.6 Villain creation does not mark the start town — `0x12C0C LostRelativeNews`, 0x12D10–0x12D18 [dec] [asm]
+* **What:** a new villain's `town` is set, but that town's `City.villainPresent` is not; only MoveVillains sets it
+  (`lea 0x39bde` occurs only there, 0x12544 / 0x1255C).
 * **Effect:** until his first move, that town lacks the +128 land-fight defenders (CheckEvilSpaniardInTown still finds
   him through `town`).
 * **Where:** mwc_library.md "Villain fields".
 
-### 3.7 "A few" uses the reduced distance — `0x1C040 SailingMasterAdvice` [dec]
-* **What:** a minor axis below half the major one is zeroed first (pure N/S/E/W), and the "a few" test `|dx| + |dy| < 31`
-  runs afterwards.
-* **Effect:** the distance word can say "a few" for a town that is farther away diagonally.
+### 3.7 "A few" uses the reduced distance — `0x1C040 SailingMasterAdvice`, 0x1C22C / 0x1C25A / 0x1C2F6 [dec] [asm]
+* **What:** a minor axis with `2·minor < major` is zeroed first (pure N/S/E/W), and the "a few" test `|dx| + |dy| < 31`
+  runs afterwards. The nearest-town choice before it uses the unreduced |dx| + |dy|.
+* **Effect:** a town up to 44 squares away (e.g. dx 30, dy 14) can be called "a few".
 * **Where:** mwc_library.md "Town, governor, tavern and retirement locals".
 
-### 3.8 "%d0" prints "0", not "00" — `0x271C0 ExpandFormatArgs` [dec]
-* **What:** `%d` / `%u` with value 0 followed by a literal '0' deletes the conversion; a NULL `%s` / `%h` argument is
-  deleted too.
+### 3.8 "%d0" prints "0", not "00" — `0x271C0 ExpandFormatArgs`, 0x27274–0x2728C / 0x272D4–0x272EC [dec] [asm]
+* **What:** `%d` / `%u` with value 0 followed by a literal '0' deletes the conversion (Munger with ptr2 = −1 and
+  len2 = 0); a NULL `%s` / `%h` argument is deleted too.
 * **Effect:** gold shown as tens ("%d0") prints "0" for nothing, which reads correctly.
 * **Where:** mwc_library.md "UI library, formatting, heap and libc locals", "Pointer types and indirect jumps".
 
 ### 3.9 Smaller ones
 * **CStr 281** (DividePlunder) [run]: the text reads "As captain (journeyman) of the the party" (doubled "the").
-* **SaveGameDialog** 0x243AA [dec]: `AddLogEntry(0x1B)` before WriteSaveGame and `gLogCount--` after, so the
-  "game saved" entry exists only in the file. mwc_library.md "Career setup, … save / load locals".
-* **OpenResFileWithDiskPrompt** [dec]: the prompt names `gDiskNames[fileIndex]` (2 = the boot disk) while the file
-  searched is `gResFileNames[2 → 0]`. Same section.
-* **ShowShipsLog** [dec]: `word` is 8 bytes; the header and captain names run into `entryText`, which is dead at
-  those points. Same section.
-* **SackTown** [dec]: `loot[4]` gets a `rnd(prosperity)` roll in the loop over 1..4 and is then overwritten with
-  `forts · 6` (a wasted random number). mwc_library.md "Town, governor, …".
-* **TavernRecruit** [dec]: returns 1 even when the offer is declined. Same section.
-* **InquireAboutVillains** [dec]: sets bit 7 on a reported trail entry; every reader masks with `& 0x3F`.
+* **SaveGameDialog** 0x243AA [dec] [asm]: `AddLogEntry(0x1B)` before WriteSaveGame and `gLogCount--` after
+  (0x244B4–0x244D2), so the "game saved" entry exists only in the file. With a full log (64), AddLogEntry first drops
+  the oldest 32 entries, so after the save memory holds 32 entries and the file 33; that compaction would have
+  happened at the next entry anyway. mwc_library.md "Career setup, … save / load locals".
+* **OpenResFileWithDiskPrompt** [dec] [asm] 0x2663C / 0x26762: the prompt names `gDiskNames[fileIndex]` (2 = the boot
+  disk) while the file searched is `gResFileNames[2 → 0]`. Same section.
+* **ShowShipsLog** [dec] [asm] 0x18802 / 0x188EE: `word` is 8 bytes; the header and captain names run into
+  `entryText`, which is dead at those points. Same section.
+* **SackTown** [dec] [asm] 0x159F6 / 0x15CA0: `loot[4]` gets a `rnd(prosperity)` roll in the loop over 1..4 and is
+  then overwritten with `forts · 6` (a wasted random number). mwc_library.md "Town, governor, …".
+* **TavernRecruit** [dec] [asm] 0x21EF4: returns 1 even when the offer is declined; the only caller (0x22046)
+  ignores it. Same section.
+* **InquireAboutVillains** 0x190C0 [dec] [asm]: sets bit 7 on the reported entry; when the villain is in that town,
+  the entry is `villain.town` (+3) itself. Trail readers mask with `& 0x3F`, but MoveVillains 0x1235C takes `town`
+  unmasked as its default best town while 0x1250E compares `town & 0x3F` with it. So a month without a candidate
+  becomes a "move" to the same town: the trail gets a duplicate, `town` keeps bit 7, and villainPresent is cleared and
+  set on that town; this repeats until a real move [L: reasoning from the code, not run].
   mwc_library.md "MoveVillains and the villain trail".
 * **DrawShipDamage** 0x1ECB8 [asm]: the enemy's damage line is drawn only if the player's level is < 4; at ≥ 4 the
   player has sunk anyway. sea_battle.md 3.
@@ -258,17 +314,22 @@ Groups:
   a ship byte is never set, so nothing changes. sea_battle.md 4.
 * **SeaBattleStep** [asm]: on odd frames the steering code leaves one word on the A4 soft stack; A4 is reset at the
   top of every frame (`bra 0x298D4`), so it is harmless. sea_battle.md 3.
-* **Right-click sails** [dec]: the sail input is read only on even frames, and a right click is a three-call pulse
-  (up, up, down, `GetSteeringInput` 0x17E5C). Raising sail always works; lowering it works only when the click lands
-  on an even frame, about half the time. sea_battle.md 5.
-* **RemoveShip** [dec]: shifts `ships[index + 1]` down for index < 8 and so reads `ships[8]`, which is
-  `gParty.spareShip`; by design. mwc_library.md "Sea battle, encounter and capture locals".
-* **RunIntroScript** [dec]: HUnlock twice before HPurge. mwc_library.md "Career setup, …".
-* **DrawNumberPadded**: only the low byte of the width word is used, so |width| ≤ 127. mwc_library.md "UI library, …".
-* **FillRectLow / InvertRectLow**: top / bottom are not swapped when reversed, and 160-byte lines are assumed whatever
-  the bitmap's rowBytes. mwc_library.md "Mac Toolbox types".
-* **GetSteeringInput** [dec]: `heading` is pushed only in mode 2; the one-argument callers leave it as stack garbage,
-  unused in those modes. mwc_library.md "Leftover fixes".
+* **Right-click sails** [dec] [asm] 0x29978, 0x29998–0x299C8: the sail input is read only on even frames (on odd
+  frames the top of the A4 stack is the turn word h, and a change would need h == 0 and −h ≠ 0), and a right click is
+  a three-call pulse (up, up, down, `GetSteeringInput` 0x17E5C). Raising sail always works; lowering it works only
+  when the click lands on an even frame, about half the time. sea_battle.md 5.
+* **RemoveShip** [dec] [asm] 0x1961A–0x19634: shifts `ships[index + 1]` down for index < 8 and so reads `ships[8]`,
+  which is `gParty.spareShip`; by design. mwc_library.md "Sea battle, encounter and capture locals".
+* **RunIntroScript** [dec] [asm] 0x1C000 / 0x1C014: HUnlock twice before HPurge; HUnlock only clears a flag
+  (`andi.b #0x7F`), so the second call does nothing. mwc_library.md "Career setup, …".
+* **DrawNumberPadded** [asm] 0x2C858: only the low byte of the width word is used, so |width| ≤ 127; −128 (low byte
+  0x80) gives no padding, and a width like 200 pads to 56. The pad character comes from the sign of the whole word.
+  mwc_library.md "UI library, …".
+* **FillRectLow / InvertRectLow** [asm] 0x2E8C6 / 0x2E9EA: only left / right are swapped when reversed; with bottom <
+  top it fills |top − bottom| rows downwards from top. 160-byte lines are assumed whatever the bitmap's rowBytes
+  (0x2E91E / 0x2EA42). mwc_library.md "Mac Toolbox types".
+* **GetSteeringInput** [dec] [asm]: `heading` is pushed only in mode 2 (read only at 0x17F06 / 0x17FCA); the
+  one-argument callers leave it as stack garbage, unused in those modes. mwc_library.md "Leftover fixes".
 
 ## 4. Dead code and unused data
 

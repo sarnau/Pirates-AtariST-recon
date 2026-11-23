@@ -233,8 +233,8 @@ Scene animation groups (`ghidra_scripts/ApplyAnimGroups.java`):
   `> <` / `_ ^`), `speed` (+0x0E, added to `accum` +0x10 every 5 VBLs; a step runs when it passes 255), `firstFrame`
   (+0x12, index into `gAnimFrames`), an unused word (+0x14), `level` (+0x16) with the two per-level stacks `repeat[20]`
   (+0x18) and `pos[20]` (+0x2C), and `script[252]` (+0x40, NUL-terminated). `(` picks a random alternative weighted
-  with `:N`; `)`/`|` repeat or move on; the end restarts the script. A script over 251 characters would overflow into the
-  next group (the data's longest is 42).
+  with `:N`; `)`/`|` repeat or move on; the end restarts the script. A script over 251 characters would overflow by up to 4 bytes
+  into the next group's x / y (the data's longest is 42).
 * `short ParseAnimGroupHeader(uchar *src, AnimGroup *group, ushort *frameOffsets)`, `void RunAnimScript(AnimGroup *)`,
   `void DrawAnimFrame(AnimGroup *, short frame)`. Globals: `gAnimFrames` (`BitMap *[128]`, [0] = background),
   `gAnimGroupCount`, `gAnimFrameCount`, `gScenePosH/V`, `gSceneWidth/Height`, `gAnimsRunning`, `gAnimLastTick`.
@@ -275,11 +275,12 @@ Resource Manager (`ghidra_scripts/ApplyResourceManager.java`): `Handle GetResour
 resource if needed (reopen the file if closed, seek to `header.dataOffset` + the 24-bit offset, 4-byte length, `NewHandle`,
 read, `HSetRBit`, `HPurge` / `MaybeMoveHHi` + `HLock` per `ResAttributes`: 0x20 purgeable, 0x10 locked, 0x04 preload, ...).
 `void LoadResource(Handle)` re-reads a purged resource into its own handle (`ReallocHandle`). Both pass only the low 16 bits
-of the length to `read()`, so resources must stay under 64 KB (the largest is 15,451 bytes).
+of the length to `read()`, which sign-extends it (0x310C0), so resources must stay under 32 KB: a low word ≥ 0x8000 reads to
+the end of the file and overruns the handle (the largest is 15,451 bytes).
 `ResRefEntry *FindResRefByHandle(Handle, ResMap **mapOut)`, `void ReleaseResourceRef(ResRefEntry *)`,
 `void ReopenResFile(ResMap *)` (disk prompt for A/B, new GEMDOS handle in `fileRef`) and `void MaybeMoveHHi(Handle)` complete it.
 `short OpenResFile(short fileIndex)` (0 APIRATES.REZ, 1 BPIRATES.REZ; the first call also runs the copy protection, see
-`disk_protection.md`) reads the 16-byte `ResHeader` and the map (`NewPtr(mapLength)`, low 16 bits of the length), fills its
+`disk_protection.md`) reads the 16-byte `ResHeader` and the map (`NewPtr(mapLength)`, low 16 bits of the length, sign-extended by `read()`), fills its
 header copy / `fileRef` / `fileIndex`, pushes it on `gResFileList` and loads every `resPreload` resource — for file 0 it starts
 sound effect 4 (a 0.6 s tone) once if nothing is playing, reusing `fileIndex` as the flag. Returns 1, or 0 if `open` or `NewPtr`
 fails; both callers ignore it. `void ReleaseResource(Handle)` disposes a resource's handle and clears its `ResRefEntry.handle`
@@ -620,7 +621,9 @@ pre-comments.
   - Any failure (no resource, LZW error, a decode or group failing) returns early and leaves the globals half set.
 - `short ParseAnimGroupHeader(uchar *src, AnimGroup *group, ushort *frameOffsets)` 0x23E3E details:
   - `repeat[0] = 1` (with pos[0] = 0) makes the first RunAnimScript step run position 0 instead of 1.
-  - The script is the Pascal string at src + 12. Its length is not checked against the 252-byte `script` buffer.
+  - The script is the Pascal string at src + 12. Its length is not checked against the 252-byte `script` buffer: it
+    copies len + 1 bytes when len is even and writes the NUL at script[len], so len 254 / 255 spills up to 4 bytes into
+    the next group's x / y (0x23ECC–0x23EFE).
   - The frame offset words start after the string, padded to an even address (src + 13 + len, + 1 when len is even).
   - Returns frameCount; 0 makes LoadAnimPicture stop.
 - `void InitAnimBuffer(void)` 0x23F28 resets the picture buffer. On the first call (`short gAnimBufAllocated` 0x376C6
@@ -631,7 +634,8 @@ pre-comments.
   written, never read, so blocks beyond the 24,400 bytes overrun the NewPtr block. Nothing is freed individually.
   Only caller: AllocBitmap.
 - `BitMap *AllocBitmap(short width, short height)` 0x23F96 allocates header + pixels and fills the header. Its NULL check
-  can only trigger on the first block if InitAnimBuffer's NewPtr failed. Only caller: DecodePackBitsPlanarBitmap.
+  can only trigger on the first block if InitAnimBuffer's NewPtr failed. The size is cut to a signed word (`muls.w` +
+  `ext.l`, 0x23FB0), so a bitmap over 32,767 bytes would get a negative size. Only caller: DecodePackBitsPlanarBitmap.
 - `DecodePackBitsPlanarBitmap` 0x23CCA details:
   - The window is refilled when fewer than planeBytes + ceil(planeBytes / 128) bytes (the worst-case packed row) remain.
   - Its `planeRows[4][40]` buffer limits pictures to 320 pixels wide, unchecked.
@@ -642,8 +646,10 @@ pre-comments.
   - The low byte of the first big-endian word (src[1]) is the maximum code width (11); its high byte (src[0]) is
     already the first 8 code bits.
   - No clear code: past the maximum width the dictionary resets to the 256 literals. An odd final byte gives 8 more bits.
-  - The first code after a (re)start adds an entry with the uninitialised previous code as prefix.
-  - The output is unbounded.
+  - The first code after a start adds an entry with the uninitialised previous code (−4(A6), 0x30438) as prefix; after
+    a restart it is the previous round's last code.
+  - The output is unbounded, and the maximum code width is not checked against the 2048-entry tables: over 11, prefix
+    (0x3835A) writes into suffix and suffix past 0x39B5A (the MWC console-read buffer).
   - Returns 0 when the input runs out, −1 on a code above nextCode. Callers: LoadAnimPicture and ShowTitlePicture.
 - `UnpackBitsRow` 0x2431C: only caller DecodePackBitsPlanarBitmap (once per plane row).
 
@@ -835,7 +841,9 @@ Received MIDI bytes are read and discarded.
   - With TDRE set, it sends `gMidiQueue[gMidiQueueHead]` and advances head mod 30. If the ring is empty, it
     writes 0x95 to switch the TX interrupt off.
 - **`void MidiSend3(byte *msg /A0/)`** 0x2E47A, also reached through the thunk at 0x2CB94.
-  - It copies 3 bytes to `gMidiQueue` at `gMidiQueueTail` (mod 30, with no overflow check), then writes 0xB5.
+  - It copies 3 bytes to `gMidiQueue` at `gMidiQueueTail` (mod 30), then writes 0xB5. The tail is never compared with
+    the head: nothing is written outside the ring, but with more than 29 bytes pending the tail overtakes the head
+    (head == tail means empty) and queued messages are lost.
   - It saves all registers, but callers show `extraout_A0` afterwards because the decompiler doesn't know that.
   - Callers pass a sound-channel record. 0x2CF82 builds (status, note, 0x40), a note on. 0x2CDC2 clears byte 2
     first, giving velocity 0, a note off.
@@ -1220,8 +1228,11 @@ active `gVillains` entry (`nationPlus1` != 0).
   and CheckEvilSpaniardInTown.
 - Each byte holds the town index in bits 0–5; `gTownCount + 1` means empty, as set at creation and by the wipe in
   SearchForTreasure.
-- `InquireAboutVillains` sets bit 7 on the entry an informant reported ("left for %s" / "is now in %s"). Every
-  reader masks with `& 0x3F`, so the bit has no effect.
+- `InquireAboutVillains` sets bit 7 on the entry an informant reported ("left for %s" / "is now in %s"); for "is now
+  in" that is `town` (+3) itself. The trail readers mask with `& 0x3F`, but MoveVillains 0x1235C takes `town` unmasked
+  as its default best town while 0x1250E compares `town & 0x3F` with it. A month without a candidate then becomes a
+  "move" to the same town (trail shift with a duplicate, villainPresent cleared and set on it) until a real move
+  (reasoning from the code, not run).
 
 ### CheckEvilSpaniardInTown, InquireAboutVillains and gNameListSel (ApplyVillainTown.java)
 
@@ -1236,9 +1247,12 @@ VisitTavern's loop. For each active villain whose `town & 0x3F` == `gCurrentCity
 
 It returns 1 if a villain was here. Locals: villain, i, found, fleeTown, won, relativeName.
 
-- **BUG:** this town's `villainPresent` is never cleared. Only MoveVillains (for the town a villain leaves) and
-  InitNewCareerRandomState clear it. So the town keeps +128 defenders in land fights, and no villain can move
-  there for the rest of the career.
+- **BUG:** `villainPresent` is not updated: the old town is not cleared and the flee town is not set. Only
+  MoveVillains sets it (the town entered) and clears it (the town left), and InitNewCareerRandomState clears it. If the
+  villain had moved into this town through MoveVillains, it keeps +128 defenders in land fights and is no MoveVillains
+  target until a villain that got there another way (created there, or fled there, neither of which checks the flag)
+  leaves it through MoveVillains, or until a new career. The fled villain's next move clears his unflagged flee town,
+  which can remove a second villain's flag there.
 
 **`short InquireAboutVillains(short source, short town)`** 0x18ECC is the informant dialogue. `source` is the
 CSt#28 entry for who tells you:
@@ -1256,7 +1270,8 @@ CSt#28 entry for who tells you:
   - It searches entries 3..−1; the last match, the newest, wins.
   - Entry −1, the current town, gives CStr 0x8F "is now in %s" with `town`.
   - Any other entry gives CStr 0x8E "left for %s" with the next newer entry (index − 1).
-  - It sets bit 7 on the matched entry (never tested) and logs event 9 (town | villain << 6).
+  - It sets bit 7 on the matched entry (for entry −1, `town` itself; see the villain trail) and logs event 9
+    (town | villain << 6).
 - **Return value:** 1 if the menu was shown, else 0. `source` is reused for the CStr id.
 - **Locals:** count, matches, v, slot, nextTown, choice, villainOfs, names, menuText, buf, logParam. The slot
   register D6 still shows as `unaff_D6w`: the function saves it with `movem.l …,(SP)` after `link`.
@@ -1660,9 +1675,11 @@ sorted, doubly linked list.
 | 0x72 | `number` | 1-based position in the list |
 
 **BUG (latent):** ReadSaveFileInfo reads as many description bytes as the file's length word says into a 120-byte
-stack buffer (not "up to 120"), and a description without a CR makes the line-2 count −2, so the 16-bit copy loop
-runs 65534 bytes. ReadSaveHeader has the same unchecked length with its 256-byte buffer. A foreign .PIR file can
-overwrite `line2`, the links and the stack.
+stack buffer (not "up to 120"; MWC `read` sign-extends the count, so ≥ 0x8000 reads the rest of the file). A
+description without a CR, or of length 0, leaves the line-1 counter at −1 (decrement before the test, 0x25820), the CR
+skip makes it −2, so the 16-bit line-2 loop runs 65534 bytes. ReadSaveHeader has the same unchecked length with its
+256-byte buffer. A foreign .PIR file can overwrite `line2`, the links (which InsertFileSorted does not always rewrite)
+and the heap after the node; a length over 120 / 256 overwrites the stack frame, including descLen itself.
 
 - **`void DrawFileList(Rect *listRect, SaveFileEntry *first)`** 0x2539C clears the list and draws up to 12 names,
   8 pixels apart.
@@ -2778,7 +2795,8 @@ field refined three comments.
 
 **`forts`:** 0 none, 1 "One fort", n "%s forts". AttackTown's fort ship gets `(forts & 7) · 12` guns.
 
-**`villainPresent`:** 0 / 1, set while an evil Spaniard is in town. A land fight adds `villainPresent · 128`
+**`villainPresent`:** 0 / 1, set by MoveVillains on the town an evil Spaniard moves into and cleared on the town he
+leaves (creation and a flee from CheckEvilSpaniardInTown do not update it). A land fight adds `villainPresent · 128`
 defenders.
 
 The script must run after ApplyCityStruct.java, which rebuilds the `City` type. Only comments changed, so the
@@ -3330,8 +3348,9 @@ decompile showed `__m68k_trap(1)`. The script restores both overrides (stub 0xF0
 unnamed (`lVarN`).
 
 **Quirks / bugs:**
-- **BUG (latent), ReadSaveFileInfo:** a description without CR runs line1 down to descLen = 0. Then `descLen − 1 ≠ 0`,
-  so the line2 count is −2, and the 16-bit loop copies 65534 bytes. Also, `read(fh, desc, descLen)` takes the length word
+- **BUG (latent), ReadSaveFileInfo:** a description without CR (or of length 0) leaves the line-1 counter at −1,
+  because it is decremented before the test (0x25820); the CR skip makes it −2, and the 16-bit line-2 loop copies
+  65534 bytes (the decompile's `descLen − 1 ≠ 0` is a rewrite of this). Also, `read(fh, desc, descLen)` takes the length word
   from the file unchecked, into a 120-byte stack buffer. **Correction to the existing note:** it is not "up to 120 bytes";
   any length is read. ReadSaveHeader has the same problem with its 256-byte buffer.
 - **ShowShipsLog:** `word` is only 8 bytes. The header line and captain names run into `entryText`. This is harmless,
@@ -3405,7 +3424,11 @@ Offsets are Ghidra stack offsets (fp − 4). Register copies are named only wher
 - Each handler calls `Munger(dst, pos, "%x", 2, text, len)`:
   - %s, %l, %h take 4-byte slots; %d, %u, %c, %n take 2-byte slots.
   - %n is FormatCaptainName(word).
-  - The default case replaces "%%" with one character.
+  - "%%" (table entry 0) is replaced with one '%'. The default entry (0x271D4) skips an unknown `%x` without a
+    Munger call, so it stays in dst.
+  - **Latent hang:** Munger 0x28272 never advances after a partial match (0x28310–0x2831E branches back to 0x282BE
+    with A3 unchanged). Since `pos` is past each inserted text, the only '%' a search can meet first is a skipped
+    unknown `%x`, so a format with an unknown `%x` followed by any known conversion loops for ever.
 - **Quirk:** %d / %u with value 0, followed by a literal '0' in the format, deletes the spec. A NULL %s or %h argument also deletes it. So "%d0" (gold10 shown as gold) prints "0" rather than "00".
 - Left unnamed: `uStack00000008` / `uStack0000000a` in FormatCString / FormatHandle / ShowCStr*Formatted. They are the first variadic slot (the address passed as args), not locals.
 
@@ -3474,7 +3497,7 @@ only called again, with maxLen = 0x51, when len runs out.
 **Resource Manager** (Mac resource-fork layout, checked against APIRATES.REZ)
 - ResHeader:
   - dataOffset is 0x100; ResRefEntry offsets count from it;
-  - mapOffset, dataLength, mapLength: OpenResFile allocates mapLength but passes only its low 16 bits to read().
+  - mapOffset, dataLength, mapLength: OpenResFile allocates mapLength but passes only its low 16 bits to read(), which sign-extends them.
 - ResMap:
   - typeListOffset is always 0x1C; the code uses +0x1C directly and never reads it;
   - nameListOffset (0x11EA in A) is never read;
@@ -3622,7 +3645,7 @@ correction applies to the ApplyMeleeBlock line in that file ("take `MeleeBlock *
 | AdvanceTreasureRoute 0x12574 | `city` (A5) | `&gCityData.cities[route[stop]]` |
 
 - AdvanceTreasureRoute: prosperity < 0xF5 gets + 10, anything higher is set to 0xFF, so it is capped at 255. For the treasure fleet, gold1000 /= 4.
-- NearestTown: `best` is never initialised. With count == 0 it returns stack garbage.
+- NearestTown: `best` is never initialised. With count ≤ 0 (signed test) it returns stack garbage.
 
 **Part B: MWC switch idiom.** RunAnimScript and ExpandFormatArgs dispatch with this sequence:
 
@@ -3710,7 +3733,7 @@ Each `jmp (A0)` at 0x3183E, 0x31858, 0x318AE and 0x3194E now has FlowOverride.RE
 | Function | Variable | Now |
 |---|---|---|
 | DrawPictureEx | `height` | `short`, 121. It is written but never read, because `frame.bottom` uses the constant directly |
-| LoadResource, LoadPreloadResource | `length` | `Size`, the 4-byte length stored in front of the resource data. `read()` gets only `length._2_2_` (the low word), so data over 65,535 bytes would be cut short (an original quirk) |
+| LoadResource, LoadPreloadResource | `length` | `Size`, the 4-byte length stored in front of the resource data. `read()` gets only `length._2_2_` (the low word) and sign-extends it, so data of 32,768..65,535 bytes would overrun the handle (Fread to the end of the file) and data over 65,535 bytes would be cut short or overrun (an original quirk) |
 | DrawSeaSparkles | `sparkleH` / `sparkleV`, `sparkleH2` / `sparkleV2` | `sp->h` / `sp->v` pushed for MoveTo in phase 6 (screen pass, then offscreen pass) |
 | DrawSeaSparkles | `savedBottom`, `savedTop`, `savedRight`, `savedRowBytes`, `savedLeft`, `savedBaseAddr`, `savedFgColor` | gThePort's portBits and fgColor, saved before the loop. Each pass switches portBits to `offscreen` (*gSpriteOffscreen) and back. `i` is the sparkle loop index (D7) |
 | ShowPersonalStatus | `wealth` | gPersonalGold10, pushed early for ShowCStrWindowFormatted |
@@ -3829,7 +3852,7 @@ The three engine loops (SeaBattleStep, MapVoyageEngine, MeleeStep) load A5 = 0x3
   - else 0.
 
   SeaBattleStatusMessage now reads `result = DrawShipDamage(...)` instead of an `extraout` value.
-- **The 16-bit resource length** in LoadResource / LoadPreloadResource never triggers: the largest of the 373 + 144 resources in APIRATES.REZ / BPIRATES.REZ is 15,451 bytes.
+- **The 16-bit (sign-extended) resource length** in LoadResource / LoadPreloadResource never triggers: the largest of the 373 + 144 resources in APIRATES.REZ / BPIRATES.REZ is 15,451 bytes.
 
 ### PIRATES.PRG, the AUTO loader (ApplyLoaderPRG.java)
 

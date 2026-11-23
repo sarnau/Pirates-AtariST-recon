@@ -617,8 +617,11 @@ short TownMenu(void)
    villain removed,
    Anim 28 + CStr 0x101 (where the relative is, CSt#13 [gLostRelative]), AddTreasureMapPiece(1).
    Returns 1 if a villain was here. Names via gNameListSel - 1 while it runs.
-   BUG: villainPresent of this town stays set (+128 defenders, no villain can move here) until a new
-   career. */
+   BUG: villainPresent (City +0xA) is not updated: the old town is not cleared, the flee town is not
+   set. If the villain had moved in through MoveVillains, this town keeps +128 defenders and is no
+   MoveVillains target until a villain that got here another way (created here, or fled here) leaves
+   it through MoveVillains, or a new career. The fled villain's next move clears his unflagged flee
+   town, which can remove a second villain's flag there. */
 
 short CheckEvilSpaniardInTown(void)
 
@@ -4901,6 +4904,7 @@ short PiratePointsAndJob(short ranks,short years,short *job)
 // ===== NearestTown @ 0001788e
 
 /* Index of the town among gCities[0 .. count - 1] with the smallest |dx| + |dy| to (x, y).
+   best (-2(A6)) is set only inside the loop: count <= 0 (signed) returns stack garbage.
    Game rules, see analysis/game_rules.md */
 
 short NearestTown(ushort x,ushort y,short count)
@@ -6006,9 +6010,10 @@ void ApplyRepChange(short delta)
    Menu (CStr 0x117) of the villains whose town or trail holds town; for each pick: current town ->
    CStr 0x8F
    'is now in %s', else CStr 0x8E 'left for %s' with the next newer trail entry; sets bit 7 on that
-   entry (never
-   tested) and logs event 9 (town | villain << 6). Returns 1 if the menu was shown. source is reused
-   for the
+   entry (for 'is now in' that is villain.town itself, which MoveVillains 0x1235C takes unmasked as
+   its default best town while 0x1250E compares town & 0x3F: a month without a candidate becomes a
+   'move' to the same town) and logs event 9 (town | villain << 6). Returns 1 if the menu was shown.
+   source is reused for the
    CStr id. Names via gNameListSel - 1 while it runs. */
 
 short InquireAboutVillains(short source,short town)
@@ -13643,9 +13648,10 @@ LAB_00023ce8:
    sets it afterwards), unused14, level and pos[0]. repeat[0] = 1 makes the first RunAnimScript step
    re-run position 0 instead of starting at 1. The script is the Pascal string at src + 12: len
    bytes are copied to group->script (one more when len is even, the pad byte) and terminated at
-   script[len]; len is not checked against the 252-byte buffer. The frameCount offset words that
-   follow (at src + 13 + len, rounded so the string ends on an even address) go to frameOffsets.
-   Returns frameCount; 0 makes LoadAnimPicture stop. */
+   script[len]; len is not checked against the 252-byte buffer: len 254 / 255 spills up to 4 bytes
+   into the next group's x / y. The frameCount offset words that follow (at src + 13 + len, rounded
+   so the string ends on an even address) go to frameOffsets. Returns frameCount; 0 makes
+   LoadAnimPicture stop. */
 
 short ParseAnimGroupHeader(uchar *src,AnimGroup *group,ushort *frameOffsets)
 
@@ -13722,8 +13728,9 @@ Ptr AllocAnimBuffer(Size size)
 /* Allocates a width x height 4-plane bitmap in the picture buffer: AllocAnimBuffer(14 + height *
    rowBytes), rowBytes = ((width + 15) & ~15) / 2, then fills the 14-byte BitMap header (baseAddr =
    header + 14, bounds 0,0,width,height) and returns it. The NULL check can only trigger on the
-   first block when InitAnimBuffer's NewPtr failed. Only caller: DecodePackBitsPlanarBitmap (scene
-   backgrounds and animation frames). */
+   first block when InitAnimBuffer's NewPtr failed. The size is cut to a signed word (muls.w +
+   ext.l, 0x23FB0), so a bitmap over 32,767 bytes gets a negative size.
+   Only caller: DecodePackBitsPlanarBitmap (scene backgrounds and animation frames). */
 
 BitMap * AllocBitmap(short width,short height)
 
@@ -14215,7 +14222,9 @@ LAB_00024870:
 
 // ===== ReadSaveHeader @ 00024876
 
-/* Reads and skips the tag, length and description; 0, or -2 on a read error. */
+/* Reads and skips the tag, length and description; 0, or -2 on a read error.
+   The length is not checked against the 256-byte desc (a longer one overwrites tag, descLen and the
+   frame), and the tag is not compared with 'mPir'. */
 
 short ReadSaveHeader(short fd)
 
@@ -14808,8 +14817,10 @@ void FileListPage(short dir,Rect *listRect,Button *buttons,SaveFileEntry **top,
 // ===== ReadSaveFileInfo @ 00025710
 
 /* Opens dta->d_fname; needs tag 'mPir'. New 0x74-byte node with the name and,
-   if withInfo, the description (word length + text: line1 up to CR, line2 the rest; no bounds).
-   NULL if not a save. */
+   if withInfo, the description (word length + text: line1 up to CR, line2 the rest; no bounds). The
+   length word is read into the 120-byte desc unchecked (MWC read sign-extends it); with no CR or
+   length 0 the line-1 counter ends at -1 (decrement before the test, 0x25820), the CR skip makes it
+   -2, and the line-2 loop copies 65,534 bytes. NULL if not a save. */
 
 SaveFileEntry * ReadSaveFileInfo(DTA *dta,short withInfo)
 
@@ -16291,7 +16302,9 @@ Handle FormatCString(char *format,...)
 // ===== ExpandFormatArgs @ 000271c0
 
 /* Named: printf-like formatter: finds the next '%' and dispatches through the 9-entry table at
-   0x31fdc (%s %d %u %h %c %n ...) */
+   0x31fdc (%s %d %u %h %c %n ...)
+   An unknown %x is skipped (default entry 0x271D4) and stays in dst; the search for the next known
+   conversion then meets it first and Munger loops for ever (partial match, see Munger). */
 
 void ExpandFormatArgs(Handle dst,char *format,void *args)
 
@@ -17467,7 +17480,11 @@ void QuitGame(void)
 // ===== Munger @ 00028272
 
 /* Named: Mac-style Munger: search a pattern in a handle and replace/insert bytes (resizes the
-   handle) */
+   handle)
+   BUG (latent): after a partial match the search does not advance: on a mismatch 0x28310-0x2831E
+   branches back to 0x282BE with A3 unchanged, the first byte matches again and the compare repeats
+   for ever. Only caller ExpandFormatArgs: a format with an unknown %x (skipped by the default case
+   0x271D4) followed by a known conversion hangs. */
 
 long Munger(Handle h,long offset,void *ptr1,long len1,void *ptr2,long len2)
 
@@ -17773,7 +17790,8 @@ void CloseResFileHandles(void)
 // ===== OpenResFile @ 000285c6
 
 /* short OpenResFile(short fileIndex): open APIRATES.REZ (0) or BPIRATES.REZ (1) from gResFileNames.
-   Reads the 16-byte resource header, allocates mapLength, reads the map, fills the map's
+   Reads the 16-byte resource header, allocates mapLength, reads the map (only the low 16 bits of
+   mapLength, 0x288B6, sign-extended by read), fills the map's
    header copy / next / fileRef / fileIndex, pushes it on gResFileList, then loads every
    resource with the resPreload attribute (0x04). Returns 1, or 0 on error.
    First call (fileIndex 0): code-CRC self-patch at 0x28682, vector check A, track-79 disk
@@ -18116,8 +18134,9 @@ void ReleaseResource(Handle theResource)
 
 /* Returns ref->handle, reading the resource first if it is not loaded: reopens the file if closed,
    seeks to header.dataOffset + the 24-bit offset, reads the 4-byte length, NewHandle, reads the
-   data (only the low 16 bits of the length), HSetRBit, then HPurge / MoveHHi + HLock per the
-   attributes. Used by GetResource for every resource, not only preloaded ones. */
+   data (only the low 16 bits of the length, 0x28BA2, and MWC read sign-extends them: a low word >=
+   0x8000 reads to the end of the file and overruns the handle), HSetRBit, then HPurge / MoveHHi +
+   HLock per the attributes. Used by GetResource for every resource, not only preloaded ones. */
 
 Handle LoadPreloadResource(ResRefEntry *ref,ResMap *map)
 
@@ -23341,7 +23360,9 @@ void MidiSysHandler(void)
 
 // ===== MidiSend3 @ 0002e47a
 
-/* Queues the 3 bytes at msg (A0) into gMidiQueue at gMidiQueueTail (mod 30, no overflow check) and
+/* Queues the 3 bytes at msg (A0) into gMidiQueue at gMidiQueueTail (mod 30; the tail is never
+   compared with the head, so nothing is written outside the ring, but with more than 29 bytes
+   pending queued messages are lost) and
    writes control 0xB5 to switch the TX interrupt on; MidiSysHandler then sends them. Saves all
    registers. */
 
@@ -25966,10 +25987,12 @@ void FillScreenColor(void *screen,short colour)
    (11 in Pirates!) and its high byte (src[0]) already holds the first 8 code bits. Codes start at 9
    bits and widen when nextCode reaches the limit; no clear code - past the maximum width the
    dictionary (gLzwPrefix / gLzwSuffix, 2048 entries) is reset to the 256 literals. An odd final
-   byte is read as 8 more bits. KwKwK (code == nextCode) handled; the first code after a (re)start
-   also adds an entry with the previous code as prefix (prevCode is not initialised). Output is not
-   bounded. Returns 0 when the input runs out, -1 on a code above nextCode. Callers: LoadAnimPicture
-   ('Anim' resources) and ShowTitlePicture. */
+   byte is read as 8 more bits. KwKwK (code == nextCode) handled; the first code after a start also
+   adds an entry with the previous code as prefix (prevCode is not initialised; after a restart it
+   is the previous round's last code). Output is not bounded, and the maximum code width is not
+   checked against the 2048-entry tables (over 11, prefix runs into suffix and suffix past 0x39B5A).
+   Returns 0 when the input runs out, -1 on a code above nextCode. Callers: LoadAnimPicture ('Anim'
+   resources) and ShowTitlePicture. */
 
 short LZW_Decompress(uchar *src,uchar *dst,long srcLen)
 
