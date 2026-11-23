@@ -5,7 +5,7 @@ C and assembly source that the original compiler turns back into the shipped bin
 | Program | Status | Source |
 |---|---|---|
 | `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/vectors.s` |
-| `PIRATES.DAT` (the game, 169,339 bytes) | **byte-identical** (SHA-1 `8d874a32923a9504aeadb5bd78b29e0d381c36b7`) | `dat/src/`: 34 C and 12 assembly modules, plus the generated `commons.s`. See also the module map `dat/modules.md` and the idioms `dat/idioms.md` |
+| `PIRATES.DAT` (the game, 169,339 bytes) | **byte-identical** (SHA-1 `8d874a32923a9504aeadb5bd78b29e0d381c36b7`) | `dat/src/`: 34 C and 12 assembly modules, the shared headers `pirates.h`, `qdraw.h`, `event.h`, `textedit.h` and `strbtn.h`, and the generated `commons.s`. See also the module map `dat/modules.md` and the idioms `dat/idioms.md` |
 
 ## Building
 
@@ -107,5 +107,4 @@ These are the details that decide byte identity. Each was found by diffing a bui
 
 ## What is left
 
-- **A shared header.** Each module still defines the types it needs itself, or in its own `.h`; one `pirates.h` is to come.
 - **Module boundaries:** the 27 that the data does not force are reasoned guesses (see `dat/modules.md`); any choice there gives the same bytes.

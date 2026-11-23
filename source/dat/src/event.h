@@ -1,25 +1,36 @@
 /*
- * event.h - the event record of event.c (needs qdraw.h).
+ * event.h - the Macintosh-style event record of event.c (needs qdraw.h).
  */
+#ifndef EVENT_H
+#define EVENT_H
 
-/* EventRecord.what */
+/* EventRecord.what; bit n of an event mask selects code n */
 #define NULL_EVENT	0
 #define MOUSE_DOWN	1
 #define MOUSE_UP	2
 #define KEY_DOWN	3
 #define KEY_UP		4
+#define RIGHT_DOWN	12	/* the right mouse button (posted by ikbd.s) */
+#define RIGHT_UP	13
 
-#define EVERY_EVENT	0xFFFF
+#define EVERY_EVENT	0xFFFF	/* event mask: all events */
 
-/* EventRecord.modifiers */
+/* EventRecord.modifiers (gModifiers) */
+#define BUTTON_DOWN	0x0080
 #define CONTROL_KEY	0x0100
 #define SHIFT_KEY	0x0200
+#define CAPS_LOCK	0x0400
 #define ALTERNATE_KEY	0x0800
 
 typedef struct {
-	int	what;		/* event type */
-	long	message;	/* keys: the character in the low byte */
-	long	when;		/* gVblCount when posted */
-	Point	where;		/* mouse position (screen coordinates) */
-	int	modifiers;	/* gModifiers */
-} EventRecord;
+	int	what;		/* +0: event code */
+	long	message;	/* +2: keys: the character in the low byte */
+	unsigned long when;	/* +6: gVblCount when posted */
+	Point	where;		/* +10: mouse position (screen coordinates) */
+	int	modifiers;	/* +14: gModifiers when posted */
+} EventRecord;			/* 16 bytes */
+
+extern EventRecord gEvent;	/* the event the game loops read into */
+extern unsigned long gVblCount;	/* vertical blanks since start-up */
+
+#endif

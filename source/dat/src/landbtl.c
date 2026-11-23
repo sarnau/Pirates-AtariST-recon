@@ -8,145 +8,7 @@
  */
 
 #include <osbind.h>
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	int left, top, right, bottom;	/* x first, unlike the Mac */
-} Rect;
-
-typedef struct {
-	char *baseAddr;
-	int rowBytes;
-	Rect bounds;
-} BitMap;
-
-typedef struct {
-	BitMap portBits;
-	Point pnLoc;
-	int fgColor;		/* pen / text colour */
-	int bkColor;		/* background colour */
-	unsigned mode;		/* bit 0: opaque text */
-	Rect portRect;
-} GrafPort;
-
-typedef struct {
-	unsigned char flags;
-	unsigned char x, y;
-	unsigned char nation;
-	unsigned char forts, soldiers10, citizens100, gold1000;
-	unsigned char prosperity;
-	char attitude;
-	unsigned char villainPresent;
-	unsigned char daughter;
-	char name[16];
-} City;
-
-typedef struct {
-	unsigned char x, y;
-	unsigned crew;
-	unsigned char rest[24];
-} Party;
-
-typedef struct {
-	char type;			/* < 0 once reached */
-	unsigned char fromTown;
-	char targetTown;
-	unsigned char nation;
-	char pirate;
-} Mission;
-
-/* a 7-byte ship record: type, nation, crew, guns, quality, gold, cargo
-   (kept as bytes: MWC would pad a 7-byte struct to 8) */
-#define SHIP_GOLD	5
-
-/* the game's main tables; only the fields used here */
-typedef struct {
-	char speed[8][16];
-	unsigned char aiManoeuvre[108];
-	unsigned char unusedEC[12];
-	unsigned char diplomacyVolatility, spanishEmbargo;
-	unsigned char unusedFA[6];
-	unsigned char nationShips[4][5][7];
-	unsigned char treasureGalleon[7];
-	unsigned char fortShip[7];
-	char tileEffect[16];		/* terrain effect by tile char & 15 */
-} MainTables;
-
-/* a land battle unit */
-typedef struct {
-	int x;			/* 0..1279 (sprite x = x / 4 + 14, tile = x >> 5) */
-	int y;			/* 0..607 */
-	int men;		/* 0 = dead */
-	int flags;		/* UNIT_... */
-	int muskets;		/* muskets = men * muskets / 16 */
-	int morale;		/* 0..79 */
-	int targetX;		/* where it moves to; 0 = nowhere */
-	int targetY;
-} LandUnit;
-
-/* LandUnit.flags */
-#define UNIT_TYPE	0x07	/* pirates, infantry, fort garrison, cavalry */
-#define UNIT_CAVALRY	0x04
-#define UNIT_FORT	3
-#define UNIT_MERGE	0x70	/* unit to join, << 4 */
-#define UNIT_VISIBLE	0x80
-
-/* the land battle's engine block */
-typedef struct {
-	int counter;
-	int unused02;
-	int selectedUnit;	/* the player unit steered (1-3) */
-	int tileEffect;		/* terrain effect under the current unit */
-	int speed;		/* speed of the current unit */
-	int event;		/* EVENT_... */
-	int panelMoraleSel;	/* morale of the selected unit (panel) */
-	int frames;		/* frame counter */
-	char unused10[4];
-	int targetUnit;		/* enemy unit shown in the panel */
-	int fireLatch;
-	int aggressive;		/* the defenders attack */
-	char unused1A[4];
-	int scratch;
-	int cx, cy, spread, tileBase;	/* used while setting up */
-	int moved;		/* |dx| + |dy| this frame; -1 after firing */
-	int panelMoraleEnemy;	/* morale of targetUnit (panel) */
-	int queuedSound;	/* sound of the shot, 0xFF none */
-	int cityOfs;		/* gCurrentCity - gEngineA5Base */
-	int garrisonX, garrisonY;
-	int explosion;		/* a shot was fired this frame */
-	int fireButton;
-	char unused38[6];
-	int framesSinceShot;
-	int tileEffectSel, lastTileSel;
-	int tileEffectEnemy, lastTileEnemy;
-	int musketsXP, musketsXE;	/* x of the musket numbers in the panel */
-	char unused4C[10];
-	int garrisonUnit;
-	int unused58;
-	int scratch2;
-	int nearestDist, nearestUnit;	/* nearest target of the current unit */
-	int tx;			/* the shooter / target x; in the census: 54 per visible player unit */
-	int ty;			/* the shooter / target y; in the census: 54 per defender */
-	int firepower;		/* strength * muskets / 16; in the census: player men */
-	int strength;		/* men * morale / 80 (cavalry x4) */
-	LandUnit unit;		/* work copy of the unit being processed */
-	char unused78[8];
-	int mainOfs;		/* the engine block's shared tail */
-	int unused82;
-	int spriteFrameOfs;
-	int unitsOfs;
-	int unused88;
-	int resultOfs;
-	char unused8C[4];
-	int citiesOfs;
-	int skill;
-	int partyOfs;
-	int hiddenSitesOfs;
-	char unused98[8];
-} LandBattleBlock;
+#include "pirates.h"
 
 /* LandBattleBlock.event */
 #define EVENT_PLAYER_MORALE	1
@@ -155,72 +17,26 @@ typedef struct {
 #define EVENT_ENEMY_MORALE	4
 #define EVENT_TERRAIN		5
 
-#define TERRAIN_CLEAR	0
-#define TERRAIN_COVER	1
-#define TERRAIN_WATER	3
-
-#define SND_VOLLEY_DEFENDERS	22
-#define SND_VOLLEY_PIRATES	23
+/* MainTables.tileEffect: the terrain effect of a tile */
+#define EFFECT_CLEAR	0
+#define EFFECT_COVER	1
+#define EFFECT_WATER	3
 
 #define MSPR_MEN	26	/* + frame, + 20 pirates, + 7 cavalry */
 #define MSPR_BOAT	16
-#define MSPR_FORT	36
-#define MSPR_EXPLODE0	29
-
-#define CSTL_MORALE		25
-#define CSTL_QUANTITY		26
-#define CSTL_LAND_BATTLE	141
 
 #define CSTR_MEN_SCATTERED	317
 #define CSTR_ONCE_PROUD_TOWN	319
 #define CSTR_GOVERNOR_FLEES	320
 #define CSTR_WARNING_PARTYS	321
-#define CSTR_TREASURE_FLEET	312
-#define CSTR_SILVER_TRAIN	313
+#define CSTR_CAPTURED_TREASURE_FLEET	312
+#define CSTR_CAPTURED_SILVER_TRAIN	313
 
-#define RT_CSTR		0x43537472L	/* 'CStr' */
-#define RT_ANIM		0x416E696DL	/* 'Anim' */
-#define RT_MSPR		0x4D537072L	/* 'MSpr' */
-
-#define ANIM_HAPPY	10
-#define MISSION_RESCUE_SON	4
-#define TRADE_PLUNDER	3
-#define TEXT_NORMAL	9
-
-#define ABS(v)		((v) < 0 ? -(v) : (v))
-#define PTLONG(p)	(*(long *)&(p))	/* a Point as the long it is returned as */
-#define A5OFS(p)	((long)(p) - (long)gEngineA5Base)
-
-#define gLandUnits	gMoveHistory_gLandUnits
 /* the unit record i (or at the byte offset i << 4) */
 #define UNIT(i)		((char *)gLandUnits + ((i) << 4))
 
 #define TILE(u)		gScreenTiles[(u).y >> 5][(u).x >> 5]
 
-extern LandUnit gLandUnits[8];
-extern char gScreenTiles[][40];
-extern MainTables gMainTables;
-/* The engines' A5 base 0x37D1C lies inside town.c's static gMerchantPictureVariants, so it
- * has no symbol of its own: it is reached as gParty - 0x2F4 (gParty is at 0x38010). */
-#define gEngineA5Base ((char *)&gParty - 0x2F4)
-extern GrafPort *gThePort;
-extern City *gCurrentCity;
-extern int gCurrentCityIndex, gCityNation;
-extern Party gParty;
-extern Mission gMission;
-extern unsigned char gEngineResult;
-extern unsigned char gTreasureFleetTown, gSilverTrainTown;
-extern unsigned char gTreasureFleetRoutePos, gSilverTrainRoutePos;
-extern char gReputation[];
-extern char gFame;
-extern int gTownAlert, gWrapWidth, gMouseKeysEnabled;
-extern unsigned long gVblCount;
-extern int gSpriteX[], gSpriteY[];
-extern unsigned char gSpriteAttr[], gSpriteFrame[];
-
-extern char *FormatIndString(), *strchr();
-extern long GetSteeringInput();
-extern unsigned XbiosRandom();
 extern char CheckEvilSpaniardInTown();
 
 /* the sprites of the battle */
@@ -270,7 +86,7 @@ LandBattleBlock *battle;
 		gMouseKeysEnabled = 0;
 		LandBattleStep(battle);
 		gMouseKeysEnabled = 1;
-		switch (gEngineResult) {
+		switch (gEngineResult.code) {
 		case EVENT_PLAYER_MORALE:
 			FillRectColor(&playerRect, gThePort->bkColor);
 			MoveTo(72, 184);
@@ -303,10 +119,10 @@ LandBattleBlock *battle;
 		case EVENT_TERRAIN:
 			FillRectColor(&terrainRect, gThePort->bkColor);
 			MoveTo(72, 192);
-			FormatIndString(text, CSTL_LAND_BATTLE, battle->tileEffectSel);
+			FormatIndString(text, CSTL_LAND_BATTLE_LABELS, battle->tileEffectSel);
 			DrawCString(text);
 			MoveTo(168, 192);
-			FormatIndString(text, CSTL_LAND_BATTLE, battle->tileEffectEnemy);
+			FormatIndString(text, CSTL_LAND_BATTLE_LABELS, battle->tileEffectEnemy);
 			DrawCString(text);
 			break;
 		}
@@ -319,7 +135,7 @@ LandBattleBlock *battle;
 		ReleaseResourceById(RT_MSPR, gLandBattleSprites[i]);
 	for (i = 29; i <= 34; i++)
 		ReleaseResourceById(RT_MSPR, i);
-	gThePort->fgColor = TEXT_NORMAL;
+	gThePort->fgColor = COLOR_TEXT;
 	gThePort->bkColor = 6;
 	ShowCursor();
 	return result;
@@ -342,12 +158,12 @@ int *musketsX;
 	FillRectColor(&rect, gThePort->bkColor);
 	DrawWindowFrame(&rect, 0);
 	MoveTo(72, 168);
-	FormatIndString(label, CSTL_LAND_BATTLE, 6);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 6);
 	DrawCString(label);
 	MoveTo(168, 168);
-	FormatIndString(label, CSTL_LAND_BATTLE, 7);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 7);
 	DrawCString(label);
-	FormatIndString(label, CSTL_LAND_BATTLE, 5);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 5);
 	MoveTo(8, 176);
 	DrawCString(label);
 	MoveTo(168, 176);
@@ -355,7 +171,7 @@ int *musketsX;
 	*musketsX = TextWidth(label, 0, strchr(label, ',') - label + 2) + 8;
 	musketsX[1] = *musketsX + 160;
 	MoveTo(8, 184);
-	FormatIndString(label, CSTL_LAND_BATTLE, 9);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 9);
 	DrawCString(label);
 	MoveTo(72, 184);
 	FormatIndString(label, CSTL_MORALE, 4);
@@ -363,7 +179,7 @@ int *musketsX;
 	MoveTo(168, 184);
 	DrawCString(label);
 	MoveTo(8, 192);
-	FormatIndString(label, CSTL_LAND_BATTLE, 8);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 8);
 	DrawCString(label);
 }
 
@@ -416,18 +232,18 @@ SackTown()
 		gTreasureFleetTown = 0xFF;
 		AddLogEntry(24, 0);
 		gWrapWidth = 144;
-		ShowCStrWindow(40, 80, CSTR_TREASURE_FLEET);
+		ShowCStrWindow(40, 80, CSTR_CAPTURED_TREASURE_FLEET);
 		WaitClickToContinue(80, 160);
-		loot[0] += gMainTables.treasureGalleon[SHIP_GOLD] * 20;
+		loot[0] += gMainTables.treasureGalleon[SR_GOLD] * 20;
 		gTreasureFleetRoutePos = 16;
 	}
 	if (gCurrentCityIndex == gSilverTrainTown) {
 		gSilverTrainTown = 0xFF;
 		AddLogEntry(25, 0);
 		gWrapWidth = 240;
-		ShowCStrWindow(32, 80, CSTR_SILVER_TRAIN);
+		ShowCStrWindow(32, 80, CSTR_CAPTURED_SILVER_TRAIN);
 		WaitClickToContinue(80, 160);
-		loot[0] += gMainTables.treasureGalleon[SHIP_GOLD] * 20;
+		loot[0] += gMainTables.treasureGalleon[SR_GOLD] * 20;
 		gSilverTrainRoutePos = 16;
 	}
 	n = loot[0] / 50;
@@ -499,7 +315,7 @@ register LandBattleBlock *battle;
 				if (battle->unit.flags > 0)
 					if (!(i & 4)) {
 						battle->firepower += battle->unit.men;
-						if (battle->unit.flags & UNIT_VISIBLE)
+						if (battle->unit.flags & LU_VISIBLE)
 							battle->tx += 54;
 					} else
 						battle->ty += 54;
@@ -544,14 +360,14 @@ register LandBattleBlock *battle;
 			} else {	/* the else after continue places the loop's increment here */
 				t = TILE(battle->unit);
 				battle->tileEffect = gMainTables.tileEffect[t & 15];
-				if (battle->tileEffect != TERRAIN_COVER)
-					battle->unit.flags |= UNIT_VISIBLE;
+				if (battle->tileEffect != EFFECT_COVER)
+					battle->unit.flags |= LU_VISIBLE;
 				t = battle->tileEffect + 1;
 				if (i & 4)
 					t &= 3;
 				battle->speed = 9 / (t + 2) * 2;
 				if (!battle->tileEffect)
-					battle->speed += battle->unit.flags & UNIT_CAVALRY;
+					battle->speed += battle->unit.flags & LU_CAVALRY;
 				if (battle->unit.morale > 16)
 					battle->speed += battle->speed / 2;
 				battle->moved = 0;
@@ -574,10 +390,10 @@ register LandBattleBlock *battle;
 					if (ABS(battle->unit.targetX - battle->unit.x)
 					  + ABS(battle->unit.targetY - battle->unit.y) < 16) {
 						battle->unit.targetX = 0;
-						if ((battle->unit.flags & UNIT_MERGE) > 0) {
+						if ((battle->unit.flags & LU_MERGE_MASK) > 0) {
 							/* arrived: joins the unit it was sent to */
 							t = battle->unit.men;
-							k = battle->unit.flags & UNIT_MERGE;
+							k = battle->unit.flags & LU_MERGE_MASK;
 							battle->unit.men = 0;
 							battle->unit.flags = 0;
 							BlockMove(&battle->unit, slot, 16L);
@@ -599,10 +415,10 @@ register LandBattleBlock *battle;
 					battle->fireLatch = 0;
 
 				/* the sprite */
-				t = (battle->unit.flags & UNIT_VISIBLE) + (i & 4 ^ 4);
-				if (battle->unit.flags == UNIT_FORT) {
+				t = (battle->unit.flags & LU_VISIBLE) + (i & 4 ^ 4);
+				if (battle->unit.flags == LU_FORT) {
 					t++;
-					battle->unit.flags |= UNIT_VISIBLE;
+					battle->unit.flags |= LU_VISIBLE;
 				}
 				if (t > 0) {
 					gSpriteX[i] = (battle->unit.x >> 2) + 14;
@@ -612,12 +428,12 @@ register LandBattleBlock *battle;
 						t += battle->frames & 1;
 					if (i < 4)
 						t += 20;
-					if ((battle->unit.flags & UNIT_CAVALRY) > 0)
+					if ((battle->unit.flags & LU_CAVALRY) > 0)
 						t += 7;
-					if (battle->tileEffect == TERRAIN_WATER && (i & 4) > 0)
+					if (battle->tileEffect == EFFECT_WATER && (i & 4) > 0)
 						t = MSPR_BOAT;
 					if ((i & 4) > 0) {
-						if ((battle->unit.flags & UNIT_TYPE) == UNIT_FORT)
+						if ((battle->unit.flags & LU_TYPE_MASK) == LU_FORT)
 							t = MSPR_FORT;
 					} else if (battle->selectedUnit == i)
 						gSpriteAttr[i] |= 8;
@@ -644,7 +460,7 @@ register LandBattleBlock *battle;
 				battle->tx = battle->unit.x;
 				battle->ty = battle->unit.y;
 				t = (long)battle->unit.men * battle->unit.morale / 80;
-				if ((battle->unit.flags & UNIT_TYPE) == UNIT_CAVALRY)
+				if ((battle->unit.flags & LU_TYPE_MASK) == LU_CAVALRY)
 					t <<= 2;
 				battle->strength = t;
 				battle->firepower = (long)t * battle->unit.muskets >> 4;
@@ -657,7 +473,7 @@ register LandBattleBlock *battle;
 						t = ABS(battle->unit.y - battle->ty);
 						battle->scratch = battle->scratch < t
 							? battle->scratch / 2 + t : t / 2 + battle->scratch;
-						if (!(battle->unit.flags & UNIT_VISIBLE) && battle->scratch > 31)
+						if (!(battle->unit.flags & LU_VISIBLE) && battle->scratch > 31)
 							battle->scratch = 9999;
 						if (battle->nearestDist > battle->scratch) {
 							battle->nearestDist = battle->scratch;
@@ -675,8 +491,8 @@ register LandBattleBlock *battle;
 					gSpriteX[0] = (battle->unit.x >> 2) + 14;
 					gSpriteY[0] = (battle->unit.y >> 2) + 40;
 					battle->explosion = 1;
-					gEngineResult = battle->scratch = !(i & 4);
-					battle->queuedSound = gEngineResult
+					gEngineResult.code = battle->scratch = !(i & 4);
+					battle->queuedSound = gEngineResult.code
 						? SND_VOLLEY_PIRATES : SND_VOLLEY_DEFENDERS;
 					PlaySound(battle->queuedSound);
 					t = TILE(battle->unit);
@@ -686,11 +502,11 @@ register LandBattleBlock *battle;
 						battle->firepower = battle->strength;
 					}
 					t = battle->firepower * 32;
-					if (battle->tileEffect == TERRAIN_COVER)
+					if (battle->tileEffect == EFFECT_COVER)
 						t >>= 1;
-					if (battle->tileEffect == TERRAIN_WATER)
+					if (battle->tileEffect == EFFECT_WATER)
 						t <<= 1;
-					if ((battle->unit.flags & UNIT_TYPE) == UNIT_FORT) {
+					if ((battle->unit.flags & LU_TYPE_MASK) == LU_FORT) {
 						t >>= 2;
 						if (battle->nearestDist < 32)
 							battle->event = EVENT_VICTORY;
@@ -713,7 +529,7 @@ register LandBattleBlock *battle;
 						battle->unit.men -= battle->unit.men >> 3;
 					if (battle->nearestUnit == battle->selectedUnit)
 						battle->event = EVENT_PLAYER_MORALE;
-					if (!battle->unit.men && (battle->unit.flags & UNIT_TYPE) != UNIT_FORT)
+					if (!battle->unit.men && (battle->unit.flags & LU_TYPE_MASK) != LU_FORT)
 						battle->unit.flags = 0;
 					BlockMove(&battle->unit, UNIT(battle->nearestUnit), 16L);
 				}
@@ -729,17 +545,17 @@ register LandBattleBlock *battle;
 				if ((i & 4) > 0) {
 					battle->unit.targetX = 0;
 					if (battle->nearestUnit > 0)
-						if ((battle->unit.flags & UNIT_TYPE) != UNIT_FORT) {
-							battle->scratch = ((battle->unit.flags & UNIT_CAVALRY) > 0) + 1;
+						if ((battle->unit.flags & LU_TYPE_MASK) != LU_FORT) {
+							battle->scratch = ((battle->unit.flags & LU_CAVALRY) > 0) + 1;
 							t = battle->unit.men;
-							if ((battle->unit.flags & UNIT_TYPE) == UNIT_CAVALRY)
+							if ((battle->unit.flags & LU_TYPE_MASK) == LU_CAVALRY)
 								t <<= 1;
 							if (battle->strength * 2 < t)
 								battle->scratch = -1;
-							if ((battle->unit.flags & UNIT_TYPE) != UNIT_CAVALRY) {
+							if ((battle->unit.flags & LU_TYPE_MASK) != LU_CAVALRY) {
 								t = (battle->unit.men * battle->unit.muskets >> 4)
 									* battle->unit.morale / 65;
-								if (battle->tileEffect == TERRAIN_COVER)
+								if (battle->tileEffect == EFFECT_COVER)
 									t >>= 1;
 								if ((battle->scratch2 = t) < battle->firepower)
 									battle->scratch = 2;
@@ -765,13 +581,13 @@ register LandBattleBlock *battle;
 				}
 				/* low morale: run away from the enemy */
 				if (battle->unit.morale < 16 && battle->nearestDist < 100
-				 && (battle->unit.flags & UNIT_TYPE) != UNIT_FORT) {
+				 && (battle->unit.flags & LU_TYPE_MASK) != LU_FORT) {
 					battle->unit.targetX = battle->unit.x + battle->unit.x - battle->tx;
 					battle->unit.targetY = battle->unit.y + battle->unit.y - battle->ty;
-					battle->unit.flags &= UNIT_TYPE;
+					battle->unit.flags &= LU_TYPE_MASK;
 				}
 				if (battle->moved < 0)
-					battle->unit.flags |= UNIT_VISIBLE;
+					battle->unit.flags |= LU_VISIBLE;
 				BlockMove(&battle->unit, slot, 16L);
 			}
 		}
@@ -807,7 +623,7 @@ register LandBattleBlock *battle;
 		}
 		gCurrentCity->soldiers10 = t / 10;
 	}
-	gEngineResult = battle->event;
+	gEngineResult.code = battle->event;
 }
 
 /*

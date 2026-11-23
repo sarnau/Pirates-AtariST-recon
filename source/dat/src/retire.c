@@ -7,48 +7,9 @@
  * The module's double pool (0x31C9C) holds, in first-use order,
  * 8, 1, 6, 20, -1, 100, 500 and 330.
  */
-
-typedef struct {
-	int left, top, right, bottom;	/* x first, unlike the Mac */
-} Rect;
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	char *baseAddr;
-	int rowBytes;
-	Rect bounds;
-} BitMap;
-
-typedef struct {
-	BitMap portBits;
-	Point pnLoc;
-	int fgColor;		/* pen / text colour */
-	int bkColor;		/* background colour */
-	unsigned mode;
-	Rect portRect;
-} GrafPort;
-
-typedef struct {
-	int what;
-	long message;
-	unsigned long when;
-	Point where;
-	int modifiers;
-} EventRecord;
-
-typedef char **Handle;
-
-/* gGameFlags */
-#define GF_FAMOUS_EXPEDITION	1
-#define GF_CONTINUE_CAREER	4
-
-#define EV_MOUSEDOWN	1
+#include "pirates.h"
 
 #define DIFFICULTY_DUELIST	4	/* the hardest level */
-#define SKILL_MEDICINE		5
 
 /* CStr ids */
 #define CSTR_FURTHER_ADVENTURES		194
@@ -62,45 +23,9 @@ typedef char **Handle;
 #define CSTR_WERE_WOUNDED		198
 #define CSTR_PIRATE_POINTS		199
 
-/* CStList ids */
-#define CSTL_RANK_TITLES		4
-#define CSTL_NUMBER_WORDS		15
-#define CSTL_NATION_ADJ_ARTICLE		16
-#define CSTL_TIMES			20
-#define CSTL_RETIRE_RANK		256
-#define CSTL_RETIRE_WEALTH		257
-#define CSTL_RETIRE_REPUTATION		258
-#define CSTL_RETIRE_BRIDE		259
-#define CSTL_RETIRE_MOOD		260
-#define CSTL_RETIRE_NOBILITY		261
-#define CSTL_RETIRE_JOBS		262
-
-#define RT_CSTR		0x43537472L	/* 'CStr' */
-#define RT_ANIM		0x416E696DL	/* 'Anim' */
-#define ANIM_ADVISOR	56		/* first of the 24 job pictures */
-
-#define TEXT_NORMAL	9		/* colour of normal text */
 #define TEXT_HILITE	1
 
-#define LOWER_FIRST(s)	if (s[0] >= 'A' && s[0] <= 'Z') s[0] += 'a' - 'A'
-
-extern char gPlayerName[];
-extern unsigned char gRank[];
-extern unsigned char gLostRelative, gWounds, gMarried, gYearsElapsed;
-extern unsigned char gLand50Acres, gDifficulty, gSpecialSkill;
-extern char gFame;
-extern unsigned char gGameFlags;
-extern char gCareerEndInPort;
-extern int gYearsInEra;
-extern unsigned gPersonalGold10;
-extern unsigned long gVblCount;
-extern GrafPort *gThePort;
-extern int gWrapWidth;
-extern EventRecord gEvent;
-
-extern double pow(), sqrt();
-extern char *FormatIndString();
-extern Handle FormatCString(), FormatHandle(), GetCStr();
+extern double pow();
 
 /*
  * The end of the career.  Returns 0 to go on sailing, -1 for a new game,
@@ -361,7 +286,7 @@ int *job;
 		if (index == jobIndex)
 			gThePort->fgColor = TEXT_HILITE;
 		else
-			gThePort->fgColor = TEXT_NORMAL;
+			gThePort->fgColor = COLOR_TEXT;
 		if (index == 23) {
 			h++;
 			v--;
@@ -370,7 +295,7 @@ int *job;
 		FormatIndString(buf, CSTL_RETIRE_JOBS, index);
 		DrawCString(buf);
 	}
-	gThePort->fgColor = TEXT_NORMAL;
+	gThePort->fgColor = COLOR_TEXT;
 
 	noble = (points - 100) / 20;
 	if (noble > 4)
@@ -396,6 +321,6 @@ int *job;
 	PlaySelectedSound(-1, -1);
 	do
 		GetNextEventHotkeys(-1, &gEvent);
-	while (gEvent.what != EV_MOUSEDOWN);
+	while (gEvent.what != MOUSE_DOWN);
 	return points;
 }

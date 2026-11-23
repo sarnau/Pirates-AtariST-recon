@@ -10,12 +10,10 @@
  */
 #include <osbind.h>
 #include <ctype.h>
-#include "qdraw.h"
-#include "event.h"
+#include "pirates.h"
 #include "strbtn.h"
 #include "textedit.h"
 
-#define SAVE_TAG	0x6D506972L	/* 'mPir' */
 #define LIST_ROWS	12		/* file names a list shows */
 #define PAGE_ROWS	11		/* lines Page Up / Page Down move */
 #define MAX_NAME	8		/* characters of a file name */
@@ -32,10 +30,7 @@
 #define BTN_CANCEL	2
 #define BTN_OK		3
 
-#define TEXT_COLOR	9
-#define DIM_COLOR	7
 #define TITLE_COLOR	1
-#define HILITE_COLOR	4
 
 #define NFLOPS		0x4A6L		/* TOS variable _nflops */
 
@@ -48,11 +43,6 @@ typedef struct {
 	char	d_fname[16];	/* +30 */
 } DTA;			/* 46 bytes */
 
-typedef struct {
-	int	good;		/* 0: cancelled */
-	char	name[16];
-} SaveReply;
-
 typedef struct sfe {
 	char		name[15];	/* +0 */
 	char		line1[45];	/* +15: the description up to the CR */
@@ -62,19 +52,6 @@ typedef struct sfe {
 	int		number;		/* +114: 1 for the first */
 } SaveFileEntry;		/* 116 bytes */
 
-typedef struct {
-	char	data[204];
-} Cursor;
-
-extern GrafPort *gThePort;
-extern EventRecord gEvent;
-extern Cursor gCursors[];
-extern char gAnimsRunning;
-extern BitMap **gSpriteOffscreen;
-extern int gGemdosKeyPoll;
-
-extern char *strcpy(), *strcat(), *strncpy(), *strchr();
-extern Ptr NewPtr();
 extern SaveFileEntry *ReadSaveFileInfo(), *ScanSaveFiles();
 
 static char gSavePattern[] = "*.PIR";
@@ -106,7 +83,7 @@ Rect *dialogRect, *listRect, *infoRect;
 	dialogRect->top = 2;
 	dialogRect->right = 304;
 	dialogRect->bottom = 197;
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 	FillRectColor(dialogRect, gThePort->bkColor);
 	DrawWindowFrame(dialogRect, 9);
 	InsetRect(dialogRect, 6, 6);
@@ -114,7 +91,7 @@ Rect *dialogRect, *listRect, *infoRect;
 	MoveTo(h, 14);
 	gThePort->fgColor = TITLE_COLOR;
 	DrawCString(title);
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 	MoveTo(h, 23);
 	DrawCString("The current directory is");
 	MoveTo(h, 31);
@@ -151,7 +128,7 @@ Rect *dialogRect, *listRect, *fieldRect;
 	dialogRect->top = 2;
 	dialogRect->right = 284;
 	dialogRect->bottom = 193;
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 	FillRectColor(dialogRect, gThePort->bkColor);
 	DrawWindowFrame(dialogRect, 9);
 	InsetRect(dialogRect, 6, 6);
@@ -159,7 +136,7 @@ Rect *dialogRect, *listRect, *fieldRect;
 	MoveTo(h, 14);
 	gThePort->fgColor = TITLE_COLOR;
 	DrawCString(title);
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 	MoveTo(h, 23);
 	DrawCString("The current directory is");
 	MoveTo(h, 31);
@@ -181,9 +158,9 @@ Rect *dialogRect, *listRect, *fieldRect;
 	FrameRect(fieldRect);
 	fieldRect->right -= 32;
 	MoveTo(fieldRect->right, fieldRect->bottom - 3);
-	gThePort->fgColor = DIM_COLOR;
+	gThePort->fgColor = COLOR_DIM;
 	DrawCString(".PIR");
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 }
 
 /*
@@ -256,7 +233,7 @@ SaveFileEntry *entry;
 	v = box.top + 7;
 	if (entry) {
 		savedFg = gThePort->fgColor;
-		gThePort->fgColor = HILITE_COLOR;
+		gThePort->fgColor = COLOR_HILITE;
 		MoveTo(h, v);
 		DrawCString(entry->line1);
 		v += 8;
@@ -285,7 +262,7 @@ register int on;
 			rowRect.left = r->left + 1;
 			rowRect.right = r->right - 1;
 			HideCursor();
-			RecolorRect(&rowRect, on ? TEXT_COLOR : HILITE_COLOR, on ? HILITE_COLOR : TEXT_COLOR);
+			RecolorRect(&rowRect, on ? COLOR_TEXT : COLOR_HILITE, on ? COLOR_HILITE : COLOR_TEXT);
 			ShowCursor();
 		}
 	}
@@ -644,9 +621,9 @@ SaveReply *reply;
 	TEUpdate(&fieldRect, hTE);
 	TEActivate(hTE);
 	fileList = listPos = ScanSaveFiles(&fileCount, 0);
-	gThePort->fgColor = DIM_COLOR;
+	gThePort->fgColor = COLOR_DIM;
 	DrawFileList(&listRect, listPos);
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 	if ((*hTE)->teLength) {
 		buttons[BTN_CANCEL].flags = 0;
 		buttons[BTN_OK].flags = BTN_DEFAULT;
@@ -698,10 +675,10 @@ SaveReply *reply;
 		switch (choice) {
 		case BTN_PAGE_UP:
 		case BTN_PAGE_DOWN:
-			gThePort->fgColor = DIM_COLOR;
+			gThePort->fgColor = COLOR_DIM;
 			FileListPage(choice, &listRect, buttons, &listPos, (SaveFileEntry *)0, fileCount,
 			    fileList);
-			gThePort->fgColor = TEXT_COLOR;
+			gThePort->fgColor = COLOR_TEXT;
 			choice = -1;
 			break;
 		case BTN_CANCEL:
@@ -833,7 +810,7 @@ char *text, *button0, *button1;
 		buttons[0].flags = BTN_HIDDEN;
 	savedCount = GetButtonList(&savedList);
 	SetButtonList(buttons, 2);
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 	DrawButtonList();
 	FlushEvents(EVERY_EVENT, 0);
 	while (result == -1) {

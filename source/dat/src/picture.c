@@ -8,17 +8,9 @@
  * resources give colour variants (towns, faces).
  */
 #include <osbind.h>
-
-#define RT_ANIM		0x416E696DL	/* 'Anim' */
-#define RT_PALC		0x50616C43L	/* 'PalC' */
+#include "pirates.h"
 
 #define ANIM_BUF_SIZE	0x5F50L
-
-#define ANIM_TOWN2	90
-#define ANIM_TOWN2_B	91	/* TOWN2 with colour variant 2 */
-#define ANIM_ALLEY	100
-#define ANIM_FORT	101
-#define ANIM_DECK	103
 
 /* the words of the 46-byte Anim header */
 #define AH_WIDTH	1
@@ -29,38 +21,6 @@
 #define AH_GROUPS	22
 #define AH_WORDS	23
 
-#define RANDOM(n)	((unsigned)XbiosRandom() % (n))
-
-typedef struct {
-	int left, top, right, bottom;
-} Rect;
-
-typedef struct {
-	char *baseAddr;		/* +0 */
-	int rowBytes;		/* +4 */
-	Rect bounds;		/* +6 */
-} BitMap;			/* 14 bytes */
-
-typedef struct {
-	char pad0[20];
-	int bkColor;		/* +20 */
-} GrafPort;
-
-typedef struct {
-	int x, y;		/* +0 */
-	int width, height;	/* +4 */
-	int running;		/* +8 */
-	int scrollH, scrollV;	/* +10 */
-	int speed;		/* +14 */
-	unsigned accum;		/* +16 */
-	int firstFrame;		/* +18 */
-	int unused14;		/* +20 */
-	int level;		/* +22 */
-	unsigned char repeat[20];	/* +24 */
-	unsigned char pos[20];		/* +44 */
-	unsigned char script[252];	/* +64 */
-} AnimGroup;
-
 /* the 12-byte header of a group in the Anim resource */
 typedef struct {
 	unsigned frameCount;
@@ -69,21 +29,9 @@ typedef struct {
 	int speed;
 } AnimGroupHeader;
 
-extern GrafPort *gThePort;
-extern BitMap **gSpriteOffscreen;
-extern BitMap *gAnimFrames[];
-extern AnimGroup gAnimGroups[];
-extern int gAnimGroupCount, gAnimFrameCount, gAnimMaxGroupFrames;
-extern int gScenePosH, gScenePosV;
-extern int gSceneWidth, gSceneHeight;
-extern char gAnimsRunning;
+extern int gAnimFrameCount, gAnimMaxGroupFrames;
 extern char *gAnimBufBase, *gAnimBufNext;
 extern long gAnimBufFree;
-
-extern char **GetResource();
-extern long GetHandleSize();
-extern char *NewPtr();
-extern long XbiosRandom();
 
 BitMap *DecodePackBitsPlanarBitmap(), *AllocBitmap();
 char *AllocAnimBuffer();

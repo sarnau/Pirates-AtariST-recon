@@ -8,125 +8,17 @@
  */
 #include <osbind.h>
 #include <setjmp.h>
-
-typedef char **Handle;
-
-typedef struct {
-	int	h, v;
-} Point;
-
-typedef struct {
-	int	what;
-	long	message;
-	long	when;
-	Point	where;
-	int	modifiers;
-} EventRecord;
-
-/* one ship: type in bits 0..3, damage in bits 4..7 */
-#define SHIP_TYPE(s)	((s) & 15)
-#define SHIP_DAMAGE(s)	(((s) & 0xF0) >> 4)
-
-typedef struct {
-	unsigned char	x, y;
-	unsigned	crew;		/* +2 */
-	unsigned char	cannon;		/* +4 */
-	unsigned char	nation;
-	unsigned	gold10;		/* +6 */
-	unsigned char	foodTons;	/* +8 */
-	unsigned char	goodsTons;
-	unsigned char	cargo2Tons;
-	unsigned char	unused0b;
-	unsigned char	foodFrac;	/* +12 */
-	unsigned char	fleetPoints;
-	unsigned char	shipCount;	/* +14 */
-	unsigned char	unused0f;
-	char		morale;		/* +16 */
-	unsigned char	unused11, unused12;
-	char		ships[8];	/* +19 */
-	char		spareShip;
-} Party;
-
-typedef struct {
-	unsigned char	flags, x, y, nation;
-	unsigned char	forts, soldiers10, citizens100, gold1000;
-	unsigned char	prosperity;
-	char		attitude;
-	unsigned char	villainPresent, daughter;
-	char		name[16];	/* +12 */
-} City;
-
-typedef struct {
-	unsigned char	treasureFleetRoute[16];
-	unsigned char	silverTrainRoute[16];
-	int		cityCount;	/* +32 */
-	City		cities[42];	/* +34 */
-} CityResource;
-
-typedef struct {
-	int		day;		/* days since the start of the era */
-	unsigned char	type;		/* bits 0..5: CSt#128 entry */
-	unsigned char	param;
-} LogEntry;
-
-typedef struct {
-	unsigned char	nationPlus1;	/* 0: no villain */
-	unsigned char	id;
-	unsigned char	unused2;
-	unsigned char	town;
-	unsigned char	trail[4];	/* towns, newest last; bit 7 = told */
-} Villain;
-
-typedef struct {
-	unsigned char	pieces;		/* bit per map piece; 0x1F complete */
-	unsigned char	x, y, town;
-	unsigned char	unknown4[4];
-} HiddenSite;
-
-typedef struct {
-	char	type;
-	char	fromTown;
-	char	targetTown;
-	char	nation;
-	char	pirate;
-} Mission;
-
-/* gGameFlags */
-#define GF_FAMOUS_EXPEDITION	1
-#define GF_LOADED_GAME		2
-#define GF_CONTINUE_CAREER	4
-
-/* gPartyLocation */
-#define LOC_AT_SEA		0
-#define LOC_IN_PORT		2
+#include "pirates.h"
 
 #define DAYS_PER_MONTH		30
 #define DAYS_PER_YEAR		360
 #define CAREER_OVER		255	/* GameMainLoop state / longjmp value */
 
-#define MAX_LOG			64
 #define LOG_SHOWN		19
-
-#define MISSION_PIRATE		3
-
-/* string lists (CSt#) */
-#define CSTL_RANK_TITLES	4
-#define CSTL_MONTHS_SHORT	5
-#define CSTL_SHIP_TYPES		11
-#define CSTL_NATION_NAMES	12
-#define CSTL_RELATIVES		13
-#define CSTL_NATION_ADJ_ARTICLE	16
-#define CSTL_DIFFICULTY_ARTICLE	17
-#define CSTL_INFORMANT_GROUPS	28
-#define CSTL_LOG_HEADERS	30
-#define CSTL_LOG_ENTRIES	128
-#define CSTL_TREASURE_LOCATION	135
 
 #define SHIP_NAME_DAMAGED	10
 
 /* strings (CStr) */
-#define CSTR_SILVER_TRAIN	64
-#define CSTR_TREASURE_FLEET	65
 #define CSTR_HIDES		75
 #define CSTR_TOBACCO		76
 #define CSTR_SUGAR		77
@@ -142,71 +34,9 @@ typedef struct {
 #define CSTR_CREW_SCATTERS	285
 #define CSTR_LAST_SHIP_GONE	286
 #define CSTR_ONE_DAY_SMALL_SHIP	287
-#define CSTR_MEN_FLEE_PANIC	302
 #define CSTR_MONTHS_PASS	303
-#define CSTR_FORMER_COMRADES	316
 #define CSTR_SAILING_MASTER_WARNS_WEVE 336
 #define CSTR_MISSION_REACHED	330
-
-#define ANIM_PRISON		15
-#define ANIM_CAST		38
-#define ANIM_DECK		103
-#define NATION_UNKNOWN		5
-
-#define TRADE_OVERBOARD		1
-
-#define EVERY_EVENT		0xFFFF
-#define RT_DATA			0x44617461L	/* 'Data' */
-#define DATA_HIDDEN_SITE_POINTS	2
-
-extern Party gParty;
-extern CityResource gCityData;
-extern City *gCurrentCity;
-extern int gCurrentCityIndex;
-extern unsigned char gSavedCityIndex;
-extern int gCityNation;
-extern int gTownCount;
-extern unsigned char gGameFlags;
-extern unsigned char gEra;
-extern int gDay;
-extern int gMonth;
-extern int gYearsInEra;
-extern unsigned char gYearsElapsed;
-extern unsigned char gWounds;
-extern unsigned char gSpecialSkill;
-extern char gFame;
-extern unsigned char gDiscontent;
-extern unsigned char gDifficulty;
-extern char gReputation[];
-extern char gNationMatrix[4][4];
-extern unsigned gPersonalGold10;
-extern long gVisitFlags;
-extern char gPartyLocation;
-extern unsigned gMerchantGold;
-extern int gLastVisitedCity;
-extern Handle gCargo2Name;
-extern char gVoyageResume;
-extern char gAnimsRunning;
-extern unsigned char gNameListSel;
-extern unsigned gLastEncounterDay;
-extern unsigned char gTreasureFleetTown;
-extern unsigned char gSilverTrainTown;
-extern char gCareerEndInPort;
-extern int gWrapWidth;
-extern Villain gVillains[4];
-extern HiddenSite gHiddenSites[3];
-extern Mission gMission;
-extern char gPrisoners[8];
-
-extern int CRC16_Words[];	/* in diskchk.s: the words the CRC covers */
-extern int crc_code_words;
-extern double sqrt();
-extern Handle GetCStr(), NewHandle(), FormatHandle(), FormatCString();
-extern Handle GetResource();
-extern char *FormatIndString();
-
-extern int gLogCount;		/* commons.s */
-extern LogEntry gLog[MAX_LOG];	/* commons.s: the ship's log */
 
 static jmp_buf gCareerJmpBuf;	/* longjmp(.., 255) ends the career */
 

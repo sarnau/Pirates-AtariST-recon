@@ -4,8 +4,7 @@
  * A tune is picked from a group (1-4) and an index (0-3) through a small
  * table of sound ids; PlaySelectedSound(-1, -1) replays the last choice.
  */
-
-#define SND_STOP_ALL	9
+#include "pirates.h"
 
 extern PlaySound();
 

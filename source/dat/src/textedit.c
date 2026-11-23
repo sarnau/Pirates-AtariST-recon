@@ -6,23 +6,16 @@
  * the name of a saved game (SaveFileSelector).  The callers cap the length.
  */
 #include <ctype.h>
-#include "qdraw.h"
+#include "pirates.h"
 #include "textedit.h"
 
 #define MAX_TEXT	40	/* characters a field holds */
 #define BLINK_VBLS	30	/* caret blink period */
-#define TEXT_COLOR	9
 #define BACKSPACE	8
 
-
-extern GrafPort *gThePort;
-extern long gVblCount;
-
-extern Handle NewHandle();
 extern HLock(), DisposeHandle();
 extern MoveTo(), LineTo(), InvertRect(), FillRectColor();
 extern DrawText(), CharWidth(), TextWidth();
-extern char *strncpy();
 
 /* Erases the caret line at selRect.left in the background colour. */
 TEHideCaret(te)
@@ -45,7 +38,7 @@ register TERec *te;
 	int oldColor;
 
 	oldColor = gThePort->fgColor;
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 	MoveTo(te->selRect.left, te->viewRect.top);
 	LineTo(te->selRect.left, te->viewRect.bottom);
 	gThePort->fgColor = oldColor;

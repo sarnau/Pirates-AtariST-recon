@@ -6,103 +6,12 @@
  * picks a schedule entry, CheckQuizAnswer compares the player's choice with
  * the answer derived from it and fills in the intro fight.
  */
-
-#define RT_FONT		0x466F6E74L	/* 'Font' */
-#define RT_DATA		0x44617461L	/* 'Data' */
-
-#define FONT_MAP_TILES		16
-#define DATA_FENCING_MOVES	1
-#define DATA_MAP_BLOCKS		3
-#define DATA_MAP_BLOCK_GRID	4
-
-#define CITY_KNOWN	0x80
-#define GF_LOADED_GAME	2
-
-#define MELEE_INTRO	(-1)
-#define NATION_UNKNOWN	5
-#define OPP_ENEMY_CAPTAIN	3
+#include "pirates.h"
 
 #define MAP_GRID_WIDTH	40	/* blocks per row of gMapBlockGrid */
 
-typedef char **Handle;
-
-/* one town record of the 'City' resource (28 bytes) */
-typedef struct {
-	unsigned char flags;		/* CityFlags */
-	unsigned char x;		/* map point x (0..159) */
-	unsigned char y;		/* map point y (0..199) */
-	unsigned char nation;
-	unsigned char forts;
-	unsigned char soldiers10;
-	unsigned char citizens100;
-	unsigned char gold1000;
-	unsigned char prosperity;
-	char attitude;			/* to the player */
-	unsigned char villainPresent;
-	unsigned char daughter;		/* low nibble random */
-	char name[16];
-} City;
-
-/* the 'City' resource as loaded */
-typedef struct {
-	unsigned char treasureFleetRoute[16];
-	unsigned char silverTrainRoute[16];
-	int cityCount;			/* incl. the 2 Florida Channel waypoints */
-	City cities[42];
-} CityResource;
-
-/* the 12-byte fight set-up handed to Melee */
-typedef struct {
-	int menP, moraleP;		/* player's men and strength factor */
-	int menE, moraleE;		/* enemy's men and strength factor */
-	unsigned char opponent;
-	unsigned char nation;
-	unsigned char skill;
-	char mode;			/* MELEE_CREW, MELEE_DUEL, MELEE_INTRO */
-} MeleeRecord;
-
-/* the player's party (28 bytes) */
-typedef struct {
-	unsigned char x, y;
-	unsigned crew;
-	unsigned char cannon;
-	unsigned char nation;
-	unsigned gold10;
-	unsigned char foodTons, goodsTons, cargo2Tons, unused0b;
-	unsigned char foodFrac, fleetPoints, shipCount, unused0f;
-	char morale;
-	unsigned char unused11, unused12;
-	unsigned char ships[8];
-	unsigned char spareShip;
-} Party;
-
-extern XbiosRandom();
-
-/*
- * VerifyLoaderVectors_B (diskchk.s, 0x1F538): renamed, because the object
- * format keeps 15 characters of a name and VerifyLoaderVectors_A would be the
- * same symbol.
- */
-#define VerifyLoaderVectors_B	VerifyVectorsB
-extern Handle GetResource();
-extern long GetHandleSize();
-
-extern char gReputation[4];
-extern unsigned char gDifficulty;
 extern unsigned char gQuizIndex;
-extern unsigned char gEra;
-extern unsigned char gSetupId;
-extern unsigned char gGameFlags;
-extern unsigned char gWounds;
-extern int gTownCount;
-extern int gMemSizeClass;
-extern CityResource gCityData;
-extern Party gParty;
-extern char gMoveHistory_gLandUnits[];	/* first byte: the intro set-up */
 extern char gMapTiles[];
-extern char gFencingMoves[];
-extern unsigned char gMapBlockGrid[];	/* [25][40] block numbers */
-extern unsigned char gMapBlocks[];	/* [256][8] rows of 4 2-bit points */
 
 static int gMapDataLoaded = 0;
 

@@ -6,13 +6,9 @@
  * description shown by the file selector) followed by twelve blocks of game
  * state.  The Hall of Fame (HALL_O_F.AME) is a table of ten entries.
  */
-#include "qdraw.h"
+#include "pirates.h"
 
-#define SAVE_TAG	0x6D506972L	/* 'mPir' */
 #define CSTR_SAVE_DESC	90		/* "%s in %s (%u) / %s; %u0 gold pieces." */
-#define CSTL_DIFFICULTY	7
-#define CSTL_JOBS	262		/* the titles of a retired pirate */
-#define LOG_SAVED	27		/* AddLogEntry: the game was saved */
 #define SHOW_ONLY	(-99)		/* HallOfFame title: only show the table */
 #define HOF_ENTRIES	10
 
@@ -26,44 +22,14 @@
 #define CURSOR_BUSY	4
 
 typedef struct {
-	char	data[204];
-} Cursor;
-
-typedef struct {
-	int	good;		/* 0: cancelled */
-	char	name[16];
-} SaveReply;
-
-typedef struct {
 	char	name[12];
 	int	title;		/* index into CSt# 262 */
 	int	score;
 } HallOfFameEntry;
 
-typedef struct {
-	char	unused[12];
-	char	name[1];
-} City;
+extern char gSaveBlock3D758[];	/* 24 bytes saved and loaded, never used */
 
-/* the saved state */
-extern char gPlayerState[], gParty[], gOtherParties[], gHiddenSites[], gMission[];
-extern char gSaveBlock3D758[], gVillains[], gPrisoners[], gLog[], gCityData[];
-extern char gVoyageState[], gPortraitVariants[];
-extern int gLogCount;
-
-extern unsigned char gDifficulty, gEra;
-extern int gYearsInEra, gPersonalGold10;
-extern char gPlayerName[];
-extern City *gCurrentCity;
-extern GrafPort *gThePort;
-extern Cursor gCursors[];
-
-extern char *strcpy(), *strcat();
 extern long lseek();
-extern Handle GetCStr(), FormatHandle();
-extern char *FormatIndString();
-
-extern int gHallOfFameFile;
 
 static char gSaveFileName[16];	/* the last file saved or loaded */
 
@@ -154,7 +120,7 @@ int fd;
 	if (write(fd, gPlayerState, n) != n)
 		return ERR_WRITE;
 	n = 28;
-	if (write(fd, gParty, n) != n)
+	if (write(fd, &gParty, n) != n)
 		return ERR_WRITE;
 	n = 84;
 	if (write(fd, gOtherParties, n) != n)
@@ -163,7 +129,7 @@ int fd;
 	if (write(fd, gHiddenSites, n) != n)
 		return ERR_WRITE;
 	n = 8;
-	if (write(fd, gMission, n) != n)
+	if (write(fd, &gMission, n) != n)
 		return ERR_WRITE;
 	n = 24;
 	if (write(fd, gSaveBlock3D758, n) != n)
@@ -178,10 +144,10 @@ int fd;
 	if (write(fd, &gLogCount, n) != n)
 		return ERR_WRITE;
 	n = 1210;
-	if (write(fd, gCityData, n) != n)
+	if (write(fd, &gCityData, n) != n)
 		return ERR_WRITE;
 	n = 160;
-	if (write(fd, gVoyageState, n) != n)
+	if (write(fd, &gVoyageState, n) != n)
 		return ERR_WRITE;
 	n = 168;
 	if (write(fd, gPortraitVariants, n) != n)
@@ -256,7 +222,7 @@ int fd;
 	if (read(fd, gPlayerState, n) != n)
 		return ERR_READ;
 	n = 28;
-	if (read(fd, gParty, n) != n)
+	if (read(fd, &gParty, n) != n)
 		return ERR_READ;
 	n = 84;
 	if (read(fd, gOtherParties, n) != n)
@@ -265,7 +231,7 @@ int fd;
 	if (read(fd, gHiddenSites, n) != n)
 		return ERR_READ;
 	n = 8;
-	if (read(fd, gMission, n) != n)
+	if (read(fd, &gMission, n) != n)
 		return ERR_READ;
 	n = 24;
 	if (read(fd, gSaveBlock3D758, n) != n)
@@ -283,10 +249,10 @@ int fd;
 	if (read(fd, gLog, n) != n)
 		return ERR_READ;
 	n = 1210;
-	if (read(fd, gCityData, n) != n)
+	if (read(fd, &gCityData, n) != n)
 		return ERR_READ;
 	n = 160;
-	if (read(fd, gVoyageState, n) != n)
+	if (read(fd, &gVoyageState, n) != n)
 		return ERR_READ;
 	n = 168;
 	if (read(fd, gPortraitVariants, n) != n)
@@ -425,7 +391,7 @@ int fd, title, score;
 		MoveTo(24, rowY);
 		DrawCString(table[i].name);
 		MoveTo(138, rowY);
-		FormatIndString(jobName, CSTL_JOBS, table[i].title);
+		FormatIndString(jobName, CSTL_RETIRE_JOBS, table[i].title);
 		DrawCString(jobName);
 		MoveTo(264, rowY);
 		DrawNumberPadded(table[i].score, 3);

@@ -14,7 +14,6 @@
 #define NUM_EVENTS	20
 #define LEFT_BUTTON	2	/* gMouseButtons bit */
 
-
 typedef struct qelem {
 	struct qelem	*qLink;
 	EventRecord	event;
@@ -22,9 +21,7 @@ typedef struct qelem {
 
 extern Point gMousePos;		/* the mouse handler's screen position */
 extern int gModifiers;
-extern long gVblCount;
 extern int gMouseButtons;
-extern int gOriginH, gOriginV;	/* the current port's origin */
 
 static EventQElem gEventQueue[NUM_EVENTS];
 

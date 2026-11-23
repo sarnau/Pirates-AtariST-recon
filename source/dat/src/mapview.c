@@ -8,35 +8,12 @@
  * quadrants blanked out.
  */
 #include <osbind.h>
-
-typedef struct {
-	int	left, top, right, bottom;
-} Rect;
-
-typedef struct {
-	int	h, v;
-} Point;
-
-typedef struct {
-	char	*baseAddr;
-	int	rowBytes;
-	Rect	bounds;
-} BitMap;
-
-typedef struct {
-	BitMap	portBits;	/* +0 */
-	Point	pnLoc;		/* +14 */
-	int	fgColor;	/* +18 */
-	int	bkColor;	/* +20 */
-	int	mode;		/* +22 */
-	Rect	portRect;	/* +24 */
-} GrafPort;
+#include "pirates.h"
 
 #define MAP_ROWS		25
 #define MAP_COLS		40
 
 #define PIC_TREASURE_MAP	1002	/* picture id that uses the treasure palette */
-#define CSTL_TREASURE_MAP_TITLES 140
 #define ALL_PIECES		-1
 
 #define COAST_EDGE_IF_WATER	8	/* tile-base bit set for sea and shoals */
@@ -50,15 +27,6 @@ typedef struct {
 #define TILE_EDGE_BOTTOM	0x89
 #define TILE_EDGE_LEFT		0x8E
 #define TILE_EDGE_RIGHT		0x93
-
-extern GrafPort *gThePort;
-extern char gAnimsRunning;
-extern BitMap **gSpriteOffscreen;
-extern unsigned char gMapBlockGrid[];
-extern unsigned char gMapBlocks[];
-extern unsigned XbiosRandom();
-
-extern char gScreenTiles[MAP_ROWS][MAP_COLS];	/* commons.s: the tile characters on screen */
 
 /* the two 16-colour palettes of the map pictures */
 static int gTileTableMap[16] = {

@@ -2,8 +2,8 @@
  * toolutil.c - Macintosh-style toolbox utilities (module 33, 0x28260-0x28527):
  * quitting, Munger, BlockMove and NumToString.
  */
+#include "pirates.h"
 
-extern long GetHandleSize();
 extern SetHandleSize();
 extern BlockMove();
 

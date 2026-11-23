@@ -7,8 +7,7 @@
  * screen. Slots 8-15 follow the engines' gSpriteX/Y/Frame/Attr tables; a
  * slot's attachment (flag, splash, wake) is the sprite 8 slots before it.
  */
-
-#define RT_MSPR		0x4D537072L	/* 'MSpr' */
+#include "pirates.h"
 
 #define NSPRITES	16
 #define MSPR_WIND	1100	/* the wind indicator arrow */
@@ -23,31 +22,6 @@
 #define ATTACH_WAKE	16
 #define ATTACH_SPLASH	32
 #define ATTACH_FLAG	48
-
-#define MIN(a, b)	((a) < (b) ? (a) : (b))
-
-typedef struct {
-	int left, top, right, bottom;
-} Rect;
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	char *baseAddr;		/* +0 */
-	int rowBytes;		/* +4 */
-	Rect bounds;		/* +6 */
-} BitMap;			/* 14 bytes; an 'MSpr' resource starts with one */
-
-typedef struct {
-	BitMap portBits;	/* +0 */
-	int penH, penV;		/* +14 */
-	int fgColor;		/* +18 */
-	int bkColor;		/* +20 */
-	int mode;		/* +22 */
-	Rect portRect;		/* +24 */
-} GrafPort;
 
 typedef struct {
 	unsigned loaded:1;	/* image loaded from its 'MSpr' */
@@ -71,20 +45,9 @@ typedef struct {
 /* commons owned by the sprite library */
 /* defined in commons.s (the uninitialised globals) */
 extern Sprite gSprites[NSPRITES];
-extern BitMap **gSpriteOffscreen;
 extern int gSpriteLoadedFrame[8];
 
-extern GrafPort *gThePort;
-extern unsigned char gSpriteFrame[8];
-extern unsigned char gSpriteAttr[8];
-extern int gSpriteX[8], gSpriteY[8];
 extern int gSpriteFullCopy;
-extern unsigned char gSteerDir;
-extern unsigned char gMouseHeading;
-extern char gFirePressed;
-
-extern char **GetResource(), **NewHandle();
-extern char *NewPtr();
 
 BitMap **NewBitmap();
 

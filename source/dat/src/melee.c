@@ -6,53 +6,12 @@
  * assembly engine MeleeStep() (meleeeng.s).
  */
 #include <osbind.h>
-
-#define MELEE_INTRO	(-1)
-#define MELEE_CREW	0
-#define MELEE_DUEL	1
-
-#define NATION_UNKNOWN	5
-#define NATION_NONE	255
-
-#define RT_CSTL		0x43537423L	/* 'CSt#' */
-#define CSTL_NATION_ADJ	9
-#define CSTL_OPPONENT_KINDS 24
-#define CSTL_MORALE	25
-#define CSTL_DIFFICULTY_ARTICLE 17
-#define CSTL_WEAPONS	32
-#define CSTL_MELEE_LABELS 139
+#include "pirates.h"
 
 #define CSTR_WHICH_WEAPON	160
 #define CSTR_DISGRACED		301
-#define CSTR_MEN_FLEE_PANIC	302
-#define CSTR_FORMER_COMRADES	316
-
-#define ANIM_PRISON	15
 
 #define ENGINE_CONTINUE	4	/* gEngineResult.code: redraw the morale labels */
-
-typedef struct {
-	int left, top, right, bottom;
-} Rect;
-
-typedef struct {
-	char pad0[18];
-	int fgColor;		/* +18 */
-	int bkColor;		/* +20 */
-	int mode;		/* +22 */
-} GrafPort;
-
-/* Duel / crew battle parameters */
-typedef struct {
-	int menP;		/* +0 player men */
-	int moraleP;		/* +2 */
-	int menE;		/* +4 enemy men */
-	int moraleE;		/* +6 */
-	unsigned char opponent;	/* +8 captain index or opponent kind */
-	unsigned char nation;	/* +9 */
-	unsigned char skill;	/* +10 */
-	char mode;		/* +11 MELEE_INTRO / MELEE_CREW / MELEE_DUEL */
-} MeleeRecord;
 
 /* the 0xA0-byte engine block of MeleeStep (land_and_melee.md A.1) */
 typedef struct {
@@ -76,48 +35,6 @@ typedef struct {
 	int moveTableOfs;	/* +0x9C */
 	int unused9E;		/* +0x9E */
 } MeleeBlock;
-
-/* only the field used here; the full Party is defined with gParty */
-struct Party {
-	unsigned char x, y;
-	int crew;		/* +2 */
-};
-
-typedef struct {
-	unsigned char code;
-} EngineResult;
-
-extern struct Party gParty;
-extern GrafPort *gThePort;
-extern int gSceneWidth, gSceneHeight;
-extern char gAnimsRunning;
-extern int gMouseKeysEnabled;
-extern char gPlayerName[];
-extern char gFame;
-extern int gWrapWidth;
-extern EngineResult gEngineResult;
-extern char gMoveHistory_gLandUnits[];	/* 16-byte move history */
-extern char gFencingMoves[];
-/* The engines' A5 base 0x37D1C lies inside town.c's static gMerchantPictureVariants, so it
- * has no symbol of its own: it is reached as gParty - 0x2F4 (gParty is at 0x38010). */
-#define gEngineA5Base (((char *)&gParty)[-0x2F4])
-extern int crc_code_words;
-extern CRC16_Words();
-extern char gWounds;
-extern unsigned char gDifficulty;
-extern char gVoyageResume;
-extern int gCityNation, gCurrentCityIndex, gTownCount;
-extern struct City {
-	char pad0[3];
-	unsigned char nation;	/* +3 */
-	char pad4[8];
-	char name[1];		/* +12 */
-} *gCurrentCity;
-
-extern char *FormatIndString();
-extern char **FormatCString();
-extern char *strchr();
-extern char *strcat(), *strcpy();
 
 /* palette colour 10 for the opponent's weapon: rapier, longsword, cutlass */
 static int gMeleeWeaponColors[3] = { 0x373, 0x537, 0x773 };
@@ -303,7 +220,7 @@ int weapon;
 		FormatIndString(text, CSTL_WEAPONS, weapon);
 		DrawCString(text);
 	}
-	block.moveTableOfs = gFencingMoves - &gEngineA5Base;
+	block.moveTableOfs = gFencingMoves - ENGINE_BASE;
 	block.textXEnemy = 96;
 	block.textXPlayer = 192;
 	block.textY = 172;

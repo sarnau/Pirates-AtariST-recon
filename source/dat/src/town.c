@@ -5,28 +5,7 @@
  * See analysis/game_rules.md for the rules.
  */
 #include <osbind.h>
-#include "town.h"
-
-#define RT_ANIM		0x416E696DL	/* 'Anim' */
-#define RT_CSTR		0x43537472L	/* 'CStr' */
-
-#define ANIM_MERCH	13
-#define ANIM_SPANIARD	28
-#define ANIM_TOWN2	90
-#define ANIM_TOWN2_LAND	91
-#define ANIM_TOWN1	92
-#define ANIM_TOWN3	93
-#define ANIM_ALLEY	100
-#define ANIM_FORT	101
-
-#define CSTL_DIFFICULTY		7
-#define CSTL_NATION_ADJ		9
-#define CSTL_ATTITUDE		10
-#define CSTL_SHIP_TYPES		11
-#define CSTL_RELATIVES		13
-#define CSTL_NUMBER_WORDS	15
-#define CSTL_SHIPWRIGHT		136
-#define CSTL_TOWN_ARRIVAL	137
+#include "pirates.h"
 
 #define CSTR_NOT_ENOUGH_GOLD		86
 #define CSTR_DIVIDE_PLUNDER		87
@@ -50,28 +29,6 @@
 #define CSTR_MEN_SCALE_WALLS		318
 #define CSTR_MEN_ENTER_TOWN		337
 
-#define TUNE_GROUP_GOOD_NEWS	2
-#define TUNE_KEEP		-1
-
-#define LOG_VISIT		1
-#define LOG_ATTACK_REPULSED	23
-
-#define LOC_ON_FOOT		1
-#define LOC_IN_PORT		2
-#define LOC_IN_TOWN_ON_FOOT	3
-
-#define VF_GOVERNOR_DONE	1L
-#define VF_TAVERN_DONE		2L
-#define VF_NO_DIVIDE		8L
-
-#define GF_LOADED_GAME		2
-
-#define TRADE_MERCHANT		0
-#define MELEE_CREW		0
-
-#define SHIP_TYPE(s)		((s) & 15)
-#define SHIP_DAMAGE(s)		(((s) & 0xF0) >> 4)
-
 /* the fields of the 160-byte battle block that are read back here */
 typedef struct {
 	int unused00[32];
@@ -81,47 +38,7 @@ typedef struct {
 	int unused78[20];
 } BattleBlock;
 
-/* a melee (12 bytes) */
-typedef struct {
-	int menP, moraleP;
-	int menE, moraleE;
-	unsigned char opponent;
-	unsigned char nation;
-	unsigned char skill;
-	unsigned char mode;
-} MeleeRecord;
-
-extern char gPrisoners[8];
-extern unsigned char gRank[5];
-extern int gCityNation;
-extern City *gCurrentCity;
-extern unsigned char gGameFlags;
-extern unsigned char gEra;
-extern unsigned char gLostRelative;
-extern unsigned char gNameListSel;
-extern unsigned char gSilverTrainTown, gTreasureFleetTown;
-extern unsigned gPersonalGold10;
-extern unsigned char gDiscontent;
-extern char gFame;
-extern char gPartyLocation;
-extern long gVisitFlags;
-extern long gDisabledChoices;
-extern unsigned gMerchantGold;		/* 0xFFFF: not set for this town */
-extern int gLastVisitedCity;
-extern unsigned char *gEncounterShip;
-extern unsigned gNationFlagColors[];
-extern Handle GetCStr();
-extern Handle FormatHandle();
-extern Handle NewHandle();
 extern Handle ShipPriceList();
-extern double sqrt();
-
-/*
- * VerifyLoaderVectors_B (diskchk.s, 0x1F538): renamed, because the object
- * format keeps 15 characters of a name and VerifyLoaderVectors_A would be the
- * same symbol.
- */
-#define VerifyLoaderVectors_B	VerifyVectorsB
 
 /*
  * The merchant's picture variants per town. Its bytes 56.. hold the A5 base
@@ -576,31 +493,31 @@ ArriveAtTown()
 	result = 255;
 	ClearScreen();
 	if (gCurrentCity->forts > 1)
-		fortText = FormatCString(FormatIndString(fortLine, CSTL_TOWN_ARRIVAL, overland ? 9 : 1),
+		fortText = FormatCString(FormatIndString(fortLine, CSTL_TOWN_ARRIVAL_LINES, overland ? 9 : 1),
 		    FormatIndString(word, CSTL_NUMBER_WORDS, gCurrentCity->forts));
 	else if (gCurrentCity->forts == 1)
-		fortText = FormatCString(FormatIndString(word, CSTL_TOWN_ARRIVAL, overland ? 8 : 0));
+		fortText = FormatCString(FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, overland ? 8 : 0));
 	else
 		fortText = 0;
 	if (gCurrentCityIndex == gTreasureFleetTown) {
 		fleetText = NewHandle(0L);
-		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL, 2));
+		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, 2));
 	}
 	if (gCurrentCityIndex == gSilverTrainTown) {
 		if (!fleetText)
 			fleetText = NewHandle(0L);
-		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL, 3));
+		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, 3));
 	}
 	text = FormatHandle(GetCStr(CSTR_ARRIVED),
-	    FormatIndString(word, CSTL_TOWN_ARRIVAL, overland ? 6 : 7), gCurrentCity->name,
+	    FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, overland ? 6 : 7), gCurrentCity->name,
 	    fortText, FormatIndString(nationAdj, CSTL_NATION_ADJ, gCityNation), fleetText);
 	if (fortText)
 		DisposeHandle(fortText);
 	if (fleetText)
 		DisposeHandle(fleetText);
-	DrawPicture(164, 64, overland ? ANIM_TOWN2_LAND : ANIM_TOWN2);
+	DrawPicture(164, 64, overland ? ANIM_TOWN2_B : ANIM_TOWN2);
 	Setcolor(13, gNationFlagColors[gCurrentCity->nation]);
-	FormatIndString(word, CSTL_TOWN_ARRIVAL, gPartyLocation & LOC_ON_FOOT ? 5 : 4);
+	FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, gPartyLocation & LOC_ON_FOOT ? 5 : 4);
 	while (result == 255) {
 		ShowTextWindowHandle(2, 2, text);
 		choice = ShowCStrMenuFormatted(2, 72, CSTR_WHAT_WILL_DO, word);

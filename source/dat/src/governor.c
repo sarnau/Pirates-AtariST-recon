@@ -4,26 +4,8 @@
  * the governor's daughter and letters of marque.
  * See analysis/game_rules.md for the rules.
  */
-#include "town.h"
+#include "pirates.h"
 
-#define RT_ANIM		0x416E696DL	/* 'Anim' */
-#define RT_CSTR		0x43537472L	/* 'CStr' */
-
-#define ANIM_AWARD	0
-#define ANIM_DAUGHT1	2
-#define ANIM_SPANIARD	28
-#define ANIM_WEDDING	36
-#define ANIM_GOVERNOR	51
-#define ANIM_ALLEY	100
-
-#define CSTL_RANK_TITLES	4
-#define CSTL_MONTHS		5
-#define CSTL_DIFFICULTY		7
-#define CSTL_NATION_ADJ		9
-#define CSTL_RELATIVES		13
-#define CSTL_NATION_ADJ_ARTICLE	16
-#define CSTL_GOVERNOR_WAR_NEWS	133
-#define CSTL_INFORMANT_NEWS	134
 
 #define CSTR_SO_BROUGHT_ME_DESPICABLE	258
 #define CSTR_GOVERNOR_PRESENTS		259
@@ -44,41 +26,7 @@
 #define CSTR_PIRATE_ROAMING_SEAS	329
 #define CSTR_I_AM_GREATLY_PLEASED	335
 
-#define TUNE_GROUP_HONOURS	4
-#define TUNE_KEEP		-1
-
-#define LOG_PROMOTED		2
-#define LOG_VILLAIN		9
-#define LOG_MISSION		27	/* + mission type */
-#define LOG_MISSION_PIRATE	30
-#define LOG_MISSION_FAILED	36
-
-#define MISSION_PIRATE		3
-#define MISSION_PIRATE_CAUGHT	-3
-
-#define SKILL_CHARM		4
-
-#define VF_GOVERNOR_DONE	1L
-
-#define GF_FAMOUS_EXPEDITION	1
-
-extern char gPrisoners[8];		/* captain ids: 0x80 | nation << 5 | rank */
-extern unsigned char gRank[5];
-extern int gCityNation;
-extern char gPlayerName[];
-extern unsigned char gSpecialSkill;
-extern unsigned char gMarried;
 extern unsigned char gInformants;
-extern long gVisitFlags;
-extern unsigned char gGameFlags;
-extern unsigned char gLostRelative;
-extern unsigned char gNameListSel;
-extern City *gCurrentCity;
-extern unsigned gPersonalGold10;
-extern unsigned char gLand50Acres;
-extern int gWrapWidth;
-extern unsigned char gPortraitVariants[MAX_CITIES][4];
-extern long lrmul();
 
 /* the portrait variants of the town being visited: governor [2], [3]; daughter [0], [1] */
 static unsigned char *gTownPortraitVariants;

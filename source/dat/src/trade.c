@@ -11,75 +11,12 @@
  * party mode the free hold), prices[] the price per unit in gold / 10
  * (prices[0] == 0 means free gold to take).
  */
-
-#define TRADE_PARTY	(-1)	/* dividing with another party */
-#define TRADE_LEAVE	2
-
-#define CSTL_TRADE_LABELS	18
-#define CSTL_DIVIDE_DESTINATIONS 29
-#define CSTR_CONTINUE		67
-
-#define ALL_EVENTS	0xFFFF
-#define EV_MOUSEDOWN	1
-#define EV_KEY		12
+#include "pirates.h"
 
 #define MAXGOLD10	65535L
 #define CAP255(x)	((x) > 255 ? 255 : (x))
-#define MIN(a, b)	((a) < (b) ? (a) : (b))
 
-typedef struct {
-	int left, top, right, bottom;
-} Rect;
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	char pad0[18];
-	int fgColor;		/* +18 */
-	int bkColor;		/* +20 */
-	int mode;		/* +22 */
-	char pad24[8];
-} GrafPort;			/* 32 bytes */
-
-typedef struct {
-	int what;		/* +0 */
-	long message;		/* +2 */
-	long when;		/* +6 */
-	Point where;		/* +10 */
-	int modifiers;		/* +14 */
-} EventRecord;
-
-typedef struct {
-	unsigned char x, y;
-	unsigned crew;		/* +0x02 */
-	unsigned char cannon;	/* +0x04 */
-	unsigned char nation;	/* +0x05 */
-	unsigned gold10;	/* +0x06 */
-	unsigned char foodTons;	/* +0x08 */
-	unsigned char goodsTons; /* +0x09 */
-	unsigned char cargo2Tons; /* +0x0A */
-	unsigned char unused0B;
-	unsigned char foodLo;	/* +0x0C */
-	unsigned char fleetPoints; /* +0x0D */
-	unsigned char shipCount; /* +0x0E */
-	unsigned char unused0F;
-	unsigned char morale;	/* +0x10 */
-	unsigned char unused11, unused12;
-	unsigned char ships[8];	/* +0x13 */
-	unsigned char spareShip; /* +0x1B */
-} Party;
-
-extern Party gParty;
-extern GrafPort *gThePort;
-extern EventRecord gEvent;
-extern char gPlayerName[];
-extern char **gCargo2Name;
 extern char gTradePartyMode;
-extern unsigned long gVblCount;
-
-extern char *FormatIndString();
 
 /* font characters 0xFC-0xFF: the boxed left / right arrow and its bottom edge */
 static char gTradeArrowGlyphs[][2] = { 0xFC, 0xFD };
@@ -309,16 +246,16 @@ int *prices;
 			DrawTradeAllValues(have, amounts, prices, holdFree);
 			for (;;) {
 				repeatDelay = 20;
-				GetNextEventHotkeys(ALL_EVENTS, &gEvent);
+				GetNextEventHotkeys(EVERY_EVENT, &gEvent);
 				where = gEvent.where;
 				LocalToGlobal(&where);
-				if (gEvent.what != EV_MOUSEDOWN && gEvent.what != EV_KEY)
+				if (gEvent.what != MOUSE_DOWN && gEvent.what != RIGHT_DOWN)
 					continue;
-				if (gEvent.what == EV_MOUSEDOWN && PtInSingleButton(where)
+				if (gEvent.what == MOUSE_DOWN && PtInSingleButton(where)
 				    && TrackSingleButton(where))
 					goto done;
 				TradeHitTest(&row, &dir);
-				if (gEvent.what == EV_MOUSEDOWN) {
+				if (gEvent.what == MOUSE_DOWN) {
 					while (WaitMouseUp()) {
 						AnimateScenes();
 						if (dir) {

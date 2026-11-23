@@ -7,6 +7,7 @@
  * career-ended-in-port flag and the text wrap width.
  */
 #include <osbind.h>
+#include "pirates.h"
 
 #define PROTECT_CRC_INIT	0x1234
 #define PROTECT_CRC_POLY	0x4321
@@ -23,21 +24,13 @@ int gStandardPalette[16] = {
 	0x333, 0x000, 0x373, 0x377, 0x745, 0x747, 0x770, 0x630
 };
 
-int gCareerEndInPort = 0x100;	/* the career ended in port (LOC_IN_PORT) */
+char gCareerEndInPort = 1;	/* the career ended in port; a char takes a word */
 
 int gWrapWidth = 270;		/* text window wrap width in pixels */
-
-/*
- * VerifyLoaderVectors_A (diskchk.s, 0x1F4C2): renamed, because the object
- * format keeps 15 characters of a name and VerifyLoaderVectors_B would be the
- * same symbol.
- */
-#define VerifyLoaderVectors_A	VerifyVectorsA
 
 extern VerifyLoaderVectors_A();
 extern unsigned CRC16_Args();
 extern DiskProtectionCheck();
-extern int protect_code_words;	/* word count of the protected code, +8 */
 extern InitSystem();
 extern TitleMenu();
 extern PlayCareer();

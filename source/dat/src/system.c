@@ -5,13 +5,11 @@
  * driver and shows the title picture; QuitToDesktop undoes it again.
  */
 #include <osbind.h>
+#include "pirates.h"
 
 #define SCREEN_ROWBYTES	160
 #define SCREEN_WIDTH	320
 #define SCREEN_HEIGHT	200
-
-#define COLOR_BLACK	0
-#define COLOR_WHITE	15
 
 #define ETV_CRITIC	0x101		/* critical error handler vector */
 
@@ -21,55 +19,9 @@
 
 #define TITLE_LZW_SIZE	30372		/* compressed title picture */
 #define TITLE_SIZE	39000L		/* decompressed: palette, picture, overlay */
-#define TUNE_GROUP_TITLE 1
-#define EVERY_EVENT	0xFFFF		/* event mask: all events */
-
-typedef char *Ptr;
-
-typedef struct {
-	int left, top, right, bottom;	/* x first, unlike the Mac */
-} Rect;
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	Ptr baseAddr;			/* 4 interleaved bit planes */
-	int rowBytes;
-	Rect bounds;
-} BitMap;
-
-typedef struct {
-	BitMap portBits;
-	Point pnLoc;
-	int fgColor;			/* pen / text colour */
-	int bkColor;
-	unsigned mode;			/* bit 0: opaque text, bit 1: XOR lines */
-	Rect portRect;
-} GrafPort;
 
 extern DiskProtectionCheck();
 extern DiskErrorAlert();
-extern Ptr NewPtr();
-
-/*
- * VerifyLoaderVectors_A (diskchk.s, 0x1F4C2): renamed, because the object
- * format keeps 15 characters of a name and VerifyLoaderVectors_B would be the
- * same symbol.
- */
-#define VerifyLoaderVectors_A	VerifyVectorsA
-
-extern int protect_code_words;		/* in the protection code itself */
-extern BitMap gScreenBits;
-extern BitMap **gSpriteOffscreen;
-extern char gCursors[];
-extern int gMouseKeysEnabled;
-extern int gStandardPalette[16];
-extern int gHallOfFameFile;
-extern char *gResFileNames[];
-extern char gAnimsRunning;
-extern char gEvent[];
 
 /* the version, in the title font */
 static char gTitleVersion[] = "\264\263\262\265\260\262";
@@ -223,14 +175,14 @@ ShowTitlePicture()
 	picture.baseAddr = (*gSpriteOffscreen)->baseAddr;
 	BlockMove(buf + pos, picture.baseAddr, size);
 	pos += size;
-	while (GetNextEventHotkeys(EVERY_EVENT, gEvent))
+	while (GetNextEventHotkeys(EVERY_EVENT, &gEvent))
 		;
 	PlaySelectedSound(TUNE_GROUP_TITLE, 0);
 	Setpalette(palette);
 	DissolveCopy(picture.baseAddr, gScreenBits.baseAddr, &picture.bounds);
 	WaitTicks(45L);
 	VerifyLoaderVectors_A();
-	while (GetNextEventHotkeys(EVERY_EVENT, gEvent))
+	while (GetNextEventHotkeys(EVERY_EVENT, &gEvent))
 		;
 	BlockMove(buf + pos, &overlay, 14L);
 	pos += 14;

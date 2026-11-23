@@ -6,43 +6,7 @@
  * steps the running groups from the wait loops.
  */
 #include <ctype.h>
-
-/* XBIOS Random(), cut to 16 bits, modulo n */
-#define RANDOM(n)	((unsigned)XbiosRandom() % (n))
-
-#define MAX_LEVELS	20
-
-typedef struct {
-	int x, y;		/* +0 box, relative to gScenePosH/V */
-	int width, height;	/* +4 */
-	int running;		/* +8 1 = animate */
-	int scrollH, scrollV;	/* +10 */
-	int speed;		/* +14 added to accum each tick, 256 = one step */
-	unsigned accum;		/* +16 */
-	int firstFrame;		/* +18 index into gAnimFrames */
-	int unused14;		/* +20 */
-	int level;		/* +22 nesting level of "(" */
-	unsigned char repeat[MAX_LEVELS];	/* +24 pending repeats per level */
-	unsigned char pos[MAX_LEVELS];		/* +44 script position per level */
-	unsigned char script[252];		/* +64 */
-} AnimGroup;
-
-typedef struct {
-	char pad0[1];
-} BitMap;
-
-typedef struct {
-	BitMap portBits;	/* +0 */
-} GrafPort;
-
-extern char gAnimsRunning;
-extern unsigned long gVblCount;
-extern AnimGroup gAnimGroups[];
-extern int gAnimGroupCount;
-extern BitMap *gAnimFrames[];
-extern GrafPort *gThePort;
-extern int gScenePosH, gScenePosV;
-extern long XbiosRandom();
+#include "pirates.h"
 
 static long gAnimLastTick = 0;	/* gVblCount at the last step */
 
@@ -145,7 +109,7 @@ register AnimGroup *group;
 					break;
 				}
 			}
-			total = total ? RANDOM(total) : 0;
+			total = RANDOM(total);
 			for (scan = pos; total > 0; ) {
 				c = script[scan++];
 				switch (c) {

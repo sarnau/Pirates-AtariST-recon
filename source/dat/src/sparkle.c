@@ -8,6 +8,7 @@
  * again.
  */
 #include <osbind.h>
+#include "pirates.h"
 
 #define MAX_SPARKLES	12
 #define PHASE_START	19
@@ -18,43 +19,13 @@
 
 #define MAP_ROWS_FULL	24		/* the full map view; 12 sparkles */
 
-#define COLOR_BLUE	1
 #define COLOR_WATER_A	5
-#define COLOR_TEXT	9
 #define COLOR_WATER_B	11
-#define COLOR_WHITE	15
-
-typedef struct {
-	int left, top, right, bottom;	/* x first, unlike the Mac */
-} Rect;
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	char *baseAddr;
-	int rowBytes;
-	Rect bounds;
-} BitMap;
-
-typedef struct {
-	BitMap portBits;
-	Point pnLoc;
-	int fgColor;
-	int bkColor;
-	unsigned mode;
-	Rect portRect;
-} GrafPort;
 
 typedef struct {
 	int h, v;			/* screen position */
 	int phase;			/* counts down from 19 */
 } Sparkle;
-
-extern GrafPort *gThePort;
-extern BitMap **gSpriteOffscreen;
-extern char gScreenTiles[][40];
 
 static char gSparklesOn = 0;
 static int gWaterColorsA[6] = { 0x006, 0x035, 0x006, 0x333, 0x006, 0x333 };

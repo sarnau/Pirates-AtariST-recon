@@ -9,129 +9,13 @@
  */
 
 #include <osbind.h>
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	int left, top, right, bottom;	/* x first, unlike the Mac */
-} Rect;
-
-typedef struct {
-	char *baseAddr;
-	int rowBytes;
-	Rect bounds;
-} BitMap;
-
-typedef struct {
-	BitMap portBits;
-	Point pnLoc;
-	int fgColor;		/* pen / text colour */
-	int bkColor;		/* background colour */
-	unsigned mode;		/* bit 0: opaque text */
-	Rect portRect;
-} GrafPort;
-
-typedef struct {
-	int what;
-	long message;
-	unsigned long when;
-	Point where;
-	int modifiers;
-} EventRecord;
-
-typedef char **Handle;
-
-/* a party: the player's (gParty) or one left behind (gOtherParties) */
-typedef struct {
-	unsigned char x, y;		/* map point */
-	unsigned crew;
-	unsigned char cannon;
-	unsigned char nation;
-	unsigned gold10;		/* gold / 10 */
-	unsigned char foodTons;
-	unsigned char goodsTons;
-	unsigned char cargo2Tons;
-	unsigned char unused0b;
-	unsigned char foodFrac;
-	unsigned char fleetPoints;	/* sum of (type & 7) * 2 + 2 */
-	unsigned char shipCount;	/* 0: slot free */
-	unsigned char unused0f;
-	char morale;
-	unsigned char unused11, unused12;
-	char ships[9];			/* type:4, damage:4; [8] is spare */
-} Party;
-
-typedef struct {
-	unsigned char flags;
-	unsigned char x, y;
-	unsigned char nation;
-	unsigned char forts, soldiers10, citizens100, gold1000;
-	unsigned char prosperity;
-	char attitude;
-	unsigned char villainPresent;
-	unsigned char daughter;
-	char name[16];
-} City;
-
-typedef struct {
-	unsigned char treasureFleetRoute[16];
-	unsigned char silverTrainRoute[16];
-	int cityCount;
-	City cities[42];
-} CityResource;
-
-/* a buried treasure or lost relative */
-typedef struct {
-	unsigned char pieces;		/* map pieces found; 0 = no site */
-	unsigned char x, y;
-	unsigned char town;		/* the nearest town */
-	unsigned char unknown4[4];
-} HiddenSite;
-
-typedef struct {
-	unsigned char nationPlus1;	/* 0 = free slot */
-	unsigned char id;
-	unsigned char unused2;
-	unsigned char town;
-	unsigned char trail[4];		/* the towns visited before */
-} Villain;
-
-typedef struct {
-	char type;			/* < 0 once reached */
-	unsigned char fromTown, targetTown, nation;
-	char pirate;
-} Mission;
-
-typedef struct {
-	unsigned image[20][4];
-	unsigned mask[20];
-	int hotH, hotV;
-} Cursor;
-
-/* the voyage engine's block; only the field used here */
-typedef struct {
-	int unused00[39];
-	int encounterParty;		/* +78: gOtherParties index + 1 */
-	int rest[41];
-} VoyageState;
-
-/* gPartyLocation */
-#define LOC_ON_FOOT	1
-#define LOC_IN_PORT	2
+#include "pirates.h"
 
 /* menu items of the location */
 #define KIND_ON_FOOT	0
 #define KIND_IN_PORT	1
 #define KIND_AT_SEA	2
 #define KIND_MET_PARTY	3
-
-#define MISSION_PIRATE_CAUGHT	(-3)
-
-#define EV_MOUSEDOWN	1
-#define EV_MOUSEUP	2
-#define EVERY_EVENT	0xFFFF
 
 /* CStr ids */
 #define CSTR_SHIPS			80
@@ -142,83 +26,18 @@ typedef struct {
 #define CSTR_PERSONAL_STATUS		140
 #define CSTR_SELECT_SHIPS_TO_LEAVE	165
 #define CSTR_NOT_ENOUGH_ROOM		166
-#define CSTR_NOT_ENOUGH_LIEUTENANTS	167
 #define CSTR_CHEST_OF_GOLD		309
 #define CSTR_RESCUED_RELATIVE		310
 #define CSTR_INCA_TREASURE		311
 #define CSTR_MANY_YEARS_AGO		314
 #define CSTR_FRUITLESS_SEARCH		315
 
-/* CStList ids */
-#define CSTL_RANK_TITLES	4
-#define CSTL_MONTHS_SHORT	5
-#define CSTL_FAME_WORDS		6
-#define CSTL_DIFFICULTY		7
-#define CSTL_HEALTH		8
-#define CSTL_NATION_ADJ		9
-#define CSTL_ATTITUDE		10
-#define CSTL_RELATIVES		13
-#define CSTL_PARTY_MENU		33
-#define CSTL_GOVERNOR_STATUS	129
-#define CSTL_STATUS_LISTS	130
-#define CSTL_TREASURE_MAP	140
-
-#define RT_CSTR		0x43537472L	/* 'CStr' */
-#define RT_MSPR		0x4D537072L	/* 'MSpr' */
-
 #define MSPR_PERSON	20
 #define MSPR_CHEST	21
 #define MSPR_NONE	0xFF
 
-#define ANIM_CHEST	33
-#define ANIM_REUNIONF	16
-
 #define TILES_MAP	1001
 #define TILES_TREASURE	1002
-
-#define TRADE_PARTY	(-1)
-#define TRADE_OVERBOARD	1
-#define TRADE_LEAVE	2
-
-#define TERRAIN_LAND	2
-#define TERRAIN_SEA	3
-
-#define TEXT_NORMAL	9
-
-#define LOWER_FIRST(s)	if (s[0] >= 'A' && s[0] <= 'Z') s[0] += 'a' - 'A'
-
-extern Party gParty, gOtherParties[3];
-extern VoyageState gVoyageState;
-extern unsigned char gPartyLocation;
-extern HiddenSite gHiddenSites[3];
-extern Villain gVillains[4];
-extern CityResource gCityData;
-extern Mission gMission;
-extern long gDisabledChoices;
-extern unsigned char gEra, gDifficulty, gLand50Acres, gMarried, gLostRelative;
-extern unsigned char gRank[];
-extern char gReputation[];
-extern char gPrisoners[8];
-extern char gFame;
-extern unsigned char gSavedCityIndex;
-extern int gCurrentCityIndex;
-extern int gYearsInEra, gDay, gTownCount;
-extern unsigned gPersonalGold10;
-extern int gNextFrameStyle;
-extern char *gCargo2Name;
-extern char gPlayerName[];
-extern unsigned char gSpriteFrame[];
-extern int gStandardPalette[];
-extern GrafPort *gThePort;
-extern EventRecord gEvent;
-extern Cursor gCursors[];
-
-extern char *FormatIndString();
-extern Handle FormatCString(), FormatHandle(), GetCStr(), NewHandle();
-extern Handle BuildShipListText(), GetResource();
-extern long GetHandleSize();
-extern unsigned XbiosRandom();
-char *FameWord();
 
 /* the travel menu's colours */
 static int gTravelMenuPalette[16] = {
@@ -549,15 +368,15 @@ int site;
 		SetCursor(&gCursors[1]);
 		if (site == 1) {
 			ShowMSprCentered(MSPR_PERSON);
-			text = FormatCString(FormatIndString(buf, CSTL_TREASURE_MAP, 1),
+			text = FormatCString(FormatIndString(buf, CSTL_TREASURE_MAP_TITLES, 1),
 				FormatIndString(title, CSTL_RELATIVES, gLostRelative));
 		} else {
 			ShowMSprCentered(MSPR_CHEST);
-			FormatIndString(title, CSTL_TREASURE_MAP, site);
+			FormatIndString(title, CSTL_TREASURE_MAP_TITLES, site);
 			PtrToHand(title, &text, strlen(title) + 1L);
 		}
 		if (rec->pieces & 0x10) {
-			nearText = FormatCString(FormatIndString(buf, CSTL_TREASURE_MAP, 4),
+			nearText = FormatCString(FormatIndString(buf, CSTL_TREASURE_MAP_TITLES, 4),
 				gCityData.cities[rec->town].name);
 			AppendHandleToString(text, nearText);
 			DisposeHandle(nearText);
@@ -566,11 +385,11 @@ int site;
 		gThePort->bkColor = 15;
 		ShowTextWindowHandle(0, 0, text);
 		DisposeHandle(text);
-		gThePort->fgColor = TEXT_NORMAL;
+		gThePort->fgColor = COLOR_TEXT;
 		gThePort->bkColor = 6;
 		do
 			GetNextEventHotkeys(EVERY_EVENT, &gEvent);
-		while (gEvent.what != EV_MOUSEUP);
+		while (gEvent.what != MOUSE_UP);
 		ClearScreen();
 		SelectTileTable(TILES_MAP);
 		Setpalette(gStandardPalette);
@@ -695,7 +514,7 @@ RejoinParty()
 			merged.ships[i] = party->ships[k];
 		merged.shipCount = total;
 		while (merged.shipCount > 8) {
-			items = BuildShipListText(&merged, CSTR_NOT_ENOUGH_LIEUTENANTS);
+			items = BuildShipListText(&merged, CSTR_DO_NOT_ENOUGH_LIEUTENANTS);
 			total = ShowMenuHandle(2, 16, items);
 			DisposeHandle(items);
 			merged.shipCount--;
@@ -830,7 +649,7 @@ register Rect *rect;
 			}
 		}
 		prev = row;
-		if (GetNextEventHotkeys(EVERY_EVENT, &gEvent) && gEvent.what == EV_MOUSEUP
+		if (GetNextEventHotkeys(EVERY_EVENT, &gEvent) && gEvent.what == MOUSE_UP
 		 && row >= 0 && !(1 << row & gDisabledChoices)) {
 			HideCursor();
 			RecolorRect(&hilite, 4, 9);
@@ -854,7 +673,7 @@ int checked;
 	gThePort->fgColor = 1;
 	MoveTo(rect->left + 4, firstLine * 8 + rect->top + row * 8 + 7);
 	DrawText(gThePort, &glyph, 1);
-	gThePort->fgColor = TEXT_NORMAL;
+	gThePort->fgColor = COLOR_TEXT;
 }
 
 /*

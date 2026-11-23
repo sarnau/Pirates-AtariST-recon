@@ -3,16 +3,8 @@
  * (module 2, 0x11782-0x11E1D): a three-column list of the known towns,
  * coloured by nation; clicking one shows its details.
  */
-#include "town.h"
+#include "pirates.h"
 
-#define CSTL_CITY_INFO_TITLES	0x84	/* "City Information", "Select a city:" */
-#define CSTL_CITY_INFO_LINES	0x83
-#define CSTL_NATION_ADJ		9
-#define CSTL_PROSPERITY		14
-#define CSTL_NUMBER_WORDS	15
-#define CSTR_CONTINUE		67
-
-#define TEXT_COLOUR		9
 #define LIST_TOP		47	/* y of the first list row */
 #define ROW_HEIGHT		9
 #define INFO_X			152
@@ -25,7 +17,6 @@ static int gCityListColumnX[4] = { 2, 104, 206, 308 };
 static int gCityListNationColors[5] = { 0, 4, 1, 2, 9 };
 
 extern char *DrawCString();
-extern long ShowTextWindow();
 
 /*
  * The screen: lists all towns (unknown ones in the plain text colour) and
@@ -66,7 +57,7 @@ CityInformationScreen()
 	for (i = 0, city = gCityData.cities; i < gTownCount; i++, city++) {
 		MoveTo(gCityListColumnX[i % 3], i / 3 * ROW_HEIGHT + 53);
 		if (!(city->flags & CITY_KNOWN))
-			gThePort->fgColor = TEXT_COLOUR;
+			gThePort->fgColor = COLOR_TEXT;
 		else
 			gThePort->fgColor = gCityListNationColors[city->nation];
 		DrawCString(city->name);
@@ -94,8 +85,8 @@ CityInformationScreen()
 			SaveScreenBits(&savePtr, INFO_X, INFO_Y);
 			ShowCityInfo(&gCityData.cities[i], INFO_X, INFO_Y);
 			do
-				GetNextEventHotkeys(everyEvent, &gEvent);
-			while (gEvent.what != mouseUp);
+				GetNextEventHotkeys(EVERY_EVENT, &gEvent);
+			while (gEvent.what != MOUSE_UP);
 			RestoreScreenBits(&savePtr, INFO_X, INFO_Y);
 		}
 	}
@@ -167,7 +158,7 @@ int count;
 	previous = count + 1;
 	result = -2;
 	while (result == -2) {
-		GetNextEventHotkeys(everyEvent, &event);
+		GetNextEventHotkeys(EVERY_EVENT, &event);
 		pt = event.where;
 		LocalToGlobal(&pt);
 		item = PtInRect(pt, listRect)
@@ -188,12 +179,12 @@ int count;
 			}
 		}
 		previous = item;
-		if (event.what == mouseUp) {
+		if (event.what == MOUSE_UP) {
 			if (item <= count) {
 				result = item;
 				InvertRect(&itemRect);
 			}
-		} else if (event.what == mouseDown && PtInSingleButton(pt) && TrackSingleButton(pt))
+		} else if (event.what == MOUSE_DOWN && PtInSingleButton(pt) && TrackSingleButton(pt))
 			result = -1;
 	}
 	return result;

@@ -7,36 +7,7 @@
  * pick with the mouse; choices whose bit is set in gDisabledChoices are
  * greyed out and cannot be picked.
  */
-
-typedef struct {
-	int	left, top, right, bottom;
-} Rect;
-
-typedef struct {
-	int	h, v;
-} Point;
-
-typedef struct {
-	char	*baseAddr;
-	int	rowBytes;
-	Rect	bounds;
-} BitMap;
-
-typedef struct {
-	BitMap	portBits;	/* +0 */
-	Point	pnLoc;		/* +14 */
-	int	fgColor;	/* +18 */
-	int	bkColor;	/* +20 */
-	int	mode;		/* +22 */
-	Rect	portRect;	/* +24 */
-} GrafPort;
-
-typedef struct {
-	int	what;
-	long	message;
-} EventRecord;
-
-typedef char **Handle;
+#include "pirates.h"
 
 #define CR		'\r'
 #define COLOUR_CODE	'$'
@@ -45,28 +16,10 @@ typedef char **Handle;
 #define SCREEN_BOTTOM	199
 #define MAX_TEXT_WIDTH	190	/* wider text is wrapped */
 
-#define TEXT_COLOUR	9	/* normal text */
-#define HILITE_COLOUR	4	/* the choice under the mouse */
 #define CLICK_COLOUR	1	/* the choice clicked */
-#define GREY_COLOUR	7	/* a disabled choice */
-
-#define EVERY_EVENT	0xFFFF
-#define EVT_MOUSE_DOWN	1
-#define EVT_MOUSE_UP	2
 
 #define CSTR_CLICK_CONTINUE 255
 #define CLICK_WAIT_VBLS	420
-
-extern GrafPort *gThePort;
-extern BitMap **gSpriteOffscreen;
-extern int gNextFrameStyle;	/* -1: a random frame colour */
-extern int gWrapWidth;		/* wrap width for text without choices */
-extern EventRecord gEvent;
-extern unsigned long gVblCount;
-extern unsigned XbiosRandom();
-extern Handle GetCStr();
-
-extern long gDisabledChoices;	/* commons.s: bit n greys out choice n */
 
 /* ShowMenuHandle(x, y, GetCStr(cstrId)): the chosen line, -1 if no such CStr. */
 ShowCStrMenu(x, y, cstrId)
@@ -216,7 +169,7 @@ BitMap *saveBits;
 	DrawWindowFrame(&box,
 	    gNextFrameStyle == -1 ? RandomFrameStyle() : gNextFrameStyle);
 	gNextFrameStyle = -1;
-	gThePort->fgColor = TEXT_COLOUR;
+	gThePort->fgColor = COLOR_TEXT;
 	DrawWrappedLines(&box, text, lineCount, firstChoice);
 	if (contentRect) {
 		InsetRect(&box, 5, 7);
@@ -454,7 +407,7 @@ int lineCount, firstChoice;
 	for (line = 0, p = text; line < lineCount; line++, p++) {
 		MoveTo(10, line * 8 + 14);
 		if (line >= firstChoice && gDisabledChoices & 1 << line - firstChoice)
-			gThePort->fgColor = GREY_COLOUR;
+			gThePort->fgColor = COLOR_DIM;
 		do {
 			start = p;
 			while (*p && *p != COLOUR_CODE && *p != CR)
@@ -467,13 +420,13 @@ int lineCount, firstChoice;
 					if (colour == 3)
 						colour = 0;
 					else if (colour == 0)
-						colour = TEXT_COLOUR;
+						colour = COLOR_TEXT;
 					gThePort->fgColor = colour;
 				}
 			}
 		} while (*p && *p != CR);
 		if (line >= firstChoice && gDisabledChoices & 1 << line - firstChoice)
-			gThePort->fgColor = TEXT_COLOUR;
+			gThePort->fgColor = COLOR_TEXT;
 	}
 	SetOrigin(0, 0);
 }
@@ -508,22 +461,22 @@ int rowLines;
 				hilite.top = last * rowHeight + rect->top + 1;
 				hilite.bottom = hilite.top + rowHeight - 1;
 				HideCursor();
-				RecolorRect(&hilite, HILITE_COLOUR, TEXT_COLOUR);
+				RecolorRect(&hilite, COLOR_HILITE, COLOR_TEXT);
 				ShowCursor();
 			}
 			if (row >= 0 && !(gDisabledChoices & 1 << row)) {
 				hilite.top = row * rowHeight + rect->top + 1;
 				hilite.bottom = hilite.top + rowHeight - 1;
 				HideCursor();
-				RecolorRect(&hilite, TEXT_COLOUR, HILITE_COLOUR);
+				RecolorRect(&hilite, COLOR_TEXT, COLOR_HILITE);
 				ShowCursor();
 			}
 		}
 		last = row;
-		if (GetNextEventHotkeys(EVERY_EVENT, &gEvent) && gEvent.what == EVT_MOUSE_UP
+		if (GetNextEventHotkeys(EVERY_EVENT, &gEvent) && gEvent.what == MOUSE_UP
 		    && row >= 0 && !(gDisabledChoices & 1 << row)) {
 			HideCursor();
-			RecolorRect(&hilite, HILITE_COLOUR, CLICK_COLOUR);
+			RecolorRect(&hilite, COLOR_HILITE, CLICK_COLOUR);
 			ShowCursor();
 			choice = row;
 		}
@@ -549,19 +502,19 @@ int h, v;
 	FlushEvents(EVERY_EVENT, 0);
 	do {
 		GetNextEventHotkeys(EVERY_EVENT, &gEvent);
-		if (gEvent.what == EVT_MOUSE_DOWN) {
+		if (gEvent.what == MOUSE_DOWN) {
 			while (WaitMouseUp())
 				AnimateScenes();
 			break;
 		}
 	} while (gVblCount < deadline);
-	if (gEvent.what != EVT_MOUSE_DOWN && (text = GetCStr(CSTR_CLICK_CONTINUE))) {
+	if (gEvent.what != MOUSE_DOWN && (text = GetCStr(CSTR_CLICK_CONTINUE))) {
 		HLock(text);
 		(void)DrawTextWindow(h, v, *text, 0L, savePtr);
 		HUnlock(text);
 		do
 			GetNextEventHotkeys(EVERY_EVENT, &gEvent);
-		while (gEvent.what != EVT_MOUSE_UP);
+		while (gEvent.what != MOUSE_UP);
 		RestoreScreenBits(&savePtr, h, v);
 		return 1;
 	}

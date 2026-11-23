@@ -8,117 +8,8 @@
  * and runs the intro script with its little quiz (AskMonth).
  */
 #include <osbind.h>
-
-typedef char **Handle;
-
-typedef struct {
-	int	left, top, right, bottom;
-} Rect;
-
-typedef struct {
-	int	h, v;
-} Point;
-
-typedef struct {
-	char	*baseAddr;
-	int	rowBytes;
-	Rect	bounds;
-} BitMap;
-
-typedef struct {
-	BitMap	portBits;	/* +0 */
-	Point	pnLoc;		/* +14 */
-	int	fgColor;	/* +18 */
-	int	bkColor;	/* +20 */
-	int	mode;		/* +22 */
-	Rect	portRect;	/* +24 */
-} GrafPort;
-
-typedef struct {
-	int	what;		/* +0 */
-	long	message;	/* +2 */
-	long	when;		/* +6 */
-	Point	where;		/* +10 */
-	int	modifiers;	/* +14 */
-} EventRecord;
-
-typedef struct {
-	Rect	viewRect;
-	Rect	selRect;
-	char	unused10[4];
-	int	selStart;	/* +20 */
-	int	selEnd;		/* +22 */
-	char	unused18[4];
-	long	caretTime;
-	int	caretState;
-	int	caretMode;
-	int	teLength;	/* +36 */
-	Handle	hText;
-} TERec, **TEHandle;
-
-typedef struct {
-	unsigned char	x, y;
-	unsigned	crew;
-	unsigned char	cannon;
-	unsigned char	nation;		/* +5 */
-	unsigned	gold10;
-	unsigned char	foodTons, goodsTons, cargo2Tons, unused0b;
-	unsigned char	foodFrac, fleetPoints;
-	unsigned char	shipCount;	/* +14 */
-	unsigned char	unused0f;
-	char		morale;
-	unsigned char	unused11, unused12;
-	char		ships[8];	/* +19 */
-	char		spareShip;
-} Party;
-
-typedef struct {
-	unsigned char	flags, x, y, nation;
-	unsigned char	forts, soldiers10, citizens100, gold1000;
-	unsigned char	prosperity;
-	char		attitude;
-	unsigned char	villainPresent, daughter;
-	char		name[16];	/* +12 */
-} City;
-
-typedef struct {
-	unsigned char	treasureFleetRoute[16];
-	unsigned char	silverTrainRoute[16];
-	int		cityCount;	/* +32 */
-	City		cities[42];	/* +34 */
-} CityResource;
-
-typedef struct {
-	int		day;
-	unsigned char	type;
-	unsigned char	param;
-} LogEntry;
-
-typedef struct {
-	unsigned char	nationPlus1;
-	unsigned char	id;
-	unsigned char	unused2;
-	unsigned char	town;
-	unsigned char	trail[4];
-} Villain;
-
-typedef struct {
-	unsigned char	pieces;
-	unsigned char	x, y, town;
-	unsigned char	unknown4[4];
-} HiddenSite;
-
-typedef struct {
-	unsigned char	x, y;
-} MapPoint;
-
-typedef struct {
-	char	type;
-	char	fromTown;
-	char	targetTown;
-	char	nation;
-	char	pirate;
-} Mission;
+#include "pirates.h"
+#include "textedit.h"
 
 /* a 'Char' resource: a starting setup (a nationality in an era, or a famous expedition) */
 typedef struct {
@@ -140,50 +31,14 @@ typedef struct {
 	int		discontent;	/* +80 */
 } CharSetup;
 
-typedef struct {
-	int		menP, moraleP, menE, moraleE;
-	unsigned char	opponent, nation, skill, mode;
-} MeleeRecord;
-
-#define ABS(x)		((x) < 0 ? -(x) : (x))
-
-#define EVERY_EVENT	0xFFFF
-#define EVT_MOUSE_DOWN	1
-#define EVT_MOUSE_UP	2
-#define EVT_KEY_DOWN	3
-#define SHIFT_KEY	0x200
-
-/* gGameFlags */
-#define GF_FAMOUS_EXPEDITION	1
-#define GF_LOADED_GAME		2
-
-#define CITY_KNOWN		0x80
-
-/* resource types */
-#define RT_ANIM		0x416E696DL	/* 'Anim' */
-#define RT_CHAR		0x43686172L	/* 'Char' */
-#define RT_CITY		0x43697479L	/* 'City' */
-#define RT_CSTR		0x43537472L	/* 'CStr' */
-#define RT_DATA		0x44617461L	/* 'Data' */
-#define RT_MAIN		0x4D61696EL	/* 'Main' */
-#define DATA_INTRO_SCRIPTS	0
-
 #define NUM_ERAS		7
 #define ERA_DEFAULT		5
 #define CHAR_JOHN_HAWKINS	17	/* the first famous expedition */
 
-/* string lists (CSt#) */
-#define CSTL_NATION_ADJ		9
-#define CSTL_DIRECTIONS		27
-#define CSTL_MONTHS_QUOTED	31
-
 /* strings (CStr) */
 #define CSTR_MORE_PRECISE	42
 #define CSTR_CAREFULLY_CONSULT	41
-#define CSTR_SILVER_TRAIN	64
-#define CSTR_TREASURE_FLEET	65
 #define CSTR_INCOGNITO		66
-#define CSTR_CONTINUE		67
 #define CSTR_A_FEW		71
 #define CSTR_MANY		72
 #define CSTR_WELCOME		128
@@ -198,59 +53,12 @@ typedef struct {
 #define CSTR_WHICH_NATIONALITY	254
 #define CSTR_GOTTEN_OFF		6
 
-#define ANIM_DECK		103
 #define ANIM_FLAG		22
-#define TUNE_GOOD_NEWS		2
 
 #define MAX_NAME		11
 
-extern GrafPort *gThePort;
-extern long gDisabledChoices;
-extern int gNextFrameStyle;
-extern Party gParty;
-extern Party gOtherParties[3];
-extern CityResource gCityData;
-extern City *gCurrentCity;
-extern int gCurrentCityIndex;
-extern unsigned char gSavedCityIndex;
-extern int gTownCount;
-extern unsigned char gGameFlags;
-extern unsigned char gEra;
-extern int gDay;
-extern unsigned char gYearsElapsed;
-extern unsigned char gWounds;
-extern unsigned char gSpecialSkill;
-extern unsigned char gDifficulty;
 extern unsigned char gStartDifficulty;
-extern unsigned char gDiscontent;
-extern unsigned char gSetupId;
-extern unsigned gPersonalGold10;
-extern char gReputation[];
-extern char gRank[];
-extern char gNationMatrix[4][4];
-extern unsigned char gTreasureFleetRoutePos, gSilverTrainRoutePos;
-extern unsigned char gTreasureFleetTown, gSilverTrainTown;
-extern unsigned char gNameListSel;
-extern int gLogCount;
-extern LogEntry gLog[];
-extern char gVoyageResume;
-extern char gVoyageState[];	/* 160 bytes */
-extern char gPrisoners[8];
-extern char gPlayerState[];	/* 260 bytes of career state */
-extern char gPlayerName[];
-extern Mission gMission;
-extern char gMainTables[];	/* 512 bytes, the era's 'Main' resource */
-extern Villain gVillains[4];
-extern HiddenSite gHiddenSites[3];
-extern int gMemSizeClass;	/* 0: little memory, release resources */
-extern char gCursors[];
-extern int gNationFlagColors[];
 
-extern unsigned XbiosRandom();
-extern Handle GetCStr(), GetResource(), FormatHandle(), TEGetText();
-extern TEHandle TENew();
-extern char *FormatIndString();
-extern long GetHandleSize();
 extern CharSetup **ChooseStartingSetup();
 
 static int gTitleShown = 0;
@@ -330,7 +138,7 @@ ClearGameState()
 	register int i;
 	register char *p;
 
-	for (i = 0, p = gVoyageState; i < 160; i++)
+	for (i = 0, p = (char *)&gVoyageState; i < 160; i++)
 		*p++ = 0;
 	for (i = 0, p = gPrisoners; i < 8; i++)
 		*p++ = 0;
@@ -388,7 +196,7 @@ int era;
 	res = GetResource(RT_MAIN, era);
 	if (!*res)
 		LoadResource(res);
-	BlockMove(*res, gMainTables, 512L);
+	BlockMove(*res, &gMainTables, 512L);
 	if (gMemSizeClass) {
 		HUnlock(res);
 		HPurge(res);
@@ -606,7 +414,7 @@ char *name;
 		TEIdle(hTE);
 		if (!GetNextEventHotkeys(EVERY_EVENT, &ev))
 			continue;
-		if (ev.what == EVT_KEY_DOWN) {
+		if (ev.what == KEY_DOWN) {
 			key = ev.message & 0xFF;
 			if (key == '\r' || key == 3)
 				break;
@@ -615,7 +423,7 @@ char *name;
 				SysBeep(5);
 			else
 				TEKey(key, hTE);
-		} else if (ev.what == EVT_MOUSE_DOWN) {
+		} else if (ev.what == MOUSE_DOWN) {
 			LocalToGlobal(&ev.where);
 			if (PtInSingleButton(ev.where)) {
 				if (TrackSingleButton(ev.where))
@@ -707,7 +515,7 @@ int setup;
 		if (op == 'a') {
 			StopCurrentSound();
 			(void)Melee(ANIM_DECK, &rec);
-			PlaySelectedSound(TUNE_GOOD_NEWS, 2);
+			PlaySelectedSound(TUNE_GROUP_GOOD_NEWS, 2);
 		} else if (!rawOp)
 			result = 0;
 		else if (op >= '2' && op <= '7') {
@@ -738,9 +546,9 @@ int setup;
 				ShowCStrWindowFormatted(-1, 2, op, fleetWord, cityName, year, playerName);
 				textCount++;
 				if (textCount == 1)
-					PlaySelectedSound(TUNE_GOOD_NEWS, 1);
+					PlaySelectedSound(TUNE_GROUP_GOOD_NEWS, 1);
 				else if (textCount == 2)
-					PlaySelectedSound(TUNE_GOOD_NEWS, 2);
+					PlaySelectedSound(TUNE_GROUP_GOOD_NEWS, 2);
 				WaitClickToContinue(96, 176);
 			}
 		}
@@ -906,7 +714,7 @@ int count;
 			}
 		}
 		hilited = month;
-		if (event.what == EVT_MOUSE_UP && month >= 0 && month < count) {
+		if (event.what == MOUSE_UP && month >= 0 && month < count) {
 			result = month;
 			HideCursor();
 			RecolorRect(&cellRect, 4, 1);

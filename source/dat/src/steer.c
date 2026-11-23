@@ -8,40 +8,9 @@
  * Point of -1 / 0 / +1 per axis; it is passed around as a long, which is how
  * the original returned it (in D0).
  */
+#include "pirates.h"
 
-typedef struct {
-	int h;			/* x */
-	int v;			/* y */
-} Point;
-
-/* a Point handled as one long, the way the code returns and tests it */
-#define PTLONG(p)	(*(long *)&(p))
-
-typedef struct {
-	int what;
-	long message;
-	unsigned long when;
-	Point where;
-	int modifiers;
-} EventRecord;
-
-#define MOD_SHIFT	0x200
-
-typedef struct {
-	unsigned char flags;
-	unsigned char x, y;
-	unsigned char nation;
-	unsigned char rest[24];
-} City;
-
-typedef struct {
-	unsigned char treasureFleetRoute[16];
-	unsigned char silverTrainRoute[16];
-	int cityCount;
-	City cities[42];
-} CityResource;
-
-/* the 32-byte tail every engine block shares; offsets are from gEngineA5Base */
+/* the 32-byte tail every engine block shares; offsets are from ENGINE_BASE */
 typedef struct {
 	long engineData[32];
 	int mainOfs;
@@ -68,51 +37,14 @@ typedef struct {
 	Point delta;
 } SteerKey;
 
-typedef struct {
-	unsigned image[20][4];
-	unsigned mask[20];
-	int hotH, hotV;
-} Cursor;
-
 /* gSteerDir bits */
 #define STEER_LEFT	1
 #define STEER_RIGHT	2
 #define STEER_UP	4
 #define STEER_DOWN	8
 
-/* event codes */
-#define EV_MOUSEDOWN	1
-#define EV_MOUSEUP	2
-#define EV_KEYDOWN	3
-#define EV_RIGHTCLICK	12
-
-#define EVERY_EVENT	0xFFFF	/* event mask */
-
-#define SND_OFF		10
-#define SND_ON		11
-
 #define SCREEN_CX	160
 #define SCREEN_CY	100
-
-/* an engine offset: the distance of a global from the engines' A5 */
-#define A5OFS(p)	((long)(p) - (long)gEngineA5Base)
-
-extern CityResource gCityData;
-extern EventRecord gEvent;
-extern Point gMouseRef;
-extern unsigned char gSteerDir, gMouseHeading, gFirePressed;
-extern char gVoyageResume;
-extern unsigned char gSpecialSkill, gDifficulty;
-/* The engines' A5 base 0x37D1C lies inside town.c's static gMerchantPictureVariants, so it
- * has no symbol of its own: it is reached as gParty - 0x2F4 (gParty is at 0x38010). */
-#define gEngineA5Base (gParty - 0x2F4)
-extern char gMainTables[], gSpriteFrame[];
-extern char gMoveHistory_gLandUnits[], gEngineResult[], gCities[];
-extern char gParty[], gHiddenSites[];
-extern EngineBlock gVoyageState;
-extern Cursor gCursors[];
-
-extern long lrdiv(), lrmul();
 
 /* 1: the sea battle's right click is in progress (2 = the second half) */
 static int gRightClickPulse = 0;
@@ -133,8 +65,6 @@ static SteerKey gSteerKeys[13] = {
 	0x48, STEER_UP, 0, -1,			/* cursor up */
 	0x50, STEER_DOWN, 0, 1			/* cursor down */
 };
-
-#define ABS(v)	((v) < 0 ? -(v) : (v))
 
 /*
  * Index of the town among gCities[0 .. count - 1] with the smallest
@@ -220,16 +150,16 @@ long specialSkill, level;
 	Point center;
 
 	if (battle) {
-		if (battle != &gVoyageState)
+		if (battle != (EngineBlock *)&gVoyageState)
 			for (i = 0, p = (long *)battle; i < 40; i++)
 				*p++ = 0;
 		gVoyageResume = gVoyageResume > 0;
 		for (i = 0, p = (long *)gMoveHistory_gLandUnits; i < 32; i++)
 			*p++ = 0;
-		battle->mainOfs = A5OFS(gMainTables);
+		battle->mainOfs = A5OFS(&gMainTables);
 		battle->spriteFrameOfs = A5OFS(gSpriteFrame);
 		battle->moveHistoryOfs = A5OFS(gMoveHistory_gLandUnits);
-		battle->resultOfs = A5OFS(gEngineResult);
+		battle->resultOfs = A5OFS(&gEngineResult);
 		battle->citiesOfs = A5OFS(gCities);
 		i = gDifficulty + level - (gSpecialSkill == specialSkill);
 		if (i < 0)
@@ -237,7 +167,7 @@ long specialSkill, level;
 		if (i > 4)
 			i = 4;
 		battle->skill = i;
-		battle->partyOfs = A5OFS(gParty - 1);
+		battle->partyOfs = A5OFS((char *)&gParty - 1);
 		battle->hiddenSitesOfs = A5OFS(gHiddenSites);
 	}
 	gMouseRef.h = gMouseRef.v = -1;
@@ -363,7 +293,7 @@ done:
 
 /*
  * The steering input of the scene modes: -1 / 3 screen zone, 0 / 1 mouse
- * movement, 2 heading.  mouseDown / mouseUp set gFirePressed, Space pauses,
+ * movement, 2 heading.  MOUSE_DOWN / MOUSE_UP set gFirePressed, Space pauses,
  * a right click in mode 2 during the sea battle gives (0, -1) and on the
  * next call (0, +1).  The steering keys win over the mouse; in mode 2 a key
  * turns gMouseHeading by 16 and moves the mouse there.
@@ -395,13 +325,13 @@ int mode, heading;
 	}
 	if (GetNextEventHotkeys(EVERY_EVENT, &gEvent)) {
 		switch (gEvent.what) {
-		case EV_MOUSEDOWN:
+		case MOUSE_DOWN:
 			gFirePressed = 1;
 			break;
-		case EV_MOUSEUP:
+		case MOUSE_UP:
 			gFirePressed = 0;
 			break;
-		case EV_RIGHTCLICK:
+		case RIGHT_DOWN:
 			if (mode == 2 && GetSceneMode() == 0) {
 				gRightClickPulse = 1;
 				pt.h = 0;
@@ -410,7 +340,7 @@ int mode, heading;
 				return PTLONG(pt);
 			}
 			break;
-		case EV_KEYDOWN:
+		case KEY_DOWN:
 			key = gEvent.message & 0xFF;
 			if (key == ' ') {
 				PauseGame();
@@ -477,7 +407,7 @@ Point *delta;
 				gFirePressed = 1;
 			else
 				gFirePressed = IsKeyInMap(keys, 0x6C)
-					|| (ev->modifiers & MOD_SHIFT);
+					|| (ev->modifiers & SHIFT_KEY);
 			return 1;
 		}
 	return 0;

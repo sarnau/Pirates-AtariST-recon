@@ -8,33 +8,17 @@
  * The buttons are a list of Button records that the dialogs set up with
  * SetButtonList and hit-test with FindAndTrackButton.
  */
-#include "qdraw.h"
-#include "event.h"
+#include "pirates.h"
 #include "strbtn.h"
-
-#define RT_CSTR		0x43537472L	/* 'CStr' */
-#define RT_CSTL		0x43537423L	/* 'CSt#' */
-#define CSTL_RANKS	4		/* rank titles */
-
-
-#define TEXT_COLOR	9
-#define DIM_COLOR	7
 
 /* the argument after a printf-style format, taken from the stack */
 #define NEXTARG(ap, type)	(*(type *)(((ap) += sizeof(type)) - sizeof(type)))
 
-
-
-extern GrafPort *gThePort;
-extern unsigned char gNameListSel;	/* which CSt# of names: 0..3 */
 extern int gMusicOn;			/* -1 on, 0 off (sound.s) */
 
-extern Handle GetResource();
 extern long Munger();
-extern char *strcpy(), *strcat();
 extern LoadResource(), HLock(), HUnlock(), HPurge(), HNoPurge(), DisposeHandle();
 extern HandToHand(), PtrToHand(), HandAndHand(), PtrAndHand();
-extern long GetHandleSize();
 extern NumToString(), DrawText(), TextWidth(), ShowTextMenu(), ShowTextWindow();
 extern MoveTo(), LineTo(), InsetRect(), FrameRect(), InvertRect(), FillRectColor();
 extern PtInRect(), GetMouse(), WaitMouseUp(), GetNextEvent(), AnimateScenes();
@@ -43,8 +27,6 @@ extern HideCursor(), ShowCursor(), CopyBits(), QuitToDesktop(), QuitGame();
 static int gButtonCount = 0;
 static Button gSingleButton;	/* the one-button dialogs' button */
 static Button *gButtonList;
-
-Handle GetCStr();
 
 /* The CStr resource id, loaded. */
 Handle
@@ -110,7 +92,7 @@ char *buf;
 	if (id & 0x80)
 		FormatIndString(buf, gNameListSel + 1 & 3, (id & 0x7F) >> 3);
 	else {
-		FormatIndString(buf, CSTL_RANKS, (id & 7) + 2);
+		FormatIndString(buf, CSTL_RANK_TITLES, (id & 7) + 2);
 		strcat(buf, " ");
 		FormatIndString(buf + strlen(buf), gNameListSel, id >> 3);
 	}
@@ -466,9 +448,9 @@ register Button *b;
 	if (!(b->flags & BTN_HIDDEN)) {
 		oldColor = gThePort->fgColor;
 		if (b->flags & BTN_DIMMED)
-			gThePort->fgColor = DIM_COLOR;
+			gThePort->fgColor = COLOR_DIM;
 		else
-			gThePort->fgColor = TEXT_COLOR;
+			gThePort->fgColor = COLOR_TEXT;
 		FillRectColor(r, gThePort->bkColor);
 		FrameRoundRect(r);
 		if (b->flags & BTN_DEFAULT) {

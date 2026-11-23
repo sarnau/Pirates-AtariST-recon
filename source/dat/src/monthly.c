@@ -4,11 +4,7 @@
  * treasure fleet and the silver train, and the date caption.
  * See analysis/game_rules.md for the rules.
  */
-#include "town.h"
-
-#define LOG_TOWN_CONQUERED	19
-#define LOG_WAR_DECLARED	10
-#define LOG_RELATION		17	/* + new relation: 16 war, 17 peace, 18 alliance */
+#include "pirates.h"
 
 #define EV_GARRISON_HALVED	11
 #define EV_PROSPERITY		12
@@ -17,31 +13,8 @@
 #define EV_TREASURY_LOST	15
 
 #define CSTR_DATE_FORMAT	85
-#define CSTL_MONTHS		5
 
 #define START_YEAR		1560
-
-extern unsigned char gPortraitVariants[MAX_CITIES][4];
-extern unsigned char gNationAlertTown[];
-extern unsigned char gTreasureFleetRoutePos, gTreasureFleetTown;
-extern unsigned char gSilverTrainRoutePos, gSilverTrainTown;
-extern unsigned long gVblCount;
-extern int gYearsInEra;
-extern unsigned char gEra;
-extern unsigned gPersonalGold10;
-extern unsigned char gLand50Acres;
-extern unsigned char gDiscontent;
-extern char gFame;
-extern Handle GetCStr();
-
-/*
- * VerifyLoaderVectors_B (diskchk.s, 0x1F538): renamed, because the object
- * format keeps 15 characters of a name and VerifyLoaderVectors_A would be the
- * same symbol.
- */
-#define VerifyLoaderVectors_B	VerifyVectorsB
-extern Handle FormatHandle();
-
 
 /*
  * Each month a quarter of the towns grow: prosperity, citizens, the
@@ -299,7 +272,7 @@ int boxX, boxY;
 	endVbl = gVblCount + 60;
 	VerifyLoaderVectors_B();
 	h = FormatHandle(GetCStr(CSTR_DATE_FORMAT),
-	    FormatIndString(monthName, CSTL_MONTHS, gMonth % 12),
+	    FormatIndString(monthName, CSTL_MONTHS_SHORT, gMonth % 12),
 	    gYearsInEra + (gMonth / 12 + gEra * 20 + START_YEAR));
 	HLock(h);
 	DrawCaptionBox(*h, boxX, boxY);

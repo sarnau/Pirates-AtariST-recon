@@ -8,14 +8,9 @@
 #include <osbind.h>
 #include "qdraw.h"
 
-#define TEXT_COLOR	9	/* default foreground */
 #define BACK_COLOR	6	/* default background */
 #define CON_DEV		2	/* BIOS console device */
 #define BELL		7
-
-extern GrafPort *gThePort;	/* system.c */
-extern BitMap gScreenBits;	/* the physical screen (a common) */
-extern int gOriginH, gOriginV;
 
 extern FillRectLow(), InvertRectLow(), ReplaceColorInRect(), DrawLineLow();
 
@@ -26,7 +21,7 @@ GrafPort *port;
 	port->portBits = gScreenBits;
 	port->portRect = gScreenBits.bounds;
 	gThePort = port;
-	gThePort->fgColor = TEXT_COLOR;
+	gThePort->fgColor = COLOR_TEXT;
 	gThePort->bkColor = BACK_COLOR;
 }
 

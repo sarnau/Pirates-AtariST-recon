@@ -6,10 +6,8 @@
  * latitude is shown while it moves. Below the hardest-but-one level the
  * dead-reckoning longitude is shown too.
  */
+#include "pirates.h"
 
-#define RT_MSPR		0x4D537072L	/* 'MSpr' */
-
-#define ANIM_SUNSIGHT	30
 #define CSTR_LATITUDE_N	95
 #define CSTR_DEAD_RECKONING_LONGITUDE_W	96
 
@@ -24,63 +22,6 @@
 #define SPR_CLOUD_FIRST	2
 #define SPR_CLOUD_LAST	6
 #define SPR_SUN		7
-
-#define SCENE_SAILING	3
-#define SCENE_SUNSIGHT	4
-
-#define COLOR_TEXT	9
-
-typedef char **Handle;
-
-typedef struct {
-	int left, top, right, bottom;	/* x first, unlike the Mac */
-} Rect;
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	char *baseAddr;
-	int rowBytes;
-	Rect bounds;
-} BitMap;
-
-typedef struct {
-	BitMap portBits;
-	Point pnLoc;
-	int fgColor;
-	int bkColor;
-	unsigned mode;			/* bit 0: opaque text */
-	Rect portRect;
-} GrafPort;
-
-typedef struct {
-	unsigned char x, y;		/* map point */
-	unsigned crew;
-	unsigned char cannon;
-	unsigned char nation;
-	unsigned gold10;
-	unsigned char foodTons, goodsTons, cargo2Tons, unused0b;
-	unsigned char foodFrac, fleetPoints, shipCount, unused0f;
-	char morale;
-	unsigned char unused11, unused12;
-	unsigned char ships[8];
-	unsigned char spareShip;
-} Party;
-
-extern Handle GetCStr();
-extern Handle FormatHandle();
-extern char *strchr();
-extern long GetSteeringInput();	/* a Point, in D0 */
-
-extern GrafPort *gThePort;
-extern Party gParty;
-extern unsigned char gDifficulty;
-extern char gFirePressed;
-extern unsigned char gSpriteFrame[8];
-extern int gSpriteX[8];
-extern int gSpriteY[8];
 
 /*
  * The sun sight screen: the picture, a box with the latitude caption (and

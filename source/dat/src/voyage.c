@@ -7,16 +7,7 @@
  * battlefield of a town attack or a fort battle in gScreenTiles.
  */
 #include <osbind.h>
-
-#define RT_MSPR		0x4D537072L	/* 'MSpr' */
-
-/* VoyageEventCode: the map engine's exit codes */
-#define VOYAGE_MENU	0
-#define VOYAGE_SAIL_HO	1
-#define VOYAGE_FOOD	2
-#define VOYAGE_REEF	3
-#define VOYAGE_END	4
-#define VOYAGE_NONE	5
+#include "pirates.h"
 
 #define CSTR_CAPTAIN_WE_ONLY_DAYS	161
 #define CSTR_CREW_STARVING_SURLY_GROUP	307
@@ -28,16 +19,6 @@
 #define MSPR_MEN46	46
 #define MSPR_MEN47	47
 
-#define SND_STOP_ALL	9
-#define SCENE_SAILING	3
-#define LOC_IN_PORT	2
-#define TERRAIN_LAND	2
-#define ENGINE_NAVIGATION 2		/* InitBattleStruct: navigation skill */
-
-#define LU_NONE		0		/* LandUnitFlags */
-#define LU_PIRATES	1
-#define LU_INFANTRY	2
-
 #define TILE_TOWN_0	'P'
 #define TILE_LAND_0	'T'
 #define TILE_LAND_2	'V'		/* woods */
@@ -45,209 +26,16 @@
 
 #define MAX_FOOD_DAYS	20
 
-#define ABS(x)	((x) < 0 ? -(x) : (x))
-#define RANDOM(n)	((n) ? (int)((unsigned)XbiosRandom() % (n)) : 0)	/* 0..n-1 */
-
 /*
- * The A5 base of the engines (0x37D1C). The engines address the game's
- * data A5-relative; the original wrote the base as a symbol plus a
- * constant, which only its value reaches the image.
+ * SetupCoastalBattle builds the battlefield in the land battle's engine
+ * block and uses some of its words for the set-up.
  */
-#define ENGINE_BASE	((char *)&gParty - 0x2F4)
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	unsigned char flags;
-	unsigned char x, y;		/* map point */
-	unsigned char nation;
-	unsigned char forts;
-	unsigned char soldiers10;
-	unsigned char citizens100;
-	unsigned char gold1000;
-	unsigned char prosperity;
-	char attitude;
-	unsigned char villainPresent;
-	unsigned char daughter;
-	char name[16];
-} City;
-
-typedef struct {
-	unsigned char x, y;
-	unsigned crew;
-	unsigned char cannon;
-	unsigned char nation;
-	unsigned gold10;
-	unsigned char foodTons, goodsTons, cargo2Tons, unused0b;
-	unsigned char foodFrac, fleetPoints, shipCount, unused0f;
-	char morale;
-	unsigned char unused11, unused12;
-	char ships[8];			/* type & 7, bit 3: ... */
-	char spareShip;
-} Party;
-
-typedef struct {
-	unsigned char x, y;
-} MapPoint;
-
-/* the 'Main' resource tables */
-typedef struct {
-	char speed[8][16];
-	unsigned char aiManoeuvre[4][3][3][3];
-	unsigned char unusedEC[12];
-	unsigned char diplomacyVolatility;
-	unsigned char spanishEmbargo;
-	unsigned char unusedFA[6];
-	unsigned char nationShips[4][5][7];
-	unsigned char treasureGalleon[7];
-	unsigned char fortShip[7];
-	char tileEffect[16];		/* land battle: by tile char & 15 */
-	MapPoint coastStartPos[16];
-	unsigned char unused1CA[54];
-} MainTables;
-
-/* the map engine's block (160 bytes) */
-typedef struct {
-	int unused00;
-	int fineX, fineY;
-	int heading;
-	int townAlert;
-	int onLand;
-	int maxShipType;
-	int leftTownTile;
-	int windDir;
-	int nearestStormDist;
-	int stormRespawnAngle;
-	int foodDays;
-	int windStrength;
-	int mapX, mapY;
-	int scratch;
-	int stormDx, stormDy;
-	int initState;			/* 0 new voyage, 1 resumed, 2 running */
-	int speed;
-	int frames;
-	int stormRecOfs;
-	int townCount;
-	int cityOfs;			/* gCurrentCity - ENGINE_BASE */
-	int viewX, viewY;
-	int nearestTownDist;
-	int unused36;
-	int stormDist;
-	int eventCode;
-	int prevFineX, prevFineY;
-	char unused40[4];
-	int shipFineX, shipFineY;
-	char unused48[6];
-	int encounterParty;
-	int steerLockFrames;
-	int tileMapOfs;
-	int arrivedByShip;
-	char unused56[4];
-	int noiseLevel;
-	char unused5C[4];
-	int walkDx, walkDy;
-	int unused64, unused66;
-	int stormX, stormY;
-	char stormRecRest[12];
-	Point mouseCenter;
-	char stormRecRest2[4];
-	int mainOfs;
-	int unused82;
-	int spriteFrameOfs;
-	int moveHistoryOfs;
-	int unused88;
-	int resultOfs;
-	char unused8C[4];
-	int citiesOfs;
-	int skill;
-	int partyOfs;
-	int hiddenSitesOfs;
-	char unused98[6];
-	int mainOfs2;
-} VoyageState;
-
-/* a land battle unit (16 bytes) */
-typedef struct {
-	int x, y;
-	int men;
-	int flags;			/* LandUnitFlags */
-	int muskets;
-	int morale;
-	int targetX, targetY;
-} LandUnit;
-
-/* the land battle engine's block (160 bytes), as the set-up uses it */
-typedef struct {
-	int counter;			/* PlaceRandomTerrainTile loop */
-	int unused02;
-	int crewLeft;			/* crew still to place */
-	int defendersLeft;
-	int fortsLeft;
-	int event;
-	int panelMoraleSel;
-	int frames;
-	char unused10[4];
-	int targetUnit;
-	int fireLatch;
-	int aggressive;
-	char unused1A[4];
-	int scratch;			/* coast mask * 2 */
-	int cx, cy;			/* cluster / town centre tile */
-	int spread;
-	int tileBase;			/* tile char of a cluster */
-	int moved;			/* GetUnitTileEffect result */
-	int panelMoraleEnemy;
-	int queuedSound;
-	int cityOfs;
-	int garrisonX, garrisonY;
-	int approachDx, approachDy;	/* sign(party - town) */
-	char unused38[6];
-	int framesSinceShot;
-	int tileEffectSel;
-	int mode;			/* 0 town attack, 1 fort battle */
-	int tileEffectEnemy;
-	int lastTileEnemy;
-	int musketsXP, musketsXE;
-	char unused4C[10];
-	int garrisonUnit;
-	int unused58;
-	int scratch2;
-	int nearestDist;
-	int nearestUnit;
-	int visPlayers;
-	int enemies;
-	int playerMen;
-	int strength;
-	LandUnit unit;			/* work copy of a gLandUnits entry */
-	char unused78[8];
-	char tail[32];			/* engine block tail */
-} LandBattleBlock;
-
-extern Point gMouseRef;
-extern Party gParty;
-extern City *gCurrentCity;
-extern City gCities[];
-extern MainTables gMainTables;
-extern VoyageState gVoyageState;
-extern char gScreenTiles[25][40];
-extern char gMoveHistory_gLandUnits[];	/* gLandUnits[8], 16 bytes each */
-extern unsigned char gEngineResult[];	/* code first */
-extern unsigned char gNationAlertTown[];
-extern unsigned char gPartyLocation;
-extern unsigned char gDifficulty;
-extern char gVoyageResume;		/* 0 new, 1 resume, 2 under way */
-extern char gFirePressed;
-extern char gSteerDir;
-extern char gAnimsRunning;
-extern int gTownAlert;
-extern int gTownCount;
-extern int gMonth;
-extern int gCurrentCityIndex;
-extern unsigned gNearestTownDist;
-extern int gCityNation;
-extern int gSpriteX[8];
+#define crewLeft	selectedUnit	/* crew still to place */
+#define defendersLeft	tileEffect	/* defenders still to place */
+#define fortsLeft	speed
+#define approachDx	explosion	/* sign(party - town) */
+#define approachDy	fireButton
+#define setupMode	lastTileSel	/* 0 town attack, 1 fort battle */
 
 /*
  * Handles the map engine's exit code: sail ho (an encounter, or the town's
@@ -333,7 +121,7 @@ SailVoyage()
 	do {
 		CheckCrewAndHold();
 		if (gVoyageResume < 2) {
-			InitBattleStruct(&gVoyageState, (long)ENGINE_NAVIGATION, 0L);
+			InitBattleStruct(&gVoyageState, (long)SKILL_NAVIGATION, 0L);
 			if (gVoyageResume && !gVoyageState.fineX && !gVoyageState.fineY)
 				gVoyageResume = 0;
 		}
@@ -390,7 +178,7 @@ SailVoyage()
 		gCurrentCityIndex = gCurrentCity - gCities;
 		AdvanceDays(gVoyageState.frames / 64 + 1, 96, 80);
 		gCityNation = gCurrentCity->nation;
-	} while (!VoyageEvent(gEngineResult[0]));
+	} while (!VoyageEvent(gEngineResult.code));
 	ShowCursor();
 }
 
@@ -415,7 +203,7 @@ int mode;
 
 	InitBattleStruct(battle, 0L, 0L);
 	ClearScreen();
-	battle->mode = mode;
+	battle->setupMode = mode;
 	battle->garrisonX = gCurrentCity->x;
 	battle->garrisonY = gCurrentCity->y;
 	battle->approachDx = Sign(gParty.x - battle->garrisonX);
@@ -578,16 +366,16 @@ register LandBattleBlock *battle;
 	register int x;
 	register int y;
 
-	x = battle->cx + RANDOM(battle->spread) - (battle->spread >> 1);
+	x = battle->cx + (int)RANDOM(battle->spread) - (battle->spread >> 1);
 	if (x < 0)
 		x = 0;
 	if (x > 39)
 		x = 39;
-	y = battle->cy + ((RANDOM(battle->spread) - (battle->spread >> 1)) >> 1);
+	y = battle->cy + (((int)RANDOM(battle->spread) - (battle->spread >> 1)) >> 1);
 	if (y < 0)
 		y = 0;
-	if (21 - battle->mode < y)
-		y = 21 - battle->mode;
+	if (21 - battle->setupMode < y)
+		y = 21 - battle->setupMode;
 	if (gScreenTiles[0][y * 40 + x] < TILE_SEA_0)
 		gScreenTiles[0][y * 40 + x] = battle->tileBase + (battle->counter & 1);
 }

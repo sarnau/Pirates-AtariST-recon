@@ -6,28 +6,10 @@
  * (the engine is seaeng.s) and then the boarding or the capture.
  */
 #include <osbind.h>
-
-#define RT_MSPR		0x4D537072L	/* 'MSpr' */
-#define RT_CSTR		0x43537472L	/* 'CStr' */
-#define RT_CSTL		0x43537423L	/* 'CSt#' */
-
-#define NATION_PIRATES	4
-#define NATION_UNKNOWN	5
-
-#define MISSION_PIRATE	3
-
-#define CSTL_FAME_WORDS		6
-#define CSTL_NATION_ADJ		9
-#define CSTL_SHIP_TYPES		11
-#define CSTL_SHIP_TYPES_ARTICLE	19
-#define CSTL_WIND_STRENGTH	21
-#define CSTL_COMPASS_POINTS	22
-#define CSTL_SHIP_DAMAGE	23
-#define CSTL_SEA_BATTLE_LABELS	138
+#include "pirates.h"
 
 #define CSTR_FMT_NAME_AND		94
 #define CSTR_HUNTER			104
-#define CSTR_DO_NOT_ENOUGH_LIEUTENANTS	167
 #define CSTR_CAPTAIN_WEVE_CAPTURED_GUN	289
 #define CSTR_I_INFORMATION_WHICH_MAY	290
 #define CSTR_CAPTAIN_SAILORS_WISH_JOIN	291
@@ -49,30 +31,11 @@
 #define CSTR_SHIP_SAILS_OUT_RANGE	323
 #define CSTR_USING_FULL_SAILS_SKILLFUL	324
 
-#define ANIM_BOARDING	1
-#define ANIM_PLUNDER	14
-#define ANIM_SINKING	27
-#define ANIM_DECK	103
-#define ANIM_PINNACE2	18		/* the ship pictures, by CSt#11 name */
-
-#define TUNE_GROUP_GOOD_NEWS	2
-#define TRADE_LEAVE	2		/* TradeScreen: take what you like */
-
 #define MSPR_CANNON	17
 #define MSPR_CANNON_SHADOW 22		/* 22..25: shadow, shot, splashes */
 #define MSPR_SPLASH2	25
-#define MSPR_EXPLODE0	29		/* 29..32 */
 #define MSPR_EXPLODE3	32
-#define MSPR_FORT	36
 
-#define SCENE_SEA_BATTLE 0
-#define SCENE_SAILING	3
-#define ENGINE_GUNNERY	3		/* InitBattleStruct: gunnery skill */
-#define NATION_NONE	0xFF		/* MeleeRecord: a named captain */
-#define OPP_CAPTAIN	4		/* CSt#24 role */
-#define MELEE_CREW	0
-#define LOG_TAKEN	4		/* AddLogEntry kinds */
-#define LOG_FOUGHT	6
 #define STANCE_FLEE	2		/* SeaBattleBlock.aiStance */
 
 /* SeaBattleStatusMessage outcomes (also the engine's exit codes) */
@@ -83,24 +46,9 @@
 #define SEA_SUNSET	8
 #define SEA_STRIKES	9
 
-#define COLOR_BLACK	0
-#define COLOR_BLUE	1
 #define COLOR_ENEMY_FLAG 3
-#define COLOR_TEXT	9
-#define COLOR_WHITE	15
 
-/*
- * The A5 base of the engines (0x37D1C), written as a symbol plus a
- * constant; only its value reaches the image.
- */
-#define ENGINE_BASE	((char *)&gParty - 0x2F4)
-
-#define MAX_SHIPS	8
-#define MAX_PRISONERS	8
 #define CAPTAIN_MISSION	0x80		/* CaptainId: the mission's pirate */
-
-#define SHIP_FRIGATE	5
-#define SHIP_FAST_GALLEON 8		/* the frigate's name before era 4 */
 
 #define MENU_IGNORE	1		/* "sail ho" menu: ignore */
 #define MENU_HAIL	1		/* action menu: hail */
@@ -109,31 +57,6 @@
 #define COLOR_FLAG	13
 
 #define LOG_SHIPS	2		/* ShowShipsLog page */
-
-typedef char **Handle;
-
-typedef struct {
-	int h, v;
-} Point;
-
-typedef struct {
-	int left, top, right, bottom;	/* x first, unlike the Mac */
-} Rect;
-
-typedef struct {
-	char *baseAddr;
-	int rowBytes;
-	Rect bounds;
-} BitMap;
-
-typedef struct {
-	BitMap portBits;
-	Point pnLoc;
-	int fgColor;
-	int bkColor;
-	unsigned mode;			/* bit 0: opaque text */
-	Rect portRect;
-} GrafPort;
 
 /* the sea battle engine's block (160 bytes) */
 typedef struct {
@@ -220,133 +143,7 @@ typedef struct {
 	int unusedY1, unusedY2;
 } SeaPanelLayout;
 
-/* the 12-byte fight set-up handed to Melee */
-typedef struct {
-	int menP, moraleP;		/* player's men and strength factor */
-	int menE, moraleE;		/* enemy's men and strength factor */
-	unsigned char opponent;		/* CSt#24 role, or a CaptainId */
-	unsigned char nation;
-	unsigned char skill;
-	unsigned char mode;
-} MeleeRecord;
-
-/* the start of the map engine's block, for the wind */
-typedef struct {
-	int unused00;
-	int fineX, fineY;
-	int heading;
-	int townAlert;
-	int onLand;
-	int maxShipType;
-	int leftTownTile;
-	int windDir;
-} VoyageState;
-
-typedef struct {
-	unsigned char flags;
-	unsigned char x, y;
-	unsigned char nation;
-	unsigned char forts;
-	unsigned char soldiers10;
-	unsigned char citizens100;
-	unsigned char gold1000;
-	unsigned char prosperity;
-	char attitude;			/* to the player */
-	unsigned char villainPresent;
-	unsigned char daughter;
-	char name[16];
-} City;
-
-typedef struct {
-	unsigned char x, y;
-	unsigned crew;
-	unsigned char cannon;
-	unsigned char nation;
-	unsigned gold10;
-	unsigned char foodTons, goodsTons, cargo2Tons, unused0b;
-	unsigned char foodFrac, fleetPoints, shipCount, unused0f;
-	char morale;
-	unsigned char unused11, unused12;
-	char ships[8];			/* type & 7, damage in the high bits */
-	char spareShip;			/* a capture with a full fleet waits here */
-} Party;
-
-/*
- * A ship of the 'Main' tables is a 7-byte record. The compiler would pad a
- * struct to 8 bytes, so records are byte arrays indexed by these offsets.
- */
-#define SHIP_RECORD	7
-#define SR_TYPE		0		/* 0..7, 8 = fort */
-#define SR_NATION	1
-#define SR_CREW		2
-#define SR_GUNS		3
-#define SR_QUALITY	4		/* > 5: hunter / warship */
-#define SR_GOLD		5
-#define SR_CARGO	6
-
-/* the 'Main' resource tables */
-typedef struct {
-	char speed[8][16];
-	unsigned char aiManoeuvre[4][3][3][3];
-	unsigned char unusedEC[12];
-	unsigned char diplomacyVolatility;
-	unsigned char spanishEmbargo;
-	unsigned char unusedFA[6];
-	unsigned char nationShips[4][5][SHIP_RECORD];	/* each nation's ships */
-	unsigned char treasureGalleon[SHIP_RECORD];
-	unsigned char fortShip[SHIP_RECORD];
-	char tileEffect[16];
-	unsigned char coastStartPos[16][2];
-	unsigned char unused1CA[54];
-} MainTables;
-
-typedef struct {
-	char type;			/* MissionType, negated when reached */
-	unsigned char fromTown;
-	char targetTown;
-	char nation;
-	char pirate;			/* CaptainId of a pirate mission */
-} Mission;
-
-extern char *FormatIndString();
-extern Handle BuildShipListText();
-extern Handle FormatCString();
-extern char *strchr();
-extern unsigned long vrmul();		/* the compiler's helpers: unsigned long */
-extern unsigned long vlmul();
-extern unsigned long vlrem();
-extern Handle GetCStr();
-extern Handle FormatHandle();
-
-extern GrafPort *gThePort;
-extern VoyageState gVoyageState;
-extern char gScreenTiles[25][40];
-extern char gMoveHistory_gLandUnits[];	/* first byte: the ship that fled */
-extern unsigned char gEngineResult[];	/* code first */
-extern long gVisitFlags;
-extern int gMouseKeysEnabled;
-extern unsigned char gWounds;
-extern City *gCurrentCity;
-extern Party gParty;
-extern MainTables gMainTables;
-extern unsigned char *gEncounterShip;	/* a ship record */
-extern Mission gMission;
-extern char gReputation[];
-extern char gPrisoners[MAX_PRISONERS];	/* CaptainIds, 0 = free */
-extern char gFame;
-extern char gAnimsRunning;
-extern unsigned char gDifficulty;
-extern unsigned char gEra;
-extern unsigned char gTreasureFleetTown;
-extern int gTownAlert;
-extern unsigned gNearestTownDist;
-extern int gCityNation;
-extern int gCurrentCityIndex;
 extern int gEncounterCaptain;
-extern int gWrapWidth;
-extern int gYearsInEra;
-extern int gDay;
-extern int gLastEncounterDay;
 
 int gNationFlagColors[5] = { 0x067, 0x600, 0x007, 0x050, 0x000 };
 
@@ -629,7 +426,7 @@ int fort, wind, level;
 	}
 	gThePort->fgColor = COLOR_BLACK;
 	gThePort->bkColor = COLOR_WHITE;
-	InitBattleStruct(battle, (long)ENGINE_GUNNERY, (long)level);
+	InitBattleStruct(battle, (long)SKILL_GUNNERY, (long)level);
 	battle->windDir = gVoyageState.windDir;
 	battle->windStrength = wind;
 	battle->fort = fort;
@@ -660,7 +457,7 @@ int fort, wind, level;
 	gMouseKeysEnabled = 0;
 	while (!outcome) {
 		SeaBattleStep(battle);
-		outcome = SeaBattleStatusMessage(gEngineResult[0], battle, windPos, msgPos, textPos);
+		outcome = SeaBattleStatusMessage(gEngineResult.code, battle, windPos, msgPos, textPos);
 	}
 	gMouseKeysEnabled = 1;
 	gThePort->mode = 0;

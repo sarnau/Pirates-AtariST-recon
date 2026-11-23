@@ -4,109 +4,17 @@
  * Telling your exploits, recruiting men, the traveller who sells news of a
  * town, the scruffy pirate with a piece of a treasure map.
  */
-
-#define RT_CSTL			0x43537423L	/* 'CSt#' */
-#define CSTL_RANK_TITLES	4
-#define CSTL_NATION_ADJ		9
-#define CSTL_SHIP_TYPES		11
-#define CSTL_RELATIVES		13
-#define CSTL_NATION_ADJ_ARTICLE	16
-#define CSTL_TAVERN_EXPLOITS	142
+#include "pirates.h"
 
 #define CSTR_TAVERNKEEPER_LISTENS 162
 #define CSTR_LOOK_ITS_SEA_DOG	276
 #define CSTR_TRAVELLER_OFFERS	277
 #define CSTR_SCRUFFY_PIRATE	278
 
-#define ANIM_CREW	7
-#define ANIM_MAP	12
-#define ANIM_INFORMAN	32
-#define ANIM_TAV	50
-
-#define CITY_KNOWN	0x80
-#define VF_TAVERN_DONE	2L
-#define MISSION_LETTER	1
-#define MISSION_DOCUMENTS 2
 #define ALL_MAP_PIECES	31
 
-/* XBIOS Random(), cut to 16 bits, modulo n */
-#define RANDOM(n)	((unsigned)XbiosRandom() % (n))
-
-typedef struct City {
-	unsigned char flags;	/* +0 CITY_KNOWN ... */
-	unsigned char x, y;	/* +1 */
-	unsigned char nation;	/* +3 */
-	unsigned char forts;	/* +4 */
-	unsigned char soldiers10; /* +5 */
-	unsigned char citizens100; /* +6 */
-	unsigned char gold1000;	/* +7 */
-	unsigned char prosperity; /* +8 */
-	char attitude;		/* +9 */
-	char evilSpaniard;	/* +10 */
-	unsigned char daughter;	/* +11 */
-	char name[16];		/* +12 */
-} City;
-
-typedef struct {
-	int day;
-	unsigned char type;
-	unsigned char param;
-} LogEntry;
-
-typedef struct {
-	unsigned char x, y;
-	unsigned crew;		/* +0x02 */
-	unsigned char cannon;	/* +0x04 */
-	unsigned char nation;	/* +0x05 */
-	unsigned gold10;	/* +0x06 */
-	unsigned char foodHi;	/* +0x08 */
-	unsigned char goodsTons; /* +0x09 */
-	unsigned char cargo2Tons; /* +0x0A */
-	unsigned char unused0B;
-	unsigned char foodLo;	/* +0x0C */
-	unsigned char fleetPoints; /* +0x0D */
-	unsigned char shipCount; /* +0x0E */
-	unsigned char unused0F;
-	unsigned char morale;	/* +0x10 */
-	unsigned char unused11, unused12;
-	unsigned char ships[8];	/* +0x13 */
-	unsigned char spareShip; /* +0x1B */
-} Party;
-
-typedef struct {
-	char type;		/* MISSION_... */
-	char unused1;
-	char targetTown;	/* +2 */
-} Mission;
-
-typedef struct {
-	unsigned char pieces;	/* bit mask of the map pieces found */
-} HiddenSite;
-
-extern Party gParty;
-extern City gCities[];
-extern City *gCurrentCity;
-extern int gCurrentCityIndex;
-extern unsigned gTownCount;
-extern int gCityNation;
-extern LogEntry gLog[];
-extern int gLogCount;
-extern char gFame;
-extern unsigned char gDifficulty;
-extern unsigned char gRank[];
-extern char gPlayerName[];
-extern long gVisitFlags;
-extern HiddenSite gHiddenSites[];
-extern Mission gMission;
-extern int gDay, gYearsInEra;
-extern unsigned gLastEncounterDay;
-
-extern long XbiosRandom();
-extern char *FormatIndString(), *FameWord();
-extern char **GetCStr(), **FormatHandle();
-
 /* picture variants of each town's tavernkeeper, kept between visits */
-static unsigned char gTavernPictureVariants[42][2];
+static unsigned char gTavernPictureVariants[MAX_CITIES][2];
 
 /*
  * The tavernkeeper listens to the story of your last notable deed
@@ -190,7 +98,7 @@ TavernRecruit()
 	register int n;
 
 	n = gCurrentCity->citizens100;
-	n += n ? RANDOM(n) : 0;
+	n += RANDOM(n);
 	men = (long)n * (gFame + 7 - gDifficulty) / 9;
 	n = (4 - gDifficulty) * 6;
 	if (gParty.crew < n * 4 && men < n)
@@ -264,7 +172,7 @@ VisitTavern()
 		gVisitFlags |= VF_TAVERN_DONE;
 		CheckEvilSpaniardInTown();
 		price = RANDOM(10) + 5;
-		town = gTownCount ? RANDOM(gTownCount) : 0;
+		town = RANDOM(gTownCount);
 	} while (gCities[town].flags & CITY_KNOWN && price != 5);
 	TavernInfoSeller(town, price);
 	if ((gMission.type == MISSION_LETTER || gMission.type == MISSION_DOCUMENTS)
