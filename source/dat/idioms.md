@@ -1,6 +1,6 @@
 # MWC 3.0.5: from instructions back to source
 
-Established while matching the game modules, each by compiling with the real compiler. The tags in brackets say which groups found the same thing: [A] main/town/governor, [C] career/newgame, [D] system/voyage/seabtl, [E] sprite/trade/anim. This file will be merged with the other groups' findings.
+Established while matching the game modules, each by compiling with the real compiler. The tags in brackets say which groups found the same thing: [A] main/town/governor, [C] career/newgame, [D] system/voyage/seabtl, [E] sprite/trade/anim, [F] event/strbtn/savegame/filesel, [G] the assembly modules. This file will be merged with the other groups' findings.
 
 ## Evaluation order and operand placement
 - **Binary operators** (`+ * | - < ==` and the double helpers): the **right operand is evaluated first** (into d1, or kept in memory), then the left into d0, then `op d1,d0`. So `move b,d0; add a,d0` came from `a + b`. Writing the decompile's operand order often comes out reversed: swap the operands in the source. [A][C][E]
@@ -9,10 +9,15 @@ Established while matching the game modules, each by compiling with the real com
 - **Constants float to the end of a `+` chain.** `a + 1560 + b` compiles as `a + b + 1560`. To keep the constant before `b`, write `b + (a + 1560)`. [A]
 - **Mixed signedness:** `int + unsigned` gives `ext.l`, `unsigned + int` gives swap/clr/swap. The left operand's type seems to decide. A cast also moves the operand order. [E]
 - **Assignment inside a condition:** a store followed by reuse of d0 (`move d0,-6(a6); cmpi #28,d0`) is `if ((r = …) < 28)`. A reload means a separate statement. [A]
-- **Chained stores:** `a = b = c = 0` stores the innermost first. [A][E]
+- **Chained stores:** `a = b = c = 0` stores the innermost first. [A][E][F]
+- **`left != call()`** keeps the left operand in d3 across the call (a cc1 temp, saved with `move.l d3`): TrackButton, `gDriveMode != Dgetdrv()`. [F]
+- **Size variables:** `n = 260; if (write(fd, p, n) != n)` reloads n from its slot; `write(fd, p, n = 260)` goes through d0. [F]
+- **Assigned conditions:** `x = cond;` compiles as a materialised boolean (`moveq #1 / bra / clr`). [F]
 
 ## Control flow
 - **`if (x) continue;`** puts the loop increment right after the test (`beq body; incr; bra top`). `if (!x) { … }` does not. [A]
+- **if/else vs ternary, pointer form:** when each arm reloads the same pointer (two `movea`) the source was `if/else`; a single `movea` means `?:`. [F]
+- **Two-case switch:** a compare chain with the keys sorted; the bodies follow source order. [F]
 - **if/else vs ternary:** an assignment in both arms of an if/else gives a store in each arm. A ternary computes into d0 and stores once. A ternary used as a call argument pushes in each arm. [C]
 - **cc2 moves case blocks and merges tails.** The original's block order can come from a different case order in the source: if a switch's tail merge is wrong, try permutations of the cases. [E] Big switch "goto webs" come out right when each case is written naturally, with its own duplicated tail. [C]
 - **Shared tails:** when an else arm sits after the loop's back-branch, the shared tail was duplicated in both arms. [C]
@@ -50,7 +55,8 @@ Established while matching the game modules, each by compiling with the real com
 - **Spill slots:** cc1 spills into frame slots below the declared locals; these count in the `link` size. [C]
 - **Register saves:** one saved register is `move.l Rn,-(sp)`, but `link` still reserves 4 bytes for it (frame = locals + 4). Several registers use `movem.l mask,(sp)` into the frame. MWC never emits `movem -(sp)`. [E] (modules.md)
 - **Register variables:** up to five data registers, D7–D3 in declaration order (a register `char` got D3), then A5, A4, … Register parameters take D7 / A5 first. [C]
-- **`if (regptr)`** on an address-register variable goes through a frame temp (`move.l a4,-84(a6); move.l -84(a6),d0`). [C]
+- **`if (regptr)`** on an address-register variable goes through a frame temp (`move.l a4,-84(a6); move.l -84(a6),d0`) that adds 4 to `link`. `if (p = f())` gives `movea d0,aN; move.l aN,d0` instead. [C][F]
+- **Pointer advance:** the cast lvalue `(char *)p += n` is accepted and gives `adda.l`; `p = (T *)((char *)p + n)` gives `add.l` + `movea`. [F]
 
 ## Library and system calls
 - **osbind.h inlines the traps:** `Random()`, `Setpalette()`, `Setcolor()`, `Fsfirst()` → `trap #14` / `trap #1`; `Pterm(n)` → `trap #1`. [C][E]
@@ -68,3 +74,23 @@ Established while matching the game modules, each by compiling with the real com
 - **Initialised data alignment:** file-scope initialised scalar `char`s are padded to even (each takes a word). Char arrays are not aligned. [E]
 - **Engine base 0x37D1C:** it lies inside town.c's 84-byte static `gMerchantPictureVariants[42][2]`. Other modules reach it as a symbol plus a constant (melee.c: `gFencingMoves - &gEngineA5Base`; seabtl.c: `(char *)&gParty - 0x2F4`). [A][D][E]
 - **Big globals that are single objects:** `gCityData` (CityResource, 1,210 bytes), `gPlayerState` (260 bytes), `gVoyageState` (160) and `gParty` (28). Many Ghidra names are fields inside these, which matters for ordering the commons. [C][E]
+
+## Unsolved
+- **ScanSaveFiles (filesel.c, 2 bytes):** the original loop is `trap Fsfirst; X: move.l d0,d0; bne out; body; trap Fsnext; bra X`, one test of d0 shared by both calls and no variable. Every C form tried gives `move.l d0,d0; beq body` after Fsnext, or a stored variable. The forms tried: do-while, `if (!Fsfirst()) for (;;) { …; if (Fsnext()) break; }`, gotos, long and register variables, a first-time flag. The original may be hand-edited compiler output, like resource.s.
+
+## The assembler (MWC 3.0.5 `as`) [G]
+- **Absolute addresses:** a bare number or symbol is always abs.l. abs.w has no syntax (the manual's `e:s` is rejected): write those instructions as `.word` with the mnemonic in a comment.
+- **Kept as written:**
+  - `add $n,dn`, `cmp.b $n,dn` and `adda.l $n,an` keep the "immediate source" encodings (D07C, B63C …) rather than becoming addi/cmpi.
+  - `x(pc)` and `x(pc,dn)` work, forward references included.
+  - `0(an,dn)` is a word index; `dn.l` gives a long index.
+- **Byte immediates:** a negative one is stored as 0xFFxx; write it unsigned (`$254`, not `$-2`).
+- **Branches:** no relaxation. `bra` is always 16-bit, `bra.s` always 8-bit, and an 8-bit displacement of −128 is rejected.
+- **movep:** only `movep.l dn,d(an)` encodes correctly. The other movep forms are wrong: use `.word`.
+- **movem:** takes only `$mask`, and the mask is used raw for `-(a7)` too.
+- **Syntax:** `;` ends a statement even inside a `/` comment. Lines over about 128 characters fail. The assembler writes an object even after errors, so check the console for `NNNN x:` lines.
+- **objdump pitfalls when reading the listing:**
+  - the 8-bit displacement of an indexed mode is printed in hex without `0x`;
+  - runs of zero words collapse to `...`;
+  - abs.w and abs.l look the same.
+- **dis2mwc.py** (`source/tools/`) converts a range of the listing to MWC-as source. With `--refine` it assembles under Hatari and turns every instruction that does not reproduce into `.word`.
