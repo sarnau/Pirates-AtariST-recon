@@ -1,0 +1,3 @@
+# Source names that differ from the Ghidra names in names_dat.tsv (name<TAB>hex address<TAB>why)
+VerifyVectorsA	1f4c2	VerifyLoaderVectors_A: renamed, collides with _B within 15 characters
+VerifyVectorsB	1f538	VerifyLoaderVectors_B

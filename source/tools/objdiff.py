@@ -12,8 +12,10 @@ Ghidra dump; see mkname.py). Then:
 * each relocated long is checked: for segment-relative items the difference
   original - object must be one constant per segment (the module's base); for
   external items the original must hold the named symbol's address;
-* the module's initialised data (PRVD) is compared against the original data at
-  the base the data relocations imply.
+* the module's shared data (SHRD: switch tables, double pool) and initialised
+  data (PRVD) are compared at the address their relocations imply (or the
+  --shrd / --prvd given), including the relocations inside them; the BSS
+  address and size are printed.
 
 Exit status 0 when text and data both match.
 """
@@ -27,21 +29,30 @@ TEXT_BASE = 0x10000          # Ghidra / documentation addresses = image offset +
 
 
 def load_names(path):
+    """name -> address; also reads names_alias.tsv next to the list (source names that differ
+    from Ghidra's, e.g. renamed to stay unique within 15 characters)."""
     names = {}
-    for line in Path(path).read_text().splitlines():
-        if '\t' in line:
-            n, a = line.split('\t')
-            names[n] = int(a, 16)
+    for p in (Path(path), Path(path).with_name('names_alias.tsv')):
+        if not p.exists():
+            continue
+        for line in p.read_text().splitlines():
+            if '\t' in line and not line.startswith('#'):
+                n, a = line.split('\t')[:2]
+                names[n] = int(a, 16)
     return names
 
 
-def lookup(names, objname):
-    """Object names are C names + '_', cut to 16 characters."""
+def candidates(names, objname):
+    """Object names are C names + '_', cut to 16 characters: every name that fits."""
     base = objname[:-1] if objname.endswith('_') else objname
     if base in names:
-        return names[base]
-    hits = [n for n in names if (n + '_')[:16] == objname]
-    return names[hits[0]] if len(hits) == 1 else None
+        return [names[base]]
+    return sorted({names[n] for n in names if (n + '_')[:16] == objname})
+
+
+def lookup(names, objname):
+    c = candidates(names, objname)
+    return c[0] if len(c) == 1 else None
 
 
 def be32(b, o):
@@ -54,6 +65,9 @@ def main(argv=None):
     ap.add_argument('--prg', default=str(ROOT / 'extracted/files_DiskA/PIRATES.DAT'))
     ap.add_argument('--names', default=str(HERE / 'names_dat.tsv'))
     ap.add_argument('-v', '--verbose', action='store_true')
+    ap.add_argument('--shrd', help='Ghidra address of the module\'s shared data, when no text relocation reaches it')
+    ap.add_argument('--prvd', help='Ghidra address of the module\'s private data')
+    ap.add_argument('--bss', help='Ghidra address of the module\'s BSS')
     a = ap.parse_args(argv)
 
     obj = mwcobj.read_lout(Path(a.obj).read_bytes())
@@ -94,52 +108,90 @@ def main(argv=None):
     orig_text = image[tbase:tbase + tsize]
     bad = [i for i in range(tsize) if i not in mask and (i >= len(orig_text) or text[i] != orig_text[i])]
 
-    # 3. relocation targets: one base per segment, externals by name
+    # 3. segment layout inside the object: text, shrd, prvd, bss are folded one after another
+    ssize, psize, bsize = obj.sizes[3], obj.sizes[4], obj.sizes[5]
+    folded = {0: 0, 3: tsize, 4: tsize + ssize, 5: tsize + ssize + psize}
+    segdata = {3: obj.seg['shrd'], 4: obj.seg['prvd']}
+    M = 0xFFFFFFFF
+
+    def where(addr):
+        """object relocation address -> (segment, offset in it)"""
+        for k in (5, 4, 3, 0):
+            if addr >= folded[k] and (k != 5):
+                return k, addr - folded[k]
+        return 0, addr
+
+    # image offset of each segment: from overrides, else from the text relocations
     bases = {}
-    for off, r in sorted(obj_rel.items()):
-        where = off if off < tsize else off - tsize
-        seg_bytes = text if off < tsize else obj.seg['prvd']
-        if where + 4 > len(seg_bytes):
-            continue
-        objval = be32(seg_bytes, where)
-        img_off = tbase + off if off < tsize else None
-        if img_off is None:
-            continue                                # data relocations: checked with the data
-        origval = be32(image, img_off)
+    seg_img = {0: tbase}
+    for k, opt in ((3, a.shrd), (4, a.prvd), (5, a.bss)):
+        if opt:
+            seg_img[k] = int(opt, 16) - TEXT_BASE
+
+    def check_reloc(label, objval, origval, r):
         if r.cls == 7:
             target = obj.symbols[r.sym]
-            want = lookup(names, target.name)
-            # objval is the addend: the original must hold symbol address + addend
-            if want is None:
-                problems.append(f'text +{off:#x}: external {target.name} is not in the name list '
-                                f'(original points at {origval + TEXT_BASE:#x})')
-            elif origval != want - TEXT_BASE + objval:
-                problems.append(f'text +{off:#x}: {target.name} -> original {origval + TEXT_BASE:#x}, '
-                                f'expected {want + objval:#x}')
-        else:
-            bases.setdefault(r.cls, set()).add(origval - objval)
+            want = candidates(names, target.name)
+            if not want:
+                problems.append(f'{label}: external {target.name} is not in the name list '
+                                f'(original points at {(origval + TEXT_BASE) & M:#x})')
+            elif not any(origval == (w - TEXT_BASE + objval) & M for w in want):
+                problems.append(f'{label}: {target.name} -> original {(origval + TEXT_BASE) & M:#x}, '
+                                f'expected {(want[0] + objval) & M:#x}')
+        elif r.cls in folded:
+            bases.setdefault(r.cls, set()).add((origval - objval) & M)
+
+    for off, r in sorted(text_rel.items()):
+        check_reloc(f'text +{off:#x}', be32(text, off), be32(image, tbase + off), r)
+    for k in (3, 4, 5):
+        if k not in seg_img and len(bases.get(k, ())) == 1:
+            seg_img[k] = (next(iter(bases[k])) + folded[k]) & M
+
+    # 4. shared and private data: bytes, relocation positions and targets
+    data_ok = True
+    for k, label in ((3, 'shrd'), (4, 'prvd')):
+        seg = segdata[k]
+        if not seg:
+            continue
+        if k not in seg_img:
+            data_ok = False
+            print(f'{label}: {len(seg)} bytes, base not determined (give --{label} ADDR)')
+            continue
+        img = seg_img[k]
+        rel = {}
+        for off, r in obj_rel.items():
+            kk, o = where(off)
+            if kk == k:
+                rel[o] = r
+        orig_rel = {o - img for o in orig_relocs if img <= o < img + len(seg)}
+        dmask = set()
+        for o in set(rel) | orig_rel:
+            dmask.update(range(o, o + 4))
+        for o in sorted(orig_rel - set(rel)):
+            problems.append(f'{label} +{o:#x}: original has a relocated long, object does not')
+        for o in sorted(set(rel) - orig_rel):
+            problems.append(f'{label} +{o:#x}: object has a relocation, original does not')
+        for o, r in sorted(rel.items()):
+            check_reloc(f'{label} +{o:#x}', be32(seg, o), be32(image, img + o), r)
+        orig_seg = image[img:img + len(seg)]
+        dbad = [i for i in range(len(seg)) if i not in dmask and (i >= len(orig_seg) or seg[i] != orig_seg[i])]
+        data_ok &= not dbad
+        print(f'{label}: {len(seg)} bytes at {img + TEXT_BASE:#x}: '
+              + ('match' if not dbad else f'{len(dbad)} bytes differ, first at +{dbad[0]:#x}'))
+    if bsize:
+        print(f'bss: {bsize} bytes at ' + (f'{seg_img[5] + TEXT_BASE:#x}' if 5 in seg_img else 'an undetermined address'))
+
     for cls, vals in bases.items():
         if len(vals) > 1:
             problems.append(f'segment {mwcobj.SEGS[cls]} relocations imply {len(vals)} different bases: '
-                            + ', '.join(f'{v + TEXT_BASE:#x}' for v in sorted(vals)[:6]))
-
-    # 4. initialised data
-    data_ok = True
-    prvd = obj.seg['prvd']
-    if prvd:
-        dbase_set = bases.get(4)
-        if dbase_set and len(dbase_set) == 1:
-            dbase = next(iter(dbase_set)) + tsize       # object data values are folded after the text
-            orig_data = image[dbase:dbase + len(prvd)]
-            dmask = set()
-            for off in data_rel:
-                dmask.update(range(off - tsize, off - tsize + 4))
-            dbad = [i for i in range(len(prvd)) if i not in dmask and (i >= len(orig_data) or prvd[i] != orig_data[i])]
-            data_ok = not dbad
-            print(f'data: {len(prvd)} bytes at {dbase + TEXT_BASE:#x}: '
-                  + ('match' if data_ok else f'{len(dbad)} bytes differ, first at +{dbad[0]:#x}'))
-        else:
-            print(f'data: {len(prvd)} bytes, base not determined (no single PRVD base from the text relocations)')
+                            + ', '.join(f'{(v + TEXT_BASE) & M:#x}' for v in sorted(vals)[:6]))
+    # data relocations made each base agree with the text's too
+    for k in (3, 4, 5):
+        if k in seg_img and k in bases and len(bases[k]) == 1 and (next(iter(bases[k])) + folded[k]) & M != seg_img[k]:
+            problems.append(f'segment {mwcobj.SEGS[k]}: relocations put it at '
+                            f'{(next(iter(bases[k])) + folded[k] + TEXT_BASE) & M:#x}, not {seg_img[k] + TEXT_BASE:#x}')
+    if 0 in bases and (len(bases[0]) > 1 or next(iter(bases[0])) != tbase):
+        problems.append('text relocations do not point into this module at its anchored address')
 
     # report per function
     edges = [s.value for s in funcs] + [tsize]

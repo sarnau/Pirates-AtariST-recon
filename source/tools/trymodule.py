@@ -20,6 +20,9 @@ def main(args):
     want_s = '-S' in args
     files = [a for a in args if not a.startswith('-')]
     tree = mwcenv.Tree()
+    for h in SRC.glob('*.h'):                 # headers are always installed
+        tree.put(f'src/{h.name.upper()}', h.read_text())
+    files = [f for f in files if not f.endswith('.h')]
     cmds = []
     for f in files:
         stem = Path(f).stem.lower()
