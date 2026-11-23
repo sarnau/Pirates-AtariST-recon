@@ -5,7 +5,7 @@ C and assembly source that the original compiler turns back into the shipped bin
 | Program | Status | Source |
 |---|---|---|
 | `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/vectors.s` |
-| `PIRATES.DAT` (the game, 169,339 bytes) | crt0 and the library reproduced by the link; **1 of 46 game modules matches** (`soundsel.c`) | `dat/src/`, module map `dat/modules.md` |
+| `PIRATES.DAT` (the game, 169,339 bytes) | crt0 and the library reproduced by the link. **45 of 46 game modules byte-identical**, and `filesel.c` matches 22 of 23 functions (`ScanSaveFiles`, 2 bytes). Not yet linked as a whole. | `dat/src/` (34 C + 12 assembly), module map `dat/modules.md`, idioms `dat/idioms.md` |
 
 ## Building
 
