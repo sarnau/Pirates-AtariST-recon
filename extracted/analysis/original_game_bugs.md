@@ -40,7 +40,10 @@ Groups:
   gParty where it was.
 * **Effect:** after an escape from prison (CapturedByEnemy) the party can be put two rows below the town, or, for a
   town whose only sea is to its left or right, not moved to sea at all (CapturedByEnemy then stores the 1 in
-  gVoyageResume) [L for how often].
+  gVoyageResume). **How often** (GetTerrain replayed on the map data dumped from RAM, 1660 career): 4 of the 39 towns
+  are affected. Gibraltar, Martinique and Trinidad put the party two rows below the town although (x − 1, y) is sea;
+  Cumaná, with sea only to its left, is not moved at all. Panama gets a sea square only because of the bug. Gran
+  Granada, Pto. Príncipe and Villa Hermosa find no square either way. The other 31 have sea directly above or below.
 * **Where:** mwc_library.md "Land battle, melee, voyage, sun sight and calendar locals".
 
 ### 1.4 Villains avoid towns with a large garrison — `0x12332 MoveVillains`, 0x12464 [asm]
@@ -75,18 +78,24 @@ Groups:
   [L: unintended is an inference; the code is certain].
 * **Where:** sea_battle.md 9.
 
-### 1.8 The overlay of the title picture is never shown — `0x1D630 ShowTitlePicture`, 0x1D8E4 [dec]
-* **What:** the row loop that copies the overlay counts with `overlay.bounds.top` itself, so the final
-  `DissolveCopy(…, &overlay.bounds)` gets top 200 > bottom 199 and copies nothing.
-* **Effect:** the overlay (144, 123 .. 319, 199) and the version text "732.02" stay in the offscreen bitmap; the
-  screen never shows them.
-* **Where:** mwc_library.md "ShowTitlePicture".
+### 1.8 (withdrawn) The title overlay is shown after all — `0x1D630 ShowTitlePicture`, 0x1D838 [asm] [run]
+* **Not a bug.** This entry used to say that the overlay row loop counts with `overlay.bounds.top` itself, so the
+  final DissolveCopy gets top 200 and copies nothing. That was a decompiler artefact: the loop loads the field into
+  D7 (0x1D838 `move.w -0x38(A6),D7`), counts D7 to 200 (0x1D852 `addq.w #1,D7`) and never writes the field back.
+  Ghidra merges D7 with the field and still prints `overlay.bounds.top = overlay.bounds.top + 1` (a comment at
+  0x1D838 now warns about this, `FixTitleOverlayRow.java`).
+* **Run time:** the final DissolveCopy 0x2FB0E gets 144, 123 .. 319, 199, and the credits block and "732.02" dissolve
+  onto the title screen (`images_runtime/rt2_title_*.png`).
+* The number is kept so that the later entries keep theirs.
 
-### 1.9 DrawWrappedLines gets three of its four arguments — `AskFamilyName` 0x1B8FC, `AlertBox` 0x26416 [asm]
+### 1.9 DrawWrappedLines gets three of its four arguments — `AskFamilyName` 0x1B8FC, `AlertBox` 0x26416 [asm] [run]
 * **What:** both push `lineCount`, `text`, `box` (10 bytes, `adda.w #10,SP`); `firstChoice` is read from whatever
   word lies above on the caller's stack.
 * **Effect:** harmless as long as that stray word does not mark a line as a choice to be greyed out
-  (gDisabledChoices); in practice no effect has been seen [L].
+  (gDisabledChoices). At run time the stray word is 0x0000 in AlertBox and 0x0003 in AskFamilyName, and
+  gDisabledChoices is 0 at both calls (it is set only for a menu and cleared after it), so nothing changes. With
+  gDisabledChoices poked to 5 inside an alert, lines 0 and 2 of the alert were drawn grey; AskFamilyName's 3 is past
+  its 2 lines and could not grey anything.
 * **Where:** mwc_library.md "Mac Toolbox types" (DrawWrappedLines), "AskFamilyName, SaveFileSelector, SaveReply".
 
 ### 1.10 CopyBitsLow never shields the cursor around the source — `0x2ED68 CopyBitsLow`, 0x2ED7A [asm]
@@ -142,11 +151,13 @@ Groups:
 * **Where:** mwc_library.md "Land battle, melee, voyage, sun sight and calendar locals", "Pointer types and indirect
   jumps".
 
-### 2.4 CapturedByEnemy's home-town test uses `<=` — `0x216E0 CapturedByEnemy` [dec]
+### 2.4 CapturedByEnemy's home-town test uses `<=` — `0x216E0 CapturedByEnemy` [dec] [run]
 * **What:** the party counts as "at home" when `town nation == gCityNation && gCurrentCityIndex <= gTownCount`.
   Index gTownCount is not a town but the first Florida Channel waypoint (cityCount − 2 = gTownCount).
 * **Effect:** only if gCurrentCityIndex could be that waypoint would the escaped party be placed next to it; normal
-  play does not produce that index [L].
+  play does not produce that index [L]. Reproduced by poking the index (gTownCount = 39 in the 1660 career; record
+  39 is the Florida Channel waypoint at (67, 51)): "You are imprisoned in Florida Channel", and the party is moved
+  from (83, 117) to (67, 50). Index 40 takes the "away" branch as documented.
 * **Where:** mwc_library.md "Town, governor, tavern and retirement locals" (CapturedByEnemy).
 
 ### 2.5 AddTreasureMapPiece ORs in an unset register — `0x192B8 AddTreasureMapPiece`, 0x1939E [asm]
@@ -155,12 +166,14 @@ Groups:
 * **Effect:** none: TavernMapSeller only offers a piece while `pieces != 0x1F`.
 * **Where:** mwc_library.md "Duel, AddTreasureMapPiece and HiddenSite".
 
-### 2.6 Flagship crew can go negative — `0x2AAB6 InitBattleShips` [dec]
+### 2.6 Flagship crew can go negative — `0x2AAB6 InitBattleShips` [dec] [run]
 * **What:** `playerCrew = min(crew + 8 − 8·shipCount, (type + 2)·32)` has no lower bound; `playerGuns` then uses
   `playerCrew >> 2` with a logical shift.
 * **Effect:** with fewer than 8 men per ship besides the flagship (possible after desertion or mutiny) the battle
   starts with zero or negative flagship crew and the gun limit from the crew does not apply; a boarding uses that
-  value as menP [L: not tested in play].
+  value as menP. Run time, crew 10 with 3 sloops: "We have −6 men and 8 cannon ready for battle", battle block crew
+  0xFFFA (−6) and guns 8 (the crew limit is skipped), and the boarding starts with menP −6 ("Shaken", playerPoints 8).
+  The first crew-roll loss clamps menP to 1.
 * **Where:** sea_battle.md 4.
 
 ### 2.7 Unchecked buffers in the picture and sound code [dec]

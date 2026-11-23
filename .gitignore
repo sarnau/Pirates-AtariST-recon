@@ -16,3 +16,6 @@ Pirates.rep/**/*.ps
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Hatari save states (contain the TOS ROM image)
+extracted/analysis/hatari_states/

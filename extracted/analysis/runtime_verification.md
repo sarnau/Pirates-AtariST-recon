@@ -21,7 +21,7 @@ Verdicts: **verified** (the emulator produced exactly the documented values), **
   informant roll, and it is gone after each state restore.
 * **States:** `townmenu` (Port Royale, town menu), `town0` (Port Royale, before the governor), `sailho`, `battle0`,
   `boarding` and `meleelosing`. Each test restored a state, poked its set-up values and ran the action. The
-  saved `.sav` files are in the session scratchpad (`…/scratchpad/hatari/states/`), which is not durable.
+  saved `.sav` files are in `hatari_states/` (git-ignored: they contain the TOS ROM).
 * **Career used:** "No special period" (1660, `gEra` = 5), English, Mr. Incognito, Journeyman (`gDifficulty` = 1),
   fencing skill. Start: Port Royale, 40 men, 8 cannon, 2,000 gold, one sloop, `gDay` = 171.
 
@@ -196,7 +196,7 @@ D (+0x92) = 1. The Main speed table read from memory is the same as the doc's ro
 | Sail change takes 64 frames | sailChange counted 5 … 63, sails = +1 at frame 74 (started about frame 10), event 11 | verified |
 | Player turn: heading ± turnRate every other frame | 0 → 253 → 250 → 247 → 244 … while turning | verified |
 | Enemy turn: ± turnRate every other frame towards a multiple of 16 | 128 → 130 → 132 … (target 224) | verified |
-| Wind change every 1024 frames | not reached (the battle ended in contact at about frame 394) | not tested |
+| Wind change every 1024 frames | not reached (the battle ended in contact at about frame 394) | not tested here; verified in the second campaign, test 1 |
 
 ## 6. Dividing the plunder — game_rules.md 2.2 (`DividePlunder` 0x10296)
 
@@ -269,8 +269,234 @@ The opening balance: menP 23, moraleP = 7 − 18/16 = 6, menE 188, moraleE 9 →
 | 2 | Tavern recruits (5 runs), info-seller price | verified; precision: price 5 = no seller (effective 6–14) |
 | 3 | Letter of marque price (7 reps), purchase, daughter (9 runs), promotion and land (5 runs, incl. byte wrap) | verified; precision: daughter mask is 0xE0 |
 | 4 | Plunder gold wrap | bug verified (65000 + 1000 → 464; 65535 + 1 → 0) |
-| 5 | Sea-battle speed, sails, turning, wind-strength divisor, setup | verified; wind change every 1024 frames not tested |
+| 5 | Sea-battle speed, sails, turning, wind-strength divisor, setup | verified; wind change every 1024 frames: second campaign, test 1 |
 | 6 | Divide plunder share / mood / fame / captain / new expedition | verified; new bugs: share overflow, fame overflow → negative crew |
 | 7 | PlacePartyNextToTown | bug verified |
 | 8 | Sword-fight aiDelay and crew roll | verified |
 | – | CheckQuizAnswer | verified (slot 25, 1660 → gSetupId 19) |
+
+---------------------------------------------------------------------------------------------------
+
+## Second campaign
+
+Same method as `runtime_verification.md`: the patched Hatari driven through `hatari_mcp` (TOS 1.04 US, ST low, turbo),
+the original STX Disk A (copied to a path without "!"), the same career (1660, English, Mr. Incognito, Journeyman).
+Breakpoints as `b pc = <addr> :trace :file <cmds>`; values written with `w` from the command file or between steps
+with the machine paused. **Run-time address = Ghidra − 0x4A02**; both are given (rt / Gh). The engine A5 base in the
+sea battle is 0x3331A (rt), so `partyOfs` 0x2F3 → gParty − 1 and `enemyShipOfs` 0x290D → 0x35C27.
+
+Verdicts: **verified**, **contradicted**, **not tested** (with the reason). "New" = not in the docs yet.
+
+Screenshots: `images_runtime/rt2_*.png`. States: `hatari_states/` (old ones plus `frigate1`, `dutch`, `negcrew_battle`,
+`negcrew_melee`, `familyname`, `capture_menu`).
+
+---------------------------------------------------------------------------------------------------
+
+### 1. Sea-battle wind change every 1024 frames — sea_battle.md 5, game_rules.md 3.3
+
+Set-up: state `battle0` (Dutch frigate, wind 224, strength 1, frame 11). The test at rt 0x2564E (Gh 0x2A050) reads
+`frames & 0x3FF`. Breakpoints after the two `RandomMod` calls: rt 0x25664 (Gh 0x2A066, D0 = rnd(3)) and rt 0x25698
+(Gh 0x2A09A, D0 = rnd(4)). The battle naturally ends in contact at about frame 400, so the frame counter (block +0x28,
+block at 0x3B0BC) was poked to `k·1024 − 2` and the game ran about 2 frames; this was repeated for k = 1 … 25 in one
+battle, so each change starts from the previous wind.
+
+| Frame | Wind / strength before | rnd(3) | rnd(4) | After | Event | Expected |
+|---|---|---|---|---|---|---|
+| 1024 | 224 / 1 | 2 | 0 | 240 / 0 | 4 | +16; (0−1)>>1 = −1 → 0 ✓ |
+| 2048 | 240 / 0 | 0 | 1 | 224 / 0 | 4 | −16; 0 → 0 ✓ |
+| 3072, 4096 | 224 / 0 | 1, 1 | — | unchanged | 0 | no change, no 2nd roll ✓ |
+| 5120 | 224 / 0 | 0 | 2 | 208 / 0 | 4 | (2−1)>>1 = 0 ✓ |
+| 6144 | 208 / 0 | 2 | 0 | 224 / 0 | 4 | −1 clamped to 0 ✓ |
+| 7168, 8192 | 224 / 0 | 1, 1 | — | unchanged | 0 | ✓ |
+| 9216 | 224 / 0 | 0 | 0 | 208 / 0 | 4 | clamp 0 ✓ |
+| 10240–12288 | 208 / 0 | 1, 1, 1 | — | unchanged | 0 | ✓ |
+| 13312 | 208 / 0 | 0 | 3 | 192 / 1 | 4 | (3−1)>>1 = +1 ✓ |
+| 14336–16384 | 192 / 1 | 1, 1, 1 | — | unchanged | 0 | ✓ |
+| 17408 | 192 / 1 | 2 | 3 | 208 / 2 | 4 | +1 ✓ |
+| 18432 | 208 / 2 | 1 | — | unchanged | 0 | ✓ |
+| 19456 | 208 / 2 | 0 | 1 | 192 / 2 | 4 | 0 ✓ |
+| 20480 | 192 / 2 | 1 | — | unchanged | 0 | ✓ |
+| 21504 | 192 / 2 | 0 | 0 | 176 / 1 | 4 | −1 ✓ |
+| 22528 | 176 / 1 | 0 | 3 | 160 / 2 | 4 | +1 ✓ |
+| 24576 | 160 / 2 | 0 | 1 | 144 / 2 | 4 | 0 ✓ |
+
+(Frames 23552 and 25600: the poll paused the machine before the check ran; no roll logged.)
+
+* 23 checks, 10 changes, every one matches `w' = (w + (rnd(3) − 1)·16) & 0xFF`, then, only if w' ≠ w,
+  `strength = clamp(strength + ((rnd(4) − 1) >> 1), 0, 2)` and event 4. The strength roll is skipped when the
+  direction does not change (no second RandomMod call). The clamp at 0 (6144, 9216) and the cap at 2 (19456, 24576)
+  were both hit. The panel shows the new wind ([rt2_wind_1024](images_runtime/rt2_wind_1024.png): the status line starts "Light …" after
+  strength 0; [rt2_wind_144_str2](images_runtime/rt2_wind_144_str2.png): strength 2).
+* Caveat: the counter was poked; a natural battle lasting 1024 frames was not played.
+
+**Verdict: verified.**
+
+### 2. Bug 2.4 — CapturedByEnemy home-town test uses `<=` (rt 0x1CCDE, Gh 0x216E0)
+
+Run-time globals: `gCurrentCity` rt 0x39FC2 (Gh 0x3E9C4), `gCurrentCityIndex` rt 0x3566A (Gh 0x3A06C),
+`gTownCount` rt 0x35A98 (Gh 0x3A49A) = **39**, `gCityNation` rt 0x35A9A (Gh 0x3A49C). City records (rt 0x351D2,
+28 bytes): index 39 = "Florida Channel" (67, 51), nation 0; index 40 = "Florida Channel" (71, 33), nation 0. So index
+gTownCount is the first Florida Channel waypoint, as documented.
+
+State `meleelosing`. A breakpoint at the entry of CapturedByEnemy wrote `gCityNation` = 0, `gCurrentCityIndex` and
+`gCurrentCity` = the waypoint record; a second breakpoint logged PlacePartyNextToTown (rt 0x107F6).
+
+| Run | Index / record | `<=` test | Observed | Verdict |
+|---|---|---|---|---|
+| WP39 | 39 = gTownCount, 0x35616 | 39 <= 39 → "home" | PlacePartyNextToTown called; text "**You are imprisoned in Florida Channel**"; party moved from (83, 117) to **(67, 50)**, the sea square above the waypoint ([rt2_cap_wp39](images_runtime/rt2_cap_wp39.png)) | **bug reproduced** |
+| WP40 (control) | 40, 0x35632 | 40 > 39 → "away" | not called; "imprisoned in the ship"; party stays at (83, 117) ([rt2_cap_wp40](images_runtime/rt2_cap_wp40.png)) | as documented |
+
+The edge case behaves as documented: with index gTownCount the waypoint is treated as a home town, its name is printed
+as the prison, and the party is placed next to the waypoint in the Florida Channel. Whether normal play can produce
+that index was not tested (it needs the doc's [L] claim, a static question).
+
+**Verdict: verified (bug reproduced by poking the index).** Side note: after "Your former comrades take pity …" the
+career continues as an "apprentice captain" with `gDifficulty` 1 → 0.
+
+### 3. Bug 2.6 — flagship crew can go negative (InitBattleShips rt 0x260B4, Gh 0x2AAB6)
+
+State `dutch` (the "flying Dutch colors" menu). Poked `gParty.crew` (rt 0x33610) = 10, `shipCount` (rt 0x3361C) = 3,
+ships 0–2 = sloop. Then "close for battle".
+
+* Expected: `playerCrew = min(10 + 8 − 8·3, 3·32) = −6`; `playerGuns = min(8, (uint)−6 >> 2 = 16382, 12) = 8` (the crew
+  limit does not apply).
+* The ship-choice window already says "**We have −6 men and 8 cannon ready for battle**"
+  ([rt2_crew_neg6_choose](images_runtime/rt2_crew_neg6_choose.png)).
+* Sea-battle block: `playerCrew` (+0x0A) = 0xFFFA = **−6**, `playerGuns` (+0x08) = **8**. Panel "Sloop 8 guns, −6 men"
+  ([rt2_crew_neg6_battle](images_runtime/rt2_crew_neg6_battle.png)).
+* Contact → boarding. MeleeSetup (rt 0x1CE00) rec at 0x3B010: `menP` = **−6**, moraleP 7, menE 188, moraleE 9.
+  Melee block (0x3AEC2) +0x08 menP = −6, +0x0A playerPoints = 8 (31·(−42)/(1692 − 42) truncates to 0, so 8 + 0).
+  Screen: "Incognito −6 men", morale "Shaken" ([rt2_crew_neg6_melee](images_runtime/rt2_crew_neg6_melee.png)).
+* On the first crew-volley loss the clamp of the crew roll sets menP to 1 (−6 − 3 − 1 → clamp 1); the player lost
+  and was imprisoned (no input given).
+
+**Verdict: verified** (negative crew, the crew gun limit is skipped, the negative value reaches the melee as menP).
+
+### 4. Bug 1.9 — DrawWrappedLines gets three of its four arguments (rt 0x1616C, Gh 0x1AB6E)
+
+A breakpoint at DrawWrappedLines logged `m a7 16` (return address, box, text, lineCount and the stray 4th word at
+A7+14) and `gDisabledChoices` (rt 0x38D96, Gh 0x3D798).
+
+| Caller (return address) | How reached | lineCount | Stray `firstChoice` | gDisabledChoices | Visible effect |
+|---|---|---|---|---|---|
+| AlertBox (rt 0x21A26, Gh 0x26428) | townmenu → disk ejected → tavern → "This drive is not responding …" (DiskErrorAlert) | 3 | **0x0000** | 0 | none ([rt2_alert_drive](images_runtime/rt2_alert_drive.png)) |
+| AskFamilyName (rt 0x16F0E, Gh 0x1B910) | main menu → new career → English → name box | 2 | **0x0003** | 0 | none ([rt2_askfamilyname](images_runtime/rt2_askfamilyname.png)) |
+| (for comparison: normal menus, ret rt 0x15BD8) | | 2, 1, 5, 6 | proper argument 2, 0, 3, 2 | 0 | |
+
+* `gDisabledChoices` is only set right before a menu and cleared by ShowTextMenu after it, so it was 0 at both calls.
+  With 0 the stray word cannot change anything.
+* Provoked case: a breakpoint at AlertBox entry (rt 0x218CC) wrote `gDisabledChoices` = 5. The stray word was 0
+  again, so lines 0 and 2 of the alert text were drawn grey ([rt2_alert_greyed_poked](images_runtime/rt2_alert_greyed_poked.png)).
+  AskFamilyName's stray 3 is ≥ its 2 lines, so it could not grey anything even then.
+
+**Verdict: verified** (garbage 4th argument confirmed: 0 in AlertBox, 3 in AskFamilyName; no visible effect in play;
+the hazard is real only if an alert appears while gDisabledChoices ≠ 0).
+
+### 5. Bug 1.3 — how often PlacePartyNextToTown picks the wrong square
+
+The map arrays were dumped from RAM (state `meleelosing`) and GetTerrain (rt 0x155E6, Gh 0x19FE8) was replayed
+offline: `blocks[grid[(y>>3)·40 + (x>>2)]·8 + (y&7)] >> (6 − 2(x&3)) & 3`, grid rt 0x3A1C6 (Gh 0x3EBC8), blocks
+rt 0x38DAC (Gh 0x3D7AE). The replay reproduces the first campaign's Port Royale probes ((83, 109) land, (83, 111) sea).
+Result for the 39 towns (city table of this career):
+
+| Outcome | Towns |
+|---|---|
+| sea directly above or below (correct) | 31 towns |
+| **"two rows below" (x ∓ 1, y + 2)** where the intended (x − 1, y) is sea | Gibraltar (108, 183) → (107, 185); Martinique (149, 134) → (148, 136); Trinidad (149, 172) → (148, 174) |
+| two rows below, and (x ± 1, y) is land too | Panama (71, 189) → (70, 191) (the bug happens to find sea here) |
+| **no square found** although (x − 1, y) is sea | Cumaná (137, 172): only sea is to the left |
+| no square found, none of the intended squares is sea either | Gran Granada (44, 160) (shoals only), Pto. Príncipe (78, 79), Villa Hermosa (17, 104) |
+
+So the bug changes the outcome for 4 of 39 towns (3 misplaced, Cumaná left unmoved); Panama gets a sea square only
+because of it. It only matters when the party is captured near a town of the encounter nation (CapturedByEnemy's home
+branch). Offline replay of the game's own map data, not played for each town.
+
+**Verdict: estimate done** (4/39 towns affected).
+
+### 6. Disk-protection crack notes — disk_protection.md "Caller: OpenResFile" and "Cracking implications"
+
+Each run: fresh emulator, cold boot from the original STX; a `:once` breakpoint at OpenResFile entry (rt 0x23BC4,
+Gh 0x285C6) applied the RAM patch (disk images never written). In RAM at that moment:
+`rt 0x23CC0: jsr $1A978 (DiskProtectionCheck) / addq #4,a7 / jsr $1AB36 (check B) / cmp.w #$1B39,d0 / ble $24328 /
+move.l d0,d0 / ble …` — 0x1B39 = 6969.
+
+| Run | Patch | Observed | Verdict |
+|---|---|---|---|
+| base | none | DiskProtectionCheck (rt 0x1A978) returns to **rt 0x23CD6** (Gh 0x286D8) = return address + 16, with **D0 = 0x3E0F**; the decoy at rt 0x23CC6 never runs; game reaches the main menu | verified (key 0x3E0F, return + 16, decoy) |
+| nopcmp | `cmp #6969 / ble` (rt 0x23CCE, Gh 0x286D0) → 4 × NOP | identical to base: return to 0x23CD6, D0 0x3E0F, title, main menu ([rt2_prot_nopcmp_menu](images_runtime/rt2_prot_nopcmp_menu.png)) | **verified: does nothing** |
+| nopjsr | `jsr DiskProtectionCheck` (rt 0x23CC0, Gh 0x286C2) → 3 × NOP | the decoy runs: `addq`, then check B (rt 0x1AB36, Gh 0x1F538). Check B Supexecs a CRC over the vectors $10, $24, $80, $8C–$B4, $BC; the trace vector still holds `'s! S'`, the CRC ≠ 0xB52C, and the failure branch (rt 0x1AB7A, Gh 0x1F57C) fills RAM from 0x800 upwards with $4ED0 for ever. Result: bus error at PC **0x4ED04ED0**, address-error cascade, program killed; the screen stays on the MPS Labs logo | **precision**: not "nothing" — it crashes the machine (check B's RAM wipe) |
+| crcbyte | one byte inside the protection code, rt 0x1AB9C (Gh 0x1F59E) 0x01 → 0x02 | the self-CRC added at rt 0x23C80 (Gh 0x28682) is **0x0439** instead of 0xB083, so 0xAF7D becomes 0xB3B6 (an `eor.l` with a 68020 addressing mode) instead of `BRA.W`; DiskProtectionCheck is never called and the game drops back to the **GEM desktop** ([rt2_prot_crcbyte_desktop](images_runtime/rt2_prot_crcbyte_desktop.png)) | verified ("patched protection code leaves a crash here") |
+| regen | `regen/DiskA.st` (no 12-sector track 79) | after long disk retries: "Please insert your **original Pirates! key disk** (Disk A) into drive A:" over the title ([rt2_prot_keydisk_prompt](images_runtime/rt2_prot_keydisk_prompt.png)) | verified (result ≤ 0 → key-disk prompt) |
+
+Also seen: in normal play, after the check, the word at rt 0x23C80 reads `6000 FEF8` = `BRA.W` to rt 0x23B7A
+(Gh 0x2857C), and OpenResFile's body is wiped to `ORI.B #0,D0` no-ops (decryptor wiped), as documented.
+
+**Verdict: verified**, with one precision: NOP-ing the call is not harmless — the decoy's check B fails with the trace
+vector still set and wipes RAM.
+
+### 7. Ship record field names — game_rules.md 3.1 (Main +0x100, 7 bytes)
+
+Main +0x100 is rt 0x35BA2 (Gh 0x3A5A4). The engine's `enemyShipOfs` 0x290D → rt 0x35C27 = record 19 =
+gNationShipTable[3 Dutch][4] = **{5, 3, 47, 27, 9, 25, 10}**. To get a capture, state `boarding` was used and the
+opponent's x in the melee block (+0x68, block 0x3AEC2) was poked to 40, which ends the fight as a win (event 1).
+Breakpoints at CaptureShip (rt 0x19458, Gh 0x1DE5A) and TradeScreen (rt 0x1D74C, Gh 0x2214E).
+
+| Field | Value | Where seen in the game | Verdict |
+|---|---|---|---|
+| +0 type | 5 | "Frigate" in the panel and on the picture; "captured a … frigate of **120 tons**" = 5·20 + 20 | ✓ |
+| +1 nation | 3 | "flying Dutch colors" | ✓ |
+| +2 crew/4 | 47 | 188 men in battle (first campaign); **plunder food** = 47 + rnd(47): 92 tons | ✓ name, plus a second use |
+| +3 guns | 27 | 27 guns in battle; CaptureShip(5, 0, **28**) = (27 + 1) & ~1 → "a **28 gun** frigate", 28 cannon to plunder (amounts[4] = 14) | ✓ |
+| +4 quality | 9 | `gParty.morale` 6 → **8** (+1 + (9 > 5)) | ✓ (morale bonus) |
+| +5 gold factor | 25 | gold10 200 → 441: **2,410 gold** plundered; limit ((prosperity 101 + 64) >> 4)·25 = 250 gold10 | ✓ |
+| +6 cargo factor | 10 | goods 6, sugar 0 tons (both < 10) | ✓ |
+
+Second run from the saved menu (`capture_menu`) with the record poked to {5, 3, **10**, 27, **3**, **100**, **50**}:
+food **11** (in 10…19), gold **991** gold10 (< 10·100), goods **33**, sugar 0 (< 50), morale 6 → **7** (quality 3 gives
+only +1). Each field moved the matching plunder value, so the names are right.
+Screens: [rt2_capture_frigate](images_runtime/rt2_capture_frigate.png), [rt2_plunder_frigate](images_runtime/rt2_plunder_frigate.png),
+[rt2_plunder_poked_record](images_runtime/rt2_plunder_poked_record.png).
+
+* Precision: the town's prosperity −10 (attack within type + 5 of a town) is applied **before** the gold roll, so the
+  gold limit uses the lowered prosperity (111 → 101 here).
+* "crew/4" is also the base of the plunder **food** (`crew + rnd(crew)` tons) and of the recruits
+  (`rnd((fame + 5)·crew / 10)`); "quality" is the morale bonus at capture as well as the pirate-hunter test.
+
+**Verdict: verified** (names confirmed; the [L] can go).
+
+---------------------------------------------------------------------------------------------------
+
+### New finding: bug 1.8 (title overlay never shown) is contradicted
+
+original_game_bugs.md 1.8 / mwc_library.md "ShowTitlePicture" say the overlay copy loop counts with
+`overlay.bounds.top`, so the final DissolveCopy gets top 200 and copies nothing. At run time the credits block and
+"732.02" **are** shown: boot screenshots every 10 frames show the ship picture without credits
+([rt2_title_before_overlay](images_runtime/rt2_title_before_overlay.png)), then the credits dissolving in
+([rt2_title_overlay_dissolving](images_runtime/rt2_title_overlay_dissolving.png)) and the full title
+([rt2_title_after_overlay](images_runtime/rt2_title_after_overlay.png)).
+
+The second DissolveCopy (rt 0x2B10C, Gh 0x2FB0E) got the rect pointer rt 0x3B176, which held
+**144, 123, 319, 199** (left, top, right, bottom) — top is 123, not 200. The assembly shows why: the loop at
+rt 0x18E36 (Gh 0x1D838) loads `move.w -0x38(a6),d7` (bounds.top) into **D7** and counts D7 to 200; the field itself
+is never written. The decompiler merged D7 with the field. The call is at rt 0x18EF0 (Gh 0x1D8F2) with
+`pea -0x3A(a6)` (overlay.bounds). So 1.8 is a decompiler artefact, not a bug.
+
+### Other notes
+
+* `gTownCount` = 39 in this 1660 career; the two Florida Channel waypoints are records 39 and 40.
+* Engine A5 base in the sea battle: rt 0x3331A (the block's `*Ofs` fields are relative to it, not to the basepage).
+* Hatari: after `eject_floppy` the debug log offsets restarted (the log is rotated or replaced), so log parsing had to
+  start from 0; and a crash with an exception cascade (run "nopjsr") hangs the `wait` call until the 30 s timeout.
+
+### Summary
+
+| # | Test | Verdict |
+|---|---|---|
+| 1 | Wind change every 1024 frames | verified (23 checks, 10 changes, clamp 0 and cap 2 hit; frame counter poked) |
+| 2 | Bug 2.4 CapturedByEnemy `<=` | bug reproduced by poking index 39: "imprisoned in Florida Channel", party → (67, 50); index 40 → away branch |
+| 3 | Bug 2.6 negative flagship crew | verified: "−6 men and 8 cannon", block crew −6 / guns 8, melee menP −6 |
+| 4 | Bug 1.9 DrawWrappedLines 4th argument | verified: stray word 0 (AlertBox) / 3 (AskFamilyName), no visible effect; greying shown only with gDisabledChoices poked |
+| 5 | Bug 1.3 frequency | 4 of 39 towns affected (Gibraltar, Martinique, Trinidad misplaced; Cumaná not moved); Panama only finds sea because of it |
+| 6 | Protection crack notes | verified (key 0x3E0F, return + 16, decoy, cmp NOP harmless, byte patch → desktop, no key track → prompt); precision: NOP of the call crashes via check B's RAM wipe |
+| 7 | Ship record fields | verified for all 7 fields (two captures, one with a poked record) |
+| new | Bug 1.8 title overlay | contradicted: the overlay is shown; the loop counts in D7 |

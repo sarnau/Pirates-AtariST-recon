@@ -658,8 +658,9 @@ pre-comments.
   Sequence: sound 1, palette, DissolveCopy of the picture to the screen, 45 ticks, VerifyLoaderVectors_A, overlay,
   then `gTitleVersion` 0x375CA ("732.02" in the small-digit glyphs 0xB0–0xB5) at (290, 197) in colour 7, then a
   DissolveCopy of the overlay rect.
-- **BUG (original):** the overlay copy loop counts with `overlay.bounds.top` itself, so the final DissolveCopy gets top
-  200 > bottom 199 and copies nothing. The overlay and version text stay in the offscreen bitmap only (comment at 0x1D8E4).
+- **Not a bug (corrected):** the decompile shows the overlay loop counting with `overlay.bounds.top` itself, but the
+  assembly counts in D7 (0x1D838 / 0x1D852) and never writes the field. The final DissolveCopy gets 144,123..319,199
+  and the overlay and "732.02" are shown (verified in Hatari). Comments at 0x1D838 and 0x1D8E4, `FixTitleOverlayRow.java`.
 - `void DissolveCopy(Ptr src, Ptr dst, Rect *area)` 0x2FB0E copies a rect between screen-layout buffers pixel by pixel
   in LFSR order. `void DrawCString(char *s)` 0x26FCE is now typed, which fixed 12 split call sites (e.g. gPlayerName).
 

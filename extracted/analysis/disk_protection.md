@@ -49,7 +49,14 @@ Both values match the shipped file.
 
 ## Cracking implications
 
-A crack has to supply the key 0x3E0F, or pre-decrypt OpenResFile. NOP-ing the call or the `cmp #6969` does nothing, and patching 0x1F37A–0x1F59F breaks four CRCs. Anything that patches this function also has to account for the runtime add at 0x28682 and for check B, which needs the trace vector cleared. (Not tested in an emulator.)
+A crack has to supply the key 0x3E0F, or pre-decrypt OpenResFile. NOP-ing the `cmp #6969` does nothing, and patching 0x1F37A–0x1F59F breaks four CRCs. Anything that patches this function also has to account for the runtime add at 0x28682 and for check B, which needs the trace vector cleared.
+
+Tested in Hatari with patches in RAM only (`runtime_verification.md`, second campaign):
+- **Normal boot:** DiskProtectionCheck returns to its return address + 16 (0x286D8) with D0 = 0x3E0F; the decoy never runs.
+- **`cmp #6969` / `ble` NOP-ed:** no effect; the game reaches the main menu.
+- **The `jsr` NOP-ed (0x286C2):** not harmless. The decoy then runs check B with the trace vector still set, the vector CRC is not 0xB52C, and the failure branch (0x1F57C) fills RAM from 0x800 with $4ED0. The machine crashes with a bus error at PC 0x4ED04ED0.
+- **One byte changed in the protection code (0x1F59E):** the self-CRC becomes 0x0439 instead of 0xB083, so the word at 0x28682 turns into 0xB3B6 instead of `BRA.W`, and the game falls back to the GEM desktop.
+- **A disk image without the key track:** the game asks for the "original Pirates! key disk".
 
 ## Encrypted code: complete list
 

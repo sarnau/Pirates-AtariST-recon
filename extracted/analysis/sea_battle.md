@@ -167,7 +167,9 @@ between eras (better from 1640 on).
 w' = (w + (rnd(3) − 1)·16) & 0xFF                 ; one point of 16 left, none, or right
 if w' != w: w = w' ; windStrength = clamp(windStrength + ((rnd(4) − 1) >> 1), 0, 2) ; event 4
 ```
-so the strength changes only when the direction does: −1 25 %, 0 50 %, +1 25 %.
+so the strength changes only when the direction does: −1 25 %, 0 50 %, +1 25 %. **[run]** 23 checks with the frame
+counter poked to k·1024 − 2 (k = 1 … 25) gave 10 changes, every one as above, including the clamp at 0 and the cap
+at 2; the strength roll is skipped when the direction stays (`runtime_verification.md`, second campaign).
 
 **Sprites.** Ship image `((h + 8) >> 4) & 15`, + 0x30 for types > 2: BARQnn (MSpr 0–15) for pinnace, sloop and barque,
 GALLnn (MSpr 48–63) for the larger ships. Slots: 1 player ship (gSpriteAttr 0x70), 3 enemy ship (attr 0x80), 4 / 6 the

@@ -194,8 +194,10 @@ class = v < 1 ? 0 : min(rnd(v)/3, 4)                ; row of gNationShipTable[gC
 mission "capture pirate" in this area: 50 % the pirate (record with nation 4)
 near the treasure fleet's town and gAlert < rnd(24): treasure-fleet galleon (Main+0x18C)
 ```
-Ship record (Main +0x100, 7 bytes): `type, nation, crew/4, guns, quality, gold factor, cargo factor` [L for the names;
-the uses are C]. E.g. 1560 Spain: `[7,0,70,20,5,65,70]` = galleon, 280 men, 20 guns.
+Ship record (Main +0x100, 7 bytes): `type, nation, crew/4, guns, quality, gold factor, cargo factor` [C; names
+confirmed at run time [run] from two captures, one with a poked record: crew/4 is also the base of the plunder food
+(crew + rnd(crew) tons), quality the morale bonus at capture, and the town's prosperity −10 is applied before the gold
+roll]. E.g. 1560 Spain: `[7,0,70,20,5,65,70]` = galleon, 280 men, 20 guns.
 Quality > 5 with negative reputation → **pirate hunter** (named captain). Sailing away from a hunter fails if
 `rnd(3) < gDifficulty` (CStr 163). On apprentice/journeyman the lookout names the nation (CStr 155).
 Attacking near a town (`gDistToTown < 7`): that town's favour −1.

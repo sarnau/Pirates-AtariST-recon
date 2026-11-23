@@ -9183,6 +9183,9 @@ void ShowTitlePicture(void)
         BlockMove(dst + (long)iVar2 + 0x2e,&overlay,0xe);
         srcPtr = dst + (long)iVar2 + 0x3c;
         destPtr = picture.baseAddr + ((0xa0 - overlay.rowBytes) + overlay.bounds.top * 0xa0);
+                    /* DECOMPILER ARTEFACT: the loop below really counts in D7 (0x1D838 move.w
+                       overlay.bounds.top,D7; 0x1D852 addq #1,D7) and never writes
+                       overlay.bounds.top; it is NOT incremented. */
         for (; overlay.bounds.top < 200; overlay.bounds.top = overlay.bounds.top + 1) {
           BlockMove(srcPtr,destPtr,(ulong)(uint)overlay.rowBytes);
           destPtr = destPtr + 0xa0;
@@ -9203,10 +9206,9 @@ void ShowTitlePicture(void)
         DrawCString(gTitleVersion);
         gThePort = pGVar1;
         ClosePort();
-                    /* BUG (original): the row loop above counts with overlay.bounds.top itself, so
-                       it is 200 here; with bounds.bottom = 199 (XPIRATES.REZ: overlay 144,123 ..
-                       319,199) DissolveCopy gets a rect of height 0 and copies nothing - the
-                       overlay and the version text stay in the offscreen bitmap only. */
+                    /* overlay.bounds is unchanged by the row loop (it counts in D7), so this
+                       dissolves the overlay rect 144,123 .. 319,199 with the version text onto the
+                       screen (verified in Hatari). */
         DissolveCopy(picture.baseAddr,gScreenBits.baseAddr,&overlay.bounds);
         return;
       }
