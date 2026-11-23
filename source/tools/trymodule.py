@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import mwcenv, objdiff
+import mwcenv, objdiff, handedits
 
 SRC = HERE.parent / 'dat/src'
 
@@ -27,7 +27,10 @@ def main(args):
     for f in files:
         stem = Path(f).stem.lower()
         tree.put(f'src/{stem.upper()}{Path(f).suffix.upper()}', (SRC / f).read_text())
-        cmds.append(f'cc -c -o c:\\obj\\{stem}.o c:\\src\\{stem}{Path(f).suffix.lower()}')
+    edited = handedits.prepare(tree, files)       # cc -S + hand edit, see handedits.py
+    for f in files:
+        stem = Path(f).stem.lower()
+        cmds.append(f'cc -c -o c:\\obj\\{stem}.o ' + edited.get(f, f'c:\\src\\{stem}{Path(f).suffix.lower()}'))
         if want_s and f.endswith('.c'):
             cmds.append(f'cc -S -o c:\\obj\\{stem}.s c:\\src\\{stem}.c')
     for f in files:

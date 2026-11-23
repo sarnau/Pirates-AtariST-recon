@@ -66,7 +66,7 @@ extern unsigned long gVblCount;
 extern unsigned XbiosRandom();
 extern Handle GetCStr();
 
-long gDisabledChoices;		/* common: bit n greys out choice n */
+extern long gDisabledChoices;	/* commons.s: bit n greys out choice n */
 
 /* ShowMenuHandle(x, y, GetCStr(cstrId)): the chosen line, -1 if no such CStr. */
 ShowCStrMenu(x, y, cstrId)

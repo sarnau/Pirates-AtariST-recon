@@ -103,7 +103,10 @@ extern Point gMouseRef;
 extern unsigned char gSteerDir, gMouseHeading, gFirePressed;
 extern char gVoyageResume;
 extern unsigned char gSpecialSkill, gDifficulty;
-extern char gEngineA5Base[], gMainTables[], gSpriteFrame[];
+/* The engines' A5 base 0x37D1C lies inside town.c's static gMerchantPictureVariants, so it
+ * has no symbol of its own: it is reached as gParty - 0x2F4 (gParty is at 0x38010). */
+#define gEngineA5Base (gParty - 0x2F4)
+extern char gMainTables[], gSpriteFrame[];
 extern char gMoveHistory_gLandUnits[], gEngineResult[], gCities[];
 extern char gParty[], gHiddenSites[];
 extern EngineBlock gVoyageState;

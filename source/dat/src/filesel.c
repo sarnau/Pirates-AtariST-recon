@@ -469,12 +469,12 @@ register SaveFileEntry *node;
 /*
  * The sorted, numbered list of the saved games here; *count = their number.
  *
- * NOT MATCHING (2 bytes longer): the original loop is
+ * Hand edit (source/tools/handedits.py): the original shares one test of d0
+ * between Fsfirst and Fsnext,
  *	trap Fsfirst; X: move.l d0,d0; bne out; <body>; trap Fsnext; bra X
- * i.e. one test of D0 shared by both calls, with no variable.  Every form
- * tried (do-while, for (;;) ... if (Fsnext()) break, gotos, a long variable,
- * a first-time flag) gives either "move.l d0,d0; beq body" after Fsnext or a
- * stored variable.  The rest of the module is verified per function.
+ * while the compiler tests again after Fsnext ("move.l d0,d0; beq body", 2
+ * bytes more). No C form gives the shared test, so the build compiles this
+ * module with cc -S, replaces the bottom test with "bra.s X" and assembles it.
  */
 SaveFileEntry *
 ScanSaveFiles(count, withInfo)

@@ -69,9 +69,10 @@ typedef struct {
 } Sprite;			/* 78 bytes */
 
 /* commons owned by the sprite library */
-Sprite gSprites[NSPRITES];
-BitMap **gSpriteOffscreen;
-int gSpriteLoadedFrame[8];
+/* defined in commons.s (the uninitialised globals) */
+extern Sprite gSprites[NSPRITES];
+extern BitMap **gSpriteOffscreen;
+extern int gSpriteLoadedFrame[8];
 
 extern GrafPort *gThePort;
 extern unsigned char gSpriteFrame[8];

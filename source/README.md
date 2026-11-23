@@ -5,7 +5,7 @@ C and assembly source that the original compiler turns back into the shipped bin
 | Program | Status | Source |
 |---|---|---|
 | `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/vectors.s` |
-| `PIRATES.DAT` (the game, 169,339 bytes) | crt0 and the library reproduced by the link. **45 of 46 game modules byte-identical**, and `filesel.c` matches 22 of 23 functions (`ScanSaveFiles`, 2 bytes). Not yet linked as a whole. | `dat/src/` (34 C + 12 assembly), module map `dat/modules.md`, idioms `dat/idioms.md` |
+| `PIRATES.DAT` (the game, 169,339 bytes) | **byte-identical** (SHA-1 `8d874a32923a9504aeadb5bd78b29e0d381c36b7`) | `dat/src/`: 34 C and 12 assembly modules, plus the generated `commons.s`. See also the module map `dat/modules.md` and the idioms `dat/idioms.md` |
 
 ## Building
 
@@ -22,12 +22,36 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/D
 
 A build takes about a minute. The toolchain itself is not in this repository: it is read from `/Users/sarnau/Hatari_C/Compiler/Mark Williams C/`.
 
+**PIRATES.DAT:**
+
+```bash
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_L uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py
+```
+
+`tools/linkdat.py` takes about 3 minutes:
+1. Compiles the 46 modules of `dat/src` and `commons.s` with `cc -c`, in one emulator boot. `filesel.c` goes through `cc -S`, a hand edit (`tools/handedits.py`) and `as`, in a second boot.
+2. Links them in module order, the way `cc` drives `ld`: `ld -X -o pirates.dat crts0.o <46 modules> libm217.a libc.a commons.o`.
+3. Strips the result and compares it, section by section, with `extracted/files_DiskA/PIRATES.DAT`.
+
+The result is copied to `build/PIRATES.DAT`; `build/pirates.unx` is the unstripped link, with symbols.
+
 ## The toolchain, as established by the rebuild
 
 - **Compiler, assembler, linker and libc:** Mark Williams C **3.0.5**. Its code generator matched every test function instruction for instruction (`GetTerrain`, `SetPt` and `SubPt` from the game, and the whole loader).
 - **Start-up code:** `crts0.o` from MWC **2.1.7**. The 3.0.5 one differs.
 - **Driver:** a plain `cc` with no options. The default flags (`D220000000000000`) are enough: no `-O`, no `-VPEEP` and no PC-relative addressing.
-- **Link order:** `crts0.o`, then the C modules, then the assembly modules, then `libc.a` (the order `cc` passes them to `ld`).
+- **Link order:** command-line order, for `.c` and `.s` alike. The loader is `crts0.o main.o vectors.o libc.a`. The game is the 46 modules in text order, then `libm.a` (2.1.7) and `libc.a`, then `commons.o`.
+
+## What the game's link had to get right
+
+- **Uninitialised globals.**
+  - In the original they are commons: `ld` places them after all BSS (0x39BAE–0x3EFCE) in the order of a hash of their names, and the names are lost.
+  - The rebuild instead defines the whole region in `dat/src/commons.s`, a BSS-only module linked after libc, so its BSS starts at 0x39BAE. Every label in it sits at its original address. The file is generated from the Ghidra labels by `tools/gencommons.py`.
+  - No C module may define a common itself: this `ld` reserves space for a common even when another object defines the symbol. The C modules only declare these globals `extern`.
+- **The engines' A5 base, 0x37D1C,** lies inside town.c's static `gMerchantPictureVariants`, so it has no symbol of its own. The C and assembly modules reach it as `gParty − 0x2F4` (gParty is at 0x38010).
+- **The hand edit in `filesel.c`.** In `ScanSaveFiles`, `Fsfirst` and `Fsnext` share one test of d0. No C form compiles to that, so the build compiles the module with `cc -S` and replaces the bottom test with a branch (2 bytes). `resource.s` is a whole module of edited compiler output, kept as `.s`.
+- **The protection needs no post-link step.** `resource.s` holds `OpenResFile` encrypted, as it is on the disk, so the CRC-checked bytes come out the same.
+- **Symbol names** are cut to 16 characters (name + `_`). Names that would collide are renamed and listed in `tools/names_alias.tsv`.
 - **Post-processing:** the shipped binary was run through `strip`. That is why its symbol area holds exactly the 48-byte object header with flag 0x0400 set.
 
 ## What the loader source had to get right
@@ -67,7 +91,7 @@ These are the details that decide byte identity. Each was found by diffing a bui
 - **Statics:** `.bssd`, in source order.
 - **Uninitialised globals:** `.comm`, allocated by `ld`.
 
-## Converting a game module
+## Converting a game module (how the modules were made)
 
 1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.
 2. Write `dat/src/<name>.c` from the listing (`extracted/analysis/decompiled/PIRATES_DAT.lst`) and the decompile, in the compiler's own idiom:
@@ -81,12 +105,7 @@ These are the details that decide byte identity. Each was found by diffing a bui
 - **Contents:** three functions, a 16-byte tune table and one static.
 - **Result:** it matched on the first compile, code, data and BSS. For example, `tuneTable[group - 1][index]` on an `unsigned char [4][4]` reproduces the original's long-arithmetic index and `clr.w d0; move.b (a0),d0` exactly.
 
-## Plan for PIRATES.DAT
+## What is left
 
-The same method, scaled up. In order:
-1. **Module map:** find the translation-unit boundaries. Each C module's string literals (`.strn`) and data sit together in the data segment, in link order, so the data segment shows where modules start and end. Then work out the C / assembly split (see the main README's "Compiler and hand-written assembly").
-2. **Libraries:** check which modules come from MWC 3.0.5 `libc.a` and which from the 2.1.7 `libm.a` (the static analysis matched the math library to 2.1.7).
-3. **Per-function matching:** write C for each function and compile it. Compare its code with the original, with relocated words masked, and iterate until the bytes match. The harness compiles one module in under a minute.
-4. **Assembly modules:** the battle-engine helpers, the sound driver, the animation handlers and the protection code.
-5. **The copy protection:** `OpenResFile` is stored encrypted on disk, and the CRC checks cover the code. The build therefore needs a post-link step that encrypts the routine with key 0x3E0F, the way the shipped binary was produced (`analysis/disk_protection.md`, `analysis/diskchk.py`).
-6. **Link, strip, compare** with `extracted/files_DiskA/PIRATES.DAT`.
+- **A shared header.** Each module still defines the types it needs itself, or in its own `.h`; one `pirates.h` is to come.
+- **Module boundaries:** the 27 that the data does not force are reasoned guesses (see `dat/modules.md`); any choice there gives the same bytes.

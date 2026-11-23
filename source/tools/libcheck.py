@@ -48,4 +48,5 @@ def main(path):
                (n + '_') not in {s for _, s in syms} and n not in {s for _, s in syms}]
     print('not linked in the test:', ' '.join(missing))
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

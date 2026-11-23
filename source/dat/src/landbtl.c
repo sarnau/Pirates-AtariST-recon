@@ -200,7 +200,9 @@ typedef struct {
 extern LandUnit gLandUnits[8];
 extern char gScreenTiles[][40];
 extern MainTables gMainTables;
-extern char gEngineA5Base[];
+/* The engines' A5 base 0x37D1C lies inside town.c's static gMerchantPictureVariants, so it
+ * has no symbol of its own: it is reached as gParty - 0x2F4 (gParty is at 0x38010). */
+#define gEngineA5Base ((char *)&gParty - 0x2F4)
 extern GrafPort *gThePort;
 extern City *gCurrentCity;
 extern int gCurrentCityIndex, gCityNation;

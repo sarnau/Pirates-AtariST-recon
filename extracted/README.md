@@ -87,6 +87,14 @@ Both `PIRATES.PRG` and `PIRATES.DAT` were built with **Mark Williams C 3.0.x**.
 
 The decompile is least reliable in the assembly parts, where values live in registers across routines in ways C never produces. It can also be wrong in compiled C: bug 1.8 in `original_game_bugs.md` was such a case, a loop counter kept in D7 that the decompiler merged with a struct field. So claims marked `[dec]` only are weaker than `[asm]` or `[run]`.
 
+## Rebuildable source (`../source/`)
+
+Both programs now rebuild **byte for byte** from C and assembly source, with the original toolchain (Mark Williams C 3.0.5, crt0 and libm from 2.1.7) run under Hatari:
+- `PIRATES.PRG`: `source/prg/`;
+- `PIRATES.DAT`: `source/dat/src/`, 34 C and 12 assembly modules.
+
+`source/README.md` has the build commands and the facts that byte identity depended on.
+
 ## Program analysis (`analysis/`)
 
 | File | Topic |

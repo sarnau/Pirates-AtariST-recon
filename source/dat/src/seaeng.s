@@ -50,7 +50,7 @@ SeaBattleStep_:
 	movem.l	$0x31c, -(a7)	/ d6-d7/a3-a5
 	movea.l	8(a6), a3
 	move.l	a7, -4(a6)
-	lea	gEngineA5Base_, a5
+	lea	gParty_-0x2F4, a5	/ = 0x37D1C, gEngineA5Base (inside the town.c static table)
 L298d4:
 	lea	-4(a6), a4
 	moveq	$0, d0

@@ -205,8 +205,8 @@ extern Handle GetCStr(), NewHandle(), FormatHandle(), FormatCString();
 extern Handle GetResource();
 extern char *FormatIndString();
 
-int gLogCount;			/* common */
-LogEntry gLog[MAX_LOG];		/* common: the ship's log */
+extern int gLogCount;		/* commons.s */
+extern LogEntry gLog[MAX_LOG];	/* commons.s: the ship's log */
 
 static jmp_buf gCareerJmpBuf;	/* longjmp(.., 255) ends the career */
 

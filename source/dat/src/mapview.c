@@ -58,7 +58,7 @@ extern unsigned char gMapBlockGrid[];
 extern unsigned char gMapBlocks[];
 extern unsigned XbiosRandom();
 
-char gScreenTiles[MAP_ROWS][MAP_COLS];	/* common: the tile characters on screen */
+extern char gScreenTiles[MAP_ROWS][MAP_COLS];	/* commons.s: the tile characters on screen */
 
 /* the two 16-colour palettes of the map pictures */
 static int gTileTableMap[16] = {
