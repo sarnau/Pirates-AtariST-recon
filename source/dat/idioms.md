@@ -40,6 +40,7 @@ Established while matching the game modules, each by compiling with the real com
 - **`x = expr - call()`** keeps `expr` in a register variable only when written as `v = expr; v -= call();`. [D]
 - **RANDOM with a shifted result:** `n ? (int)((unsigned)XbiosRandom() % n) : 0` gives `asr` instead of `lsr` when the result is shifted later. [D]
 - **Pointer differences** are 16-bit ints. `(long)p - (long)q` gives `sub.l`. [C]
+- **Enums are stored in the smallest type that holds their values** (0–4 → an unsigned byte: `.byte` data, `move.b` stores, `clr d0; move.b` loads). A variable kept as a word in the original was therefore not declared with such an enum type. Use an `enum` to name the values, and declare variables and parameters `int` (`enum SceneMode` / `gSceneMode`). Enumerators used as constants compile like `int` constants. [lead]
 - **Bitfields:** `unsigned x:1` fields are allocated from the LSB. Single-bit tests on bytes become `btst`, as do `reg & 1` and `gGameFlags & 4`. [C][E]
 
 ## Constants

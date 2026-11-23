@@ -80,7 +80,7 @@ MeleeRecord *rec;
 	/* tamper check over the protection code */
 	if (CRC16_Args(CRC16_Words, crc_code_words, 472, 1961) != 0x3FB5)
 		Pterm(2);
-	SetSceneMode(1);
+	SetSceneMode(SCENE_MELEE);
 	InitCursor();
 	if (rec->mode != MELEE_INTRO) {
 		PreloadResource(RT_CSTL, CSTL_WEAPONS);
@@ -148,7 +148,7 @@ MeleeRecord *rec;
 		} else if (rec->mode == MELEE_CREW)
 			gParty.crew -= menBefore - rec->menP;
 	}
-	SetSceneMode(3);
+	SetSceneMode(SCENE_SAILING);
 	return result;
 }
 
@@ -163,7 +163,7 @@ CapturedByEnemy()
 
 	away = (gCurrentCity->nation & 0xFF) != gCityNation
 	    || gCurrentCityIndex > gTownCount;
-	SetSceneMode(3);
+	SetSceneMode(SCENE_SAILING);
 	gWounds++;
 	DrawPicture(16, 64, ANIM_PRISON);
 	strcpy(buf, gCurrentCity->name);

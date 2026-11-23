@@ -34,31 +34,32 @@ TavernTellExploits()
 	DrawPictureEx(8, 88, ANIM_TAV, variants[0], variants[1]);
 	GetLastPictureVariants(variants, variants + 1);
 	entry = &gLog[gLogCount - 1];
-	if (entry->type == 1)
+	if (entry->type == LOG_VISIT)		/* skip this visit */
 		entry--;
-	while ((entry->type >= 9 && entry->type <= 21 || entry->type >= 27)
+	/* skip villains, news and missions: back to the last exploit */
+	while ((entry->type >= LOG_VILLAIN && entry->type <= LOG_SILVER_TRAIN || entry->type >= LOG_SAVED)
 	    && entry >= gLog)
 		entry--;
-	if (entry < gLog || entry->type == 1 && entry->param == gCurrentCityIndex)
+	if (entry < gLog || entry->type == LOG_VISIT && entry->param == gCurrentCityIndex)
 		exploit = 0;
 	else
-		exploit = entry->type & 0x3F;
+		exploit = entry->type & LOG_TYPE_MASK;
 	format = FormatHandle(GetCStr(CSTR_TAVERNKEEPER_LISTENS),
 	    FormatIndString(buf, CSTL_TAVERN_EXPLOITS, exploit));
 	switch (exploit) {
-	case 1:
-	case 3:
-	case 23:
+	case LOG_VISIT:
+	case LOG_PLUNDERED:
+	case LOG_ATTACK_REPULSED:
 		text = FormatHandle(format, gCities[entry->param].name);
 		break;
-	case 2:
+	case LOG_PROMOTED:
 		text = FormatHandle(format,
 		    FormatIndString(buf, CSTL_NATION_ADJ_ARTICLE, entry->param >> 6),
 		    FormatIndString(word, CSTL_RANK_TITLES, entry->param & 0x3F));
 		break;
-	case 4:
-	case 5:
-	case 6:
+	case LOG_SHIP_CAPTURED:
+	case LOG_SHIP_SUNK:
+	case LOG_SHIP_ENGAGED:
 		FormatIndString(word, CSTL_SHIP_TYPES, entry->param & 15);
 		if (word[0] >= 'A' && word[0] <= 'Z')
 			word[0] += 32;
@@ -69,11 +70,11 @@ TavernTellExploits()
 	default:
 		text = format;
 		break;
-	case 26:
+	case LOG_RELATIVE_FOUND:
 		text = FormatHandle(format,
 		    FormatIndString(buf, CSTL_RELATIVES, entry->param));
 		break;
-	case 22:
+	case LOG_TOWN_CAPTURED:
 		text = FormatHandle(format, gCities[entry->param >> 2].name,
 		    FormatIndString(buf, CSTL_NATION_ADJ, entry->param & 3));
 		break;
@@ -182,6 +183,6 @@ VisitTavern()
 	lastDay = gLastEncounterDay;
 	gLastEncounterDay = gYearsInEra * 360 + gDay;
 	if (gLastEncounterDay - lastDay > 30)
-		ShowShipsLog(1);
+		ShowShipsLog(LOG_PAGE_TAVERN);
 	InquireAboutVillains(1, gCurrentCityIndex);
 }

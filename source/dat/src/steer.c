@@ -307,7 +307,7 @@ int mode, heading;
 	char key;
 
 	if (gRightClickPulse) {
-		if (gRightClickPulse == 1 && mode == 2 && GetSceneMode() == 0) {
+		if (gRightClickPulse == 1 && mode == 2 && GetSceneMode() == SCENE_SEA_BATTLE) {
 			gRightClickPulse = 2;
 			pt.h = 0;
 			pt.v = -1;
@@ -315,7 +315,7 @@ int mode, heading;
 			return PTLONG(pt);
 		} else {	/* this else (after a return) is what places the block */
 			gRightClickPulse = 0;
-			if (mode == 2 && GetSceneMode() == 0) {
+			if (mode == 2 && GetSceneMode() == SCENE_SEA_BATTLE) {
 				pt.h = 0;
 				pt.v = 1;
 				gSteerDir |= STEER_DOWN;
@@ -332,7 +332,7 @@ int mode, heading;
 			gFirePressed = 0;
 			break;
 		case RIGHT_DOWN:
-			if (mode == 2 && GetSceneMode() == 0) {
+			if (mode == 2 && GetSceneMode() == SCENE_SEA_BATTLE) {
 				gRightClickPulse = 1;
 				pt.h = 0;
 				pt.v = -1;
@@ -424,7 +424,7 @@ PauseGame()
 	Point savedMouse;
 	Point centre;
 	char key;
-	int mode;
+	int mode;		/* enum SceneMode */
 
 	level = GetCursorLevel();
 	mode = GetSceneMode();
@@ -434,7 +434,7 @@ PauseGame()
 	centre.h = SCREEN_CX;
 	centre.v = SCREEN_CY;
 	SetMousePosition(&centre);
-	SetCursor(mode == 1 || mode == 4 ? &gCursors[4] : &gCursors[2]);
+	SetCursor(mode == SCENE_MELEE || mode == SCENE_SUNSIGHT ? &gCursors[4] : &gCursors[2]);
 	ShowCursor();
 	do {
 		while (!GetNextEventHotkeys(8, &ev))

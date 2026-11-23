@@ -56,7 +56,6 @@
 
 #define COLOR_FLAG	13
 
-#define LOG_SHIPS	2		/* ShowShipsLog page */
 
 /* the sea battle engine's block (160 bytes) */
 typedef struct {
@@ -265,7 +264,7 @@ int *level;
 		return 0;
 	if (pick == MENU_HAIL && gReputation[gCityNation] > -4) {
 		gLastEncounterDay = gDay + gYearsInEra * 360;
-		ShowShipsLog(LOG_SHIPS);
+		ShowShipsLog(LOG_PAGE_NEWS);
 		return 0;
 	}
 	gCurrentCity->attitude -= gNearestTownDist < 7;
@@ -470,7 +469,7 @@ int fort, wind, level;
 		ReleaseResourceById(RT_MSPR, i);
 	ReleaseResourceById(RT_MSPR, MSPR_FORT);
 	shipName = ShipTypeName(gEncounterShip[SR_TYPE]);
-	logType = LOG_FOUGHT;
+	logType = LOG_SHIP_ENGAGED;
 	result = 0;
 	ClearScreen();
 	gThePort->fgColor = COLOR_TEXT;
@@ -496,7 +495,7 @@ int fort, wind, level;
 	case SEA_CONTACT:
 		if (!fort && Boarding(battle)) {
 			CaptureShip(battle->enemyType, battle->enemyDamage, battle->enemyGuns + 1 & ~1);
-			logType = LOG_TAKEN;
+			logType = LOG_SHIP_CAPTURED;
 		} else {
 			gTownAlert += 16;
 			gFame -= 2;
@@ -539,7 +538,7 @@ int fort, wind, level;
 		WaitClickToContinue(96, 176);
 		if (!fort) {
 			CaptureShip(battle->enemyType, battle->enemyDamage, battle->enemyGuns + 1 & ~1);
-			logType = LOG_TAKEN;
+			logType = LOG_SHIP_CAPTURED;
 		}
 		result = 1;
 		break;

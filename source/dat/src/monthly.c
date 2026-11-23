@@ -6,11 +6,12 @@
  */
 #include "pirates.h"
 
-#define EV_GARRISON_HALVED	11
-#define EV_PROSPERITY		12
-#define EV_EPIDEMIC		13
-#define EV_NEW_GOVERNOR		14
-#define EV_TREASURY_LOST	15
+/* town events: their log types */
+#define EV_GARRISON_HALVED	LOG_INDIAN_ATTACK
+#define EV_PROSPERITY		LOG_GOLD_MINE
+#define EV_EPIDEMIC		LOG_MALARIA
+#define EV_NEW_GOVERNOR		LOG_NEW_GOVERNOR
+#define EV_TREASURY_LOST	LOG_PIRATES_PLUNDER
 
 #define CSTR_DATE_FORMAT	85
 
@@ -94,7 +95,7 @@ DiplomacyEvent()
 			return 0;
 		AddLogEntry(relation + LOG_RELATION, r & 15);
 		if (relation > 0) {
-			AddLogEntry(LOG_WAR_DECLARED, a);
+			AddLogEntry(LOG_AMNESTY, a);
 			if (gReputation[a] < -3)
 				gReputation[a] = -3;
 		}

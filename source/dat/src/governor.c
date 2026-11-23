@@ -400,7 +400,7 @@ Missions()
 		} else {
 			gWrapWidth = 112;
 			ShowCStrWindowFormatted(8, 48, type + CSTR_URGENT_MISSION, target->name);
-			AddLogEntry(type + LOG_MISSION, gMission.targetTown);
+			AddLogEntry(type + LOG_MISSION_ACCEPTED, gMission.targetTown);
 		}
 		return WaitClickToContinue(64, 176);
 	}

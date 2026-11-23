@@ -53,7 +53,7 @@ BitMap **NewBitmap();
 
 static Rect gSpriteClip = { 0, 0, 319, 199 };
 static int gSpritesAllocated = 0;
-static int gSceneMode = 3;
+static int gSceneMode = SCENE_SAILING;	/* enum SceneMode */
 
 /* where a flag flies on the ship, per heading (16 directions) */
 static Point gAttachOffsets[16] = {
@@ -299,7 +299,7 @@ DrawSprites()
 	}
 }
 
-/* 0 land / map, 1 sword fight, 2 and 3 sea and town scenes */
+/* Sets the scene mode (see SceneMode in pirates.h). */
 SetSceneMode(mode)
 int mode;
 {
@@ -343,7 +343,7 @@ AnimateSprites()
 		else
 			spr->frame = 0;
 		switch (gSceneMode) {
-		case 1:
+		case SCENE_MELEE:
 			if (attr & ATTR_TINT1) {
 				spr->tint = 7;
 				spr->tintTo = 4;
@@ -353,7 +353,7 @@ AnimateSprites()
 			} else
 				spr->tint = 0;
 			break;
-		case 0:
+		case SCENE_SEA_BATTLE:
 			if (attr & ATTR_TINT1) {
 				spr->tint = 4;
 				spr->tintTo = 0;
@@ -376,7 +376,7 @@ AnimateSprites()
 			spr->visible = 1;
 			SpriteSetPosition(spr, gSpriteX[i] - 24, gSpriteY[i] - 50);
 		}
-		if (gSceneMode || i == 1)
+		if (gSceneMode != SCENE_SEA_BATTLE || i == 1)
 			SpriteUpdateAttachment(spr, gSpriteAttr[i] & ATTR_ATTACH);
 		gSpriteAttr[i] = 0;
 	}

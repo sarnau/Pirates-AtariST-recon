@@ -230,7 +230,7 @@ SackTown()
 	prices[0] = 0;
 	if (gCurrentCityIndex == gTreasureFleetTown) {
 		gTreasureFleetTown = 0xFF;
-		AddLogEntry(24, 0);
+		AddLogEntry(LOG_FLEET_CAPTURED, 0);
 		gWrapWidth = 144;
 		ShowCStrWindow(40, 80, CSTR_CAPTURED_TREASURE_FLEET);
 		WaitClickToContinue(80, 160);
@@ -239,7 +239,7 @@ SackTown()
 	}
 	if (gCurrentCityIndex == gSilverTrainTown) {
 		gSilverTrainTown = 0xFF;
-		AddLogEntry(25, 0);
+		AddLogEntry(LOG_TRAIN_CAPTURED, 0);
 		gWrapWidth = 240;
 		ShowCStrWindow(32, 80, CSTR_CAPTURED_SILVER_TRAIN);
 		WaitClickToContinue(80, 160);
@@ -273,9 +273,9 @@ SackTown()
 			ApplyRepChange(-2);
 			gCityNation = n;
 		}
-		AddLogEntry(22, gCurrentCityIndex << 2 | n);
+		AddLogEntry(LOG_TOWN_CAPTURED, gCurrentCityIndex << 2 | n);
 	} else
-		AddLogEntry(3, gCurrentCityIndex);
+		AddLogEntry(LOG_PLUNDERED, gCurrentCityIndex);
 	loot[4] = gCurrentCity->forts * 6;
 	TradeScreen(TRADE_PLUNDER, loot, prices);
 	StopCurrentSound();

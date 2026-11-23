@@ -194,10 +194,17 @@
 #define TUNE_GROUP_HONOURS	4
 #define TUNE_KEEP		-1	/* keep the tune playing */
 
-/* scene modes of the sprite library (SetSceneMode) */
-#define SCENE_SEA_BATTLE	0
-#define SCENE_SAILING		3
-#define SCENE_SUNSIGHT		4
+/* Scene modes of the sprite library (SetSceneMode, GetSceneMode): they choose
+ * the sprite tint colours and the cursor while the game is paused; 2 is never
+ * used. The enum only names the values: MWC 3.0.5 stores an enum type in the
+ * smallest type that holds it (a byte here), while the original keeps the mode
+ * in an int, so variables and parameters holding a mode are int. */
+enum SceneMode {
+	SCENE_SEA_BATTLE = 0,	/* sea battle: the game can be paused with the right button */
+	SCENE_MELEE = 1,	/* sword fight */
+	SCENE_SAILING = 3,	/* map and towns: the default */
+	SCENE_SUNSIGHT = 4	/* taking a sun sight */
+};
 
 /* ------------------------------------------------------------ the world */
 
@@ -346,19 +353,55 @@ typedef struct {
 } Mission;			/* 5 bytes */
 
 /* the kinds of a log entry (AddLogEntry), bits 0-5 of LogEntry.type */
-#define LOG_VISIT		1
-#define LOG_PROMOTED		2
-#define LOG_TAKEN		4
-#define LOG_FOUGHT		6
-#define LOG_VILLAIN		9
-#define LOG_WAR_DECLARED	10
-#define LOG_RELATION		17	/* + new relation: 16 war, 17 peace, 18 alliance */
-#define LOG_TOWN_CONQUERED	19
-#define LOG_ATTACK_REPULSED	23
-#define LOG_SAVED		27
-#define LOG_MISSION		27	/* + mission type */
-#define LOG_MISSION_PIRATE	30
-#define LOG_MISSION_FAILED	36
+/* Ship's log entry types (LogEntry.type bits 0-5), = the CSt#128 text of the entry.
+ * The comment gives the text and what LogEntry.param holds. */
+#define LOG_VISIT		1	/* "Visited %s."  town */
+#define LOG_PROMOTED		2	/* "Titled as %s %s."  nation << 6 | rank */
+#define LOG_PLUNDERED		3	/* "Plundered %s."  town */
+#define LOG_SHIP_CAPTURED	4	/* "Captured %s %s."  ship type | nation << 4 */
+#define LOG_SHIP_SUNK		5	/* "Sank %s %s."  ship type | nation << 4 */
+#define LOG_SHIP_ENGAGED	6	/* "Engaged %s %s."  ship type | nation << 4 */
+#define LOG_INCA_TREASURE	7	/* "Found the lost Inca treasure!" */
+#define LOG_BURIED_TREASURE	8	/* "Found buried treasure!" */
+#define LOG_VILLAIN		9	/* "%s in %s."  villain << 6 | town */
+#define LOG_AMNESTY		10	/* "%s offers pirate amnesty!"  nation */
+/* 10..19 are news: shown in the tavern and the ship's news, not in the ship's log */
+#define LOG_INDIAN_ATTACK	11	/* "Indians attack %s."  town (TownEvent: garrison halved) */
+#define LOG_GOLD_MINE		12	/* "New gold mine at %s."  town (prosperity up) */
+#define LOG_MALARIA		13	/* "Malaria strikes %s."  town (epidemic) */
+#define LOG_NEW_GOVERNOR	14	/* "New governor in %s."  town */
+#define LOG_PIRATES_PLUNDER	15	/* "Pirates plunder %s."  town (treasury lost) */
+#define LOG_WAR			16	/* "%s at war with %s."  nation a | nation b << 2 */
+#define LOG_PEACE		17	/* "%s and %s make peace."  as LOG_WAR */
+#define LOG_ALLIANCE		18	/* "%s allies with %s."  as LOG_WAR */
+#define LOG_RELATION		LOG_PEACE	/* + the new relation (-1 war, 0 peace, 1 alliance) */
+#define LOG_TOWN_CONQUERED	19	/* "%s captures %s."  nation | town << 2 */
+#define LOG_TREASURE_FLEET	20	/* "Treasure fleet in %s."  town */
+#define LOG_SILVER_TRAIN	21	/* "Silver train in %s."  town */
+#define LOG_TOWN_CAPTURED	22	/* "Captured %s for %s."  town << 2 | nation */
+#define LOG_ATTACK_REPULSED	23	/* "Failed to capture %s."  town */
+#define LOG_FLEET_CAPTURED	24	/* "Captured the treasure fleet!" */
+#define LOG_TRAIN_CAPTURED	25	/* "Captured the silver train!" */
+#define LOG_RELATIVE_FOUND	26	/* "Rescued my %s."  relative (CSt#33) */
+#define LOG_SAVED		27	/* no text: the game was saved */
+#define LOG_MISSION_ACCEPTED	27	/* + mission type 1-4: */
+#define LOG_ACCEPT_LETTER	28	/*   "Accepted letter for %s."  town */
+#define LOG_ACCEPT_PAPERS	29	/*   "Accepted papers for %s."  town */
+#define LOG_MISSION_PIRATE	30	/*   "Pirate %n off %s."  nation << 6 | town (type bits 6-7 too) */
+#define LOG_ACCEPT_RESCUE	31	/*   "Accepted rescue mission to %s."  town */
+#define LOG_MISSION_DONE	31	/* + mission type 1-4: */
+#define LOG_DELIVER_LETTER	32	/*   "Delivered letter to %s."  town */
+#define LOG_DELIVER_PAPERS	33	/*   "Delivered papers to %s."  town */
+#define LOG_PIRATE_CAUGHT	34	/*   "Captured the pirate %n."  nation << 6 | town */
+#define LOG_PRISONER_RESCUED	35	/*   "Rescued prisoner from %s."  town */
+#define LOG_MISSION_FAILED	36	/* "Governor displeased by failure." */
+#define LOG_TYPE_MASK		63	/* LogEntry.type bits 6-7 carry extra bits (LOG_MISSION_PIRATE) */
+
+/* ShowShipsLog pages (CSt#30 headers) */
+#define LOG_PAGE_LOG		0	/* "Ship's log:" (the travel menu) */
+#define LOG_PAGE_TAVERN		1	/* "Tavern news:" */
+#define LOG_PAGE_NEWS		2	/* "Ship's news:" (sea battle) */
+#define LOG_PAGE_EMPTY		3	/* "  (no entries)" */
 
 #define MAX_LOG		64
 

@@ -89,7 +89,7 @@ TravelMenu()
 			ShowPersonalStatus();
 			break;
 		case 3:
-			ShowShipsLog(0);
+			ShowShipsLog(LOG_PAGE_LOG);
 			break;
 		case 4:
 			for (i = 0; i < 3; i++)
@@ -250,7 +250,7 @@ SearchForTreasure()
 				ShowCStrWindowFormatted(24, 8, CSTR_CHEST_OF_GOLD, gold10);
 				PlaySelectedSound(-1, -1);
 				WaitClickToContinue(96, 176);
-				AddLogEntry(8, 0);
+				AddLogEntry(LOG_BURIED_TREASURE, 0);
 				break;
 			case 1:
 				SelectSound(3, gLostRelative);
@@ -264,7 +264,7 @@ SearchForTreasure()
 				ShowCStrWindow(40, 64, CSTR_MANY_YEARS_AGO);
 				WaitClickToContinue(96, 176);
 				AddTreasureMapPiece(2);
-				AddLogEntry(26, gLostRelative);
+				AddLogEntry(LOG_RELATIVE_FOUND, gLostRelative);
 				gLostRelative++;
 				for (v = 0; v < 4; v++) {
 					gVillains[v].nationPlus1 = 0;
@@ -280,7 +280,7 @@ SearchForTreasure()
 				ShowCStrWindow(24, 8, CSTR_INCA_TREASURE);
 				PlaySelectedSound(-1, -1);
 				WaitClickToContinue(96, 176);
-				AddLogEntry(7, 0);
+				AddLogEntry(LOG_INCA_TREASURE, 0);
 				break;
 			}
 			gParty.gold10 += gold10;

@@ -253,14 +253,14 @@ int mode;
 	FormatIndString(format, CSTL_LOG_ENTRIES, 0);
 	i = gLogCount - LOG_SHOWN < 0 ? 0 : gLogCount - LOG_SHOWN;
 	for (e = &gLog[i]; i < gLogCount; i++, e++) {
-		idx = e->type & 63;
-		if (mode) {
-			if (idx == 22)
-				idx = 19;
-			else if (idx == 3)
-				idx = 15;
+		idx = e->type & LOG_TYPE_MASK;
+		if (mode) {			/* the news report the player's deeds as rumours */
+			if (idx == LOG_TOWN_CAPTURED)
+				idx = LOG_TOWN_CONQUERED;
+			else if (idx == LOG_PLUNDERED)
+				idx = LOG_PIRATES_PLUNDER;
 		}
-		notNews = idx <= 9 || idx >= 20;
+		notNews = idx <= LOG_VILLAIN || idx >= LOG_TREASURE_FLEET;
 		if (notNews && mode || !notNews && e->day > gLastEncounterDay)
 			continue;
 		dated = FormatCString(format,
@@ -268,59 +268,65 @@ int mode;
 		    e->day % DAYS_PER_MONTH + 1,
 		    FormatIndString(entryText, CSTL_LOG_ENTRIES, idx));
 		switch (idx) {
-		case 1: case 3: case 11: case 12: case 13: case 14: case 15:
-		case 20: case 21: case 23: case 28: case 29: case 31: case 32:
-		case 33: case 35:
+		case LOG_VISIT: case LOG_PLUNDERED: case LOG_INDIAN_ATTACK:
+		case LOG_GOLD_MINE: case LOG_MALARIA: case LOG_NEW_GOVERNOR:
+		case LOG_PIRATES_PLUNDER: case LOG_TREASURE_FLEET: case LOG_SILVER_TRAIN:
+		case LOG_ATTACK_REPULSED: case LOG_ACCEPT_LETTER: case LOG_ACCEPT_PAPERS:
+		case LOG_ACCEPT_RESCUE: case LOG_DELIVER_LETTER: case LOG_DELIVER_PAPERS:
+		case LOG_PRISONER_RESCUED:	/* a town */
 			if (e->param >= gTownCount) {
 				DisposeHandle(dated);
 				continue;
 			}
 			line = FormatHandle(dated, gCityData.cities[e->param].name);
 			break;
-		case 2:
+		case LOG_PROMOTED:		/* nation << 6 | rank */
 			line = FormatHandle(dated,
 			    FormatIndString(word, CSTL_NATION_ADJ_ARTICLE, e->param >> 6),
 			    FormatIndString(name, CSTL_RANK_TITLES, e->param & 63));
 			break;
-		case 4: case 5: case 6:
+		case LOG_SHIP_CAPTURED: case LOG_SHIP_SUNK: case LOG_SHIP_ENGAGED:
+						/* ship type | nation << 4 */
 			FormatIndString(name, CSTL_SHIP_TYPES, e->param & 15);
 			if (name[0] >= 'A' && name[0] <= 'Z')
 				name[0] += 'a' - 'A';
 			line = FormatHandle(dated,
 			    FormatIndString(word, CSTL_NATION_ADJ_ARTICLE, e->param >> 4), name);
 			break;
-		case 7: case 8: case 24: case 25: case 36:
+		case LOG_INCA_TREASURE: case LOG_BURIED_TREASURE:
+		case LOG_FLEET_CAPTURED: case LOG_TRAIN_CAPTURED:
+		case LOG_MISSION_FAILED:	/* no parameter */
 			line = dated;
 			break;
-		case 9:
+		case LOG_VILLAIN:		/* villain << 6 | town */
 			gNameListSel = gNameListSel + 3 & 3;
 			FormatCaptainName(gVillains[e->param >> 6].id, word);
 			line = FormatHandle(dated, word, gCityData.cities[e->param & 63].name);
 			gNameListSel = gNameListSel + 1 & 3;
 			break;
-		case 10:
+		case LOG_AMNESTY:		/* nation */
 			line = FormatHandle(dated,
 			    FormatIndString(word, CSTL_NATION_NAMES, e->param));
 			break;
-		case 16: case 17: case 18:
+		case LOG_WAR: case LOG_PEACE: case LOG_ALLIANCE:	/* nation | nation << 2 */
 			line = FormatHandle(dated,
 			    FormatIndString(word, CSTL_NATION_NAMES, e->param & 3),
 			    FormatIndString(name, CSTL_NATION_NAMES, e->param >> 2));
 			break;
-		case 19:
+		case LOG_TOWN_CONQUERED:	/* nation | town << 2 */
 			line = FormatHandle(dated,
 			    FormatIndString(word, CSTL_NATION_NAMES, e->param & 3),
 			    gCityData.cities[e->param >> 2].name);
 			break;
-		case 22:
+		case LOG_TOWN_CAPTURED:	/* town << 2 | nation */
 			line = FormatHandle(dated, gCityData.cities[e->param >> 2].name,
 			    FormatIndString(word, CSTL_NATION_NAMES, e->param & 3));
 			break;
-		case 26:
+		case LOG_RELATIVE_FOUND:	/* relative */
 			line = FormatHandle(dated,
 			    FormatIndString(word, CSTL_RELATIVES, e->param));
 			break;
-		case 30: case 34:
+		case LOG_MISSION_PIRATE: case LOG_PIRATE_CAUGHT:	/* nation << 6 | town */
 			line = FormatHandle(dated,
 			    ((char)e->param & 0xC0) >> 3 | ((char)e->type & 0xC0) >> 1 | 0x80,
 			    gCityData.cities[e->param & 63].name);
@@ -336,7 +342,7 @@ int mode;
 			DisposeHandle(dated);
 	}
 	if (!shown)
-		AppendCStringToHandle(text, FormatIndString(word, CSTL_LOG_HEADERS, 3));
+		AppendCStringToHandle(text, FormatIndString(word, CSTL_LOG_HEADERS, LOG_PAGE_EMPTY));
 	HLock(text);
 	gWrapWidth = 296;
 	ShowTextWindow(0, 0, *text);
@@ -485,7 +491,7 @@ int source, town;
 			source = CSTR_IS_NOW_IN;
 			logParam += town;
 		}
-		AddLogEntry(9, logParam);
+		AddLogEntry(LOG_VILLAIN, logParam);
 		ShowCStrWindowFormatted((matches[choice] + 2) * 8, (14 - matches[choice]) * 8,
 		    source, villain->id, gCityData.cities[logParam & 63].name);
 		WaitClickToContinue(96, 176);
@@ -743,9 +749,9 @@ MissionReached()
 	    gMission.pirate);
 	WaitClickToContinue(96, 176);
 	if (gMission.type == MISSION_PIRATE)
-		AddLogEntry(gMission.nation << 6 | 34,
+		AddLogEntry(gMission.nation << 6 | LOG_PIRATE_CAUGHT,
 		    (gMission.pirate & 24) << 3 | gMission.targetTown & 63);
 	else
-		AddLogEntry(gMission.type + 31, gMission.targetTown);
+		AddLogEntry(gMission.type + LOG_MISSION_DONE, gMission.targetTown);
 	gMission.type = -gMission.type;
 }
