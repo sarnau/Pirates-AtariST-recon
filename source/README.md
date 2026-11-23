@@ -44,6 +44,29 @@ These are the details that decide byte identity. Each was found by diffing a bui
 - **Absolute short addressing:** the 3.0.5 assembler has none (the manual's `e:s` suffix is rejected), but the original vector code uses it. Those 14 instructions are written as `.word` with the mnemonic in a comment.
 - **Assembler syntax:** `/` starts a comment, `$` marks immediates, and C names get a trailing `_`.
 
+## Tools (`tools/`)
+
+| File | What it does |
+|---|---|
+| `mwcbuild.py` | Builds a target (now `prg`) from a fresh toolchain tree, strips it and compares it with the original. |
+| `mwcenv.py` | The toolchain under Hatari for scripts. `Tree()` keeps a cached install in `build/tree` (`crts0.o` from 2.1.7, plus 2.1.7's libm as `lib\LIBM217.A`). `batch([...])` writes the commands into msh's `PROFILE`, boots once and runs them all. One boot with two compiles takes about 6 s. |
+| `mwcobj.py` | Readers for MWC objects (`l.out`: middle-endian longs, 22-byte symbols, 5- or 7-byte relocations) and GEMDOS PRGs, including the relocation table. |
+| `objdiff.py` | Compares a compiled object with PIRATES.DAT (or `--prg` another binary). It anchors the module on its first known function, then compares the code with relocated longs masked. It also checks that the relocation positions agree, that each relocated long points at the right symbol (one base per segment, externals by name), and that the module's initialised data matches. |
+| `libcheck.py` | Compares the library functions of an unstripped test link with the game, by name. |
+| `refs.py` | Every relocated long of PIRATES.DAT, with the function it sits in and its target. |
+| `names_dat.tsv`, `names_prg.tsv` | Every named function and data label (exported from Ghidra by `extracted/analysis/ghidra_scripts/ExportSymbolsTsv.java`). |
+
+**Library check (done):** a test program linked as `crts0.o` (2.1.7), the C module, `libm.a` (2.1.7) and `libc.a` (3.0.5) reproduces crt0 (0x10000–0x10121) and **all 81 library functions** (0x304D4–0x31BCF) of PIRATES.DAT byte for byte, with relocations masked. The game's own code is therefore 0x10122–0x304D3.
+
+**Where the compiler puts things** (from `cc -S` probes):
+- **Code:** `.shri`.
+- **Switch jump tables:** `.shrd`, emitted at the function that uses them.
+- **Double constants:** a per-module `.link` pool, used through a pointer (`pea L10001; jsr dlmul`). Each constant is emitted at its first use and shared within the module. A double whose low long is zero is inlined as an immediate instead.
+- **Initialised globals:** `.prvd`, at their definition.
+- **String literals:** `.strn`, where they occur. They are never pooled.
+- **Statics:** `.bssd`, in source order.
+- **Uninitialised globals:** `.comm`, allocated by `ld`.
+
 ## Plan for PIRATES.DAT
 
 The same method, scaled up. In order:
