@@ -1,0 +1,55 @@
+# Pirates! (Atari ST) — rebuildable source
+
+C and assembly source that the original compiler turns back into the shipped binaries, **byte for byte**.
+
+| Program | Status | Source |
+|---|---|---|
+| `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/vectors.s` |
+| `PIRATES.DAT` (the game, 169,339 bytes) | not started | — |
+
+## Building
+
+The build runs the real Mark Williams C toolchain inside the Hatari emulator, driven by the `hatari_mcp` package:
+
+```bash
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg
+```
+
+`tools/mwcbuild.py`:
+1. Installs MWC 3.0.5 into a fresh temporary tree, following its `INSTALL.DAT`.
+2. Mounts that tree as drive C: and runs `cc -o pirates.prg main.c vectors.s`, then `strip pirates.prg`.
+3. Copies the result to `build/` and compares it with `extracted/files_DiskA/AUTO/PIRATES.PRG`.
+
+A build takes about a minute. The toolchain itself is not in this repository: it is read from `/Users/sarnau/Hatari_C/Compiler/Mark Williams C/`.
+
+## The toolchain, as established by the rebuild
+
+- **Compiler, assembler, linker and libc:** Mark Williams C **3.0.5**. Its code generator matched every test function instruction for instruction (`GetTerrain`, `SetPt` and `SubPt` from the game, and the whole loader).
+- **Start-up code:** `crts0.o` from MWC **2.1.7**. The 3.0.5 one differs.
+- **Driver:** a plain `cc` with no options. The default flags (`D220000000000000`) are enough: no `-O`, no `-VPEEP` and no PC-relative addressing.
+- **Link order:** `crts0.o`, then the C modules, then the assembly modules, then `libc.a` (the order `cc` passes them to `ld`).
+- **Post-processing:** the shipped binary was run through `strip`. That is why its symbol area holds exactly the 48-byte object header with flag 0x0400 set.
+
+## What the loader source had to get right
+
+These are the details that decide byte identity. Each was found by diffing a build against the original.
+
+- **`long _stksize = 640;`** is defined in `main.c`, ahead of the copyright string. Without it the library's 2 KB default is linked, and the data segment shifts.
+- **Data order follows module order.** crt0's data comes first, then `_stksize` and `copyright[]` (main.c's initialised data), then main.c's string literals, then the library's. Literals are never pooled: `Pexec(0, "PIRATES.DAT", "", "")` has two separate `""`.
+- **Statement shapes:**
+  - `dst = Physbase(); dst += 32;` gives `adda.w #32,a4`, while `Physbase() + 32` would add in D0.
+  - The copy loop's increment is `row++, dst += 64`.
+  - The fade writes `*p & mask | tmp << n`: the order of the operands decides the register order.
+- **Register variables** are allocated in declaration order: D7, D6, D5, D4, then A5, A4. The loop bounds 192 and 96 live in registers (`h`, `w`), which is why the original compares against D5 / D4.
+- **Absolute short addressing:** the 3.0.5 assembler has none (the manual's `e:s` suffix is rejected), but the original vector code uses it. Those 14 instructions are written as `.word` with the mnemonic in a comment.
+- **Assembler syntax:** `/` starts a comment, `$` marks immediates, and C names get a trailing `_`.
+
+## Plan for PIRATES.DAT
+
+The same method, scaled up. In order:
+1. **Module map:** find the translation-unit boundaries. Each C module's string literals (`.strn`) and data sit together in the data segment, in link order, so the data segment shows where modules start and end. Then work out the C / assembly split (see the main README's "Compiler and hand-written assembly").
+2. **Libraries:** check which modules come from MWC 3.0.5 `libc.a` and which from the 2.1.7 `libm.a` (the static analysis matched the math library to 2.1.7).
+3. **Per-function matching:** write C for each function and compile it. Compare its code with the original, with relocated words masked, and iterate until the bytes match. The harness compiles one module in under a minute.
+4. **Assembly modules:** the battle-engine helpers, the sound driver, the animation handlers and the protection code.
+5. **The copy protection:** `OpenResFile` is stored encrypted on disk, and the CRC checks cover the code. The build therefore needs a post-link step that encrypts the routine with key 0x3E0F, the way the shipped binary was produced (`analysis/disk_protection.md`, `analysis/diskchk.py`).
+6. **Link, strip, compare** with `extracted/files_DiskA/PIRATES.DAT`.

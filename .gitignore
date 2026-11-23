@@ -19,3 +19,6 @@ Pirates.rep/**/*.ps
 
 # Hatari save states (contain the TOS ROM image)
 extracted/analysis/hatari_states/
+
+# Build output of source/tools/mwcbuild.py
+source/build/
