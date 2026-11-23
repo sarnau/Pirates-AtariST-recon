@@ -5,7 +5,7 @@ C and assembly source that the original compiler turns back into the shipped bin
 | Program | Status | Source |
 |---|---|---|
 | `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/vectors.s` |
-| `PIRATES.DAT` (the game, 169,339 bytes) | not started | — |
+| `PIRATES.DAT` (the game, 169,339 bytes) | crt0 and the library reproduced by the link; **1 of 46 game modules matches** (`soundsel.c`) | `dat/src/`, module map `dat/modules.md` |
 
 ## Building
 
@@ -66,6 +66,20 @@ These are the details that decide byte identity. Each was found by diffing a bui
 - **String literals:** `.strn`, where they occur. They are never pooled.
 - **Statics:** `.bssd`, in source order.
 - **Uninitialised globals:** `.comm`, allocated by `ld`.
+
+## Converting a game module
+
+1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.
+2. Write `dat/src/<name>.c` from the listing (`extracted/analysis/decompiled/PIRATES_DAT.lst`) and the decompile, in the compiler's own idiom:
+   - K&R parameter declarations and `int` everywhere;
+   - statics for anything only the module uses;
+   - initialised data and statics in the order the data segment shows.
+3. Compile it and diff it in one step: `uv run python -I …/source/tools/trymodule.py <name>.c -S` (from the hatari-mcp checkout). `objdiff` prints OK / DIFF per function, plus any relocation, target or data mismatch. The `-S` output in `build/tree/obj/` shows what each statement compiled to.
+4. Repeat until it prints `MATCH`.
+
+**Pilot, module 40 `soundsel.c`** (0x2C9D8–0x2CA5F):
+- **Contents:** three functions, a 16-byte tune table and one static.
+- **Result:** it matched on the first compile, code, data and BSS. For example, `tuneTable[group - 1][index]` on an `unsigned char [4][4]` reproduces the original's long-arithmetic index and `clr.w d0; move.b (a0),d0` exactly.
 
 ## Plan for PIRATES.DAT
 
