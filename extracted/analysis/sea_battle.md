@@ -23,7 +23,9 @@ turning animations into `images/sea_battle/`.
 * `SinMul(angle, r)` 0x2C7C4 = `r × sin(angle) / 256` from a 128-entry table of sin(0…180°) × 255 (unsigned bytes,
   `gSineTable` 0x3213C); the second half circle negates `r`. `CosMulReg(a, r)` is `SinMul(a + 64, r)`. A move by
   `s` along heading `h` is `x += SinMul(h, s); y −= CosMulReg(h, s)`.
-* `Atan2(dx, −dy) >> 1` gives a heading (Atan2 0x17912 returns 0..511).
+* `Atan2(dx, −dy) >> 1` gives a heading. Atan2 0x17912 works in 512ths of a turn but ends with `asr.w #7`, so it
+  returns a signed −256..255 (the second half circle comes out negative; only the exact axes give 0, 128, 256, 384).
+  Every user reduces it mod 256 (`& 0xF0`, signed-byte differences, SinMul's `& 255`), so this changes nothing.
 
 ## 2. The block (`SeaBattleBlock`, 0xA0 bytes, all words) [C]
 
@@ -114,7 +116,7 @@ shows the value as `extraout_D0w`). SeaBattleStatusMessage returns that value fo
 playerType    = ships[0] & 7 ; playerDamage = ships[0] & 0xF8
 playerCrew    = min(crew + 8 − 8·shipCount, (type + 2)·32)    ; crewElsewhere = crew − playerCrew
 playerGuns    = min(cannon, playerCrew >> 2, (type + 2)·4)     ; gunsElsewhere = cannon − playerGuns
-playerQuality = clamp(morale/2 + 4, 0, 16)                     ; morale is signed
+playerQuality = clamp((morale >> 1) + 4, 0, 16)                ; morale is signed (asr: −3 → −2)
 enemyGuns     = (|town attitude| & ~1) + rec.guns
 enemyCrew     = ((|town attitude| & ~1) + rec.crew)·4
 enemyType, enemyQuality = rec.type, rec.quality
@@ -136,7 +138,8 @@ So the enemy starts in the direction of the town the encounter belongs to, comin
 
 **Sails.** On even frames with no steering input, a vertical input asks for a sail setting: up (−1) → full (+1),
 down (+1) → battle (−1). If that differs from `playerSails` and no change is running: event 10 and
-`sailChange = 1`. The change counts to 64 frames, then `playerSails = −playerSails` and event 11. **While the sails
+`sailChange = 1`. The counter already steps to 2 in that frame and the change ends when it reaches 64 (63 frames),
+then `playerSails = −playerSails` and event 11. **While the sails
 are changing, the reload counter does not run.** A right click in the sea battle (event 12 in
 `GetSteeringInput` 0x17E5C, `gRightClickPulse` 1 → 2 → 0) returns up, up, down on three consecutive calls, one per
 frame. From battle sails one of the two "up" frames is even, so a right click always sets full sails. From full sails
@@ -207,7 +210,8 @@ s = 27·(((d + d/4) >> 12)), d = range − 8·(frames & 0x7F)  (16-bit unsigned)
   + 3 / + 3  enemy guns > player guns/2 + 1 / > 2·player guns
   + 1 / + 1  enemyCrew·enemyQuality/8 > player crew/2 + 1 / > 2·player crew
 s == 0 and range < 1024 → event 9 (the enemy strikes)
-aiStance = Main[0x80 + s] (0..2) ; enemySails = (aiStance & 1) ^ 1 (event 12 if changed)
+aiStance = Main[0x80 + s] (0..2) ; enemySails = (aiStance & 1) ^ 1 (event 12 if changed;
+                                   skipped when another event is already set in this frame)
 ```
 With `frames & 0x7F == 64`, d = range − 512; for range < 512 it wraps and gives a fourth range row, so bytes
 Main +0xD1…+0xEB (garbage) are read (open_data.md, original_game_bugs.md).

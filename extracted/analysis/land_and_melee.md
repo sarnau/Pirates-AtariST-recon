@@ -413,8 +413,8 @@ soft stack and no Exit stub; it returns when `event` is set. Its locals (ApplyLa
 3. Every tile `< 'X'` (land/town, not the coast edge tiles `^0x30`) becomes `'T'` (clear).
 4. 9–24 (`(rnd & 15) + 8 + 1`) clusters, each of 21 tiles at a random centre (x rnd 40, y 3 + rnd 18).
    Tile = base + (k & 1), with base `'V'` (woods, 2/3) or `'T'` (1/3, giving T/U = clear/swamp
-   speckle). `PlaceRandomTerrainTile`: `x = cx + rnd(6) − 3`, `y = cy + (rnd(6) − 3)/2`, y ≤ 21, only on
-   land tiles.
+   speckle). `PlaceRandomTerrainTile`: `x = cx + rnd(6) − 3` (clamped 0..39), `y = cy + ((rnd(6) − 3) >> 1)`
+   (asr: −2..1), y clamped 0..21 − mode, only on land tiles.
 5. The town: centre tile (20 − 16dx, 11 − 8dy), spread `(town+6 >> 2) + 3` (town byte +6, population),
    `spread²/2 + 1` tiles `'P'/'Q'` (buildings).
 6. `DrawScreenTiles`. The battle area is the top 0x9B lines (19 tile rows). The panel is below.
@@ -585,6 +585,7 @@ fire if d < 128 and (d < 32 or the unit did not move by joystick this frame)
     r = rnd((p + 16) / d)                                       ; 0 if the quotient is 0
     target.men -= r/2 + 1                                       ; clamp 0..999
     target.morale -= r*128 / target.men                         ; clamp 0..255 (0 if no men)
+                                    ; p = power*32 and r*128 are 16-bit (lsl.w): they wrap for power ≥ 1024 / r ≥ 256
     if target.morale == 0: target.men -= target.men / 8          ; desertion
     if target.men == 0 and not fort: target dead
 rout: if own morale < 16 and d < 100 and not fort:
@@ -621,7 +622,7 @@ soldiers·10 + 5.
 * Each unit fires every 16 steps (about 4.8 s).
 * Morale +3 every 32 steps.
 * The idle-defeat limit of 1000 steps is about 5 minutes without combat.
-* Movement on clear ground: 3 units = 0.75 px per step.
+* Movement on clear ground: 3 units = 0.75 px per step; 4 units = 1 px with morale > 16 (speed 9, `9·1/2`).
 
 ---------------------------------------------------------------------------------------------------------
 

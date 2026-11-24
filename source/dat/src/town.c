@@ -129,7 +129,7 @@ LeaveTown()
 		ShowCStrWindowFormatted(48, 128, CSTR_ROLL_CALL_REVEALS_CREW, n);
 		WaitClickToContinue(96, 176);
 	}
-	n = XbiosRandom() & 7;
+	n = XbiosRandom() & MAX_PRISONERS - 1;
 	if (gPrisoners[n] & CAPTAIN_ID && gPartyLocation & LOC_IN_PORT) {
 		ShowCStrWindowFormatted(48, 128, CSTR_JUMPS_OVERBOARD_ESCAPES, gPrisoners[n] & CAPTAIN_ID);
 		WaitClickToContinue(96, 176);
@@ -142,7 +142,8 @@ LeaveTown()
  * Divides the plunder: each man's share is gold10 / crew * 0.8 + 0.5,
  * the crew's mood and your fame follow its square root, your own share
  * is gold10 * (difficulty + 1) / 20. Then retire, raise the difficulty
- * or start a new expedition. Returns CAREER_OVER to end the game, else 1.
+ * or start a new expedition. Returns CAREER_OVER to end the game, else
+ * CAREER_IN_TOWN.
  */
 DividePlunder()
 {
@@ -207,7 +208,7 @@ DividePlunder()
 			gDifficulty++;
 		NewExpedition();
 	}
-	return 1;
+	return CAREER_IN_TOWN;
 }
 
 /* The ship is careened and refitted: 4 x 26 days pass, a new party. */
@@ -237,8 +238,8 @@ VisitMerchant()
 	int choice;
 	int damaged;
 	char message[64];
-	unsigned prices[8];
-	unsigned amounts[5];
+	unsigned prices[MAX_SHIPS];	/* ShipPriceList's, then the trade rows */
+	unsigned amounts[NUM_TRADE_ROWS];
 	unsigned goldBefore;
 	unsigned char *variants;
 	register int i;
@@ -284,7 +285,7 @@ VisitMerchant()
 			} while (choice && damaged);
 		}
 		priceBase = gCurrentCity->prosperity * (ABS(6 - gMonth) + 6.0) / 6.0;
-		for (i = 0; i < 4; i++) {
+		for (i = ROW_GOLD; i < ROW_CANNON; i++) {
 			amounts[i] = (gCurrentCity->citizens100 + 10) * priceBase / 150;
 			amounts[i] += RANDOM(amounts[i]);
 			prices[i] = priceBase / 50 + 3 - i / 2;
@@ -293,16 +294,16 @@ VisitMerchant()
 			if (i > 1 && gCurrentCity->flags & 1 << 6 - i)
 				prices[i] <<= 1;
 		}
-		if ((amounts[0] *= 15) > 2500)
-			amounts[0] = 2500;
-		prices[0] = 1;
-		prices[4] = 5;
-		amounts[4] = 0;
+		if ((amounts[ROW_GOLD] *= 15) > 2500)
+			amounts[ROW_GOLD] = 2500;
+		prices[ROW_GOLD] = 1;
+		prices[ROW_CANNON] = 5;
+		amounts[ROW_CANNON] = 0;
 		if (gMerchantGold != 0xFFFF)
-			amounts[0] = gMerchantGold;
+			amounts[ROW_GOLD] = gMerchantGold;
 		goldBefore = gParty.gold10;
 		TradeScreen(TRADE_MERCHANT, amounts, prices);
-		gMerchantGold = amounts[0];
+		gMerchantGold = amounts[ROW_GOLD];
 		if (ABS(goldBefore - gParty.gold10) > 20) {
 			i = gCurrentCity->prosperity * 19 / 20 + 12;
 			if (i > 255)
@@ -359,21 +360,21 @@ unsigned *prices;
 
 /*
  * The town menu: governor, tavern, merchant, divide the plunder, travel,
- * leave. Three days pass for each choice except travelling. Returns 0 when
- * leaving, CAREER_OVER to end the game.
+ * leave. Three days pass for each choice except travelling. Returns
+ * CAREER_AT_SEA when leaving, CAREER_OVER to end the game.
  */
 TownMenu()
 {
 	int days;
 	unsigned char again;
 
-	again = 1;
+	again = CAREER_IN_TOWN;
 	if (gGameFlags & GF_LOADED_GAME) {
 		days = 0;
 		gGameFlags &= ~GF_LOADED_GAME;
 	} else
 		days = 3;
-	while (again == 1) {
+	while (again == CAREER_IN_TOWN) {
 		if (days > 0)
 			AdvanceDays(days, 16, 144);
 		days = 3;
@@ -398,7 +399,7 @@ TownMenu()
 			days = 0;
 			break;
 		case TOWN_LEAVE:
-			again = 0;
+			again = CAREER_AT_SEA;
 			break;
 		}
 	}
@@ -509,7 +510,7 @@ AttackTown()
 		}
 	} else if (gCurrentCity->forts) {
 		gEncounterShip = gMainTables.fortShip;
-		gEncounterShip[SR_TYPE] = 8;		/* a fort */
+		gEncounterShip[SR_TYPE] = SHIP_FORT;
 		gEncounterShip[SR_NATION] = gCityNation;
 		gEncounterShip[SR_CREW] = gCurrentCity->soldiers10 + 1 >> 1;
 		gEncounterShip[SR_GUNS] = (gCurrentCity->forts & 7) * 12;
@@ -546,7 +547,8 @@ AttackTown()
 /*
  * Arriving at a town: the welcome text (forts, treasure fleet, silver
  * train), then sail in (a hostile fort may open fire and sink a ship),
- * attack, sneak in, or leave. Returns 0 to leave, 1 to enter the town.
+ * attack, sneak in, or leave. Returns CAREER_AT_SEA to leave, CAREER_IN_TOWN to
+ * enter the town.
  */
 ArriveAtTown()
 {
@@ -609,7 +611,7 @@ ArriveAtTown()
 			welcome = gReputation[gCityNation] + gCurrentCity->attitude - gParty.crew / 100.0;
 			welcome *= XbiosRandom() / 65536.0;
 			if (welcome > -0.5 || !gCurrentCity->forts)
-				result = 1;
+				result = CAREER_IN_TOWN;
 			else {
 				ClearScreen();
 				ShowCStrWindow(8, 16, CSTR_APPROACH_TOWN_FORT_OPENS);
@@ -617,28 +619,28 @@ ArriveAtTown()
 					ShowCStrWindow(8, 48, CSTR_ONE_SHIPS_SUNK);
 					WaitClickToContinue(96, 176);
 					RemoveShip(RANDOM(gParty.shipCount), 0, 1);
-					result = 0;
+					result = CAREER_AT_SEA;
 				} else
 					WaitClickToContinue(96, 176);
 			}
 			break;
 		case ARRIVE_ATTACK:
 			AttackTown();
-			result = 0;
+			result = CAREER_AT_SEA;
 			break;
 		case ARRIVE_SNEAK:
 			gVisitFlags |= VF_NO_DIVIDE | VF_TAVERN_DONE;
 			if (gCurrentCity->attitude * gFame > -(int)(XbiosRandom() % 50))
-				result = 1;
+				result = CAREER_IN_TOWN;
 			else {
 				ShowCStrWindow(16, 16, CSTR_SNEAK_INTO_TOWN_RECOGNIZED);
 				(void)Duel(ANIM_ALLEY, OPP_GUARD, gCurrentCity->nation, 1);
-				result = 0;
+				result = CAREER_AT_SEA;
 			}
 			break;
 		case ARRIVE_LEAVE:
 			ClearScreen();
-			result = 0;
+			result = CAREER_AT_SEA;
 			break;
 		}
 	}

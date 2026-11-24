@@ -421,7 +421,7 @@ int lineCount, firstChoice;
 				p++;
 				if (*p >= '0' && *p <= '9') {
 					colour = *p++ - '0';
-					if (colour == 3)
+					if (colour == 3)	/* $3 Spain: colour 0, the screen's light blue */
 						colour = 0;
 					else if (colour == 0)
 						colour = COLOR_TEXT;

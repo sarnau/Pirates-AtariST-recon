@@ -222,7 +222,7 @@ sector = ((heading + 8 - wind) >> 4) & 15 ; 0 = heading where the wind blows (ru
 v = SpeedTable[type*16 + sector]          ; Main bytes 0x00–0x7F (8 types × 16 directions, values −1…7)
 enemy only: if D == 0: v -= 1
 v = v*4 - damage/4
-if sails == full: v += v/2                ; full sails ×1.5 (battle sails = no bonus)
+if sails == full: v += v >> 1             ; full sails ×1.5 (asr; battle sails = no bonus)
 speed = clamp((v << 3) / (8 - (3 - turnRate)*windStrength), -24, 80)       ; SDiv; shown as speed/4
 speed < 0: the ship drifts |speed| in the wind direction instead of its heading
 move: x += SinMul(heading, speed) ; y -= CosMul(heading, speed)             ; every frame
@@ -237,17 +237,18 @@ move: x += SinMul(heading, speed) ; y -= CosMul(heading, speed)             ; ev
   `bearing + 64`, reversed when it is more than 64 off the current heading or more than 95 off the wind; otherwise it
   is `bearing + 64·stance`, kept within ±80 of the wind direction.
 * **Sails**: the player starts under battle sails. Pushing the steering up / down with no turn asks for full /
-  battle sails; the change takes 64 frames, and the reload counter is frozen meanwhile. The enemy sets full sails when
+  battle sails; the change takes 63 frames (the counter runs 1 → 64, starting in the frame of the request), and the
+  reload counter is frozen meanwhile. The enemy sets full sails when
   stance bit 0 is clear (`enemySails = (stance & 1) ^ 1`). Battle sails also halve the hull damage taken (3.4).
 Speed rows (era 1560): pinnace `4 5 6 7 7 6 4 3 3 3 4 6 7 7 6 5`, galleon `4 4 5 3 3 2 1 0 −1 0 1 2 3 3 5 4`
 — small ships sail close to the wind, square riggers cannot.
 
 ### 3.4 Gunnery damage [C] (asm 0x29E6A… and 0x2A6D6…, stack code)
 
-Player broadside hits if `range < 500 − 75*D`; enemy broadside hits if `range < 64*(D+1)`:
+Player broadside hits if the ball's closest approach is `< 500 − 75*D`; enemy broadside hits if it is `< 64*(D+1)`:
 ```
 target.damage += 4*shooter.guns / (target.type + 2)        ; halved if the target is under battle sails
-target.crew   -= (4*target.crew*shooter.guns/(target.type+3) + rnd64()) >> 6      ; player crew clamped 1..999
+target.crew   -= ((target.crew*shooter.guns/(target.type+3))*4 + rnd64()) >> 6    ; divide first; player crew clamped 1..999
 target.guns   -= (4*target.guns*shooter.guns/(target.type+3) + rnd64()) >> 6
 ```
 Damage levels: `damage/16` → 1 "Sail damage", 2 "Lost a mast", 3+ "Hull leaking" (CSt#23); `damage/16 − 1 ≥ 4`
@@ -268,7 +269,7 @@ else s selects an AI stance from Main+0x80… (bit 0 = sail setting)
 Other outcomes (`SeaBattle` switch): 5 = ships touch → boarding (`0x1F118 Boarding`); 6 = out of range
 (CStr 299 a slow ship of your fleet is captured if the enemy is undamaged, or 323/324); 8 = sunset/ran aground
 (CStr 294/300); −1 own flagship sunk (`gWounds += 1`), −2 enemy sunk (nearest town prosperity −10).
-Fleeing: `gFame −= 2`, `gAlert += 16`. After any battle within 12 of a town: `gAlert += 24 − 2*gDistToTown`.
+A lost or fled boarding (and the fort landing): `gFame −= 2`, `gAlert += 16`. After any battle within 12 of a town: `gAlert += 24 − 2*gDistToTown`.
 
 ### 3.6 Fencing / boarding / land assault — `0x2129E Melee`, `0x21802 MeleeSetup` [C]
 
@@ -467,7 +468,8 @@ cannon = guns/2 pairs
 fit:   for i = cannon/2 + food + goods + cargo2 down to hold+1: item (i % 3) + 1 (food, goods, cargo2) −= 1 if > 0
        ; the cannon are never cut, and a step on an empty item is lost, so the total can stay above the hold
 sailors who join (CStr 291): n = rnd(((gFame+5)*rec.crew & 0xFFFF)/10), offered if n > 1 and gCrew + n <= Σ(type+2)*32
-named captain (Spanish only): ask about treasure fleet / silver train or hold for ransom
+named captain of a Spanish or pirate ship (`!(nation & 3)`; the mission's pirate instead completes the mission):
+       ask about treasure fleet / silver train or hold for ransom
 ```
 Losing a ship (`0x194C8 RemoveShip`): you lose the fraction `shipPoints/gFleetPoints` of gold, food, goods, cargo2, cannon.
 
@@ -492,7 +494,7 @@ for other nations n: v = rep[n] + delta * gNationMatrix[gCityNation][n]
    (allies of the victim also lose, its enemies gain) but a side effect never crosses 2:
    if v >= 2 and rep[n] < 2: v = 1 ;  if v < 2 and rep[n] >= 2: v = 2
 ```
-Sources: capture/sink a ship −1 (victim), sack town −1/−3, failed assault −1, buying a Letter of Marque/amnesty +2 (capped 2),
+Sources: capture a ship −1 (victim, not for a pirate ship; sinking one changes no reputation), sack town −1/−3, failed assault −1, buying a Letter of Marque/amnesty +2 (capped 2),
 mission success +1 (mission's nation), failure −1, captured pirate delivered `+(id&7)/2+1`, new governor +3.
 
 ### 4.2 Governor visit — `0x139AE VisitGovernor` [C]
@@ -577,7 +579,9 @@ noble suffix: n = min((points-100)/20, 4); if n >= 0: CSt#261[n+1] (baron/count/
          — C truncation makes points 81–99 also "baron"
 ```
 `gYearsElapsed` holds the start year (`gDay/360` at start), so `years` is the career length; long careers reduce
-both points and happiness. Return to piracy (CStr 192) is offered if health index < 4.
+both points and happiness. Return to piracy (CStr 192) is offered if the unclamped health index
+`(years + gWounds)/(3 + medicine)` is < 4, only when the career ended in port, not on a famous expedition and not at
+gDifficulty 4.
 
 Famous expeditions end in `0x16DEA`: share text CSt#258 line 1 with `min(int(gPersonalGold10^0.7 / 40), 6)`.
 
@@ -585,8 +589,8 @@ Famous expeditions end in `0x16DEA`: share text CSt#258 line 1 with `min(int(gPe
 
 ## 5. Travel and time
 
-* `0x1861A AdvanceDays(n)` [C]: `gDay += n`; at each new 30-day month: monthly update (2.3, 1.5), morale/mutiny
-  check, visit flags cleared; at day 360 `gDay −= 360`, `gYear += 1`. Year = 1560 + 20*gEra + gYear + gMonth/12.
+* `0x1861A AdvanceDays(n)` [C]: `gDay += n`; at each new 30-day month: monthly update (2.3, 1.5), morale, the
+  mutiny check (at sea, crew > 1), visit flags cleared unless in port; at day 360 `gDay −= 360`, `gYear += 1`. Year = 1560 + 20*gEra + gYear + gMonth/12.
 * Voyage time [C]: the map engine (`0x2ADBC`, stack-coded) counts frames in the voyage block (0x3D5B2 +0x28);
   arriving costs `frames/64 + 1` days (`0x1C91C`). Every 64 frames every party eats `crew` from its 16-bit food
   (1 ton = 256 man-days); days left = food/crew; under 21 days a warning every 4 days (CStr 161, event 2).
@@ -628,7 +632,7 @@ Famous expeditions end in `0x16DEA`: share text CSt#258 line 1 with `min(int(gPe
 | Pirate hunters | escape fails if `rnd(3) < d` |
 | Lookout names the waters | only d < 2 |
 | Governor's daughter | `+d` to the score |
-| Pirate raids on towns | radius `rnd(d+5)²` (`0x12332`) |
+| Evil Spaniards' monthly move | radius `rnd(d+5)²` (`0x12332 MoveVillains`) |
 | Advance level | offered at each plunder division (CStr 89) |
 
 Special skills (`gSpecialSkill` 1 fencing, 2 navigation, 3 gunnery, 4 wit & charm, 5 medicine): fencing −1 fencing

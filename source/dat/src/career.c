@@ -18,6 +18,9 @@
 #define HEALTH_POOR		3	/* CSt#8: the worst health */
 
 #define PIECES_COMPLETE		31	/* HiddenSite.pieces: all of the map */
+#define FOUR_PIECES		15	/* bits 0-3: the four pieces of a relative's or the Inca map */
+
+#define NUM_SITE_POINTS		112	/* 'Data' 2: the (x, y) points a site can be at */
 
 #define VILLAIN_TOLD		128	/* Villain.trail[]: the player was told of it */
 
@@ -62,14 +65,14 @@ PlayCareer()
 		RestoreStateAfterLoad();
 	if ((gGameFlags & (GF_LOADED_GAME | GF_FAMOUS_EXPEDITION)) == GF_FAMOUS_EXPEDITION) {
 		TravelMenu();
-		GameMainLoop(0);
+		GameMainLoop(CAREER_AT_SEA);
 	} else {
 		gVoyageResume = gGameFlags != 0;
 		if (gGameFlags & GF_CONTINUE_CAREER) {
 			gGameFlags &= GF_LOADED_GAME | GF_FAMOUS_EXPEDITION;
 			NewExpedition();
 		}
-		GameMainLoop(1);
+		GameMainLoop(CAREER_IN_TOWN);
 	}
 }
 
@@ -111,15 +114,15 @@ RestoreStateAfterLoad()
 }
 
 /*
- * The career loop: sail (state 0) until a town is reached, then the town
- * menu, until a state of 255.  CheckCareerOver longjmps back here.
+ * The career loop: sail (CAREER_AT_SEA) until a town is reached, then the
+ * town menu, until CAREER_OVER.  CheckCareerOver longjmps back here.
  */
 GameMainLoop(state)
 int state;
 {
 	if (!setjmp(gCareerJmpBuf))
 		while (state != CAREER_OVER) {
-			while (!state) {
+			while (state == CAREER_AT_SEA) {
 				SailVoyage();
 				CheckCrewAndHold();
 				state = ArriveAtTown();
@@ -376,7 +379,7 @@ int param;
 	register LogEntry *e;
 
 	if (gLogCount >= MAX_LOG) {
-		BlockMove(&gLog[MAX_LOG / 2], gLog, 128L);
+		BlockMove(&gLog[MAX_LOG / 2], gLog, (long)(MAX_LOG / 2 * sizeof(LogEntry)));
 		gLogCount -= MAX_LOG / 2;
 	}
 	e = &gLog[gLogCount];
@@ -456,7 +459,7 @@ int delta;
 InquireAboutVillains(source, town)
 int source, town;
 {
-	int matches[4];
+	int matches[MAX_VILLAINS];
 	Handle menuText;
 	Handle names;
 	char buf[64];
@@ -470,10 +473,10 @@ int source, town;
 	count = 0;
 	for (v = 0; v < MAX_VILLAINS; v++)
 		if (gVillains[v].nationPlus1) {
-			for (slot = -1; slot < 4; slot++)
+			for (slot = -1; slot < VILLAIN_TRAIL; slot++)
 				if ((gVillains[v].trail[slot] & VILLAIN_TOWN) == town)
 					break;
-			if (slot < 4)
+			if (slot < VILLAIN_TRAIL)
 				matches[count++] = v;
 		}
 	if (!count) {
@@ -496,7 +499,7 @@ int source, town;
 		if ((choice = ShowTextMenu(80, 72, *menuText)) == count)
 			break;
 		villain = &gVillains[matches[choice]];
-		for (v = 3; v >= -1; v--)
+		for (v = VILLAIN_TRAIL - 1; v >= -1; v--)
 			if ((villain->trail[v] & VILLAIN_TOWN) == town) {
 				nextTown = villain->trail[v - 1] & VILLAIN_TOWN;
 				slot = v;
@@ -586,7 +589,7 @@ int site;			/* SITE_... */
 		if (!*res)
 			LoadResource(res);
 		do {
-			n = (unsigned)Random() % 112 * 2;
+			n = (unsigned)Random() % NUM_SITE_POINTS * 2;
 			rec->x = (*res)[n];
 			rec->y = (*res)[n + 1];
 			n = NearestTown(rec->x, rec->y, gTownCount);
@@ -609,13 +612,13 @@ int site;			/* SITE_... */
 			rec->pieces = PIECES_COMPLETE;
 	} else {
 		n = rec->pieces;
-		if ((n & 15) != 15) {
+		if ((n & FOUR_PIECES) != FOUR_PIECES) {
 			do
 				piece = 8 >> ((unsigned)Random() & 3);
 			while (n & piece);
 			rec->pieces = n | piece;
 		}
-		if ((rec->pieces & 15) == 15)
+		if ((rec->pieces & FOUR_PIECES) == FOUR_PIECES)
 			rec->pieces = PIECES_COMPLETE;
 	}
 	ShowTreasureMap(site);
@@ -698,15 +701,15 @@ int index, keepCargo, inPort;
 CheckCrewAndHold()
 {
 	int freeTons;
-	unsigned amounts[5];
-	int prices[5];
+	unsigned amounts[NUM_TRADE_ROWS];
+	int prices[NUM_TRADE_ROWS];
 	Handle items;
 	int cursorLevel;
 	register int i;
 
 	cursorLevel = GetCursorLevel();
 	for (;;) {
-		if (gParty.shipCount * 8 > gParty.crew) {
+		if (gParty.shipCount * MEN_PER_SHIP > gParty.crew) {
 			if (cursorLevel < 0)
 				ShowCursor();
 			if (gParty.shipCount == 1) {
@@ -728,7 +731,7 @@ CheckCrewAndHold()
 				break;
 			ClearScreen();
 			ShowCStrWindow(16, 160, CSTR_MORE_CARGO_THAN_WILL);
-			for (i = 0; i < 5; i++) {
+			for (i = 0; i < NUM_TRADE_ROWS; i++) {
 				prices[i] = 0;
 				amounts[i] = 0;
 			}

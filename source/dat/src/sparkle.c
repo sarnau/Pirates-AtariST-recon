@@ -19,14 +19,16 @@
 
 #define MAP_ROWS_FULL	24		/* the full map view; 12 sparkles */
 
+#define WATER_STEPS	6		/* gWaterColorsA / B */
+
 typedef struct {
 	int h, v;			/* screen position */
 	int phase;			/* counts down from 19 */
 } Sparkle;
 
 static char gSparklesOn = 0;
-static int gWaterColorsA[6] = { 0x006, 0x035, 0x006, 0x333, 0x006, 0x333 };
-static int gWaterColorsB[6] = { 0x035, 0x006, 0x333, 0x006, 0x035, 0x006 };
+static int gWaterColorsA[WATER_STEPS] = { 0x006, 0x035, 0x006, 0x333, 0x006, 0x333 };
+static int gWaterColorsB[WATER_STEPS] = { 0x035, 0x006, 0x333, 0x006, 0x035, 0x006 };
 static int gWaterIndexA = 0;
 static int gWaterIndexB = 0;
 static int gWaterFrame = 0;
@@ -51,7 +53,7 @@ int rows;
 	for (i = 0, sp = gSparkles; i < gSparkleCount; i++, sp++) {
 		PlaceSparkle(sp);
 		if (sp->phase != PHASE_PLACE)
-			sp->phase = (unsigned)XbiosRandom() % 20;
+			sp->phase = (unsigned)XbiosRandom() % (PHASE_START + 1);
 	}
 }
 
@@ -212,10 +214,10 @@ CycleWaterColors()
 {
 	if (gWaterFrame++ >= 1) {
 		gWaterFrame = 0;
-		if (gWaterIndexA >= 6)
+		if (gWaterIndexA >= WATER_STEPS)
 			gWaterIndexA = 0;
 		Setcolor(COLOR_WATER_A, gWaterColorsA[gWaterIndexA++]);
-		if (gWaterIndexB >= 6)
+		if (gWaterIndexB >= WATER_STEPS)
 			gWaterIndexB = 0;
 		Setcolor(COLOR_WATER_B, gWaterColorsB[gWaterIndexB++]);
 	}

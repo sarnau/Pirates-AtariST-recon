@@ -20,8 +20,11 @@ it is not meant to match the original.
 extracted/analysis/original_game_bugs.md): the original game's bugs are fixed.
 It combines with --no-protection; the output goes to source/build/<variant>/
 (fixed, noprot, noprot_fixed) and is not compared.
+
+PIRATES_OUT, if set, replaces source/build/ as the output directory, so that
+runs in parallel (each with its own PIRATES_TREE) do not overwrite each other.
 """
-import re, shutil, struct, sys
+import os, re, shutil, struct, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -95,7 +98,7 @@ def main(args):
     built = tree.path / 'obj/PIRATES.DAT'
     if not built.exists():
         print('no PIRATES.DAT was linked'); return 1
-    dest = ROOT / 'source/build' / variant
+    dest = Path(os.environ.get('PIRATES_OUT') or ROOT / 'source/build') / variant
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copy(built, dest / 'PIRATES.DAT')
     shutil.copy(tree.path / 'obj/PIRATES.UNX', dest / 'pirates.unx')

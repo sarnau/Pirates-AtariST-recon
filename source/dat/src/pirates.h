@@ -932,6 +932,44 @@ typedef struct {
 
 #define MSPR_NONE	0xFF	/* gSpriteFrame: no sprite */
 
+/* --- constants added by group L2 --- */
+
+/*
+ * Colours of the standard palette by hue (the town and menu screens): a frame
+ * colour of DrawWindowFrame or gNextFrameStyle is one of these too.
+ */
+#define COLOR_GREEN		2	/* food in the trade screen; the melee panel's frame */
+#define COLOR_RED		4	/* the same entry as COLOR_HILITE */
+
+#define SHIP_FORT		8	/* SR_TYPE of a town's fort (gMainTables.fortShip); CSt#11 calls it entry 9 */
+
+#define HOF_SHOW_ONLY		(-99)	/* HallOfFame's title: only show the table */
+
+/* the career loop's other states (GameMainLoop; CAREER_OVER ends it) */
+#define CAREER_AT_SEA		0	/* sailing: ArriveAtTown 0, TownMenu leaving */
+#define CAREER_IN_TOWN		1	/* ArriveAtTown entered the town; the town menu */
+
+#define VILLAIN_TRAIL		4	/* Villain.trail[]: the towns he left; trail[-1] is Villain.town */
+
+/* gTreasureFleetRoutePos / gSilverTrainRoutePos: stops 0..14 of the route are in the Caribbean */
+#define ROUTE_STOPS		15	/* from here on the fleet / train is away (ROUTE_AWAY) */
+
+#define MEN_PER_SHIP		8	/* the least crew a ship sails with: fewer, and one is abandoned */
+
+/* the rows of the trade screen: TradeScreen's amounts[] and prices[] */
+#define ROW_GOLD		0
+#define ROW_FOOD		1	/* party mode: the men */
+#define ROW_MEN			1
+#define ROW_GOODS		2
+#define ROW_CARGO2		3
+#define ROW_CANNON		4	/* in pairs */
+#define NUM_TRADE_ROWS		5	/* trade.c adds two rows in party mode */
+
+/* the calendar of the eras: year = START_YEAR + YEARS_PER_ERA * gEra + gYearsInEra */
+#define START_YEAR		1560
+#define YEARS_PER_ERA		20
+#define MONTHS_PER_YEAR		12	/* gMonth counts on through the years */
+
 /* -------------------------------------------------------------- globals */
 
 /* the career */

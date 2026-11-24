@@ -463,7 +463,7 @@ DivideParty()
 	 * wrapped the main party's crew around; and a main party short of men
 	 * loses its ships on the next step anyway.
 	 */
-	if (gParty.crew < gParty.shipCount * 8)
+	if (gParty.crew < gParty.shipCount * MEN_PER_SHIP)
 		return 0;
 #endif
 	if (!(mask = SelectShipsToLeave(mask)))
@@ -487,7 +487,7 @@ DivideParty()
 	party->foodFrac = 0;
 	party->foodTons = 0;
 	party->goodsTons = party->cargo2Tons = party->cannon = 0;
-	party->crew = party->shipCount * 8;
+	party->crew = party->shipCount * MEN_PER_SHIP;
 	gParty.crew -= party->crew;
 
 	shipList = BuildShipListText(&gParty, 0);
@@ -733,8 +733,9 @@ int checked;
  * enclosed by land and puts the party there.  (The ternaries lack their
  * parentheses, and x uses i instead of j, so x and y come out negative and
  * nothing is ever found: bug 1.14. FIX_BUGS leaves it alone: a working search
- * only reaches two one-square inlets the ship cannot sail out of, and the
- * next voyage starts where the ship sank anyway.)
+ * only reaches two one-square inlets the ship cannot sail out of. As the party
+ * is not moved, the new ship starts where the old one sank, which is gParty's
+ * position, so fix 1.16 is not needed here.)
  */
 PlaceCastawayOnIsland()
 {
@@ -772,7 +773,8 @@ PlaceCastawayOnIsland()
 
 /*
  * Puts the party on a sea point next to town (above, below, below left or
- * below right); returns 1 if there is none.
+ * below right); returns 1 if there is none.  The callers then set
+ * gVoyageResume to RESUME_NEW (0) when the party was moved.
  */
 PlacePartyNextToTown(town)
 City *town;
@@ -795,6 +797,11 @@ City *town;
 		result = 0;
 		gParty.x = x;
 		gParty.y = y;
+#if FIX_BUGS
+		/* fix for bug 1.16 (original_game_bugs.md): the next voyage starts on this square, on board */
+		gVoyageState.initState = RESUME_NEW;
+		gVoyageState.onLand = gVoyageState.arrivedByShip = 0;
+#endif
 	}
 	return result;
 }

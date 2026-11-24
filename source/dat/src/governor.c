@@ -141,7 +141,7 @@ LostRelativeNews()
 		while (gCityData.cities[v].nation != NATION_SPAIN);
 		villain->nationPlus1 = NATION_SPAIN + 1;
 		villain->town = v;
-		for (i = 0; i < 4; i++)
+		for (i = 0; i < VILLAIN_TRAIL; i++)
 			villain->trail[i] = gTownCount + 1;
 		villain->id = v = (XbiosRandom() & 7) + freeGroups[RANDOM(freeCount)] * 8;
 		villain->unused2 = 6;
@@ -225,7 +225,7 @@ OfferRansom()
 	int id;
 	int amount;
 
-	slot = XbiosRandom() & 7;
+	slot = XbiosRandom() & MAX_PRISONERS - 1;
 	id = gPrisoners[slot] & CAPTAIN_ID;
 	if (id) {
 		amount = ((id & CAPTAIN_RANK) + 1) * 50 * (XbiosRandom() % 3 + 1);
@@ -401,6 +401,7 @@ Missions()
 				break;
 		}
 	} while (tries == 10);
+	/* type 5 has no mission text: it is never offered */
 	if (gReputation[gCityNation] >> 2 >= type && type != 5 && gCurrentCity->attitude >= 0) {
 		if (ShowCStrMenu(8, 8, CSTR_I_URGENT_MISSION_GOVERNOR) == MISSION_DECLINE)
 			return 1;

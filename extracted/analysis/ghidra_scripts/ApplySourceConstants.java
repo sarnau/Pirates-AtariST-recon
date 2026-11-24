@@ -12,6 +12,7 @@
 //     choice the source names with a single define (RANSOM_TAKE, LURE_RETURN, MENU_HAIL ...).
 // Ghidra keeps one name per value in each enum: source aliases (ARRIVE_UNDECIDED, FLAG_COLOR, SHIP_TYPES_DAMAGED
 // ...) stay out. Bit flags are plain enums. CheckSourceConstants.java compares the groups with the source.
+// Group L2 added CareerState, TradeRow, the retirement CSt# lines (256..261), COLOR_GREEN and HOF_SHOW_ONLY.
 // Run ApplyDecimalCoords.java again afterwards (its equates depend on the decompiled p-code). Re-runnable.
 //@category Pirates
 import ghidra.app.decompiler.*;
@@ -52,7 +53,7 @@ public class ApplySourceConstants extends GhidraScript {
             m("STEER_MODE_HEADING", 2, "a turn towards the mouse's heading from the centre"),
             m("STEER_MODE_ZONE", 3, "the screen third the mouse is in"));
         mk("ColorIndex", false, "palette entry: GrafPort.fgColor / bkColor, FillRectColor, Setcolor",
-            m("COLOR_BLACK", 0, ""), m("COLOR_BLUE", 1, ""), m("COLOR_ENEMY_FLAG", 3, "set to the enemy's / defenders' nation colour (seabtl.c, landbtl.c)"),
+            m("COLOR_BLACK", 0, ""), m("COLOR_BLUE", 1, ""), m("COLOR_GREEN", 2, "food in the trade screen; the melee panel's frame"), m("COLOR_ENEMY_FLAG", 3, "set to the enemy's / defenders' nation colour (seabtl.c, landbtl.c)"),
             m("COLOR_HILITE", 4, "the menu choice under the mouse"), m("COLOR_WATER_A", 5, ""),
             m("COLOR_BACKGROUND", 6, "the default bkColor"), m("COLOR_DIM", 7, "dimmed buttons and menu choices"),
             m("COLOR_TEXT", 9, "normal text"), m("COLOR_WEAPON", 10, "the opponent's weapon (melee.c)"),
@@ -87,6 +88,31 @@ public class ApplySourceConstants extends GhidraScript {
         mk("DaughterFlags", true, "City.daughter bits (the low nibble is random)",
             m("DAUGHTER_CLASS", 0x0C, "bits 2-3: her picture, ANIM_DAUGHT1 + class"),
             m("DAUGHTER_MARRIED", 0x40, "she married the player"), m("DAUGHTER_INFORMANT", 0x80, "she became the player's informant"));
+        // pirates.h, group L2
+        mk("CareerState", false, "GameMainLoop's state; ArriveAtTown / TownMenu / DividePlunder return one",
+            m("CAREER_AT_SEA", 0, "sailing: ArriveAtTown 0, TownMenu leaving"), m("CAREER_IN_TOWN", 1, "the town menu"),
+            m("CAREER_OVER", 255, "ends the career (also CheckCareerOver's longjmp value)"));
+        mk("TradeRow", false, "TradeScreen's amounts[] / prices[] rows (ROW_MEN = ROW_FOOD in party mode)",
+            m("ROW_GOLD", 0, ""), m("ROW_FOOD", 1, "party mode: the men"), m("ROW_GOODS", 2, ""), m("ROW_CARGO2", 3, ""),
+            m("ROW_CANNON", 4, "in pairs"), m("ROW_PARTY_FOOD", 5, "party mode only (trade.c)"),
+            m("ROW_HOLD", 6, "party mode: the other party's free hold (trade.c)"));
+        // retire.c: the CSt# lists of the retirement texts
+        mk("RetireRankLine", false, "CSt#256 (CSTL_RETIRE_RANK)",
+            m("RR_NO_RANK", 0, "You failed to achieve a rank"), m("RR_TITLE", 1, "You achieved the title of "),
+            m("RR_FIRST_RANK", 2, "%s$0 %s"), m("RR_NEXT_RANK", 3, " and %s$0 %s"),
+            m("RR_LEVEL", 4, ".. 11: an undistinguished .. an extremely important"), m("RR_LEVEL_MAX", 11, ""));
+        mk("RetireWealthLine", false, "CSt#257 (CSTL_RETIRE_WEALTH)",
+            m("RW_SENTENCE", 0, "You accumulated the sum of %u0 gold pieces ..."), m("RW_LAND", 1, "and %u acres of land "),
+            m("RW_LEVEL", 2, ".. 8: a penniless pauper .. an extremely wealthy man"));
+        mk("RetireReputationLine", false, "CSt#258 (CSTL_RETIRE_REPUTATION)",
+            m("RREP_CAREER", 0, "Your exploits on the high seas ..."), m("RREP_EXPEDITION", 1, "Your share of the expedition's plunder ..."),
+            m("RREP_LEVEL", 2, ".. 8: a cautious and cowardly .. a brave, bold, and fearless"));
+        mk("RetireBrideLine", false, "CSt#259 (CSTL_RETIRE_BRIDE)",
+            m("RB_NO_BRIDE", 0, "You were unable to find a bride."), m("RB_BRIDE", 1, "Your bride is %s.; + gMarried: her description"));
+        mk("RetireMoodLine", false, "CSt#260 (CSTL_RETIRE_MOOD)",
+            m("RM_SENTENCE", 0, "In the course of your travels, you become %s."), m("RM_LEVEL", 1, ".. 6: sad and bitter .. happy and fun-loving"));
+        mk("RetireNobilityLine", false, "CSt#261 (CSTL_RETIRE_NOBILITY)",
+            m("RN_SENTENCE", 0, "Your pirating days are at an end ..."), m("RN_TITLE", 1, ".. 5: (baron) .. (prince)"));
         // pirates.h, older blocks
         mk("Skill", true, "gSpecialSkill: the special ability",
             m("SKILL_FENCING", 1, ""), m("SKILL_NAVIGATION", 2, ""), m("SKILL_GUNNERY", 3, ""),
@@ -255,6 +281,7 @@ public class ApplySourceConstants extends GhidraScript {
         param("SetupFileDialogButtons", "mode", "FileDialogMode");
         param("SpriteUpdateAttachment", "kind", "AttachKind");
         param("FillRectColor", "colour", "ColorIndex");
+        param("GameMainLoop", "state", "CareerState");
 
         ret("Duel", "FightResult");
         ret("Melee", "FightResult");
@@ -266,6 +293,9 @@ public class ApplySourceConstants extends GhidraScript {
         ret("ReadSaveHeader", "SaveError");
         ret("ReadSaveGame", "SaveError");
         ret("AlertBox", "AlertButton");
+        ret("ArriveAtTown", "CareerState");
+        ret("TownMenu", "CareerState");
+        ret("DividePlunder", "CareerState");
 
         local("main", "retireResult", "RetireResult");
         local("Melee", "weapon", "Weapon");
@@ -333,6 +363,12 @@ public class ApplySourceConstants extends GhidraScript {
         listEnum.put(9L, findType("NationW"));
         listEnum.put(12L, findType("NationW"));
         listEnum.put(16L, findType("NationW"));
+        listEnum.put(256L, E.get("RetireRankLine"));
+        listEnum.put(257L, E.get("RetireWealthLine"));
+        listEnum.put(258L, E.get("RetireReputationLine"));
+        listEnum.put(259L, E.get("RetireBrideLine"));
+        listEnum.put(260L, E.get("RetireMoodLine"));
+        listEnum.put(261L, E.get("RetireNobilityLine"));
         Map<Long, Map<Long, String>> listNamed = new HashMap<>();
         listNamed.put(15L, Map.of(0L, "NUMBER_WORDS_PLURAL"));
         listNamed.put(25L, Map.of(4L, "MORALE_STRONG"));
@@ -365,6 +401,9 @@ public class ApplySourceConstants extends GhidraScript {
         callArgEquates(d, "OpenResFileWithDiskPrompt", 0, E.get("ResFileId"));
         callArgEquates(d, "PostEvent", 0, E.get("EventCode"));
         callArgEquates(d, "Setcolor", 0, E.get("ColorIndex"));
+        // HallOfFame(HOF_SHOW_ONLY, HOF_SHOW_ONLY): the title menu only shows the table
+        callArgNamed(d, "HallOfFame", 0, Map.of(-99L, "HOF_SHOW_ONLY"));
+        callArgNamed(d, "HallOfFame", 1, Map.of(-99L, "HOF_SHOW_ONLY"));
         // TravelMenu's choice (CStr 138), held in a variable that starts at -1
         menuEnumEquates(d, "TravelMenu", 138, E.get("TravelChoice"));
         // menus with a single named choice: the compare constants after the call
@@ -599,6 +638,24 @@ public class ApplySourceConstants extends GhidraScript {
                     Varnode k = (Varnode) leaf[0];
                     long v = k.getOffset() & mask(en);
                     if (((ghidra.program.model.data.Enum) en).getName(v) != null) enumEquate(en, v, k, (PcodeOp) leaf[1]);
+                }
+            }
+        }
+    }
+
+    // constant arguments of a call that a single define names (followed like callArgEquates)
+    void callArgNamed(DecompInterface d, String callee, int arg, Map<Long, String> names) throws Exception {
+        Function c = fn(callee);
+        for (Function f : callers(c)) {
+            HighFunction hf = decompile(d, f);
+            if (hf == null) continue;
+            for (Iterator<PcodeOpAST> it = hf.getPcodeOps(); it.hasNext(); ) {
+                PcodeOp op = it.next();
+                if (!isCall(op, c) || op.getNumInputs() <= arg + 1) continue;
+                for (Object[] leaf : constLeaves(op.getInput(arg + 1), op)) {
+                    Varnode k = (Varnode) leaf[0];
+                    long v = signed16(k.getOffset());
+                    if (names.containsKey(v)) namedEquate(names.get(v), v, k, (PcodeOp) leaf[1]);
                 }
             }
         }

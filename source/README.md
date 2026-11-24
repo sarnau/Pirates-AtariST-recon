@@ -135,15 +135,16 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downl
 
 | Fixed | Not fixed |
 |---|---|
-| **Real bugs:** 1.1 plunder gold cap; 1.2 mission attitude; 1.3 the squares beside a town; 1.4 villains and garrisons; 1.5 villainPresent; 1.6 dividing the party; 1.7 fort landing fame; 1.9 DrawWrappedLines; 1.11 the January start; 1.12 crew share; 1.13 fame wrap | **Assembly, which the switch cannot reach:** 1.10 (blit.s), 2.6 (seaeng.s), and the LZW / MIDI parts of 2.7. **1.14** PlaceCastawayOnIsland: a working search only finds inlets the ship cannot leave. **1.16** the voyage ignores later position changes: fixing it would change where the player resumes |
-| **Latent bugs:** 2.1 save-file lengths; 2.2 resource lengths (unprotected build only, because resprot.s branches into resource.c at fixed offsets); 2.3 NearestTown; 2.4 home-town test; 2.5 map piece; 2.7 picture buffers; 2.8 Munger hang | **Quirks (section 3):** left as they may be intended |
+| **Real bugs:** 1.1 plunder gold cap; 1.2 mission attitude; 1.3 the squares beside a town; 1.4 villains and garrisons; 1.5 villainPresent; 1.6 dividing the party; 1.7 fort landing fame; 1.9 DrawWrappedLines; 1.11 the January start; 1.12 crew share; 1.13 fame wrap; 1.16 the next voyage starts where PlacePartyNextToTown put the party | **Assembly, which the switch cannot reach:** 1.10 (blit.s), 2.6 (seaeng.s), and the LZW / MIDI parts of 2.7. **1.14** PlaceCastawayOnIsland: a working search only finds inlets the ship cannot leave. |
+| **Latent bugs:** 2.1 save-file lengths; 2.2 resource lengths (unprotected build only, because resprot.s branches into resource.c at fixed offsets); 2.3 NearestTown; 2.4 home-town test; 2.5 map piece; 2.7 picture buffers (the C parts); 2.8 Munger hang | **Quirks (section 3):** left as they may be intended |
 
 **Tested in Hatari (unprotected, fixed against unfixed):**
-- **Results:** every fix in the table works; the numbers are in `extracted/analysis/runtime_verification.md` ("FIX_BUGS test") and the screenshots in `images_runtime/fix_*.png`.
+- **Results:** every fix in the table works; the numbers are in `extracted/analysis/runtime_verification.md` ("FIX_BUGS test") and the screenshots in `images_runtime/fix_*.png` (1.16: `fix116_*.png`).
 - **Changed after the test:**
   - 1.14 was dropped (screenshots `dropped_fix_1.14_*`).
   - 1.6 now refuses to divide a party that cannot man every ship. An earlier fix left the main party with one man, which lost the last ship.
-- **Not tested:** 2.2 and 2.7, which need corrupted resource data. All resources still load normally.
+- **Corrupted data:** 2.2 and 2.7 were tested with deliberately corrupted copies of APIRATES.REZ (`images_runtime/fix22_*.png`, `fix27_*.png`). 2.7's fix needed a repair in LoadAnimPicture (see the bug list).
+  - 1.16 was fixed after the first test, and tested (`fix116_*.png`).
 
 ## Names shared with Ghidra
 

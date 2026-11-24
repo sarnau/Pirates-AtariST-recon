@@ -86,17 +86,29 @@ Rect *frame;
 	BlockMove(data + AH_SIZE, groupOffsets, (long)gAnimGroupCount * 2);
 	if ((gAnimFrames[0] = DecodePackBitsPlanarBitmap(data + hdr[AH_BACKGROUND],
 	    gSceneWidth, gSceneHeight)) == 0)
+#if FIX_BUGS
+		goto fail;
+#else
 		return 0;
+#endif
 	n = 1;
 	for (i = 0, group = gAnimGroups; i < gAnimGroupCount; i++, group++) {
 		if ((frames = ParseAnimGroupHeader(data + groupOffsets[i], group,
 		    frameOffsets)) == 0)
+#if FIX_BUGS
+			goto fail;
+#else
 			return 0;
+#endif
 		group->firstFrame = n;
 		for (j = 1; j <= frames; j++)
 			if ((gAnimFrames[n++] = DecodePackBitsPlanarBitmap(
 			    data + frameOffsets[j - 1], group->width, group->height)) == 0)
+#if FIX_BUGS
+				goto fail;
+#else
 				return 0;
+#endif
 	}
 	gAnimFrameCount = n;
 	FillRectColor(frame, gThePort->bkColor);
@@ -106,6 +118,17 @@ Rect *frame;
 	if (twoPanels)
 		CopyBits(gAnimFrames[0], 0, 0, gThePort, gScenePosH + 144, gScenePosV,
 		    gSceneWidth, gSceneHeight);
+#if FIX_BUGS
+	return;
+fail:
+	/*
+	 * fix for bug 2.7 (original_game_bugs.md): a picture that cannot be
+	 * decoded (too wide, picture buffer full, corrupt) runs no animation,
+	 * as its groups may have a NULL frame or none at all
+	 */
+	gAnimGroupCount = 0;
+	return 0;
+#endif
 }
 
 /*

@@ -280,9 +280,9 @@ DrawSprites()
 					if (spr->dest.right > 319)
 						spr->dest.right = 319;
 					spr->dest.bottom--;
-					gThePort->fgColor = 15;
+					gThePort->fgColor = COLOR_WHITE;	/* the land battle's palette */
 					FrameRect(&spr->dest);
-					gThePort->fgColor = 0;
+					gThePort->fgColor = COLOR_BLACK;
 					spr->dest.right = savedRight;
 					spr->dest.bottom++;
 				}

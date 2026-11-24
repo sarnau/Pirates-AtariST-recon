@@ -23,8 +23,10 @@
 #define EFFECT_WATER	3
 
 #define MSPR_BOAT	16
-#define MSPR_MEN26	26	/* + frame, + 20 pirates, + 7 cavalry */
-#define MSPR_CAVALRY1	34	/* the cavalry's second frame (MSPR_MEN26 + 7 + frame) */
+#define MSPR_MEN26	26	/* + frame, + MEN_PIRATES, + MEN_CAVALRY */
+#define MEN_PIRATES	20	/* the pirates' figures */
+#define MEN_CAVALRY	7	/* the cavalry's figures */
+#define MSPR_CAVALRY1	34	/* the cavalry's second frame (MSPR_MEN26 + MEN_CAVALRY + frame) */
 
 /* gSpriteAttr bits (sprite.c's ATTR_FRAME, ATTACH_WAKE) */
 #define SPRITE_FRAMED	0x08	/* the selected unit */
@@ -48,6 +50,11 @@
 #define CSTR_CAPTURED_ROYAL_SPANISH_TREASURE	312
 #define CSTR_CAPTURED_SILVER_TRAIN_BEARING	313
 
+/* gLandUnits[1..3] are the player's units, [4..7] the defenders: bit 2 of the index */
+#define LAST_PLAYER_UNIT	3
+#define FIRST_DEFENDER	4
+#define LAST_UNIT	7
+
 /* the unit record i (or at the byte offset i << 4) */
 #define UNIT(i)		((char *)gLandUnits + ((i) << 4))
 
@@ -57,11 +64,11 @@ extern char CheckEvilSpaniardInTown();
 
 /* the sprites of the battle */
 static int gLandBattleSprites[6] = {
-	MSPR_BOAT, MSPR_MEN26, MSPR_MEN26 + 1, MSPR_MEN26 + 20, MSPR_MEN26 + 21, MSPR_FORT
+	MSPR_BOAT, MSPR_MEN26, MSPR_MEN26 + 1, MSPR_MEN26 + MEN_PIRATES, MSPR_MEN26 + MEN_PIRATES + 1, MSPR_FORT
 };
 
 /* the defenders' colour by nation */
-static int gLandBattleNationColors[4] = { 0x067, 0x400, 0x004, 0x030 };
+static int gLandBattleNationColors[NUM_NATIONS] = { 0x067, 0x400, 0x004, 0x030 };
 
 /*
  * The land battle at gCurrentCity.  Returns 1 for a victory, 0 for a
@@ -174,7 +181,7 @@ int *musketsX;
 	rect.right = 319;
 	rect.bottom = 199;
 	FillRectColor(&rect, gThePort->bkColor);
-	DrawWindowFrame(&rect, 0);
+	DrawWindowFrame(&rect, COLOR_BLACK);
 	MoveTo(72, 168);
 	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, LABEL_PIRATES);
 	DrawCString(label);
@@ -211,8 +218,8 @@ SackTown()
 	int i;
 	int n;
 	char quantity[16];
-	int prices[5];
-	unsigned loot[5];
+	int prices[NUM_TRADE_ROWS];
+	unsigned loot[NUM_TRADE_ROWS];
 	unsigned garrison;
 
 	if (gCurrentCity->prosperity > 20)
@@ -239,21 +246,21 @@ SackTown()
 		}
 	}
 	(void)CheckEvilSpaniardInTown();
-	for (i = 1; i < 5; i++) {
+	for (i = ROW_FOOD; i < NUM_TRADE_ROWS; i++) {
 		loot[i] = gCurrentCity->prosperity
 			? XbiosRandom() % gCurrentCity->prosperity : 0;
 		prices[i] = 0;
 	}
-	loot[0] = (unsigned long)gCurrentCity->gold1000 * 1500 / (gTownAlert + 15);
-	prices[0] = 0;
+	loot[ROW_GOLD] = (unsigned long)gCurrentCity->gold1000 * 1500 / (gTownAlert + 15);
+	prices[ROW_GOLD] = 0;
 	if (gCurrentCityIndex == gTreasureFleetTown) {
 		gTreasureFleetTown = ROUTE_AWAY;
 		AddLogEntry(LOG_FLEET_CAPTURED, 0);
 		gWrapWidth = 144;
 		ShowCStrWindow(40, 80, CSTR_CAPTURED_ROYAL_SPANISH_TREASURE);
 		WaitClickToContinue(80, 160);
-		loot[0] += gMainTables.treasureGalleon[SR_GOLD] * 20;
-		gTreasureFleetRoutePos = 16;
+		loot[ROW_GOLD] += gMainTables.treasureGalleon[SR_GOLD] * 20;
+		gTreasureFleetRoutePos = 16;	/* past the end of the route */
 	}
 	if (gCurrentCityIndex == gSilverTrainTown) {
 		gSilverTrainTown = ROUTE_AWAY;
@@ -261,10 +268,10 @@ SackTown()
 		gWrapWidth = 240;
 		ShowCStrWindow(32, 80, CSTR_CAPTURED_SILVER_TRAIN_BEARING);
 		WaitClickToContinue(80, 160);
-		loot[0] += gMainTables.treasureGalleon[SR_GOLD] * 20;
-		gSilverTrainRoutePos = 16;
+		loot[ROW_GOLD] += gMainTables.treasureGalleon[SR_GOLD] * 20;
+		gSilverTrainRoutePos = 16;	/* past the end of the route */
 	}
-	n = loot[0] / 50;
+	n = loot[ROW_GOLD] / 50;
 	if (gCurrentCity->gold1000 < n)
 		gCurrentCity->gold1000 = 0;
 	else
@@ -274,7 +281,7 @@ SackTown()
 	else
 		gCurrentCity->prosperity -= 20;
 	ApplyRepChange(-1);
-	if (loot[0] > 99) {
+	if (loot[ROW_GOLD] > 99) {
 		ApplyRepChange(-2);
 		gFame += 2;
 	}
@@ -294,7 +301,7 @@ SackTown()
 		AddLogEntry(LOG_TOWN_CAPTURED, gCurrentCityIndex << 2 | n);
 	} else
 		AddLogEntry(LOG_PLUNDERED, gCurrentCityIndex);
-	loot[4] = gCurrentCity->forts * 6;
+	loot[ROW_CANNON] = gCurrentCity->forts * 6;
 	TradeScreen(TRADE_PLUNDER, loot, prices);
 	StopCurrentSound();
 }
@@ -328,10 +335,10 @@ register LandBattleBlock *battle;
 			LandBattleInitSelection(battle);
 		if (!(battle->frames & 15)) {
 			battle->tx = battle->ty = battle->firepower = 0;
-			for (i = 1; i <= 7; i++) {
-				BlockMove(UNIT(i), &battle->unit, 16L);
+			for (i = 1; i <= LAST_UNIT; i++) {
+				BlockMove(UNIT(i), &battle->unit, (long)sizeof(LandUnit));
 				if (battle->unit.flags > 0)
-					if (!(i & 4)) {
+					if (!(i & FIRST_DEFENDER)) {
 						battle->firepower += battle->unit.men;
 						if (battle->unit.flags & LU_VISIBLE)
 							battle->tx += 54;
@@ -358,7 +365,7 @@ register LandBattleBlock *battle;
 				if (!t)
 					t = 1;
 				battle->selectedUnit = t;
-				BlockMove(UNIT(t), &battle->unit, 16L);
+				BlockMove(UNIT(t), &battle->unit, (long)sizeof(LandUnit));
 				if (battle->unit.flags)
 					break;
 			}
@@ -369,9 +376,9 @@ register LandBattleBlock *battle;
 			battle->fireLatch = battle->fireButton;
 		battle->explosion = 0;
 
-		for (i = 1; i <= 7; i++) {
+		for (i = 1; i <= LAST_UNIT; i++) {
 			slot = UNIT(i);
-			BlockMove(slot, &battle->unit, 16L);
+			BlockMove(slot, &battle->unit, (long)sizeof(LandUnit));
 			if (!battle->unit.flags) {
 				gSpriteY[i] = 0;
 				continue;
@@ -381,7 +388,7 @@ register LandBattleBlock *battle;
 				if (battle->tileEffect != EFFECT_COVER)
 					battle->unit.flags |= LU_VISIBLE;
 				t = battle->tileEffect + 1;
-				if (i & 4)
+				if (i & FIRST_DEFENDER)
 					t &= 3;
 				battle->speed = 9 / (t + 2) * 2;
 				if (!battle->tileEffect)
@@ -390,7 +397,7 @@ register LandBattleBlock *battle;
 					battle->speed += battle->speed / 2;
 				battle->moved = 0;
 				if ((battle->selectedUnit == i) + battle->fireButton
-				    - battle->unit.targetX - (i & 4) > 0) {
+				    - battle->unit.targetX - (i & FIRST_DEFENDER) > 0) {
 					/* the selected unit, steered by the player */
 					PTLONG(steer) = GetSteeringInput(STEER_MODE_ZONE);
 					battle->moved = ABS(steer.h);
@@ -414,10 +421,10 @@ register LandBattleBlock *battle;
 							k = battle->unit.flags & LU_MERGE_MASK;
 							battle->unit.men = 0;
 							battle->unit.flags = 0;
-							BlockMove(&battle->unit, slot, 16L);
-							BlockMove((char *)gLandUnits + k, &battle->unit, 16L);
+							BlockMove(&battle->unit, slot, (long)sizeof(LandUnit));
+							BlockMove((char *)gLandUnits + k, &battle->unit, (long)sizeof(LandUnit));
 							battle->unit.men += t;
-							BlockMove(&battle->unit, (char *)gLandUnits + k, 16L);
+							BlockMove(&battle->unit, (char *)gLandUnits + k, (long)sizeof(LandUnit));
 							continue;
 						}
 					}
@@ -426,14 +433,14 @@ register LandBattleBlock *battle;
 				 || battle->unit.y < 0 || battle->unit.y > 607) {
 					/* left the field */
 					battle->unit.flags = 0;
-					BlockMove(&battle->unit, slot, 16L);
+					BlockMove(&battle->unit, slot, (long)sizeof(LandUnit));
 					continue;
 				}
 				if (!IsFireButton(0))
 					battle->fireLatch = 0;
 
 				/* the sprite */
-				t = (battle->unit.flags & LU_VISIBLE) + (i & 4 ^ 4);
+				t = (battle->unit.flags & LU_VISIBLE) + (i & FIRST_DEFENDER ^ FIRST_DEFENDER);
 				if (battle->unit.flags == LU_FORT) {
 					t++;
 					battle->unit.flags |= LU_VISIBLE;
@@ -442,15 +449,15 @@ register LandBattleBlock *battle;
 					gSpriteX[i] = (battle->unit.x >> 2) + 14;
 					gSpriteY[i] = (battle->unit.y >> 2) + 40;
 					t = MSPR_MEN26;
-					if ((i & 4) + battle->moved > 0)
+					if ((i & FIRST_DEFENDER) + battle->moved > 0)
 						t += battle->frames & 1;
-					if (i < 4)
-						t += 20;
+					if (i < FIRST_DEFENDER)
+						t += MEN_PIRATES;
 					if ((battle->unit.flags & LU_CAVALRY) > 0)
-						t += 7;
-					if (battle->tileEffect == EFFECT_WATER && (i & 4) > 0)
+						t += MEN_CAVALRY;
+					if (battle->tileEffect == EFFECT_WATER && (i & FIRST_DEFENDER) > 0)
 						t = MSPR_BOAT;
-					if ((i & 4) > 0) {
+					if ((i & FIRST_DEFENDER) > 0) {
 						if ((battle->unit.flags & LU_TYPE_MASK) == LU_FORT)
 							t = MSPR_FORT;
 					} else if (battle->selectedUnit == i)
@@ -470,7 +477,7 @@ register LandBattleBlock *battle;
 					 && i == battle->selectedUnit)
 						battle->event = EVENT_PLAYER_MORALE;
 				}
-				BlockMove(&battle->unit, slot, 16L);
+				BlockMove(&battle->unit, slot, (long)sizeof(LandUnit));
 				if (i * 2 != (battle->frames & 15))
 					continue;
 
@@ -484,8 +491,8 @@ register LandBattleBlock *battle;
 				battle->firepower = (long)t * battle->unit.muskets >> 4;
 				battle->nearestDist = 9999;
 				battle->nearestUnit = 0;
-				for (k = i & 4 ? 1 : 4, last = k | 3; k <= last; k++) {
-					BlockMove(UNIT(k), &battle->unit, 16L);
+				for (k = i & FIRST_DEFENDER ? 1 : FIRST_DEFENDER, last = k | 3; k <= last; k++) {
+					BlockMove(UNIT(k), &battle->unit, (long)sizeof(LandUnit));
 					if (battle->unit.flags > 0) {
 						battle->scratch = ABS(battle->unit.x - battle->tx);
 						t = ABS(battle->unit.y - battle->ty);
@@ -501,7 +508,7 @@ register LandBattleBlock *battle;
 				}
 				if (i == battle->selectedUnit && battle->nearestUnit > 0)
 					battle->targetUnit = battle->nearestUnit;
-				BlockMove(UNIT(battle->nearestUnit), &battle->unit, 16L);
+				BlockMove(UNIT(battle->nearestUnit), &battle->unit, (long)sizeof(LandUnit));
 				if (battle->nearestDist < 128 && !((battle->nearestDist >> 5) * battle->moved)) {
 					/* fire */
 					battle->moved = -1;
@@ -509,7 +516,7 @@ register LandBattleBlock *battle;
 					gSpriteX[0] = (battle->unit.x >> 2) + 14;
 					gSpriteY[0] = (battle->unit.y >> 2) + 40;
 					battle->explosion = 1;
-					gEngineResult.code = battle->scratch = !(i & 4);
+					gEngineResult.code = battle->scratch = !(i & FIRST_DEFENDER);
 					battle->queuedSound = gEngineResult.code
 						? SND_VOLLEY_PIRATES : SND_VOLLEY_DEFENDERS;
 					PlaySound(battle->queuedSound);
@@ -549,7 +556,7 @@ register LandBattleBlock *battle;
 						battle->event = EVENT_PLAYER_MORALE;
 					if (!battle->unit.men && (battle->unit.flags & LU_TYPE_MASK) != LU_FORT)
 						battle->unit.flags = 0;
-					BlockMove(&battle->unit, UNIT(battle->nearestUnit), 16L);
+					BlockMove(&battle->unit, UNIT(battle->nearestUnit), (long)sizeof(LandUnit));
 				}
 				battle->tx = battle->unit.x;
 				battle->ty = battle->unit.y;
@@ -557,10 +564,10 @@ register LandBattleBlock *battle;
 				battle->firepower = battle->unit.men * battle->unit.muskets >> 4;
 				t = TILE(battle->unit);
 				battle->tileEffect = gMainTables.tileEffect[t & 15];
-				BlockMove(slot, &battle->unit, 16L);
+				BlockMove(slot, &battle->unit, (long)sizeof(LandUnit));
 
 				/* the defenders: attack, hold or fall back */
-				if ((i & 4) > 0) {
+				if ((i & FIRST_DEFENDER) > 0) {
 					battle->unit.targetX = 0;
 					if (battle->nearestUnit > 0)
 						if ((battle->unit.flags & LU_TYPE_MASK) != LU_FORT) {
@@ -588,7 +595,7 @@ register LandBattleBlock *battle;
 							else {
 								battle->unit.targetX = battle->garrisonX;
 								battle->unit.targetY = battle->garrisonY;
-								battle->unit.flags = (battle->unit.flags & 0x8F)
+								battle->unit.flags = (battle->unit.flags & (~LU_MERGE_MASK & 0xFF))
 									+ (battle->garrisonUnit << 4);
 							}
 						} else {
@@ -606,16 +613,16 @@ register LandBattleBlock *battle;
 				}
 				if (battle->moved < 0)
 					battle->unit.flags |= LU_VISIBLE;
-				BlockMove(&battle->unit, slot, 16L);
+				BlockMove(&battle->unit, slot, (long)sizeof(LandUnit));
 			}
 		}
 
 		if (battle->explosion > 0) {
-			BlockMove(gSpriteAttr, savedAttr, 8L);
-			for (i = 0; i <= 3; i++) {
+			BlockMove(gSpriteAttr, savedAttr, (long)sizeof(savedAttr));
+			for (i = 0; i <= 3; i++) {	/* MSPR_EXPLODE0 .. + 3 */
 				gSpriteFrame[0] = i + MSPR_EXPLODE0;
 				AnimateSprites();
-				BlockMove(savedAttr, gSpriteAttr, 8L);
+				BlockMove(savedAttr, gSpriteAttr, (long)sizeof(savedAttr));
 			}
 		}
 		gSpriteX[0] = 0;
@@ -627,16 +634,16 @@ register LandBattleBlock *battle;
 
 	if (battle->event > 1) {
 		t = 0;
-		for (i = 1; i <= 3; i++) {
-			BlockMove(UNIT(i), &battle->unit, 16L);
+		for (i = 1; i <= LAST_PLAYER_UNIT; i++) {
+			BlockMove(UNIT(i), &battle->unit, (long)sizeof(LandUnit));
 			t += battle->unit.men;
 		}
 		if (t <= 0)
 			t = 1;
 		gParty.crew = t;
 		t = 0;
-		for (i = 4; i <= 7; i++) {
-			BlockMove(UNIT(i), &battle->unit, 16L);
+		for (i = FIRST_DEFENDER; i <= LAST_UNIT; i++) {
+			BlockMove(UNIT(i), &battle->unit, (long)sizeof(LandUnit));
 			t += battle->unit.men;
 		}
 		gCurrentCity->soldiers10 = t / 10;
@@ -651,7 +658,7 @@ register LandBattleBlock *battle;
 UpdateLandBattlePanel(battle)
 register LandBattleBlock *battle;
 {
-	BlockMove(UNIT(battle->selectedUnit), &battle->unit, 16L);
+	BlockMove(UNIT(battle->selectedUnit), &battle->unit, (long)sizeof(LandUnit));
 	MoveTo(8, 176);
 	DrawNumberPadded(battle->unit.men, 3);
 	MoveTo(battle->musketsXP, 176);
@@ -664,7 +671,7 @@ register LandBattleBlock *battle;
 	}
 	battle->panelMoraleSel = battle->unit.morale;
 
-	BlockMove(UNIT(battle->targetUnit), &battle->unit, 16L);
+	BlockMove(UNIT(battle->targetUnit), &battle->unit, (long)sizeof(LandUnit));
 	MoveTo(168, 176);
 	DrawNumberPadded(battle->unit.men, 3);
 	MoveTo(battle->musketsXE, 176);
@@ -685,8 +692,8 @@ LandBattleInitSelection(battle)
 register LandBattleBlock *battle;
 {
 	battle->selectedUnit = 1;
-	battle->targetUnit = 4;
-	BlockMove(&gLandUnits[4], &battle->unit, 16L);
+	battle->targetUnit = FIRST_DEFENDER;
+	BlockMove(&gLandUnits[FIRST_DEFENDER], &battle->unit, (long)sizeof(LandUnit));
 	battle->garrisonX = battle->unit.x;
 	battle->garrisonY = battle->unit.y;
 }

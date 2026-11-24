@@ -15,7 +15,7 @@
 
 #define CSTR_FMT_INDENT_NAME_NUMBER	85
 
-#define START_YEAR		1560
+#define MAX_REPUTATION		100	/* gReputation is kept within -100 .. 100 each month */
 
 /*
  * Each month a quarter of the towns grow: prosperity, citizens, the
@@ -215,7 +215,7 @@ MoveVillains()
 				}
 			}
 			if ((v->town & VILLAIN_TOWN) != bestTown) {
-				for (t = 3; t >= 0; t--)
+				for (t = VILLAIN_TRAIL - 1; t >= 0; t--)
 					v->trail[t] = v->trail[t - 1];
 				v->town = bestTown;
 				gCityData.cities[v->trail[0] & VILLAIN_TOWN].villainPresent = 0;
@@ -243,7 +243,7 @@ int step;
 	do {
 		stop = step + (XbiosRandom() & 1) + 1;
 		*pos = stop;
-		if (stop >= 15) {
+		if (stop >= ROUTE_STOPS) {
 			townIdx = -1;
 			break;
 		}
@@ -280,8 +280,8 @@ int boxX, boxY;
 	VerifyLoaderVectors_B();
 #endif
 	h = FormatHandle(GetCStr(CSTR_FMT_INDENT_NAME_NUMBER),
-	    FormatIndString(monthName, CSTL_MONTHS_SHORT, gMonth % 12),
-	    gYearsInEra + (gMonth / 12 + gEra * 20 + START_YEAR));
+	    FormatIndString(monthName, CSTL_MONTHS_SHORT, gMonth % MONTHS_PER_YEAR),
+	    gYearsInEra + (gMonth / MONTHS_PER_YEAR + gEra * YEARS_PER_ERA + START_YEAR));
 	HLock(h);
 	DrawCaptionBox(*h, boxX, boxY);
 	DisposeHandle(h);
@@ -291,10 +291,10 @@ int boxX, boxY;
 		gDiscontent++;
 	gFame -= gFame >> 3;
 	for (i = 0; i < NUM_NATIONS; i++)
-		if (gReputation[i] > 100)
-			gReputation[i] = 100;
-		else if (gReputation[i] < -100)
-			gReputation[i] = -100;
+		if (gReputation[i] > MAX_REPUTATION)
+			gReputation[i] = MAX_REPUTATION;
+		else if (gReputation[i] < -MAX_REPUTATION)
+			gReputation[i] = -MAX_REPUTATION;
 	TownGrowth();
 	TownConquest();
 	DiplomacyEvent();

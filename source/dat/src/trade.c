@@ -16,13 +16,7 @@
 #define MAXGOLD10	65535L
 #define CAP255(x)	((x) > 255 ? 255 : (x))
 
-/* the rows of amounts[], prices[] and have[] */
-#define ROW_GOLD	0
-#define ROW_FOOD	1	/* party mode: the men */
-#define ROW_MEN		1
-#define ROW_GOODS	2
-#define ROW_CARGO2	3
-#define ROW_CANNON	4	/* in pairs */
+/* the rows of amounts[], prices[] and have[]: ROW_GOLD .. ROW_CANNON, then */
 #define ROW_PARTY_FOOD	5	/* party mode only */
 #define ROW_HOLD	6	/* party mode: the other party's free hold */
 
@@ -93,7 +87,7 @@ int *prices;
 DrawTradeArrows(line, arrow, lastLine)
 int line, arrow, lastLine;
 {
-	gThePort->fgColor = 1;
+	gThePort->fgColor = COLOR_BLUE;
 	MoveTo(137, line * 8 + 9);
 	DrawText(gThePort, gTradeArrowGlyphs[arrow], 2);
 	if (lastLine) {
@@ -157,7 +151,7 @@ int *prices;
 	}
 	y = gTradeNoFreeGold ? 17 : 25;
 	MoveTo(6, y);
-	gThePort->fgColor = 5;
+	gThePort->fgColor = 5;		/* dark red in the town palette */
 	FormatIndString(text, CSTL_TRADE_LABELS, TL_GOLD);
 	DrawCString(text);
 	MoveTo(96, y);
@@ -167,13 +161,13 @@ int *prices;
 		MoveTo(190, y);
 		DrawCString(text);
 	}
-	gThePort->fgColor = 2;
+	gThePort->fgColor = COLOR_GREEN;
 	FormatIndString(text, CSTL_TRADE_LABELS, gTradePartyMode ? TL_MEN : TL_FOOD);
 	DrawTradeRowLabel(gTradeNoFreeGold ? 2 : 3, text, hasPrices, !gTradePartyMode);
-	gThePort->fgColor = 1;
+	gThePort->fgColor = COLOR_BLUE;
 	FormatIndString(text, CSTL_TRADE_LABELS, TL_GOODS);
 	DrawTradeRowLabel(gTradeNoFreeGold ? 3 : 4, text, hasPrices, 1);
-	gThePort->fgColor = 3;
+	gThePort->fgColor = 3;		/* brown in the town palette */
 	HLock(gCargo2Name);
 	DrawTradeRowLabel(gTradeNoFreeGold ? 4 : 5, *gCargo2Name, hasPrices, 1);
 	HUnlock(gCargo2Name);
@@ -181,7 +175,7 @@ int *prices;
 	FormatIndString(text, CSTL_TRADE_LABELS, TL_CANNON);
 	DrawTradeRowLabel(gTradeNoFreeGold ? 5 : 6, text, hasPrices, 0);
 	if (gTradePartyMode) {
-		gThePort->fgColor = 2;
+		gThePort->fgColor = COLOR_GREEN;
 		FormatIndString(text, CSTL_TRADE_LABELS, TL_FOOD);
 		DrawTradeRowLabel(6, text, hasPrices, 1);
 		MoveTo(96, 65);
@@ -191,7 +185,7 @@ int *prices;
 		DrawCString(text);
 	}
 	y = gTradePartyMode ? 76 : gTradeNoFreeGold ? 64 : 72;
-	gThePort->fgColor = 4;
+	gThePort->fgColor = COLOR_RED;
 	MoveTo(6, y);
 	FormatIndString(text, CSTL_TRADE_LABELS, TL_HOLD);
 	DrawCString(text);
@@ -247,7 +241,7 @@ unsigned *amounts;
 int *prices;
 {
 	int holdFree;
-	int have[6];		/* the player's side; [0] unused */
+	int have[ROW_PARTY_FOOD + 1];	/* the player's side; [ROW_GOLD] unused */
 	unsigned otherGold;
 	int row;
 	int dir;

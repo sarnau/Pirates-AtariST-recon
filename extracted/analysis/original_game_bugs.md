@@ -162,7 +162,7 @@ Groups:
   joined to the sea only diagonally; the fixed search reaches (81, 79) from 199 and (104, 160) from 176 of the
   25,302 sea points, and from all others it finds nothing either [L: offline replay, not played].
 * **FIX_BUGS:** not fixed. A working search was tried and tested in the emulator: it moves the party to (81, 79)
-  from (79, 77), but the next voyage starts where the ship sank anyway (1.16), and when forced to start in that
+  from (79, 77), but the next voyage started where the ship sank anyway (1.16, now fixed only for PlacePartyNextToTown), and when forced to start in that
   inlet the ship cannot get out by sea under any of the 64 headings. So the original code stays. [run]
 * **Where:** found while rebuilding travel.c (`source/dat/src/travel.c`).
 
@@ -182,10 +182,29 @@ Groups:
   not touch it.
 * **Effect:** a position that the code gives the party between voyages is overwritten when the next voyage starts.
   The voyage resumes where it was. This affects PlaceCastawayOnIsland (1.14) and PlacePartyNextToTown after a prison
-  escape (1.3, whose fix therefore only shows until the next voyage).
-* **FIX_BUGS:** not fixed: resetting initState would change where the player resumes after a sinking or an escape,
-  which is a gameplay decision rather than a clear repair.
+  escape (1.3; without fix 1.16 the corrected square only lasts until the next voyage).
+* **FIX_BUGS:** PlacePartyNextToTown, when it moves the party, also sets `gVoyageState.initState` to RESUME_NEW (0)
+  and clears `onLand` and `arrivedByShip` (travel.c). Both callers (RemoveShip in port, CapturedByEnemy) then leave
+  `gVoyageResume` at RESUME_NEW, so SailVoyage keeps initState 0 and the map engine starts the next voyage from gParty,
+  on board. Everything else is unchanged: a loaded game, leaving a town, a castaway at sea (PlaceCastawayOnIsland never
+  moves the party, 1.14, so gParty already holds the place where the ship sank) and a failed placement (which returns
+  1, so the voyage resumes) still continue from fineX / fineY. [run]
 * **Where:** found in the FIX_BUGS emulator test.
+
+### 1.17 Land-battle damage overflows 16 bits — `0x15CC8 LandBattleStep`, 0x164DC–0x1659A [asm]
+* **What:** the hit on a unit is `t = power · 32` (`lsl.w #5`, 0x164E0; halved in cover, doubled in water, quartered
+  for a fort), `r = rnd((t + 16) / dist)` (`divs.w` 0x16532, then `divu.w` 0x16542), `men −= r/2 + 1`, and
+  `morale −= (r · 128) / men` with `r · 128` as a word (`lsl.w #7; ext.l; divs.w`, 0x1657C–0x16580).
+  * For r ≥ 256 the word `r · 128` wraps (256 gives 0x8000), so the morale "loss" is negative: the hit unit's morale
+    rises, clamped to 255 (0x16596). CSt#25 has 6 morale words, so 255 / 16 = 15 indexes past them on the panel.
+  * r ≥ 256 needs `(t + 16) / dist ≥ 257`; in melee (dist 31) that is power ≥ about 249: a pirate unit of about 250+
+    men (a crew of about 500+) or a defender cavalry unit of about 64+ men (strength × 4).
+  * For power ≥ 1024 (≥ 512 against a unit in water) `t` itself goes negative; the quotient is then used as an
+    unsigned divisor, so r can be up to about 65535, and r ≥ 32768 makes `r/2 + 1` negative: the unit gains men,
+    clamped to 999.
+* **Effect:** with a large crew, a hit can make the enemy unit braver instead of weaker [L: from the code, not run].
+* **FIX_BUGS:** not fixed yet: `(long)` arithmetic for both products in landbtl.c would repair it.
+* **Where:** found in the formula audit of land_and_melee.md (B.3) against `source/dat/src/landbtl.c`.
 
 ## 2. Latent bugs
 
@@ -216,7 +235,8 @@ Groups:
   it is read short. It never triggers with the shipped files:
   walking the data areas of APIRATES.REZ (373 resources) and BPIRATES.REZ (144) gives a largest resource of 15,451 bytes
   [checked against the files].
-* **FIX_BUGS:** in the unprotected build only: LoadResource and LoadPreloadResource read the whole length in 16 KB pieces (a new ReadResLong, resource.c), and openres.c's OpenResFile reads the whole map with it. Not fixed with the protection: its OpenResFile is assembly (resprot.s), and resprot.s branches into resource.c (EnsureResFileOpen) and trace.s with fixed displacements, so resource.c must keep its size there.
+* **FIX_BUGS:** in the unprotected build only: LoadResource and LoadPreloadResource read the whole length in 16 KB pieces (a new ReadResLong, resource.c), and openres.c's OpenResFile reads the whole map with it. Not fixed with the protection: its OpenResFile is assembly (resprot.s), and resprot.s branches into resource.c (EnsureResFileOpen) and trace.s with fixed displacements, so resource.c must keep its size there. Tested in Hatari with padded resources and maps
+  (runtime_verification.md, "FIX_BUGS test with corrupted data"). [run]
 * **Where:** mwc_library.md "Leftover fixes", "Remaining struct fields" (ResHeader).
 
 ### 2.3 NearestTown returns garbage for an empty list — `0x1788E NearestTown` [dec] [asm]
@@ -274,7 +294,7 @@ Groups:
   (0x2E48C–0x2E49E). The index wraps at 30, so nothing is written outside the ring, but with more than 29 bytes
   pending the tail overtakes the head and queued messages are lost.
 * **Effect:** none with the game's own data. The MIDI loss depends on timing, not data [L].
-* **FIX_BUGS:** the C parts are fixed (picture.c): AllocAnimBuffer returns NULL when the buffer is full (or was never allocated) and AllocBitmap passes the size as a long; ParseAnimGroupHeader cuts the script to 251 bytes and the NUL; DecodePackBitsPlanarBitmap rejects a picture wider than 320 pixels. Not fixed: LZW_Decompress (lzw.s) and MidiSend3 (mididigi.s) are assembly.
+* **FIX_BUGS:** the C parts are fixed (picture.c): AllocAnimBuffer returns NULL when the buffer is full (or was never allocated) and AllocBitmap passes the size as a long; ParseAnimGroupHeader cuts the script to 251 bytes and the NUL; DecodePackBitsPlanarBitmap rejects a picture wider than 320 pixels; LoadAnimPicture sets gAnimGroupCount to 0 when a picture fails to decode (without that, the half-loaded groups kept animating with a NULL frame: a bus error in CopyBitsLow, found in the emulator test). Tested in Hatari with crafted pictures (runtime_verification.md, "FIX_BUGS test with corrupted data") [run]. Not fixed: LZW_Decompress (lzw.s) and MidiSend3 (mididigi.s) are assembly.
 * **Where:** mwc_library.md "Mac Toolbox types" (picture buffer, animation groups), "ShowTitlePicture" (LoadAnimPicture
   details), "MIDI output driver".
 
@@ -389,6 +409,11 @@ Groups:
 * **FillRectLow / InvertRectLow** [asm] 0x2E8C6 / 0x2E9EA: only left / right are swapped when reversed; with bottom <
   top it fills |top − bottom| rows downwards from top. 160-byte lines are assumed whatever the bitmap's rowBytes
   (0x2E91E / 0x2EA42). mwc_library.md "Mac Toolbox types".
+* **VisitTavern** [dec] 0x22030 (tavern.c): CheckEvilSpaniardInTown is called inside the info seller's re-roll loop,
+  once per re-roll; a villain who escaped and was moved to a random town is met again if that is the current town
+  [L: from the code, not run].
+* **LandBattleStep** [dec] (landbtl.c): gCrew and soldiers10 are written back on every event > 1, including the panel
+  events 4 and 5, not only victory or defeat; harmless, since the values are the same.
 * **GetSteeringInput** [dec] [asm]: `heading` is pushed only in mode 2 (read only at 0x17F06 / 0x17FCA); the
   one-argument callers leave it as stack garbage, unused in those modes. mwc_library.md "Leftover fixes".
 

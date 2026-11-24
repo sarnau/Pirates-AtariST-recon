@@ -20,11 +20,11 @@ typedef struct {
 	unsigned	gold10;
 	unsigned char	foodTons, goodsTons, cargo2Tons, unused1D;
 	unsigned char	foodFrac, fleetPoints, shipCount;
-	char		ships[8];	/* +33 */
+	char		ships[MAX_SHIPS]; /* +33 */
 	char		pad29;
 	char		reputation[5];	/* +42 */
 	char		rank[5];	/* +47 */
-	char		nationMatrix[4][4]; /* +52 */
+	char		nationMatrix[NUM_NATIONS][NUM_NATIONS]; /* +52 */
 	MapPoint	startPos[4];	/* +68 */
 	int		era;		/* +76 */
 	int		day;		/* +78 */
@@ -74,6 +74,9 @@ typedef struct {
 #define DIR_WEST		3
 
 #define MAX_FAMILY_NAME	11	/* characters of the family name */
+#define ENTER_KEY	3	/* the Macintosh Enter key's character code (ETX) */
+
+#define MONTH_PENDING	(-2)	/* SelectMonthFromGrid: nothing chosen yet */
 
 extern unsigned char gStartDifficulty;
 
@@ -82,7 +85,7 @@ extern CharSetup **ChooseStartingSetup();
 static int gTitleShown = 0;
 
 /* the 'Char' setups offered per era, one per nationality; 0 = none */
-static char gSetupChoices[NUM_ERAS][4] = {
+static char gSetupChoices[NUM_ERAS][NUM_NATIONS] = {
 	1, 2, 7, 0,
 	0, 0, 0, 0,
 	4, 5, 6, 7,
@@ -123,7 +126,7 @@ TitleMenu()
 			ChooseFamousExpedition();
 			break;
 		case TITLE_HALL_OF_FAME:
-			HallOfFame(-99, -99);	/* only show it */
+			HallOfFame(HOF_SHOW_ONLY, HOF_SHOW_ONLY);
 			continue;
 		}
 		if (again) {
@@ -131,7 +134,7 @@ TitleMenu()
 			AskFamilyName(gPlayerName);
 			gStartDifficulty = gDifficulty =
 			    ShowCStrMenuFormatted(96, 104, CSTR_MR_WHICH_DIFFICULTY_LEVEL, gPlayerName);
-			gSpecialSkill = ShowCStrMenu(56, 120, CSTR_WHICH_SPECIAL_ABILITY_DO) + 1;
+			gSpecialSkill = ShowCStrMenu(56, 120, CSTR_WHICH_SPECIAL_ABILITY_DO) + SKILL_FENCING;
 			ClearScreen();
 			setup = InitNewCareerRandomState();
 			again = RunIntroScript(setup);
@@ -167,7 +170,7 @@ ClearGameState()
 	gMission.type = MISSION_NONE;
 	for (i = 0; i < MAX_VILLAINS; i++)
 		gVillains[i].nationPlus1 = 0;
-	for (i = 0; i < 3; i++) {
+	for (i = 0; i < MAX_SITES; i++) {
 		gHiddenSites[i].pieces = 0;
 		gOtherParties[i].shipCount = 0;
 	}
@@ -286,7 +289,7 @@ CharSetup **
 ChooseStartingSetup(era)
 int era;
 {
-	CharSetup **setups[4];
+	CharSetup **setups[NUM_NATIONS];
 	Handle menu;
 	register int i, choice;
 	register char *choices;
@@ -294,7 +297,7 @@ int era;
 	choices = gSetupChoices[era];
 	menu = GetCStr(CSTR_WHICH_NATIONALITY_WILL_CHOOSE);
 	HandToHand(&menu);
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < NUM_NATIONS; i++)
 		if (choices[i]) {
 			AppendCStringToHandle(menu, "  ");
 			setups[i] = GetResource(RT_CHAR, choices[i]);
@@ -309,7 +312,7 @@ int era;
 	choice = ShowMenuHandle(80, 40, menu);
 	DisposeHandle(menu);
 	gSetupId = choices[choice];
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < NUM_NATIONS; i++)
 		if (i != choice && setups[i]) {
 			if (gMemSizeClass) {
 				HUnlock(setups[i]);
@@ -344,12 +347,12 @@ InitSchedules()
 		v += 24;
 	gTreasureFleetRoutePos = v;
 	/* -1: ROUTE_AWAY (an int -1 compiles differently from 0xFF) */
-	gTreasureFleetTown = v >= 15 ? -1 : gCityData.treasureFleetRoute[v];
+	gTreasureFleetTown = v >= ROUTE_STOPS ? -1 : gCityData.treasureFleetRoute[v];
 	v = dayOfYear / 15 - 6 + (gEra & 1) * 2;
 	if (v < 0)
 		v += 24;
 	gSilverTrainRoutePos = v;
-	gSilverTrainTown = v >= 15 ? -1 : gCityData.silverTrainRoute[v];
+	gSilverTrainTown = v >= ROUTE_STOPS ? -1 : gCityData.silverTrainRoute[v];
 	gNameListSel = XbiosRandom() & 3;
 	yearStart = gDay - gDay % DAYS_PER_YEAR;
 	dayStep = (gDay - yearStart) / 6;
@@ -439,8 +442,8 @@ char *name;
 		if (!GetNextEventHotkeys(EVERY_EVENT, &ev))
 			continue;
 		if (ev.what == KEY_DOWN) {
-			key = ev.message & 0xFF;
-			if (key == '\r' || key == 3)
+			key = ev.message & CHAR_CODE_MASK;
+			if (key == '\r' || key == ENTER_KEY)
 				break;
 			if ((*hTE)->teLength >= MAX_FAMILY_NAME && key >= ' '
 			    && (*hTE)->selStart == (*hTE)->selEnd)
@@ -476,12 +479,12 @@ CharSetup **setup;
 
 	sp = *setup;
 	BlockMove(&sp->crew, &gParty.crew, (long)sp->ships - (long)&sp->crew);
-	BlockMove(sp->ships, gParty.ships, 8L);
-	BlockMove(sp->reputation, gReputation, 5L);
+	BlockMove(sp->ships, gParty.ships, (long)sizeof(gParty.ships));
+	BlockMove(sp->reputation, gReputation, (long)sizeof(gReputation));
 	gReputation[NATION_PIRATES] = -1;
 	gPersonalGold10 = 20;
-	BlockMove(sp->rank, gRank, 5L);
-	BlockMove(sp->nationMatrix, gNationMatrix, 16L);
+	BlockMove(sp->rank, gRank, (long)sizeof(gRank));
+	BlockMove(sp->nationMatrix, gNationMatrix, (long)sizeof(gNationMatrix));
 	i = XbiosRandom() & 3;
 	gParty.x = sp->startPos[i].x;
 	gParty.y = sp->startPos[i].y;
@@ -522,7 +525,7 @@ int setup;
 	fleetWord = GetCStr(setup & INTRO_SILVER_TRAIN ? CSTR_SILVER_TRAIN : CSTR_TREASURE_FLEET);
 	HNoPurge(fleetWord);
 	cityName = city->name;
-	year = gEra * 20 + 1560;
+	year = gEra * YEARS_PER_ERA + START_YEAR;
 	playerName = gPlayerName;
 	res = GetResource(RT_DATA, DATA_INTRO_SCRIPTS);
 	if (!*res)
@@ -655,7 +658,7 @@ SailingMasterAdvice()
 	SetHandleSize(text, GetHandleSize(text) - 2);
 	PtrAndHand("\323\r", text, 3L);
 	HLock(text);
-	gNextFrameStyle = 4;
+	gNextFrameStyle = COLOR_RED;
 	ShowTextWindow(WINDOW_CENTERED, 24, *text);
 	WaitClickToContinue(96, 176);
 	DisposeHandle(text);
@@ -687,14 +690,14 @@ AskMonth()
 	(void)WordWrapText(*text, &lineCount, &firstChoice);
 	DrawWrappedLines(&box, *text, lineCount, firstChoice);
 	SetOrigin(-box.left, -box.top);
-	for (i = 0; i < 12; i++) {
+	for (i = 0; i < MONTHS_PER_YEAR; i++) {
 		MoveTo(i / 6 * 120 + 14, (i % 6 + 2) * 8 + 14);
 		FormatIndString(str, CSTL_MONTHS_QUOTED, i);
 		DrawCString(str);
 	}
 	SetOrigin(0, 0);
 	InsetRect(&box, 4, 7);
-	return SelectMonthFromGrid(&box, 12);
+	return SelectMonthFromGrid(&box, MONTHS_PER_YEAR);
 }
 
 /* Lets the player click one of count months in AskMonth's grid; returns it. */
@@ -711,12 +714,12 @@ int count;
 	EventRecord event;
 
 	hilited = count + 1;
-	result = -2;
+	result = MONTH_PENDING;
 	hitRect.left = 0;
 	hitRect.top = 16;
 	hitRect.right = 239;
 	hitRect.bottom = hitRect.top + 47;
-	while (result == -2) {
+	while (result == MONTH_PENDING) {
 		SetOrigin(0, 0);
 		GetNextEventHotkeys(EVERY_EVENT, &event);
 		SetOrigin(-grid->left, -grid->top);

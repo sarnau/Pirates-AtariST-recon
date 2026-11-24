@@ -777,9 +777,9 @@ difference to show.
 
 ### Not tested
 
-* **2.2** (resource lengths ≥ 32 KB): needs a crafted REZ file; only regression-checked: every picture, sound and
-  text loaded through all the runs above with the fixed ReadResLong / OpenResFile.
-* **2.7** (picture buffers): needs crafted animation / picture data; regression only (all pictures shown normally).
+* **2.2** and **2.7** need corrupted data; in this first test they were only regression-checked (every resource
+  and picture loaded normally). They were tested later with crafted files: see "FIX_BUGS test with corrupted data"
+  below.
 * 1.10, 2.6 and the LZW / MIDI parts of 2.7 are assembly and not fixed.
 
 ### Summary
@@ -803,7 +803,9 @@ difference to show.
 | 1.4 | works | well-guarded town chosen vs never |
 | 2.3 | works | 0 vs 4 |
 | 2.5 | works | 0x1F vs 0xFF |
-| 2.2, 2.7 | not tested (need crafted data) | no regression seen |
+| 1.16 | works (fix added after the first test, see below) | voyage starts at (60, 63) after the Havana escape vs (140, 114), the old place |
+| 2.2 | works (crafted REZ, see below) | padded 'Data' 0 / map: normal vs heap overrun, short read, crash |
+| 2.7 | works after a repair in LoadAnimPicture (see below) | too wide / buffer full / negative size: rejected vs address error; long script cut vs spill |
 
 ---------------------------------------------------------------------------------------------------
 
@@ -837,3 +839,123 @@ Same stub as above: at sea, gParty = (79, 77), RemoveShip(0, 0, 0): gParty stays
 (as the unfixed build); "Continue travels" resumes the voyage at (83, 116), where the ship was. The 1.14 section and
 `dropped_fix_1.14_*.png` above describe the removed fix, and `dropped_fix_1.6_divide_crew.png` (left pane) / `dropped_fix_1.6_abandon.png`
 the old crew − 1 cap.
+
+### 1.16 The voyage ignores later changes to the party's position — **works** (fix added after the re-test)
+
+The fix: PlacePartyNextToTown, when it moves the party, also resets `gVoyageState.initState` to RESUME_NEW and
+clears `onLand` and `arrivedByShip` (travel.c). Set-up:
+* **Builds:** `--no-protection --fix-bugs` (PIRATES.DAT 168,021 bytes) against `noprot`. Text base 0x13036 in both;
+  gVoyageState 0x400E4 (fixed) / 0x3FF02 (unfixed), gParty 0x3AB42 / 0x3A960.
+* **Procedure:** state `town` (fixed: Port Royale, unfixed: St. Kitts), sail south for 150 frames (initState 2),
+  fire → travel menu, a stub in ShowPartyStatus calls the function under test.
+* **Fine positions:** x = map x × 256 + 128, y = map y × 128 + 64.
+
+**Prison escape:** the stub sets gCurrentCity, gCurrentCityIndex and gCityNation, then calls `CapturedByEnemy()`;
+three clicks, then "Continue travels".
+
+| Town | Build | Before | After the escape | Voyage after 3 frames |
+|---|---|---|---|---|
+| Havana (60, 64) | fixed | (83, 116), fine (21428, 14855), initState 2 | gParty (60, 63), **initState 0**, resume 0 | **(60, 63)**, fine (15489, 8128) |
+| Havana (60, 64) | unfixed | (140, 114), fine (36020, 14687) | gParty (60, 63), initState 2, resume 0 | (140, 114), fine (36020, 14690) |
+| Gibraltar (108, 183) | fixed | (83, 116) | gParty **(107, 183)**, initState 0 | **(107, 183)**, fine (27521, 23488) |
+| Gibraltar (108, 183) | unfixed | (140, 114) | gParty (107, 185) | (140, 114) |
+
+The fixed build then sails south into Havana ("You have arrived at the lovely seaside town of Havana"); the unfixed
+engine resumes south of St. Kitts and writes that position back into gParty. Screenshots: fix116_escape_havana_fixed /
+_unfixed, fix116_escape_havana_arrival_fixed, fix116_escape_gibraltar_fixed.
+
+**Escape on foot** (the onLand reset): from the saved game below, Leave town, so the crew is ashore at (83, 110),
+onLand 1; the stub calls `CapturedByEnemy()` at Port Royale, and both builds place the party at (83, 111).
+Fixed: onLand 0, initState 0, the voyage starts on board at fine (21377, 14272) and reaches (83, 112) after 43 frames.
+Unfixed: still on foot at (83, 110), fine (21429, 14202). Screenshots: fix116_escape_on_foot_fixed / _unfixed.
+
+**Last ship lost in port** (the arrivedByShip reset): the saved game, loaded in Port Royale after sailing in; the
+engine is on the town square (83, 110), fine (21431, 14204), arrivedByShip 1. The stub calls `RemoveShip(0, 0, 1)`:
+imprisoned in Port Royale, then apprentice captain (fix116_sunk_in_port_prison); then Leave town. Fixed: initState 0,
+arrivedByShip 0, the voyage starts on board at fine (21376, 14272) = (83, 111) and sails south. Unfixed: initState 2,
+arrivedByShip 1, the voyage resumes on the town square with the crew on foot. Screenshots: fix116_sunk_in_port_fixed /
+_unfixed.
+
+**Castaway at sea** (`RemoveShip(0, 0, 0)`), the same in both builds: "With your last ship gone, you are washed ashore
+on an uncharted island …" (fix116_castaway_window). PlaceCastawayOnIsland does not move the party (1.14), so initState
+stays 2 and the voyage resumes where the ship sank: fixed (83, 116), unfixed (140, 114). That is also gParty's
+position, since the engine writes mapX / mapY into gParty every frame. Screenshots: fix116_castaway_fixed / _unfixed.
+
+**Normal resumes (regression):** both builds were put at (83, 111) (initState 0 and gVoyageResume 0 poked) and sailed
+north into Port Royale (arrival after 50 frames, fine (21431, 14204) in both).
+* Into a town and out again: Sail into the harbor → town menu → Save game (SaveGame.PIR, 2,111 bytes) → Leave town.
+  Both builds resume at fine (21431, 14206), (83, 110), the crew on foot beside the moored ship
+  (fix116_town_leave_fixed).
+* Loading a saved game: reboot → continue a saved game → "Incognito in Port Royale (1660) / Apprentice; 200 gold
+  pieces"; loaded state initState 2, gVoyageResume 1, fine (21431, 14204). Leave town: both builds resume at fine
+  (21431, 14204), (83, 110), onLand 1 (fix116_loaded_leave_fixed).
+
+**Verdict:** works. A placement by PlacePartyNextToTown now carries into the next voyage, on board, after a prison
+escape at sea or ashore and after the last ship is lost in port; saved games, town visits and castaways resume as
+before. With 1.16 fixed, the dropped 1.14 search would now take effect, and put the ship in the (81, 79) inlet that
+has no exit by sea, so 1.14 stays dropped.
+
+---------------------------------------------------------------------------------------------------
+
+## FIX_BUGS test with corrupted data (2.2, 2.7)
+
+The shipped files never trigger 2.2 or 2.7, so this test used corrupted copies of APIRATES.REZ. Each copy ran in the
+unfixed build (`noprot`), the first fixed build (`noprot_fixed`, 24 Nov 09:39) and the repaired fixed build (see 2.7).
+
+### Method
+* **Emulator:** as in the FIX_BUGS test. Each build ran from its own folder mounted as C:, holding the noprot
+  PIRATES.PRG, the build's PIRATES.DAT, the original XPIRATES.REZ, BPIRATES.REZ and HALL_O_F.AME, and the corrupted
+  APIRATES.REZ. The machine has 4 MB (phystop 0x400000); the text base is 0x13036 in all three builds.
+* **Route:** main menu → start a new career → "No, thanks" → English → Return, Return → Apprentice → fencing → one
+  "Click to continue". The first intro picture is Anim 55 (HEAD, at (80, 72)). RunIntroScript reads 'Data' 0 (the
+  intro scripts; attributes 0x24, preload + purgeable).
+* **Rebuilt files:** a small REZ writer puts the data at offset 0x10, pads each resource to an even length and puts
+  the map after the data unless noted. The unchanged data rebuilt this way ran normally in all builds (control).
+* **Pictures:** Anim 55 was re-packed with a literal-only LZW encoder (every byte one code, the code widths as the
+  decoder expects). Every crafted picture was checked against `mpslzw.py` / `anim.py` and decompresses to under
+  32,000 bytes, the size of the offscreen buffer the LZW output goes to.
+* **Crash analysis:** TOS's post-mortem dump at 0x380 (magic 0x12345678, D0–A7, vector at 0x3C4, exception frame at
+  0x3CC).
+
+### 2.2 Resource and map lengths — **works**
+
+| Case | Corruption | Unfixed | Fixed |
+|---|---|---|---|
+| a | 'Data' 0 (268 bytes) padded with zeros to 0x8100 bytes | count (int)0x8100 → 0xFFFF8100: reads from 0x555A to the end of the file, 128,459 bytes into a 33,024-byte block (a 95,435-byte heap overrun). Wrong intro text ("Impressed by your knowledge, the smugglers elect you Captain…" instead of "Young and poor…"), a stray "a few" box, no picture | normal intro, HEAD picture |
+| b | 'Data' 0 padded to 0x10040 bytes (low word 0x40) | 0x40 bytes read, the rest uninitialised; "start a new career" → bus error in GetCStr+20 (access 0, A0 = 0), back to the desktop | normal |
+| c | map (0x13ED bytes) padded to 0x10400 bytes (low word 0x400) | 0x400 bytes of the map read, the reference lists uninitialised: black screen, the title is never reached, the game's text segment in RAM is zeroed. A second run hung the emulator during start-up | normal |
+| d | map in front of the data (mapOffset 0x10), padded to 0x8100 bytes | reads to the end of the file, a 112,436-byte overrun of the map block; address error in LoadPreloadResource+12 (access 0x51B7F) during OpenResFile, back to the desktop before the title | normal |
+| e | as a / b, plus the master pointer of 'Data' 0 set to 0 at the main menu (a simulated purge), so RunIntroScript reloads it through LoadResource | crash (bus error in GetCStr+20); not isolated, since the preload already misreads | LoadResource reallocates the handle (0x53074 → 0x5DE08 for a, 0x65D48 for b) and reads all 0x8100 / 0x10040 bytes, identical to the file; normal intro |
+
+Cases a–d gave the same result in both fixed builds. Screenshots (left fixed, right unfixed):
+[fix22_data_overrun](images_runtime/fix22_data_overrun.png) (case a, the first intro text),
+[fix22_data_short](images_runtime/fix22_data_short.png) (case b, after the first "Click to continue"),
+[fix22_map_short](images_runtime/fix22_map_short.png) and [fix22_map_overrun](images_runtime/fix22_map_overrun.png)
+(cases c and d, 25 s after the start).
+
+### 2.7 Picture buffers — **works after a repair**
+
+The repair: in the first fixed build, LoadAnimPicture returned early when a picture failed to decode, but
+gAnimGroupCount was already set and a NULL entry sat in gAnimFrames, so the next animation step called
+CopyBitsLow(NULL): a bus error at address 0. The fixed build now leaves through a `fail:` label that sets
+gAnimGroupCount to 0 (picture.c, `#if FIX_BUGS`; the default build still matches).
+
+Anim 55's own five groups use 11,346 of the 24,400-byte picture buffer.
+
+| Case | Corruption | Unfixed | First fixed build | Repaired |
+|---|---|---|---|---|
+| w | 6th group, one frame 384 × 2 (planeBytes 48 > 40), plane 3 = 0x55 | plane 3 overwrites rowOut / bm (−0x114 / −0x110(A6)); gAnimFrames[15] = 0x55555555 → address error in CopyBitsLow+40 (A3 = 0x55555555) | frame rejected, but the group stays animated with gAnimFrames[15] = 0 → bus error in CopyBitsLow+40 (access 0) | gAnimGroupCount 0, the picture is not drawn, the intro goes on |
+| b | 6th group, 4 frames of 144 × 112 (8,078 bytes each) | gAnimBufNext 0x565C6, 19,258 bytes past the end; frames at 0x5071C (partly), 0x526AA and 0x54638 lie beyond the buffer (0x4BB3C–0x51A8C) and overwrite the APIRATES.REZ map after it (gResFileList 0x51A94, `next` = 0xFFFFFFFF) → address error in GetResource+20 | NULL for the 2nd frame (used 19,424, free 4,976), then a bus error at NULL | rejected, no crash |
+| n | 6th group, one frame 320 × 210 (33,600 bytes) | size −31,922: gAnimBufNext moves back from 0x4E78E to 0x46ADC (free 44,976); the pixels run 20,560 bytes past the buffer into the map (`next` = 0x0000FFFF) → address error in GetResource+20 | 33,614 refused (used stays 11,346), then a bus error at NULL | rejected, no crash |
+| s | 6th group with a 255-character script ('a' × 254 + 'b') | 255 bytes copied, NUL at script[255]: gAnimGroups[6].x / y = 0x6161 / 0x6200 | script cut to 251 + NUL, gAnimGroups[6] untouched | same |
+| t | 30 groups, the last with the 255-character script | the spill runs past gAnimGroups: gSpriteLoadedFrames (0x3FEE2) = 61 61 62 00 | — | unchanged; script 251 |
+
+In s and t both builds look the same on screen. Only the last group's spill survives (the next header overwrites the
+others), which is why case t needs all 30 groups. Screenshots (left repaired, middle first fixed build, right
+unfixed): [fix27_wide_frame](images_runtime/fix27_wide_frame.png),
+[fix27_buffer_full](images_runtime/fix27_buffer_full.png),
+[fix27_negative_size](images_runtime/fix27_negative_size.png); [fix27_long_script](images_runtime/fix27_long_script.png)
+is case t, left fixed, right unfixed.
+
+**Not tested:** AllocAnimBuffer's "never allocated" branch (it needs a failed NewPtr at start-up), and
+LZW_Decompress / MidiSend3 (assembly, not fixed).

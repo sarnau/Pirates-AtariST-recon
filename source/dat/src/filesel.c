@@ -367,7 +367,7 @@ int withInfo;
 	sfe = 0;
 	ok = (fh = open(dta->d_fname, OPEN_READ)) >= 0;
 	if (ok)
-		ok = read(fh, &tag, 4) == 4 && tag == SAVE_TAG;
+		ok = read(fh, &tag, sizeof(tag)) == sizeof(tag) && tag == SAVE_TAG;
 	if (ok) {
 		sfe = (SaveFileEntry *)NewPtr((long)sizeof(SaveFileEntry));
 		if (sfe) {
@@ -376,7 +376,7 @@ int withInfo;
 			strcpy(sfe->name, dta->d_fname);
 		}
 		if (sfe && withInfo) {
-			ok = read(fh, &descLen, 2) == 2;
+			ok = read(fh, &descLen, sizeof(descLen)) == sizeof(descLen);
 #if FIX_BUGS
 			/*
 			 * fix for bug 2.1 (original_game_bugs.md): the length must fit

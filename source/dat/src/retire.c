@@ -21,7 +21,39 @@
 #define CSTR_WERE_WOUNDED		198
 #define CSTR_PIRATE_POINTS		199
 
-#define TEXT_HILITE	1
+#define TEXT_HILITE	COLOR_BLUE
+
+#define NUMBER_WORDS_PLURAL	0	/* CSt#15: "s" */
+
+/* CSt#256 (CSTL_RETIRE_RANK) */
+#define RR_NO_RANK	0	/* "You failed to achieve a rank" */
+#define RR_TITLE	1	/* "You achieved the title of " */
+#define RR_FIRST_RANK	2	/* "%s$0 %s" */
+#define RR_NEXT_RANK	3	/* " and %s$0 %s" */
+#define RR_LEVEL	4	/* .. 11: "an undistinguished" .. "an extremely important" */
+#define RR_LEVEL_MAX	11
+
+/* CSt#257 (CSTL_RETIRE_WEALTH) */
+#define RW_SENTENCE	0	/* "You accumulated the sum of %u0 gold pieces ..." */
+#define RW_LAND		1	/* "and %u acres of land " */
+#define RW_LEVEL	2	/* .. 8: "a penniless pauper" .. "an extremely wealthy man" */
+
+/* CSt#258 (CSTL_RETIRE_REPUTATION) */
+#define RREP_CAREER	0	/* "Your exploits on the high seas leave you ..." */
+#define RREP_EXPEDITION	1	/* "Your share of the expedition's plunder ..." */
+#define RREP_LEVEL	2	/* .. 8: "a cautious and cowardly" .. "a brave, bold, and fearless" */
+
+/* CSt#259 (CSTL_RETIRE_BRIDE) */
+#define RB_NO_BRIDE	0	/* "You were unable to find a bride." */
+#define RB_BRIDE	1	/* "Your bride is %s." ; + gMarried: her description */
+
+/* CSt#260 (CSTL_RETIRE_MOOD) */
+#define RM_SENTENCE	0	/* "In the course of your travels, you become %s." */
+#define RM_LEVEL	1	/* .. 6: "sad and bitter" .. "happy and fun-loving" */
+
+/* CSt#261 (CSTL_RETIRE_NOBILITY) */
+#define RN_SENTENCE	0	/* "Your pirating days are at an end. ... you become a %s%s." */
+#define RN_TITLE	1	/* .. 5: " (baron)" .. " (prince)" */
 
 #define LURE_RETURN	1	/* CSTR_LURE_SEA_STRONG_MAY: "return to the pirate life?" */
 
@@ -100,10 +132,10 @@ ExpeditionReport()
 	Handle text;
 
 	level = pow((double)gPersonalGold10, 0.7) / 40;
-	text = FormatCString(FormatIndString(formatBuf, CSTL_RETIRE_REPUTATION, 1),
+	text = FormatCString(FormatIndString(formatBuf, CSTL_RETIRE_REPUTATION, RREP_EXPEDITION),
 		gPersonalGold10,
 		FormatIndString(phraseBuf, CSTL_RETIRE_REPUTATION,
-			(level < 6 ? level : 6) + 2));
+			(level < 6 ? level : 6) + RREP_LEVEL));
 	ShowTextWindowHandle(16, 104, text);
 	WaitClickToContinue(96, 176);
 	DisposeHandle(text);
@@ -129,12 +161,12 @@ double happiness;
 
 	text = 0;
 	if (ranks == 0)
-		FormatIndString(word, CSTL_RETIRE_RANK, 0);
+		FormatIndString(word, CSTL_RETIRE_RANK, RR_NO_RANK);
 	else {
 		for (nation = 0; nation < NUM_NATIONS; nation++)
 			if (gRank[nation]) {
 				part = FormatCString(
-					FormatIndString(rankFmt, CSTL_RETIRE_RANK, text == 0 ? 2 : 3),
+					FormatIndString(rankFmt, CSTL_RETIRE_RANK, text == 0 ? RR_FIRST_RANK : RR_NEXT_RANK),
 					FormatIndString(word, CSTL_NATION_ADJ_ARTICLE, (int)nation),
 					FormatIndString(rankTitle, CSTL_RANK_TITLES, gRank[nation]));
 				if (text == 0)
@@ -144,11 +176,11 @@ double happiness;
 					DisposeHandle(part);
 				}
 			}
-		FormatIndString(word, CSTL_RETIRE_RANK, 1);
+		FormatIndString(word, CSTL_RETIRE_RANK, RR_TITLE);
 	}
-	level = ranks * 5 / 2 + 4;
-	if (level > 11)
-		level = 11;
+	level = ranks * 5 / 2 + RR_LEVEL;
+	if (level > RR_LEVEL_MAX)
+		level = RR_LEVEL_MAX;
 	ShowCStrWindowFormatted(8, 8, CSTR_MAKING_MEMBER_COMMUNITY, word, text,
 		FormatIndString(phrase, CSTL_RETIRE_RANK, level));
 	if (text)
@@ -159,13 +191,13 @@ double happiness;
 	if (level > 6)
 		level = 6;
 	if (gLand50Acres)
-		part = FormatCString(FormatIndString(word, CSTL_RETIRE_WEALTH, 1),
+		part = FormatCString(FormatIndString(word, CSTL_RETIRE_WEALTH, RW_LAND),
 			gLand50Acres * 50);
 	else
 		part = 0;
-	text = FormatCString(FormatIndString(word, CSTL_RETIRE_WEALTH, 0),
+	text = FormatCString(FormatIndString(word, CSTL_RETIRE_WEALTH, RW_SENTENCE),
 		gPersonalGold10, part,
-		FormatIndString(phrase, CSTL_RETIRE_WEALTH, level + 2));
+		FormatIndString(phrase, CSTL_RETIRE_WEALTH, level + RW_LEVEL));
 	if (part)
 		DisposeHandle(part);
 	ShowTextWindowHandle(16, 48, text);
@@ -177,19 +209,19 @@ double happiness;
 		level = 6;
 	if (level < 0)
 		level = 0;
-	text = FormatCString(FormatIndString(word, CSTL_RETIRE_REPUTATION, 0),
-		FormatIndString(phrase, CSTL_RETIRE_REPUTATION, level + 2));
+	text = FormatCString(FormatIndString(word, CSTL_RETIRE_REPUTATION, RREP_CAREER),
+		FormatIndString(phrase, CSTL_RETIRE_REPUTATION, level + RREP_LEVEL));
 	ShowTextWindowHandle(16, 96, text);
 	DisposeHandle(text);
 	WaitClickToContinue(96, 176);
 
 	text = FormatHandle(GetCStr(CSTR_RETIRED_FROM_PRIVATEERING_AGE), years + 25);
 	if (!gMarried) {
-		FormatIndString(word, CSTL_RETIRE_BRIDE, 0);
+		FormatIndString(word, CSTL_RETIRE_BRIDE, RB_NO_BRIDE);
 		PtrToHand(word, &part, strlen(word) + 1L);
 	} else
-		part = FormatCString(FormatIndString(word, CSTL_RETIRE_BRIDE, 1),
-			FormatIndString(phrase, CSTL_RETIRE_BRIDE, gMarried + 1));
+		part = FormatCString(FormatIndString(word, CSTL_RETIRE_BRIDE, RB_BRIDE),
+			FormatIndString(phrase, CSTL_RETIRE_BRIDE, gMarried + RB_BRIDE));
 	AppendHandleToString(text, part);
 	DisposeHandle(part);
 
@@ -199,7 +231,7 @@ double happiness;
 		if (gLostRelative == 1)
 			phrase[0] = 0;
 		else
-			FormatIndString(phrase, CSTL_NUMBER_WORDS, 0);
+			FormatIndString(phrase, CSTL_NUMBER_WORDS, NUMBER_WORDS_PLURAL);
 		part = FormatHandle(GetCStr(CSTR_SUCCEEDED_RESCUING_MEMBER_FAMILY), word, phrase);
 		AppendHandleToString(text, part);
 		DisposeHandle(part);
@@ -225,8 +257,8 @@ double happiness;
 		level = 0;
 	if (level > 5)
 		level = 5;
-	part = FormatCString(FormatIndString(word, CSTL_RETIRE_MOOD, 0),
-		FormatIndString(phrase, CSTL_RETIRE_MOOD, level + 1));
+	part = FormatCString(FormatIndString(word, CSTL_RETIRE_MOOD, RM_SENTENCE),
+		FormatIndString(phrase, CSTL_RETIRE_MOOD, level + RM_LEVEL));
 	AppendHandleToString(text, part);
 	DisposeHandle(part);
 	ShowTextWindowHandle(16, 112, text);
@@ -304,8 +336,8 @@ int *job;
 		noble = 4;
 	FormatIndString(jobName, CSTL_RETIRE_JOBS, jobIndex);
 	LOWER_FIRST(jobName);
-	jobText = FormatCString(FormatIndString(fmt, CSTL_RETIRE_NOBILITY, 0), jobName,
-		noble < 0 ? (char *)0 : FormatIndString(buf, CSTL_RETIRE_NOBILITY, noble + 1));
+	jobText = FormatCString(FormatIndString(fmt, CSTL_RETIRE_NOBILITY, RN_SENTENCE), jobName,
+		noble < 0 ? (char *)0 : FormatIndString(buf, CSTL_RETIRE_NOBILITY, noble + RN_TITLE));
 	gWrapWidth = 162;
 	ShowTextWindowHandle(0, 0, jobText);
 	DisposeHandle(jobText);

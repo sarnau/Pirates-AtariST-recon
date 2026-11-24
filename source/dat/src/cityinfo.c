@@ -29,8 +29,8 @@
 /* x of the three list columns, and the right edge of the last */
 static int gCityListColumnX[4] = { 2, 104, 206, 308 };
 
-/* text colour per nation */
-static int gCityListNationColors[5] = { 0, 4, 1, 2, 9 };
+/* text colour per nation: Spain in colour 0 (the light blue of the screen) */
+static int gCityListNationColors[5] = { 0, COLOR_RED, COLOR_BLUE, COLOR_GREEN, COLOR_TEXT };
 
 extern char *DrawCString();
 
@@ -56,7 +56,7 @@ CityInformationScreen()
 	InsetRect(&frame, 0, 2);
 	frame.top += 18;
 	FillRectColor(&frame, gThePort->bkColor);
-	DrawWindowFrame(&frame, 9);
+	DrawWindowFrame(&frame, COLOR_TEXT);
 	InsetRect(&frame, 5, 5);
 	SetOrigin(-frame.left, -frame.top);
 	MoveTo(2, 18);
@@ -110,7 +110,7 @@ CityInformationScreen()
 }
 
 /*
- * The town's details at (x, y) in a frame of style 1. Unknown town:
+ * The town's details at (x, y) in a blue frame. Unknown town:
  * CSt#131[1] "(no info)". Known: CSt#131[0], formatted with the nation
  * colour (the %c code 16 + nation), the name, the nation, the forts line, soldiers, citizens, the
  * gold line and the prosperity word.
@@ -150,7 +150,7 @@ int x, y;
 			DisposeHandle(goldLine);
 	}
 	HLock(text);
-	gNextFrameStyle = 1;
+	gNextFrameStyle = COLOR_BLUE;
 	ShowTextWindow(x, y, *text);
 	DisposeHandle(text);
 }

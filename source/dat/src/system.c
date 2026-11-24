@@ -154,7 +154,7 @@ ShowTitlePicture()
 
 	if ((fd = open("xpirates.rez", OPEN_READ)) == -1)
 		return;
-	if (read(fd, &offset, 4) != 4) {
+	if (read(fd, &offset, sizeof(offset)) != sizeof(offset)) {
 		close(fd);
 		return;
 	}
@@ -171,10 +171,10 @@ ShowTitlePicture()
 		DisposePtr(buf);
 		return;
 	}
-	BlockMove(buf, palette, 32L);
-	pos = 32;
-	BlockMove(buf + pos, &picture, 14L);
-	pos += 14;
+	BlockMove(buf, palette, (long)sizeof(palette));
+	pos = sizeof(palette);
+	BlockMove(buf + pos, &picture, (long)sizeof(BitMap));
+	pos += sizeof(BitMap);
 	size = (picture.bounds.bottom + 1 - picture.bounds.top) * picture.rowBytes;
 	picture.baseAddr = (*gSpriteOffscreen)->baseAddr;
 	BlockMove(buf + pos, picture.baseAddr, size);
@@ -190,8 +190,8 @@ ShowTitlePicture()
 #endif
 	while (GetNextEventHotkeys(EVERY_EVENT, &gEvent))
 		;
-	BlockMove(buf + pos, &overlay, 14L);
-	pos += 14;
+	BlockMove(buf + pos, &overlay, (long)sizeof(BitMap));
+	pos += sizeof(BitMap);
 	size = (unsigned)overlay.rowBytes;
 	skip = SCREEN_ROWBYTES - size;
 	src = buf + pos;

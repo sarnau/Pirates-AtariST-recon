@@ -26,7 +26,7 @@ public class CheckSourceConstants extends GhidraScript {
         {"Relation", "pirates.h", "RELATION_\\w+", "full", "", "", ""},
         {"RetireResult", "pirates.h", "RETIRE_(NEW_GAME|PLAY_ON|QUIT)", "full", "", "", ""},
         {"SteerMode", "pirates.h", "STEER_MODE_\\w+", "full", "", "", ""},
-        {"ColorIndex", "pirates.h,qdraw.h,melee.c,seabtl.c", "COLOR_\\w+", "full", "", "", ""},
+        {"ColorIndex", "pirates.h,qdraw.h,melee.c,seabtl.c", "COLOR_\\w+", "full", "COLOR_RED", "", ""},
         {"YesNo", "pirates.h", "MENU_(YES|NO)", "full", "", "", ""},
         {"FightResult", "pirates.h", "FIGHT_\\w+", "full", "", "", ""},
         {"DriveMode", "pirates.h", "ONE_FLOPPY|TWO_FLOPPIES|HARD_DISK", "full", "", "", ""},
@@ -45,9 +45,12 @@ public class CheckSourceConstants extends GhidraScript {
         {"EventCode", "event.h", "NULL_EVENT|MOUSE_DOWN|MOUSE_UP|KEY_DOWN|KEY_UP|RIGHT_DOWN|RIGHT_UP", "full", "", "", ""},
         {"EventModifiers", "event.h", "BUTTON_DOWN|CONTROL_KEY|SHIFT_KEY|CAPS_LOCK|ALTERNATE_KEY", "subset", "", "", ""},
         {"ButtonFlags", "strbtn.h", "BTN_\\w+", "full", "", "", ""},
+        // pirates.h, group L2
+        {"CareerState", "pirates.h", "CAREER_\\w+", "full", "", "", ""},
+        {"TradeRow", "pirates.h,trade.c", "ROW_\\w+", "full", "ROW_MEN", "", ""},
         // groups synced by the older scripts
         {"Nation8", "pirates.h", "NATION_\\w+", "full", "", "", ""},
-        {"ShipType", "pirates.h", "SHIP_(?!RECORD)\\w+", "full", "", "", ""},
+        {"ShipType", "pirates.h", "SHIP_(?!RECORD)\\w+", "full", "SHIP_FORT", "", ""},
         {"CityFlags", "pirates.h", "CITY_\\w+", "full", "", "CITY_NONE", ""},
         {"MissionType", "pirates.h", "MISSION_\\w+", "full", "", "MISSION_SON_RESCUED,MISSION_DOCUMENTS_DONE,MISSION_LETTER_DONE", ""},
         {"PartyLocation", "pirates.h", "LOC_\\w+", "full", "", "", ""},
@@ -106,11 +109,17 @@ public class CheckSourceConstants extends GhidraScript {
         {"SpriteAttr", "sprite.c", "ATTR_\\w+", "full", "", "", ""},
         {"AttachKind", "sprite.c", "ATTACH_\\w+", "full", "", "", ""},
         {"SparklePhase", "sparkle.c", "PHASE_\\w+", "full", "", "", ""},
+        {"RetireRankLine", "retire.c", "RR_\\w+", "full", "", "", ""},
+        {"RetireWealthLine", "retire.c", "RW_\\w+", "full", "", "", ""},
+        {"RetireReputationLine", "retire.c", "RREP_\\w+", "full", "", "", ""},
+        {"RetireBrideLine", "retire.c", "RB_\\w+", "full", "", "", ""},
+        {"RetireMoodLine", "retire.c", "RM_\\w+", "full", "", "", ""},
+        {"RetireNobilityLine", "retire.c", "RN_\\w+", "full", "", "", ""},
     };
     // single-define choices and CSt# entries: Ghidra equates of the same name and value
     static final String[] EQUATES = {"NUMBER_WORDS_PLURAL", "MORALE_STRONG", "SHIP_NAME_DAMAGED",
         "DD_MAIN_PARTY", "RANSOM_TAKE", "DAUGHTER_PROPOSE", "HEART_FIGHT_DUEL", "MISSION_DECLINE", "LURE_RETURN",
-        "PERIOD_YES", "CHOICE_SIGN_UP", "CHOICE_BUY_MAP", "MENU_IGNORE", "MENU_SAIL_AWAY", "MENU_HAIL", "MENU_EVADE"};
+        "PERIOD_YES", "CHOICE_SIGN_UP", "CHOICE_BUY_MAP", "MENU_IGNORE", "MENU_SAIL_AWAY", "MENU_HAIL", "MENU_EVADE", "HOF_SHOW_ONLY"};
     // the Ghidra-only members by design, added by ApplySourceConstants (a source name for them is recommended)
     static final Set<String> GHIDRA_ONLY = new HashSet<>(Arrays.asList("SEA_NONE", "SEA_NOT_SHOWN", "ERR_NONE"));
 

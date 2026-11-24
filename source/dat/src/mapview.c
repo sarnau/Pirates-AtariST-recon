@@ -30,6 +30,7 @@
 #define TILE_BORDER_BOTTOM_0	0x89
 #define TILE_BORDER_LEFT_0		0x8E
 #define TILE_BORDER_RIGHT_0		0x93
+#define BORDER_VARIANTS		5	/* of each border tile: _0 .. _4 */
 
 /* the two 16-colour palettes of the map pictures */
 static int gTileTableMap[16] = {
@@ -159,9 +160,10 @@ unsigned x64, y32;
 }
 
 /*
- * One terrain point -> 4 x 2 tile chars at (row, col): 'P' | base + rand() % 4,
- * seeded from the position so the map always looks the same; coast tiles
- * (^ 0x30 in the top row, | 0x31 in the left column) where water meets land.
+ * One terrain point -> 4 x 2 tile chars at (row, col): TILE_TOWN_0 | base +
+ * rand() % 4, seeded from the position so the map always looks the same; coast
+ * tiles where water meets land: ^ 0x30 gives the TILE_..._TOP tiles (0x60..) in
+ * the top row, | 0x30 the TILE_..._LEFT tiles (0x70..) in the left column.
  */
 DrawMapCell(row, col, x, y)
 int row, col, x, y;
@@ -171,7 +173,7 @@ int row, col, x, y;
 	register long r, c;
 	register char *p;
 
-	tile = gTerrainTileBase[GetTerrain(x, y)] | 0x50;
+	tile = gTerrainTileBase[GetTerrain(x, y)] | TILE_TOWN_0;
 	edge = tile & COAST_EDGE_IF_WATER;
 	if (edge == gCoastAbove[x & 15])
 		tile ^= 0x30;
@@ -183,7 +185,7 @@ int row, col, x, y;
 			p[c] = tile + rand() % 4;
 		if (edge == gCoastLeft)
 			*p = tile | (tile & 0x10) != 0 | 0x30;
-		tile = tile & 15 | 0x50;
+		tile = tile & 15 | TILE_TOWN_0;
 	}
 	gCoastLeft = edge ^ COAST_EDGE_IF_WATER;
 }
@@ -217,8 +219,8 @@ char *screen;
 	bottomRow[0] = TILE_BORDER_BL;
 	bottomRow[MAP_COLS - 1] = TILE_BORDER_BR;
 	for (i = 1; i < MAP_COLS - 1; i++) {
-		topRow[i] = rand() % 5 + TILE_BORDER_TOP_0;
-		bottomRow[i] = rand() % 5 + TILE_BORDER_BOTTOM_0;
+		topRow[i] = rand() % BORDER_VARIANTS + TILE_BORDER_TOP_0;
+		bottomRow[i] = rand() % BORDER_VARIANTS + TILE_BORDER_BOTTOM_0;
 	}
 	DrawTileString(topRow, screen, 0, 0, MAP_COLS, 1);
 	DrawTileString(bottomRow, screen, 0, 192, MAP_COLS, 1);
@@ -233,9 +235,9 @@ register char *screen;
 	register char *tp = tile;
 
 	for (row = 1, y = 8; row < MAP_ROWS - 1; row++, y += 8) {
-		tile[0] = rand() % 5 + TILE_BORDER_LEFT_0;
+		tile[0] = rand() % BORDER_VARIANTS + TILE_BORDER_LEFT_0;
 		DrawTileString(tp, screen, 0, y, 1, 1);
-		tile[0] = rand() % 5 + TILE_BORDER_RIGHT_0;
+		tile[0] = rand() % BORDER_VARIANTS + TILE_BORDER_RIGHT_0;
 		DrawTileString(tp, screen, 312, y, 1, 1);
 	}
 }
@@ -274,10 +276,10 @@ register char *screen;
 		y = 0;
 	}
 	for (i = 0; i < 18; i++)
-		rowTiles[i] = rowTile + XbiosRandom() % 5;
+		rowTiles[i] = rowTile + XbiosRandom() % BORDER_VARIANTS;
 	DrawTileString(rowTiles, screen, rowX, rowY, 18, 1);
 	for (i = 0; i < 11; i++, y += 8) {
-		oneTile[0] = sideTile + XbiosRandom() % 5;
+		oneTile[0] = sideTile + XbiosRandom() % BORDER_VARIANTS;
 		DrawTileString(oneTile, screen, x, y, 1, 1);
 	}
 }

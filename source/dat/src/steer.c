@@ -156,7 +156,7 @@ long specialSkill, level;	/* specialSkill: SKILL_... */
 
 	if (battle) {
 		if (battle != (EngineBlock *)&gVoyageState)
-			for (i = 0, p = (long *)battle; i < 40; i++)
+			for (i = 0, p = (long *)battle; i < sizeof(EngineBlock) / sizeof(long); i++)
 				*p++ = 0;
 		gVoyageResume = gVoyageResume > 0;
 		for (i = 0, p = (long *)gMoveHistory_gLandUnits; i < 32; i++)
@@ -169,8 +169,8 @@ long specialSkill, level;	/* specialSkill: SKILL_... */
 		i = gDifficulty + level - (gSpecialSkill == specialSkill);
 		if (i < 0)
 			i = 0;
-		if (i > 4)
-			i = 4;
+		if (i > DIFFICULTY_DUELIST)	/* the skill is on the difficulty scale, 0 .. 4 */
+			i = DIFFICULTY_DUELIST;
 		battle->skill = i;
 		battle->partyOfs = A5OFS((char *)&gParty - 1);
 		battle->hiddenSitesOfs = A5OFS(gHiddenSites);
@@ -347,7 +347,7 @@ int mode, heading;	/* mode: STEER_MODE_... */
 			}
 			break;
 		case KEY_DOWN:
-			key = gEvent.message & 0xFF;
+			key = gEvent.message & CHAR_CODE_MASK;
 			if (key == ' ') {
 				PauseGame();
 				gFirePressed = 0;
@@ -446,7 +446,7 @@ PauseGame()
 	do {
 		while (!GetNextEventHotkeys(KEY_DOWN_MASK, &ev))
 			;
-		key = ev.message & 0xFF;
+		key = ev.message & CHAR_CODE_MASK;
 	} while (key != ' ');
 	FlushEvents(EVERY_EVENT, 0);
 	InitCursor();

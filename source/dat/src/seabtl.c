@@ -314,8 +314,8 @@ int type, damage, guns;
 	register int k;
 	Handle text;
 	char word[64];
-	int amounts[5];
-	int prices[5];
+	int amounts[NUM_TRADE_ROWS];
+	int prices[NUM_TRADE_ROWS];
 	unsigned long tmp;
 
 	ClearScreen();
@@ -354,8 +354,8 @@ int type, damage, guns;
 		if (damage >= 32)
 			gParty.ships[i] |= damage & 0xF0;
 		gParty.fleetPoints += type * 2 + 2;
-		if (i * 8 > gParty.crew)
-			gParty.crew = i * 8;
+		if (i * MEN_PER_SHIP > gParty.crew)
+			gParty.crew = i * MEN_PER_SHIP;
 	}
 	gAnimsRunning = 1;
 	gFame++;
@@ -393,21 +393,22 @@ int type, damage, guns;
 	gParty.morale += (gEncounterShip[SR_QUALITY] > 5) + 1;
 	/* the loot */
 	tmp = (gCurrentCity->prosperity + (unsigned long)64 >> 4) * gEncounterShip[SR_GOLD];
-	amounts[0] = tmp ? (unsigned)XbiosRandom() % tmp : 0;
-	amounts[1] = gEncounterShip[SR_CREW] + (gEncounterShip[SR_CREW]
+	amounts[ROW_GOLD] = tmp ? (unsigned)XbiosRandom() % tmp : 0;
+	amounts[ROW_FOOD] = gEncounterShip[SR_CREW] + (gEncounterShip[SR_CREW]
 	    ? (unsigned)XbiosRandom() % gEncounterShip[SR_CREW] : 0);
 	tmp = (unsigned)XbiosRandom();
-	amounts[2] = (tmp * tmp >> 16) * gEncounterShip[SR_CARGO] >> 16;
+	amounts[ROW_GOODS] = (tmp * tmp >> 16) * gEncounterShip[SR_CARGO] >> 16;
 	tmp = (unsigned)XbiosRandom();
-	amounts[3] = (tmp * tmp >> 16) * gEncounterShip[SR_CARGO] >> 16;
-	amounts[4] = guns / 2;
+	amounts[ROW_CARGO2] = (tmp * tmp >> 16) * gEncounterShip[SR_CARGO] >> 16;
+	amounts[ROW_CANNON] = guns / 2;
 	/* no more than the hold takes */
-	for (i = amounts[1] + amounts[2] + amounts[3] + amounts[4] / 2; type * 20 + 20 < i; i--) {
-		k = i % 3 + 1;
+	for (i = amounts[ROW_FOOD] + amounts[ROW_GOODS] + amounts[ROW_CARGO2] + amounts[ROW_CANNON] / 2;
+	    type * 20 + 20 < i; i--) {
+		k = i % 3 + ROW_FOOD;	/* food, goods or the second cargo */
 		if (amounts[k] > 0)
 			amounts[k]--;
 	}
-	for (i = 0; i < 5; i++)
+	for (i = 0; i < NUM_TRADE_ROWS; i++)
 		prices[i] = 0;
 	TradeScreen(TRADE_LEAVE, amounts, prices);
 	i = (gFame + 5) * gEncounterShip[SR_CREW] / 10
@@ -605,7 +606,7 @@ int fort;
 	rect.right = 319;
 	rect.bottom = 199;
 	FillRectColor(&rect, gThePort->bkColor);
-	DrawWindowFrame(&rect, 0);
+	DrawWindowFrame(&rect, COLOR_BLACK);
 	SetPt(windPos, 160, 160);
 	FormatIndString(str, CSTL_SHIP_TYPES, ShipTypeName(gParty.ships[0]));
 	MoveTo(14, 168);
@@ -850,7 +851,7 @@ int fort, level;
 
 	wind = (unsigned)XbiosRandom() % 3;
 	if (gParty.shipCount > 1) {
-		men = gParty.crew - gParty.shipCount * 8 + 8;
+		men = gParty.crew - gParty.shipCount * MEN_PER_SHIP + MEN_PER_SHIP;
 		guns = men / 4 > gParty.cannon ? gParty.cannon : men / 4;
 		pick = ShowCStrMenuFormatted(24, 24, CSTR_WE_MEN_CANNON_READY, men, guns,
 		    FormatIndString(word, CSTL_WIND_STRENGTH, wind), h = BuildShipListText(&gParty, 0));

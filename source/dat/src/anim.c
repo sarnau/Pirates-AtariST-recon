@@ -8,6 +8,8 @@
 #include <ctype.h>
 #include "pirates.h"
 
+#define ANIM_STEP	256	/* AnimGroup.accum: one script step */
+
 static long gAnimLastTick = 0;	/* gVblCount at the last step */
 
 /*
@@ -21,8 +23,8 @@ AnimateScenes()
 
 	if (gAnimsRunning && gAnimLastTick + 5 < gVblCount) {
 		for (i = 0, group = gAnimGroups; i < gAnimGroupCount; i++, group++) {
-			if (group->running == 1 && (group->accum += group->speed) > 255) {
-				group->accum -= 256;
+			if (group->running == 1 && (group->accum += group->speed) > ANIM_STEP - 1) {
+				group->accum -= ANIM_STEP;
 				RunAnimScript(group);
 			}
 		}

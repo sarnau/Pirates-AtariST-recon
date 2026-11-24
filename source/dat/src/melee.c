@@ -115,7 +115,7 @@ MeleeRecord *rec;
 		panel.right = 296;
 		panel.bottom = 196;
 		FillRectColor(&panel, gThePort->bkColor);
-		DrawWindowFrame(&panel, 2);
+		DrawWindowFrame(&panel, COLOR_GREEN);
 	}
 	nationText[0] = 0;
 	if (rec->mode == MELEE_CREW && rec->nation != NATION_UNKNOWN
