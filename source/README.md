@@ -154,6 +154,12 @@ The constants and enums of the source and the Ghidra project use the same names.
 
 Both should report that everything agrees. Ghidra keeps one name per value, so aliases in the source, such as `LOG_MISSION_ACCEPTED`, have no Ghidra counterpart. Where Ghidra's names came first in the docs (the CStr ids, the event modifiers, the resource attributes, the map border tiles), the source took them over; `dat/ghidra_renames.tsv` lists those 93 renames.
 
+The function comments are shared too. Each C function's comment is at the top of its Ghidra plate comment, followed by `[source: file.c]` and the earlier analysis note, under `---- analysis note:`. To refresh them after editing the source:
+- run `python3 source/tools/exportcomments.py dat > comments_dat.tsv`;
+- run `extracted/analysis/ghidra_scripts/ApplySourceComments.java` with that file's path as its argument. It is safe to re-run.
+
+The assembly functions are left out, because their headers in the `.s` files were taken from Ghidra in the first place. Functions only the variants have (`#if FIX_BUGS`, `#if !COPY_PROTECTION`) are left out too. On the 24 Nov run, 360 of the game's functions got their source comment, and so did the loader's `main` (from `prg/main.c`'s header).
+
 ## Converting a game module (how the modules were made)
 
 1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.
