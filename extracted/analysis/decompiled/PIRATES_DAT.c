@@ -126,7 +126,11 @@ LAB_0001009a:
 
 // ===== ShowTownArrival @ 00010122
 
-/* Named: logs the visit (event 1), marks the city known, ShowCityInfo and the town picture 0x5c (by
+/* The town is reached: logs the visit and marks the town known (not when
+   a saved game is resumed), shows its details and its picture.
+   [source: town.c]
+   ---- analysis note:
+   Named: logs the visit (event 1), marks the city known, ShowCityInfo and the town picture 0x5c (by
    sea) / 0x5d (overland) */
 
 void ShowTownArrival(void)
@@ -156,7 +160,11 @@ void ShowTownArrival(void)
 
 // ===== LeaveTown @ 000101a6
 
-/* Game rules, see analysis/game_rules.md */
+/* Leaving town: (3 - morale) * crew / 15 men desert (never the last one),
+   and in port a random prisoner may jump overboard.
+   [source: town.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void LeaveTown(void)
 
@@ -196,9 +204,16 @@ void LeaveTown(void)
 
 // ===== DividePlunder @ 00010296
 
-/* Game rules, see analysis/game_rules.md */
+/* Divides the plunder: each man's share is gold10 / crew * 0.8 + 0.5,
+   the crew's mood and your fame follow its square root, your own share
+   is gold10 * (difficulty + 1) / 20. Then retire, raise the difficulty
+   or start a new expedition. Returns CAREER_OVER to end the game, else
+   CAREER_IN_TOWN.
+   [source: town.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
-short DividePlunder(void)
+CareerState DividePlunder(void)
 
 {
   short sVar4;
@@ -288,20 +303,23 @@ short DividePlunder(void)
     choice = ShowMenuHandle(16,64,menu);
     DisposeHandle(menu);
     if ((choice == PLUNDER_RETIRE) && (sVar4 = ConfirmAction(CSTR_END_GAME), sVar4 != 0)) {
-      return 0xff;
+      return CAREER_OVER;
     }
     if (choice == PLUNDER_ADVANCE) {
       gDifficulty = gDifficulty + DIFFICULTY_JOURNEYMAN;
     }
     NewExpedition();
   }
-  return 1;
+  return CAREER_IN_TOWN;
 }
 
 
 // ===== NewExpedition @ 00010570
 
-/* Game rules, see analysis/game_rules.md */
+/* The ship is careened and refitted: 4 x 26 days pass, a new party.
+   [source: town.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void NewExpedition(void)
 
@@ -320,7 +338,14 @@ void NewExpedition(void)
 
 // ===== VisitMerchant @ 00010602
 
-/* Game rules, see analysis/game_rules.md */
+/* The merchant (Spanish towns refuse when their prosperity exceeds the
+   embargo + 25 * your Spanish rank). In port the shipwright buys ships and
+   repairs damage first. Prices and amounts follow prosperity, citizens and
+   the season, then the town's cheap / dear flags. A trade of more than 200
+   gold makes the town more prosperous.
+   [source: town.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void VisitMerchant(void)
 
@@ -487,7 +512,12 @@ void VisitMerchant(void)
 
 // ===== ShipPriceList @ 00010b3c
 
-/* Game rules, see analysis/game_rules.md */
+/* The shipwright's menu: mode SHIPWRIGHT_SELL sells ships ((10 - damage) *
+   (type + 1) * 5 each), SHIPWRIGHT_REPAIR repairs them (damage * (type + 1) * 5). The prices go to
+   prices[]; returns the menu text.
+   [source: town.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 Handle ShipPriceList(ShipwrightLine mode,ushort *prices)
 
@@ -556,13 +586,18 @@ Handle ShipPriceList(ShipwrightLine mode,ushort *prices)
 
 // ===== TownMenu @ 00010cd0
 
-/* Game rules, see analysis/game_rules.md */
+/* The town menu: governor, tavern, merchant, divide the plunder, travel,
+   leave. Three days pass for each choice except travelling. Returns
+   CAREER_AT_SEA when leaving, CAREER_OVER to end the game.
+   [source: town.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
-short TownMenu(void)
+CareerState TownMenu(void)
 
 {
   TownChoice choice;
-  short sVar1;
+  CareerState CVar1;
   byte again;
   short days;
   
@@ -595,8 +630,8 @@ short TownMenu(void)
       VisitMerchant();
       break;
     case TOWN_DIVIDE:
-      sVar1 = DividePlunder();
-      again = (byte)sVar1;
+      CVar1 = DividePlunder();
+      again = (byte)CVar1;
       break;
     case TOWN_INFORMATION:
       TravelMenu();
@@ -606,13 +641,19 @@ short TownMenu(void)
       again = 0;
     }
   }
-  return (short)again;
+  return (CareerState)again;
 }
 
 
 // ===== CheckEvilSpaniardInTown @ 00010dd0
 
-/* Each active villain in this town (town & 0x3F == gCurrentCityIndex): CStr 0x100 'You spot the
+/* An evil Spaniard in this town: he flees to a random town and fights a
+   duel; beaten, he tells where a relative is and leaves a piece of a
+   treasure map. Returns 1 when one was here.
+   BUG: villainPresent is not updated for the old town nor the flee town.
+   [source: town.c]
+   ---- analysis note:
+   Each active villain in this town (town & 0x3F == gCurrentCityIndex): CStr 0x100 'You spot the
    evil Spaniard',
    he moves to Random() % gTownCount (any town; trail not shifted), Duel(100, id, -1, 0). Won:
    villain removed,
@@ -679,7 +720,10 @@ short CheckEvilSpaniardInTown(void)
 
 // ===== PayGold @ 00010f78
 
-/* Pays gold10 from gParty.gold10 and returns 1; not enough: CStr 0x56, WaitClickToContinue, returns
+/* Pays gold10 and returns 1; without enough gold says so and returns 0.
+   [source: town.c]
+   ---- analysis note:
+   Pays gold10 from gParty.gold10 and returns 1; not enough: CStr 0x56, WaitClickToContinue, returns
    0.
    Game rules, see analysis/game_rules.md */
 
@@ -702,7 +746,13 @@ short PayGold(ushort gold10)
 
 // ===== AttackTown @ 00010fc0
 
-/* Game rules, see analysis/game_rules.md */
+/* Attacking the town. The treasure fleet and the silver train each add 100
+   soldiers. From the sea a fort is fought as a ship first; on land a
+   strong fortified garrison is fought in a land battle first. Then the
+   melee; won, the town is sacked.
+   [source: town.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short AttackTown(void)
 
@@ -798,9 +848,15 @@ short AttackTown(void)
 
 // ===== ArriveAtTown @ 00011294
 
-/* Game rules, see analysis/game_rules.md */
+/* Arriving at a town: the welcome text (forts, treasure fleet, silver
+   train), then sail in (a hostile fort may open fire and sink a ship),
+   attack, sneak in, or leave. Returns CAREER_AT_SEA to leave, CAREER_IN_TOWN to
+   enter the town.
+   [source: town.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
-short ArriveAtTown(void)
+CareerState ArriveAtTown(void)
 
 {
   char *pcVar1;
@@ -919,7 +975,7 @@ short ArriveAtTown(void)
 switchD_00011558_default:
   if (result != 0xff) {
     DisposeHandle(text);
-    return (short)result;
+    return (CareerState)result;
   }
   ShowTextWindowHandle(2,2,text);
   menuChoice = ShowCStrMenuFormatted(2,72,CSTR_WHAT_WILL_DO,(int)((ulong)word >> 0x10),(int)word);
@@ -998,7 +1054,11 @@ LAB_00011620:
 
 // ===== CityInformationScreen @ 00011782
 
-/* Named: CSt# 0x84 "City Information / Select a city:" list of known towns coloured by nation;
+/* The screen: lists all towns (unknown ones in the plain text colour) and
+   shows ShowCityInfo for each one clicked, until the Continue button.
+   [source: cityinfo.c]
+   ---- analysis note:
+   Named: CSt# 0x84 "City Information / Select a city:" list of known towns coloured by nation;
    shows ShowCityInfo for the clicked one */
 
 void CityInformationScreen(void)
@@ -1087,7 +1147,13 @@ void CityInformationScreen(void)
 
 // ===== ShowCityInfo @ 00011a72
 
-/* City text at (x, y), frame style 1. Unknown town: CSt#0x83[1] '(no info)'. Known:
+/* The town's details at (x, y) in a blue frame. Unknown town:
+   CSt#131[1] "(no info)". Known: CSt#131[0], formatted with the nation
+   colour (the %c code 16 + nation), the name, the nation, the forts line, soldiers, citizens, the
+   gold line and the prosperity word.
+   [source: cityinfo.c]
+   ---- analysis note:
+   City text at (x, y), frame style 1. Unknown town: CSt#0x83[1] '(no info)'. Known:
    CSt#0x83[0] '%c %s (%s) %h %d soldiers %d citizens %h %s' = nation colour, name, CSt#9[nation],
    forts line,
    soldiers10 * 10, citizens100 * 100, gold line, CSt#14[prosperity >> 6]; FormatCString formats
@@ -1178,7 +1244,12 @@ void ShowCityInfo(City *city,short x,short y)
 
 // ===== SelectCityFromList @ 00011c30
 
-/* Named: mouse tracking over the 3-column city list, returns the city index or -1 (Continue button)
+/* Tracks the mouse over the city list (count entries), highlighting the
+   entry under it. Returns the index of the entry released on, or
+   SELECT_CONTINUE when the Continue button was clicked.
+   [source: cityinfo.c]
+   ---- analysis note:
+   Named: mouse tracking over the 3-column city list, returns the city index or -1 (Continue button)
     */
 
 short SelectCityFromList(Rect *listRect,short count)
@@ -1247,7 +1318,10 @@ short SelectCityFromList(Rect *listRect,short count)
 
 // ===== GetCityListItemRect @ 00011d8c
 
-/* Named: rectangle of entry n in the 3-column city list (column x table 0x3741e) */
+/* The rectangle of list entry index (three per row).
+   [source: cityinfo.c]
+   ---- analysis note:
+   Named: rectangle of entry n in the 3-column city list (column x table 0x3741e) */
 
 void GetCityListItemRect(Rect *r,short index)
 
@@ -1262,7 +1336,10 @@ void GetCityListItemRect(Rect *r,short index)
 
 // ===== CityListColumnFromX @ 00011df8
 
-/* Named: column index for an x coordinate (table 0x37420) */
+/* The list column (0-2) of an x coordinate.
+   [source: cityinfo.c]
+   ---- analysis note:
+   Named: column index for an x coordinate (table 0x37420) */
 
 short CityListColumnFromX(short x)
 
@@ -1281,7 +1358,11 @@ short CityListColumnFromX(short x)
 
 // ===== TownGrowth @ 00011e1e
 
-/* Game rules, see analysis/game_rules.md */
+/* Each month a quarter of the towns grow: prosperity, citizens, the
+   treasury and the garrison drift towards values set by each other.
+   [source: monthly.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void TownGrowth(void)
 
@@ -1338,7 +1419,12 @@ void TownGrowth(void)
 
 // ===== TownConquest @ 00011f1c
 
-/* Game rules, see analysis/game_rules.md */
+/* A random town attacks another (not the mission's town while a mission
+   runs) of a nation it is at war with, when its garrison is more than
+   twice as large and the towns are less than 150 apart.
+   [source: monthly.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void TownConquest(void)
 
@@ -1393,7 +1479,12 @@ void TownConquest(void)
 
 // ===== DiplomacyEvent @ 00012074
 
-/* Game rules, see analysis/game_rules.md */
+/* Moves the relation of two random nations one step towards war or
+   alliance. A new war lowers your reputation with the first nation to at
+   most -3.
+   [source: monthly.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short DiplomacyEvent(void)
 
@@ -1447,7 +1538,11 @@ short DiplomacyEvent(void)
 
 // ===== NewGovernor @ 000121a8
 
-/* Game rules, see analysis/game_rules.md */
+/* A new governor: the town's attitude is reset, the daughter (unless
+   married) and the portrait variants are drawn again.
+   [source: monthly.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void NewGovernor(City *city)
 
@@ -1471,7 +1566,11 @@ void NewGovernor(City *city)
 
 // ===== TownEvent @ 00012214
 
-/* Game rules, see analysis/game_rules.md */
+/* An event in a random town: the garrison halves, prosperity, an epidemic,
+   a new governor or a lost treasury. The town becomes unknown again.
+   [source: monthly.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void TownEvent(void)
 
@@ -1538,7 +1637,14 @@ void TownEvent(void)
 
 // ===== MoveVillains @ 00012332
 
-/* Monthly (MonthlyUpdate): each active villain (gVillains) moves to the best town of its nation
+/* Each active evil Spaniard moves to the best town of his nation without
+   a villain within a random radius: far from where you raised the alarm,
+   friendly, and with a large garrison for its gold.
+   BUG: (gold1000 - soldiers10) is shifted unsigned, so a town with more
+   soldiers than gold scores about -8400 and is never chosen.
+   [source: monthly.c]
+   ---- analysis note:
+   Monthly (MonthlyUpdate): each active villain (gVillains) moves to the best town of its nation
    that has no
    villain, within |dx| + |dy| < r * r of its town, r = Random() % (gDifficulty + 5).
    Score = dist(town, gNationAlertTown[nation]) + 4 * attitude - (gold1000 - soldiers10) / 8 - 255:
@@ -1645,7 +1751,13 @@ void MoveVillains(void)
 
 // ===== AdvanceTreasureRoute @ 00012574
 
-/* Moves the treasure fleet / silver train: next stop = step + 1 or + 2 (random) along route
+/* Moves the treasure fleet or the silver train one or two stops on along
+   its route, skipping towns that are not Spanish. The town reached gains
+   10 prosperity; the treasure fleet takes three quarters of its gold.
+   *pos = the stop, *town = the town or -1 at the end of the route.
+   [source: monthly.c]
+   ---- analysis note:
+   Moves the treasure fleet / silver train: next stop = step + 1 or + 2 (random) along route
    (town indices, up to 15), skipping non-Spanish towns; that town gains 10 prosperity, and for the
    treasure fleet
    (pos == 0x3E4C5) its gold1000 is quartered. *pos = the stop, *town = the town or -1 at the end.
@@ -1691,7 +1803,11 @@ LAB_000125e0:
 
 // ===== MonthlyUpdate @ 0001262a
 
-/* Game rules, see analysis/game_rules.md */
+/* The monthly update, with the date shown in a caption box at
+   (boxX, boxY) for at least 60 VBLs.
+   [source: monthly.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void MonthlyUpdate(short boxX,short boxY)
 
@@ -1773,7 +1889,10 @@ LAB_00012748:
 
 // ===== DrawCaptionBox @ 0001280e
 
-/* s centred in an 80 x 22 framed box at (x, y) (MonthlyUpdate's date). */
+/* s centred in an 80 x 22 framed box at (x, y).
+   [source: monthly.c]
+   ---- analysis note:
+   s centred in an 80 x 22 framed box at (x, y) (MonthlyUpdate's date). */
 
 void DrawCaptionBox(char *s,short x,short y)
 
@@ -1802,7 +1921,11 @@ void DrawCaptionBox(char *s,short x,short y)
 
 // ===== GovernorWarNews @ 000128be
 
-/* Game rules, see analysis/game_rules.md */
+/* The governor's news: the nations at peace and at war with his own,
+   and whether he will reward attacks on his enemies.
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void GovernorWarNews(void)
 
@@ -1930,7 +2053,12 @@ void GovernorWarNews(void)
 
 // ===== LostRelativeNews @ 00012c0c
 
-/* Game rules, see analysis/game_rules.md */
+/* After a promotion, while a villain slot is free: a new evil Spaniard
+   holds one of your lost relatives. He starts in a random Spanish town,
+   from a villain group not yet in use.
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short LostRelativeNews(void)
 
@@ -2017,7 +2145,10 @@ short LostRelativeNews(void)
 
 // ===== DeliverPirates @ 00012e76
 
-/* Game rules, see analysis/game_rules.md
+/* Pirates of the governor's nation held prisoner earn reputation.
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md
    Decompiler artifact: the reputation reward uses the prisoner's rank from the byte read BEFORE the
    slot is cleared (rank/2 + 1); Ghidra shows it as a read of gPrisoners[i].rank after the clear. */
 
@@ -2050,7 +2181,11 @@ void DeliverPirates(void)
 
 // ===== Promote @ 00012f14
 
-/* Game rules, see analysis/game_rules.md */
+/* A promotion when the reputation reaches rank * rank + 2 for the next
+   rank; the surplus plus the town's attitude is granted as land.
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short Promote(void)
 
@@ -2108,7 +2243,10 @@ short Promote(void)
 
 // ===== OfferRansom @ 000130fe
 
-/* Game rules, see analysis/game_rules.md */
+/* A random prisoner's family offers a ransom of (rank + 1) * 50 * (1..3).
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short OfferRansom(void)
 
@@ -2145,7 +2283,14 @@ short OfferRansom(void)
 
 // ===== GovernorsDaughter @ 00013192
 
-/* Game rules, see analysis/game_rules.md */
+/* The governor's daughter. Once she is married or an informant she tells
+   about the treasure fleet and the silver train. Otherwise her affection
+   depends on the difficulty, your gold and rank, and her class; a proposal
+   may lead to a duel with a rival and a wedding, or she becomes an
+   informant.
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short GovernorsDaughter(void)
 
@@ -2266,7 +2411,11 @@ short GovernorsDaughter(void)
 
 // ===== SellLetterOfMarque @ 000135c0
 
-/* Game rules, see analysis/game_rules.md */
+/* The governor offers a letter of marque for price; it clears the town's
+   attitude and raises your reputation by 2 (to at most 2).
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short SellLetterOfMarque(ushort price)
 
@@ -2309,7 +2458,13 @@ short SellLetterOfMarque(ushort price)
 
 // ===== Missions @ 0001366e
 
-/* Game rules, see analysis/game_rules.md */
+/* Missions: a running mission given here is judged (success raises the
+   reputation with its nation and the town's attitude), or the governor
+   offers a new one: a letter, documents, a pirate, a son or an escort
+   (type 5 is never offered).
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short Missions(void)
 
@@ -2413,7 +2568,12 @@ short Missions(void)
 
 // ===== VisitGovernor @ 000139ae
 
-/* Game rules, see analysis/game_rules.md */
+/* The governor's mansion: his portrait, the news, missions, rewards and
+   promotions, then the daughter or a letter of marque, whose price is
+   (4 - rep^3) * 20.
+   [source: governor.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void VisitGovernor(void)
 
@@ -2460,7 +2620,12 @@ void VisitGovernor(void)
 
 // ===== TravelMenu @ 00013ad2
 
-/* Named: CStr 0x8a menu with date: continue travels, party status, personal status, ship's log,
+/* The travel menu; it returns when "continue travels" (0) is chosen.
+   Item 7 depends on where the party is: search for treasure on foot, save
+   the game in port, divide the party at sea, rejoin the party met.
+   [source: travel.c]
+   ---- analysis note:
+   Named: CStr 0x8a menu with date: continue travels, party status, personal status, ship's log,
    maps, cities, take sun sight, CSt# 33 extra (search/save game/divide/join party)
    Loops until choice 0 (continue travels), returns 0. gDisabledChoices: 0x10 (maps) unless a site
    has pieces,
@@ -2583,7 +2748,11 @@ LAB_00013c1c:
 
 // ===== ShowPartyStatus @ 00013cda
 
-/* TravelMenu choice 1. CStr 0x8B: name, crew, cannon, gold10, food days ((foodTons << 8 | foodFrac)
+/* Party status: crew, cannon, gold, days of food, morale, cargo; the
+   prisoners; the fleet.  Waits for a click.
+   [source: travel.c]
+   ---- analysis note:
+   TravelMenu choice 1. CStr 0x8B: name, crew, cannon, gold10, food days ((foodTons << 8 | foodFrac)
    / crew,
    no zero check), morale CSt#10[clamp(morale / 4 + 1, 0, 3)], goods, cargo2. Prisoners window
    (CSt#0x82: header,
@@ -2672,7 +2841,11 @@ void ShowPartyStatus(void)
 
 // ===== ShowPersonalStatus @ 00013f48
 
-/* TravelMenu choice 2. CStr 0x8C (frame 3): married, standings (CStr 0x4E per nation England,
+/* Personal status: wife, standing with each nation, age, health, wealth,
+   land, fame and difficulty.  Waits for a click.
+   [source: travel.c]
+   ---- analysis note:
+   TravelMenu choice 2. CStr 0x8C (frame 3): married, standings (CStr 0x4E per nation England,
    France, Holland, Spain: CSt#9 + CSt#4[rank] or CSt#0x81 by reputation >= 2 / >= 0 / >= -3 /
    below),
    age gYearsInEra + 25, CSt#8[HealthLevel()], wealth gPersonalGold10, land gLand50Acres * 50,
@@ -2774,7 +2947,12 @@ void ShowPersonalStatus(void)
 
 // ===== SearchForTreasure @ 000140e2
 
-/* TravelMenu 'search': three days (AdvanceDays 3), then every site with pieces at the party's x/y
+/* Three days of digging at the party's position: each site found there is
+   dug up (SITE_TREASURE, SITE_RELATIVE, SITE_INCA) and
+   cleared.  Nothing found: a window says so.
+   [source: travel.c]
+   ---- analysis note:
+   TravelMenu 'search': three days (AdvanceDays 3), then every site with pieces at the party's x/y
    is dug up:
    0 pirate treasure (5..13) * 100 gold10, log 8; 1 lost relative rescued (CStr 0x136, 0x13A): Inca
    map piece
@@ -2875,7 +3053,10 @@ LAB_00014442:
 
 // ===== FameWord @ 00014478
 
-/* FormatIndString(buf, 6, clamp(gFame / 4 + 1, 0, 5)): the fame word (cowardly .. infamous);
+/* The fame word (cowardly .. infamous) into buf; returns buf.
+   [source: travel.c]
+   ---- analysis note:
+   FormatIndString(buf, 6, clamp(gFame / 4 + 1, 0, 5)): the fame word (cowardly .. infamous);
    returns buf.
    Game rules, see analysis/game_rules.md */
 
@@ -2899,7 +3080,10 @@ char * FameWord(char *buf)
 
 // ===== ShowMSprCentered @ 000144c0
 
-/* Draws MSpr resource id centred on the screen: GetResource (LoadResource if purged),
+/* Draws the MSpr picture id centred on the screen, with its mask.
+   [source: travel.c]
+   ---- analysis note:
+   Draws MSpr resource id centred on the screen: GetResource (LoadResource if purged),
    FixupMSprBaseAddr, image = the header bitmap, mask = the same bitmap at baseAddr + height *
    rowBytes (the mask
    plane follows the image). Destination left = 160 - right / 2 + left, top = 100 - height / 2 +
@@ -2955,7 +3139,11 @@ void ShowMSprCentered(MSprId id)
 
 // ===== ShowTreasureMap @ 000145d4
 
-/* site 0 pirate treasure, 1 lost relative, 2 Inca treasure (gHiddenSites). Nothing if pieces == 0.
+/* The treasure map of a site (SITE_...): the map around the site with the
+   pieces found, the title and, once MAP_PIECE_TOWN is found, the nearest town.  Waits for a click.
+   [source: travel.c]
+   ---- analysis note:
+   site 0 pirate treasure, 1 lost relative, 2 Inca treasure (gHiddenSites). Nothing if pieces == 0.
    Treasure-map tiles around (x - 4, y - 6), DrawScreenTiles(pieces & 0x1F) shows the pieces found,
    MSpr 0x14 / 0x15,
    title CSt#0x8C[site] ('Map to lost %s' for 1) and, once bit 4 is set, CSt#0x8C[4] 'Somewhere near
@@ -3025,7 +3213,14 @@ void ShowTreasureMap(HiddenSiteId site)
 
 // ===== DivideParty @ 000147e4
 
-/* Leaves the ships chosen in SelectShipsToLeave as a second party in the first free gOtherParties
+/* Leaves the ships chosen in SelectShipsToLeave as a party of its own in
+   the first free gOtherParties slot, with 8 men per ship (and the men the
+   remaining ships cannot hold), its share of the gold and some food; the
+   cargo is shared out in the trade screen.  Returns the party's
+   encounterParty number, 0 if cancelled.
+   [source: travel.c]
+   ---- analysis note:
+   Leaves the ships chosen in SelectShipsToLeave as a second party in the first free gOtherParties
    slot: 8 crew
    per ship plus whatever the remaining ships cannot hold, gold split by crew, (crew * 7 >> 8) + 1
    tons of food,
@@ -3135,7 +3330,12 @@ short DivideParty(void)
 
 // ===== RejoinParty @ 00014aea
 
-/* Merges gOtherParties[encounterParty - 1] back: crew and gold10, ships (CStr 0xA7 picks ships to
+/* Takes the party met (gVoyageState.encounterParty) back: crew, gold and
+   ships (over 8 ships some must be abandoned), then its cargo in the trade
+   screen, throwing overboard what does not fit.  Frees its slot.
+   [source: travel.c]
+   ---- analysis note:
+   Merges gOtherParties[encounterParty - 1] back: crew and gold10, ships (CStr 0xA7 picks ships to
    abandon over 8),
    then TradeScreen(TRADE_LEAVE) for its food / goods / cargo2 / cannon and, if the hold overflows,
    TradeScreen(TRADE_OVERBOARD). Frees the slot, hides its map sprite, encounterParty = 0,
@@ -3234,7 +3434,12 @@ void RejoinParty(void)
 
 // ===== SelectShipsToLeave @ 00014d88
 
-/* Check list CStr 0xA5 + gParty's ships: clicking row n toggles ship n - 1 unless every ship would
+/* The check list of gParty's ships: clicking row n toggles ship n - 1
+   (but one ship must stay); row 0 ends.  Returns the mask (bit i: ship i
+   leaves).
+   [source: travel.c]
+   ---- analysis note:
+   Check list CStr 0xA5 + gParty's ships: clicking row n toggles ship n - 1 unless every ship would
    be selected (one stays); row 0 ends. Returns the mask (bit i = ship i stays behind). */
 
 ushort SelectShipsToLeave(ushort mask)
@@ -3272,7 +3477,12 @@ ushort SelectShipsToLeave(ushort mask)
 
 // ===== TrackCheckListRow @ 00014e92
 
-/* Highlights the 8-pixel row under the mouse from line firstLine of rect
+/* Highlights the 8-pixel row under the mouse, from line firstLine of rect
+   on (rows disabled in gDisabledChoices excepted), until one is clicked;
+   returns it (0-based).
+   [source: travel.c]
+   ---- analysis note:
+   Highlights the 8-pixel row under the mouse from line firstLine of rect
    (RecolorRect 4/9), ignores rows disabled in gDisabledChoices, returns the clicked row (0-based).
     */
 
@@ -3342,7 +3552,10 @@ short TrackCheckListRow(short firstLine,Rect *rect)
 
 // ===== DrawCheckBox @ 00015024
 
-/* Check-box glyph 0xCB (checked) / 0xCA at (rect.left + 4,
+/* The check box of row (GLYPH_CHECKED or GLYPH_UNCHECKED) in blue.
+   [source: travel.c]
+   ---- analysis note:
+   Check-box glyph 0xCB (checked) / 0xCA at (rect.left + 4,
    rect.top + (row + firstLine) * 8 + 7), colour 1. */
 
 void DrawCheckBox(short row,short firstLine,Rect *rect,short checked)
@@ -3366,7 +3579,16 @@ void DrawCheckBox(short row,short firstLine,Rect *rect,short checked)
 
 // ===== PlaceCastawayOnIsland @ 0001509c
 
-/* Named: after losing the last ship: searches near the party for a sea point enclosed by land and
+/* After the last ship is lost: looks around the party for a sea point
+   enclosed by land and puts the party there.  (The ternaries lack their
+   parentheses, and x uses i instead of j, so x and y come out negative and
+   nothing is ever found: bug 1.14. FIX_BUGS leaves it alone: a working search
+   only reaches two one-square inlets the ship cannot sail out of. As the party
+   is not moved, the new ship starts where the old one sank, which is gParty's
+   position, so fix 1.16 is not needed here.)
+   [source: travel.c]
+   ---- analysis note:
+   Named: after losing the last ship: searches near the party for a sea point enclosed by land and
    moves the party there (CStr 0x11e context) */
 
 void PlaceCastawayOnIsland(void)
@@ -3415,7 +3637,12 @@ void PlaceCastawayOnIsland(void)
 
 // ===== PlacePartyNextToTown @ 000151f8
 
-/* Named: puts the party on a sea point next to the town (after imprisonment/escape); returns 1 if
+/* Puts the party on a sea point next to town (above, below, below left or
+   below right); returns 1 if there is none.  The callers then set
+   gVoyageResume to RESUME_NEW (0) when the party was moved.
+   [source: travel.c]
+   ---- analysis note:
+   Named: puts the party on a sea point next to the town (after imprisonment/escape); returns 1 if
    none found */
 
 short PlacePartyNextToTown(City *town)
@@ -3457,7 +3684,11 @@ short PlacePartyNextToTown(City *town)
 
 // ===== LandBattle @ 000152b4
 
-/* Land assault: panel, sprites (MSpr gLandBattleSprites[6] and 29-34), then LandBattleStep until
+/* The land battle at gCurrentCity.  Returns 1 for a victory, 0 for a
+   defeat (with a message unless the crew is gone).
+   [source: landbtl.c]
+   ---- analysis note:
+   Land assault: panel, sprites (MSpr gLandBattleSprites[6] and 29-34), then LandBattleStep until
    gEngineResult is 2 victory (returns 1) or 3 defeat (returns 0; CStr 317 unless the crew is gone);
    1 / 4 redraw the player / enemy morale (CSt#25[morale / 16]), 5 the terrain (CSt#141). Time at
    sea += frames / 99.
@@ -3576,7 +3807,11 @@ LAB_00015474:
 
 // ===== DrawLandBattlePanel @ 0001564c
 
-/* Draws the land-battle panel (0,155)-(319,199) with a window frame and the CSt#141 labels: 'Pirate
+/* The panel (0, 155)-(319, 199): pirate party / defenders, men and
+   muskets, morale, terrain.  Stores the x of the two musket numbers.
+   [source: landbtl.c]
+   ---- analysis note:
+   Draws the land-battle panel (0,155)-(319,199) with a window frame and the CSt#141 labels: 'Pirate
    party' (x 72) / 'Defenders' (x 168) at y 168; '   men,    muskets' at x 8 and 168, y 176;
    'Morale:' with CSt#25[4] 'Strong' for both sides at y 184; 'Terrain:' at y 192. Stores the x of
    the musket numbers: musketsX[0] = width of 'men, ' + 8 (player), musketsX[1] = musketsX[0] + 160
@@ -3630,7 +3865,12 @@ void DrawLandBattlePanel(short *musketsX)
 
 // ===== SackTown @ 00015830
 
-/* Sack of the town after a won assault: prosperity -20, town marked known, picture Anim 10 + CStr
+/* The sack of gCurrentCity after a victory: the plunder (more when the
+   treasure fleet or the silver train is in town), the losses of the town,
+   maybe a new governor of the player's choice; then the trade screen.
+   [source: landbtl.c]
+   ---- analysis note:
+   Sack of the town after a won assault: prosperity -20, town marked known, picture Anim 10 + CStr
    319; mission 4 target -> MissionReached. gold hidden (CStr 321, CSt#26 Some / Much / Most) when
    gTownAlert >= 12. loot = {gold10 = town gold1000 * 1500 / (gTownAlert + 15), food / goods /
    cargo2 = rnd(prosperity), cannon = forts * 6}; treasure fleet (CStr 312) / silver train (CStr
@@ -3787,7 +4027,16 @@ void SackTown(void)
 
 // ===== LandBattleStep @ 00015cc8
 
-/* Runs land-battle frames (VBL + 15 each) until block->event is set: every 16 frames totals (no
+/* Runs frames of the battle (one per 15 VBLs) until an event is set:
+   the census every 16 frames (no defenders: victory; fewer than 2 men or
+   1000 frames without a shot: defeat), the fire button cycling the
+   selected unit, then for each unit its movement (steered, or towards its
+   target), terrain and sprite, its shot at the nearest enemy within 128
+   and, for the defenders, the choice to attack, hold or fall back.  At the
+   end the survivors go back to gParty and the town.
+   [source: landbtl.c]
+   ---- analysis note:
+   Runs land-battle frames (VBL + 15 each) until block->event is set: every 16 frames totals (no
    defenders -> 2 victory, player men < 2 or 1000 frames without a shot -> 3 defeat; every 64 frames
    aggressive = defenders outweigh half the visible player units); fire cycles the selected unit;
    each unit moves by joystick (selected unit) or towards its target, gets terrain / visibility,
@@ -4294,7 +4543,11 @@ LAB_00015e94:
 
 // ===== UpdateLandBattlePanel @ 000168ea
 
-/* Every frame: draws men and muskets (men * muskets / 16) of the selected player unit (x 8 /
+/* The panel, every frame: men and muskets of the selected unit and of
+   targetUnit, their morale and terrain (events 4 and 5 when they change).
+   [source: landbtl.c]
+   ---- analysis note:
+   Every frame: draws men and muskets (men * muskets / 16) of the selected player unit (x 8 /
    musketsXP, y 176) and of targetUnit (x 168 / musketsXE); keeps panelMoraleSel / panelMoraleEnemy
    and tileEffectSel / tileEffectEnemy up to date. Sets event 4 when the enemy morale changes its
    /16 step and event 5 when the tile char under either unit changes (lastTileSel_mode /
@@ -4344,7 +4597,10 @@ void UpdateLandBattlePanel(LandBattleBlock *battle)
 
 // ===== LandBattleInitSelection @ 00016aa0
 
-/* First frame of LandBattleStep: selects player unit 1 and enemy unit 4 (targetUnit), and takes
+/* The first frame: player unit 1 and enemy unit 4 selected, the garrison at unit 4.
+   [source: landbtl.c]
+   ---- analysis note:
+   First frame of LandBattleStep: selects player unit 1 and enemy unit 4 (targetUnit), and takes
    unit 4's position (gLandUnits[4], 0x3E56A) as garrisonX / garrisonY.
    Named: first step: selects unit 1 and enemy unit 4 and copies their records */
 
@@ -4362,7 +4618,11 @@ void LandBattleInitSelection(LandBattleBlock *battle)
 
 // ===== Retire @ 00016ae0
 
-/* Game rules, see analysis/game_rules.md */
+/* The end of the career.  Returns RETIRE_PLAY_ON to go on sailing,
+   RETIRE_NEW_GAME for a new game, RETIRE_QUIT to quit.
+   [source: retire.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 long Retire(void)
 
@@ -4483,7 +4743,11 @@ long Retire(void)
 
 // ===== ExpeditionReport @ 00016dea
 
-/* End of a famous expedition (Retire, gGameFlags bit 0): level = min(int(gPersonalGold10^0.7 / 40),
+/* The end of a famous expedition: the player's share of the plunder and
+   the reputation it earns, level min(gPersonalGold10 ^ 0.7 / 40, 6).
+   [source: retire.c]
+   ---- analysis note:
+   End of a famous expedition (Retire, gGameFlags bit 0): level = min(int(gPersonalGold10^0.7 / 40),
    6);
    CSt#258[1] 'Your share of the expedition's plunder is %u0 gold pieces ... reputation as %s
    captain.' with
@@ -4534,7 +4798,7 @@ void ExpeditionReport(void)
   uVar2 = (undefined2)((ulong)s >> 0x10);
   uVar3 = SUB42(s,0);
   gold10 = gPersonalGold10;
-  s = FormatIndString(formatBuf,CSTL_RETIRE_REPUTATION,1);
+  s = FormatIndString(formatBuf,CSTL_RETIRE_REPUTATION,RREP_EXPEDITION);
   text = FormatCString(s,gold10,uVar2,uVar3);
   ShowTextWindowHandle(16,104,text);
   WaitClickToContinue(96,176);
@@ -4545,7 +4809,11 @@ void ExpeditionReport(void)
 
 // ===== RetirementReport @ 00016ec8
 
-/* Game rules, see analysis/game_rules.md */
+/* The retirement texts: ranks and land, wealth, reputation, then age,
+   marriage, rescued relatives, wounds and the mood (3 * happiness).
+   [source: retire.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void RetirementReport(short ranks,short years,double happiness)
 
@@ -4576,7 +4844,7 @@ void RetirementReport(short ranks,short years,double happiness)
   
   text = (Handle)0x0;
   if (ranks == 0) {
-    sVar12 = 0;
+    sVar12 = RR_NO_RANK;
   }
   else {
     for (nation = 0; nation < 4; nation = nation + 1) {
@@ -4588,10 +4856,10 @@ void RetirementReport(short ranks,short years,double happiness)
         uVar6 = (undefined2)((ulong)pcVar1 >> 0x10);
         uVar7 = SUB42(pcVar1,0);
         if (text == (Handle)0x0) {
-          sVar12 = 2;
+          sVar12 = RR_FIRST_RANK;
         }
         else {
-          sVar12 = 3;
+          sVar12 = RR_NEXT_RANK;
         }
         pcVar1 = FormatIndString(rankFmt,CSTL_RETIRE_RANK,sVar12);
         part = FormatCString(pcVar1,uVar6,uVar7,uVar9,uVar10);
@@ -4604,7 +4872,7 @@ void RetirementReport(short ranks,short years,double happiness)
         }
       }
     }
-    sVar12 = 1;
+    sVar12 = RR_TITLE;
   }
   FormatIndString(word,CSTL_RETIRE_RANK,sVar12);
   level = (ranks * 5) / 2 + 4;
@@ -4642,7 +4910,7 @@ void RetirementReport(short ranks,short years,double happiness)
   }
   else {
     iVar4 = (uint)gLand50Acres * 0x32;
-    pcVar1 = FormatIndString(word,CSTL_RETIRE_WEALTH,1);
+    pcVar1 = FormatIndString(word,CSTL_RETIRE_WEALTH,RW_LAND);
     part = FormatCString(pcVar1,iVar4);
   }
   pcVar1 = FormatIndString(phrase,CSTL_RETIRE_WEALTH,level + 2);
@@ -4651,7 +4919,7 @@ void RetirementReport(short ranks,short years,double happiness)
   uVar6 = (undefined2)((ulong)part >> 0x10);
   uVar7 = SUB42(part,0);
   uVar8 = gPersonalGold10;
-  pcVar1 = FormatIndString(word,CSTL_RETIRE_WEALTH,0);
+  pcVar1 = FormatIndString(word,CSTL_RETIRE_WEALTH,RW_SENTENCE);
   text = FormatCString(pcVar1,uVar8,uVar6,uVar7,uVar9,uVar10);
   if (part != (Handle)0x0) {
     DisposeHandle(part);
@@ -4669,7 +4937,7 @@ void RetirementReport(short ranks,short years,double happiness)
   pcVar1 = FormatIndString(phrase,CSTL_RETIRE_REPUTATION,level + 2);
   uVar6 = (undefined2)((ulong)pcVar1 >> 0x10);
   uVar7 = SUB42(pcVar1,0);
-  pcVar1 = FormatIndString(word,CSTL_RETIRE_REPUTATION,0);
+  pcVar1 = FormatIndString(word,CSTL_RETIRE_REPUTATION,RREP_CAREER);
   text = FormatCString(pcVar1,uVar6,uVar7);
   ShowTextWindowHandle(16,96,text);
   DisposeHandle(text);
@@ -4678,7 +4946,7 @@ void RetirementReport(short ranks,short years,double happiness)
   ppcVar2 = GetCStr(CSTR_RETIRED_FROM_PRIVATEERING_AGE);
   text = FormatHandle(ppcVar2,iVar4);
   if (gMarried == 0) {
-    FormatIndString(word,CSTL_RETIRE_BRIDE,0);
+    FormatIndString(word,CSTL_RETIRE_BRIDE,RB_NO_BRIDE);
     iVar4 = strlen(word);
     PtrToHand(word,&part,(long)iVar4 + 1);
   }
@@ -4686,7 +4954,7 @@ void RetirementReport(short ranks,short years,double happiness)
     pcVar1 = FormatIndString(phrase,CSTL_RETIRE_BRIDE,gMarried + 1);
     uVar6 = (undefined2)((ulong)pcVar1 >> 0x10);
     uVar7 = SUB42(pcVar1,0);
-    pcVar1 = FormatIndString(word,CSTL_RETIRE_BRIDE,1);
+    pcVar1 = FormatIndString(word,CSTL_RETIRE_BRIDE,RB_BRIDE);
     part = FormatCString(pcVar1,uVar6,uVar7);
   }
   AppendHandleToString(text,part);
@@ -4750,7 +5018,7 @@ void RetirementReport(short ranks,short years,double happiness)
   pcVar1 = FormatIndString(phrase,CSTL_RETIRE_MOOD,level + 1);
   uVar6 = (undefined2)((ulong)pcVar1 >> 0x10);
   uVar7 = SUB42(pcVar1,0);
-  pcVar1 = FormatIndString(word,CSTL_RETIRE_MOOD,0);
+  pcVar1 = FormatIndString(word,CSTL_RETIRE_MOOD,RM_SENTENCE);
   part = FormatCString(pcVar1,uVar6,uVar7);
   AppendHandleToString(text,part);
   DisposeHandle(part);
@@ -4763,7 +5031,12 @@ void RetirementReport(short ranks,short years,double happiness)
 
 // ===== PiratePointsAndJob @ 0001751c
 
-/* Game rules, see analysis/game_rules.md */
+/* The Pirate Points: gold, land, ranks, fame, wife and family less wounds,
+   scaled by the years left; then the list of the RETIRE_JOBS jobs with the one
+   earned highlighted (*job), its picture and the score.  Returns the points.
+   [source: retire.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short PiratePointsAndJob(short ranks,short years,short *job)
 
@@ -4886,7 +5159,7 @@ short PiratePointsAndJob(short ranks,short years,short *job)
     uVar6 = SUB42(pcVar1,0);
   }
   pcVar1 = jobName;
-  format = FormatIndString(fmt,CSTL_RETIRE_NOBILITY,0);
+  format = FormatIndString(fmt,CSTL_RETIRE_NOBILITY,RN_SENTENCE);
   jobText = FormatCString(format,(int)((ulong)pcVar1 >> 0x10),(int)pcVar1,uVar5,uVar6);
   gWrapWidth = 162;
   ShowTextWindowHandle(0,0,jobText);
@@ -4912,7 +5185,11 @@ short PiratePointsAndJob(short ranks,short years,short *job)
 
 // ===== NearestTown @ 0001788e
 
-/* Index of the town among gCities[0 .. count - 1] with the smallest |dx| + |dy| to (x, y).
+/* Index of the town among gCities[0 .. count - 1] with the smallest
+   |dx| + |dy| to (x, y).  count <= 0 returns an undefined value.
+   [source: steer.c]
+   ---- analysis note:
+   Index of the town among gCities[0 .. count - 1] with the smallest |dx| + |dy| to (x, y).
    best (-2(A6)) is set only inside the loop: count <= 0 (signed) returns stack garbage.
    Game rules, see analysis/game_rules.md */
 
@@ -4953,7 +5230,12 @@ short NearestTown(ushort x,ushort y,short count)
 
 // ===== Atan2 @ 00017912
 
-/* Angle of (dx, dy), 0x200 per full turn: 0 for +dy, 0x80 for +dx, 0x100 for -dy, 0x180 for -dx
+/* Angle of (dx, dy), 0x200 per full turn: 0 for +dy, 0x80 for +dx,
+   0x100 for -dy, 0x180 for -dx.  A polynomial approximation of the
+   arc tangent in 16-bit fixed point (0x4000 = 1, 0x10000 per turn).
+   [source: steer.c]
+   ---- analysis note:
+   Angle of (dx, dy), 0x200 per full turn: 0 for +dy, 0x80 for +dx, 0x100 for -dy, 0x180 for -dx
    (polynomial approximation, 16-bit fixed point).
    Game rules, see analysis/game_rules.md */
 
@@ -5067,7 +5349,13 @@ LAB_00017a9e:
 
 // ===== InitBattleStruct @ 00017aac
 
-/* Clears block (0x28 longs, not for gVoyageState) and the move history (0x20 longs), fills the
+/* Sets up the shared tail of an engine block (the A5 offsets and the enemy
+   skill) after clearing the block (not for gVoyageState) and the move
+   history; then flushes the events and centres the mouse.  battle == 0
+   only does the reset.
+   [source: steer.c]
+   ---- analysis note:
+   Clears block (0x28 longs, not for gVoyageState) and the move history (0x20 longs), fills the
    shared tail (A5 offsets, skill), flushes events and centres the mouse. block == NULL only does
    the reset.
    Game rules, see analysis/game_rules.md */
@@ -5126,7 +5414,13 @@ void InitBattleStruct(EngineBlock *battle,long specialSkill,long level)
 
 // ===== MouseMoveDirection @ 00017c2a
 
-/* Mode 0/1: (dx, dy) signs of the mouse movement since gMouseRef (-1/0/+1, gSteerDir bits set);
+/* Modes STEER_MODE_MOUSE_POS / STEER_MODE_MOUSE_MOVE: the signs of the mouse movement since
+   gMouseRef (-1 / 0 / +1
+   per axis, gSteerDir set).  Without movement the mouse is re-centred.
+   STEER_MODE_MOUSE_POS returns the (re-centred) position instead of the signs.
+   [source: steer.c]
+   ---- analysis note:
+   Mode 0/1: (dx, dy) signs of the mouse movement since gMouseRef (-1/0/+1, gSteerDir bits set);
    without movement the mouse is re-centred at (160, 100). mode 0 returns the (re-centred) position
    instead of the signs.
    Named: direction (-1/0/1 per axis) of the mouse movement since the last call, re-centres the
@@ -5181,7 +5475,11 @@ Point MouseMoveDirection(Point where,short mode)
 
 // ===== MouseZoneDirection @ 00017d0e
 
-/* Modes -1/3: (dx, dy) from the screen third the mouse is in (x < 107 / < 214, y < 66 / < 133),
+/* Modes STEER_MODE_ZONE_KEYS / STEER_MODE_ZONE: the direction from the screen third the mouse is in
+   (x < 107 / < 214, y < 66 / <= 132), gSteerDir set.
+   [source: steer.c]
+   ---- analysis note:
+   Modes -1/3: (dx, dy) from the screen third the mouse is in (x < 107 / < 214, y < 66 / < 133),
    gSteerDir bits set.
    Named: direction from the screen third the mouse is in */
 
@@ -5219,7 +5517,12 @@ Point MouseZoneDirection(Point where)
 
 // ===== MouseHeadingTurn @ 00017d9e
 
-/* Mode 2: gMouseHeading = heading from the screen centre (160, 100) to the mouse (multiple of 16);
+/* Mode STEER_MODE_HEADING: gMouseHeading = the heading from the screen centre to the mouse
+   (a multiple of 16); returns (turn, 0), the turn -1 / 0 / +1 from heading
+   towards it (gSteerDir left / none / right).
+   [source: steer.c]
+   ---- analysis note:
+   Mode 2: gMouseHeading = heading from the screen centre (160, 100) to the mouse (multiple of 16);
    returns (turn, 0), turn -1 / 0 / +1 towards it from heading (gSteerDir 1 / 0 / 2).
    Named: heading from the screen centre to the mouse (Atan2) and the turn direction towards it */
 
@@ -5264,7 +5567,14 @@ LAB_00017e30:
 
 // ===== GetSteeringInput @ 00017e5c
 
-/* Steering input for the scene modes (mode -1/3 zone, 0/1 movement, 2 heading). Events: mouseDown /
+/* The steering input of the scene modes (STEER_MODE_...): -1 / 3 screen zone,
+   0 / 1 mouse movement, 2 heading.  MOUSE_DOWN / MOUSE_UP set gFirePressed,
+   Space pauses, a right click in mode 2 during the sea battle gives (0, -1) and on the
+   next call (0, +1).  The steering keys win over the mouse; in mode 2 a key
+   turns gMouseHeading by 16 and moves the mouse there.
+   [source: steer.c]
+   ---- analysis note:
+   Steering input for the scene modes (mode -1/3 zone, 0/1 movement, 2 heading). Events: mouseDown /
    mouseUp set gFirePressed, Space pauses (PauseGame), a right click (event 12) in mode 2 during the
    sea battle gives (0, -1) and on the next call (0, +1) (gRightClickPulse). Steering keys
    (ReadSteeringKeys) win over the mouse; in mode 2 a key turns gMouseHeading by 16 and moves the
@@ -5365,7 +5675,13 @@ LAB_00017e8c:
 
 // ===== ReadSteeringKeys @ 0001807e
 
-/* Looks for the first held key of gSteerKeys (scan codes with the low 3 bits flipped for
+/* Looks for the first held key of gSteerKeys (IsKeyInMap wants the scan
+   code with its low 3 bits flipped): sets gSteerDir and *delta and returns 1;
+   none held returns 0.  gFirePressed is set when that key has no direction
+   (keypad 5), when keypad 5 is down, or when Shift is.
+   [source: steer.c]
+   ---- analysis note:
+   Looks for the first held key of gSteerKeys (scan codes with the low 3 bits flipped for
    IsKeyInMap): sets gSteerDir and *delta = (dx, dy) and returns 1; none held -> 0. gFirePressed = 1
    when that key has no direction (keypad 5), when IsKeyInMap(keys, 0x6C) - unflipped, so scan code
    0x6B, keypad 5 again - or when Shift is down (ev->modifiers & 0x200).
@@ -5409,7 +5725,11 @@ short ReadSteeringKeys(EventRecord *ev,Point *delta)
 
 // ===== PauseGame @ 00018122
 
-/* Space: sound 10, mouse to the centre, pause cursor, waits for Space again, restores cursor, mouse
+/* Space: sound off, the mouse to the centre, the pause cursor; waits for
+   Space again, then restores the cursor, the mouse and the sound.
+   [source: steer.c]
+   ---- analysis note:
+   Space: sound 10, mouse to the centre, pause cursor, waits for Space again, restores cursor, mouse
    and sound (11).
    Named: sound off, special cursor, waits for SPACE, restores cursor/mouse, sound on */
 
@@ -5459,7 +5779,10 @@ void PauseGame(void)
 
 // ===== IsFireButton @ 00018208
 
-/* Returns gFirePressed.
+/* The fire button flag.
+   [source: steer.c]
+   ---- analysis note:
+   Returns gFirePressed.
    Named: returns the fire/button flag 0x3a49e */
 
 char IsFireButton(void)
@@ -5471,20 +5794,24 @@ char IsFireButton(void)
 
 // ===== PlayCareer @ 00018218
 
-/* Named: runs one career: after a load restores state (0x18284) and either opens the travel menu or
+/* Runs one career: after loading a game, rebuilds the derived state; a
+   famous expedition starts in the travel menu, otherwise at sea.
+   [source: career.c]
+   ---- analysis note:
+   Named: runs one career: after a load restores state (0x18284) and either opens the travel menu or
    starts a new expedition, then GameMainLoop (called from main) */
 
 void PlayCareer(void)
 
 {
-  short state;
+  CareerState state;
   
   if ((gGameFlags & GF_CONTINUE_CAREER) == GF_NONE) {
     RestoreStateAfterLoad();
   }
   if ((gGameFlags & (GF_LOADED_GAME|GF_FAMOUS_EXPEDITION)) == GF_FAMOUS_EXPEDITION) {
     TravelMenu();
-    state = 0;
+    state = CAREER_AT_SEA;
   }
   else {
     gVoyageResume = gGameFlags != GF_NONE;
@@ -5492,7 +5819,7 @@ void PlayCareer(void)
       gGameFlags = gGameFlags & (GF_LOADED_GAME|GF_FAMOUS_EXPEDITION);
       NewExpedition();
     }
-    state = 1;
+    state = CAREER_IN_TOWN;
   }
   GameMainLoop(state);
   return;
@@ -5501,7 +5828,12 @@ void PlayCareer(void)
 
 // ===== RestoreStateAfterLoad @ 00018284
 
-/* Named: rebuilds derived state from a loaded save: town count, date from the last log entry,
+/* Rebuilds the state a saved game does not hold: town count, date (from
+   the last log entry), the name of the second cargo, the current city,
+   morale and the party's location.
+   [source: career.c]
+   ---- analysis note:
+   Named: rebuilds derived state from a loaded save: town count, date from the last log entry,
    second-cargo CStr 0x4b-0x4d, current city, morale */
 
 void RestoreStateAfterLoad(void)
@@ -5549,25 +5881,29 @@ void RestoreStateAfterLoad(void)
 
 // ===== GameMainLoop @ 000183b4
 
-/* Named: setjmp(0x37d3c) loop: SailVoyage -> CheckCrewAndHold -> ArriveAtTown -> ShowTownArrival ->
+/* The career loop: sail (CAREER_AT_SEA) until a town is reached, then the
+   town menu, until CAREER_OVER.  CheckCareerOver longjmps back here.
+   [source: career.c]
+   ---- analysis note:
+   Named: setjmp(0x37d3c) loop: SailVoyage -> CheckCrewAndHold -> ArriveAtTown -> ShowTownArrival ->
    TownMenu -> LeaveTown until 0xff */
 
-void GameMainLoop(short state)
+void GameMainLoop(CareerState state)
 
 {
   int iVar1;
   
   iVar1 = setjmp(gCareerJmpBuf);
   if (iVar1 == 0) {
-    while (state != 0xff) {
-      while (state == 0) {
+    while (state != CAREER_OVER) {
+      while (state == CAREER_AT_SEA) {
         SailVoyage();
         CheckCrewAndHold();
         state = ArriveAtTown();
       }
       ShowTownArrival();
       state = TownMenu();
-      if (state != 0xff) {
+      if (state != CAREER_OVER) {
         LeaveTown();
       }
       gAnimsRunning = false;
@@ -5579,7 +5915,10 @@ void GameMainLoop(short state)
 
 // ===== ComputeMorale @ 0001841a
 
-/* Game rules, see analysis/game_rules.md */
+/* Morale = 2 sqrt(gold / crew) - discontent + 4 - difficulty.
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void ComputeMorale(void)
 
@@ -5602,7 +5941,11 @@ void ComputeMorale(void)
 
 // ===== HealthLevel @ 000184aa
 
-/* Health index for CSt#8 (fine, good, fair, poor): (gWounds + gYearsInEra - gYearsElapsed) /
+/* Health index for CSt#8 (fine, good, fair, poor):
+   (gWounds + years) / (3 + (gSpecialSkill == SKILL_MEDICINE)), at most 3.
+   [source: career.c]
+   ---- analysis note:
+   Health index for CSt#8 (fine, good, fair, poor): (gWounds + gYearsInEra - gYearsElapsed) /
    (3 + (gSpecialSkill == 5)), capped at 3. No arguments.
    Game rules, see analysis/game_rules.md */
 
@@ -5622,7 +5965,11 @@ short HealthLevel(void)
 
 // ===== BuildShipListText @ 00018504
 
-/* Text handle: CStr headerCStr (0 = none), then per ship "  " + CSt#11[type]
+/* A text handle: CStr headerCStr (0: none), then one line per ship,
+   "  " + its type name (+ " (damaged)").  Type 5 is named 8 before era 4.
+   [source: career.c]
+   ---- analysis note:
+   Text handle: CStr headerCStr (0 = none), then per ship "  " + CSt#11[type]
    (+ CSt#11[10] '(damaged)') + "\r". Type 5 uses name 8 before era 4. */
 
 Handle BuildShipListText(Party *party,CStrId headerCStr)
@@ -5664,7 +6011,12 @@ Handle BuildShipListText(Party *party,CStrId headerCStr)
 
 // ===== AdvanceDays @ 0001861a
 
-/* Game rules, see analysis/game_rules.md */
+/* Lets days pass.  Each new month runs MonthlyUpdate (its window at
+   (boxX, boxY)) and recomputes morale; at sea a low morale brings a
+   warning or a mutiny (a duel with the lieutenant).
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void AdvanceDays(short days,short boxX,short boxY)
 
@@ -5722,7 +6074,12 @@ void AdvanceDays(short days,short boxX,short boxY)
 
 // ===== ShowShipsLog @ 000187c0
 
-/* Named: CSt# 0x1e "Ship's log / Tavern news / Ship's news" + up to 19 log entries formatted with
+/* Shows the last 19 log entries: mode 0 the ship's log, otherwise the
+   news (tavern / ship's news: only the news entries since the last
+   encounter).  First checks the protection code with a CRC.
+   [source: career.c]
+   ---- analysis note:
+   Named: CSt# 0x1e "Ship's log / Tavern news / Ship's news" + up to 19 log entries formatted with
    CSt# 0x80 (mode 0 = log) */
 
 void ShowShipsLog(LogPage mode)
@@ -5908,7 +6265,10 @@ LAB_000188de:
 
 // ===== AddLogEntry @ 00018c46
 
-/* Game rules, see analysis/game_rules.md */
+/* Appends an entry to the log; a full log drops its oldest 32 entries.
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void AddLogEntry(LogType type,short param)
 
@@ -5930,7 +6290,10 @@ void AddLogEntry(LogType type,short param)
 
 // ===== ShowTreasureFleet @ 00018cba
 
-/* Game rules, see analysis/game_rules.md */
+/* Where the treasure fleet is bound (CStr 65).
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void ShowTreasureFleet(void)
 
@@ -5960,7 +6323,10 @@ void ShowTreasureFleet(void)
 
 // ===== ShowSilverTrain @ 00018d70
 
-/* Game rules, see analysis/game_rules.md */
+/* Where the silver train is bound (CStr 64).
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void ShowSilverTrain(void)
 
@@ -5990,7 +6356,12 @@ void ShowSilverTrain(void)
 
 // ===== ApplyRepChange @ 00018e26
 
-/* Game rules, see analysis/game_rules.md */
+/* Changes the reputation with the current town's nation by delta, and with
+   the others by delta times their relation to it; crossing the line between
+   1 and 2 stops at the line.
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void ApplyRepChange(short delta)
 
@@ -6020,7 +6391,13 @@ void ApplyRepChange(short delta)
 
 // ===== InquireAboutVillains @ 00018ecc
 
-/* source = CSt#28 informant: 0 sacked town, 1 tavern, 2 information seller, 3 captured crew.
+/* Asks about the villains seen in town (source: CSt#28 informant).  A menu
+   of the villains whose trail holds the town; each pick tells where that
+   villain went ("left for" / "is now in") and logs it.  Returns 1 if the
+   menu was shown.
+   [source: career.c]
+   ---- analysis note:
+   source = CSt#28 informant: 0 sacked town, 1 tavern, 2 information seller, 3 captured crew.
    Menu (CStr 0x117) of the villains whose town or trail holds town; for each pick: current town ->
    CStr 0x8F
    'is now in %s', else CStr 0x8E 'left for %s' with the next newer trail entry; sets bit 7 on that
@@ -6124,7 +6501,12 @@ short InquireAboutVillains(short source,short town)
 
 // ===== ResetParty @ 0001919e
 
-/* Game rules, see analysis/game_rules.md */
+/* A fresh start after prison or a new expedition: one ship of the old
+   flagship's class, 15 tons of food, crew 16 + fame.  gold10 == 0 takes a
+   tenth of the personal share.
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void ResetParty(ushort gold10)
 
@@ -6158,7 +6540,10 @@ void ResetParty(ushort gold10)
 
 // ===== CrewLeaves @ 00019258
 
-/* Game rules, see analysis/game_rules.md */
+/* count men leave (at least one stays) and take their share of the gold.
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void CrewLeaves(ushort count)
 
@@ -6180,7 +6565,14 @@ void CrewLeaves(ushort count)
 
 // ===== AddTreasureMapPiece @ 000192b8
 
-/* site 0 pirate treasure (5 pieces), 1 lost relative, 2 Inca treasure (4 pieces). Creates the site
+/* Adds a map piece: site 0 pirate treasure (5 pieces), 1 lost relative,
+   2 Inca treasure (4 pieces).  An empty site first gets a random place
+   from 'Data' 2 whose nearest town is neither the current town nor any
+   site's town.  Then ShowTreasureMap(site).
+   BUG (original): a complete site 0 ors in an uninitialised piece.
+   [source: career.c]
+   ---- analysis note:
+   site 0 pirate treasure (5 pieces), 1 lost relative, 2 Inca treasure (4 pieces). Creates the site
    if empty: a random
    'Data' 2 point whose nearest town is not the current town nor any site's town. Adds one random
    missing piece;
@@ -6257,7 +6649,11 @@ void AddTreasureMapPiece(HiddenSiteId site)
 
 // ===== CheckCareerOver @ 0001942c
 
-/* Named: CStr 0x11c (crew squanders the gold) / 0x11d (too old and ill) then longjmp 0xff to end
+/* Ends the career (longjmp 255) at the end of a famous expedition, or when
+   the captain is too old and ill.
+   [source: career.c]
+   ---- analysis note:
+   Named: CStr 0x11c (crew squanders the gold) / 0x11d (too old and ill) then longjmp 0xff to end
    the career */
 
 void CheckCareerOver(void)
@@ -6283,7 +6679,12 @@ void CheckCareerOver(void)
 
 // ===== RemoveShip @ 000194c8
 
-/* Removes gParty.ships[index]. The last ship: castaway (inPort 0: PlaceCastawayOnIsland) or put
+/* Removes ship index.  The last ship: the captain is put ashore next to
+   the town (inPort) or cast away on an island, then imprisoned.
+   Otherwise, unless keepCargo, the ship's share of gold and cargo is lost.
+   [source: career.c]
+   ---- analysis note:
+   Removes gParty.ships[index]. The last ship: castaway (inPort 0: PlaceCastawayOnIsland) or put
    ashore
    next to the town, then Imprisoned. Otherwise keepCargo 0 loses the ship's share (its fleet points
    / the fleet's)
@@ -6394,7 +6795,12 @@ short RemoveShip(short index,short keepCargo,short inPort)
 
 // ===== CheckCrewAndHold @ 000197c6
 
-/* Game rules, see analysis/game_rules.md */
+/* Too few men for the ships: the player picks a ship to abandon.  Too
+   much cargo for the hold: the trade screen throws some overboard.
+   Repeats until both fit.
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short CheckCrewAndHold(void)
 
@@ -6457,7 +6863,12 @@ short CheckCrewAndHold(void)
 
 // ===== Imprisoned @ 0001995a
 
-/* Game rules, see analysis/game_rules.md */
+/* Prison: months pass (fame / 2 + 6 times 27 days), then the party starts
+   again with nothing; the mission and the prisoners are lost, and the
+   difficulty drops a level.
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void Imprisoned(void)
 
@@ -6492,7 +6903,10 @@ void Imprisoned(void)
 
 // ===== MissionReached @ 00019a22
 
-/* Game rules, see analysis/game_rules.md */
+/* The mission's target is reached: tells it, logs it, marks it done (negative).
+   [source: career.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void MissionReached(void)
 
@@ -6521,7 +6935,13 @@ void MissionReached(void)
 
 // ===== main @ 00019af6
 
-/* C main, called by _start. VerifyLoaderVectors_A, then the tamper check
+/* Checks the loader's vectors and the CRC of the protection code
+   (CRC16 of 0x1F37A, protect_code_words - 8 words, must be 0xC613), then
+   runs careers: the title menu first and whenever Retire() returns
+   RETIRE_NEW_GAME, until it returns RETIRE_QUIT. Then back to the desktop.
+   [source: main.c]
+   ---- analysis note:
+   C main, called by _start. VerifyLoaderVectors_A, then the tamper check
    CRC16_Args(DiskProtectionCheck,
    267 words, init 0x1234, poly 0x4321) must be 0xC613 or Pterm(2). InitSystem, then loop: TitleMenu
    (first pass
@@ -6561,7 +6981,10 @@ int main(int argc,char **argv,char **envp)
 
 // ===== SelectTileTable @ 00019b72
 
-/* gTileTable = id == 0x3EA ? gTileTableTreasure : gTileTableMap. */
+/* Selects the palette for a picture: the treasure palette for id 1002.
+   [source: mapview.c]
+   ---- analysis note:
+   gTileTable = id == 0x3EA ? gTileTableTreasure : gTileTableMap. */
 
 void SelectTileTable(short id)
 
@@ -6581,7 +7004,13 @@ void SelectTileTable(short id)
 
 // ===== DrawScreenTiles @ 00019b96
 
-/* Draws gScreenTiles (25 x 40). pieces 0xFFFF: the normal map, on the screen. Else a treasure map,
+/* Draws gScreenTiles (25 x 40).  pieces == -1: the normal map, straight on
+   the screen.  Otherwise a treasure map, drawn offscreen with a random
+   border; the quadrants whose bit 0..3 in pieces is clear are blanked and
+   labelled with string list 140 entry 3, then the picture is copied.
+   [source: mapview.c]
+   ---- analysis note:
+   Draws gScreenTiles (25 x 40). pieces 0xFFFF: the normal map, on the screen. Else a treasure map,
    offscreen with random border tiles; quadrants whose bit 0..3 is clear are blanked with
    CSt#0x8C[3]; then copied. */
 
@@ -6676,7 +7105,11 @@ void DrawScreenTiles(ushort pieces)
 
 // ===== BuildMapView @ 00019dc8
 
-/* BuildMapView(x*64, y*32): fills gScreenTiles (40x25 tile chars) from a 10x13-point
+/* BuildMapView(x * 64, y * 32): fills gScreenTiles (40 x 25 tile chars)
+   from a 10 x 13 point window of the terrain, 4 x 2 tiles per point.
+   [source: mapview.c]
+   ---- analysis note:
+   BuildMapView(x*64, y*32): fills gScreenTiles (40x25 tile chars) from a 10x13-point
    window of the terrain, 4x2 tiles per point (DrawMapCell). */
 
 void BuildMapView(ushort x64,ushort y32)
@@ -6722,7 +7155,13 @@ void BuildMapView(ushort x64,ushort y32)
 
 // ===== DrawMapCell @ 00019ea6
 
-/* One terrain point -> 4x2 tile chars: 'P' | gTerrainTileBase[t] + rand()%4 with
+/* One terrain point -> 4 x 2 tile chars at (row, col): TILE_TOWN_0 | base +
+   rand() % 4, seeded from the position so the map always looks the same; coast
+   tiles where water meets land: ^ 0x30 gives the TILE_..._TOP tiles (0x60..) in
+   the top row, | 0x30 the TILE_..._LEFT tiles (0x70..) in the left column.
+   [source: mapview.c]
+   ---- analysis note:
+   One terrain point -> 4x2 tile chars: 'P' | gTerrainTileBase[t] + rand()%4 with
    srand((2x+1)*0x3001 + (2y+1)*0x4200); coast edge tiles (^0x30 top row, |0x31 left column) where
    water and non-water meet. */
 
@@ -6764,6 +7203,10 @@ void DrawMapCell(short row,short col,ushort x,ushort y)
 // ===== GetTerrain @ 00019fe8
 
 /* GetTerrain(x 0..159, y 0..199): 0 town, 1 shoals, 2 land, 3 sea.
+   Each map block holds 4 x 8 points, 2 bits per point.
+   [source: mapview.c]
+   ---- analysis note:
+   GetTerrain(x 0..159, y 0..199): 0 town, 1 shoals, 2 land, 3 sea.
    (gMapBlocks[gMapBlockGrid[(y>>3)*40 + (x>>2)]*8 + (y&7)] >> (6-2*(x&3))) & 3 */
 
 Terrain GetTerrain(ushort x,ushort y)
@@ -6776,7 +7219,10 @@ Terrain GetTerrain(ushort x,ushort y)
 
 // ===== DrawHorizontalBorderTiles @ 0001a05a
 
-/* Random border tiles along the top (0x84 + rnd 5) and bottom (0x89 +) rows; corners 0x80..0x83. */
+/* Random border tiles along the top and bottom rows of a treasure map.
+   [source: mapview.c]
+   ---- analysis note:
+   Random border tiles along the top (0x84 + rnd 5) and bottom (0x89 +) rows; corners 0x80..0x83. */
 
 void DrawHorizontalBorderTiles(void *screen)
 
@@ -6804,7 +7250,10 @@ void DrawHorizontalBorderTiles(void *screen)
 
 // ===== DrawVerticalBorderTiles @ 0001a0f4
 
-/* Random border tiles down the left (0x8E + rnd 5) and right (0x93 +) edges. */
+/* Random border tiles down the left and right edges of a treasure map.
+   [source: mapview.c]
+   ---- analysis note:
+   Random border tiles down the left (0x8E + rnd 5) and right (0x93 +) edges. */
 
 void DrawVerticalBorderTiles(void *screen)
 
@@ -6830,7 +7279,11 @@ void DrawVerticalBorderTiles(void *screen)
 
 // ===== DrawBorderQuadrant @ 0001a17e
 
-/* Inner border of one quadrant (bit 0 right half, bit 1 bottom half) of a treasure map. */
+/* The inner border of one quadrant of a treasure map (bit 0: right half,
+   bit 1: bottom half), drawn where a missing piece meets the map.
+   [source: mapview.c]
+   ---- analysis note:
+   Inner border of one quadrant (bit 0 right half, bit 1 bottom half) of a treasure map. */
 
 void DrawBorderQuadrant(short quadrant,void *screen)
 
@@ -6883,7 +7336,10 @@ void DrawBorderQuadrant(short quadrant,void *screen)
 
 // ===== ShowCStrMenu @ 0001a278
 
-/* ShowMenuHandle(x, y, GetCStr(cstrId)): the chosen line, or -1 if the CStr does not exist. */
+/* ShowMenuHandle(x, y, GetCStr(cstrId)): the chosen line, -1 if no such CStr.
+   [source: window.c]
+   ---- analysis note:
+   ShowMenuHandle(x, y, GetCStr(cstrId)): the chosen line, or -1 if the CStr does not exist. */
 
 short ShowCStrMenu(short x,short y,CStrId cstrId)
 
@@ -6902,7 +7358,10 @@ short ShowCStrMenu(short x,short y,CStrId cstrId)
 
 // ===== ShowMenuHandle @ 0001a2b4
 
-/* Named: locks a text handle and runs ShowTextMenu on it */
+/* Locks a text handle and runs ShowTextMenu on it.
+   [source: window.c]
+   ---- analysis note:
+   Named: locks a text handle and runs ShowTextMenu on it */
 
 short ShowMenuHandle(short x,short y,Handle items)
 
@@ -6918,7 +7377,10 @@ short ShowMenuHandle(short x,short y,Handle items)
 
 // ===== ShowTextMenu @ 0001a2f2
 
-/* Named: draws a text window and lets the player pick one of the choice lines (8-pixel rows);
+/* Draws a text window and lets the player pick one of its choice lines.
+   [source: window.c]
+   ---- analysis note:
+   Named: draws a text window and lets the player pick one of the choice lines (8-pixel rows);
    disabled rows in mask 0x3d798 */
 
 short ShowTextMenu(short x,short y,char *text)
@@ -6937,7 +7399,10 @@ short ShowTextMenu(short x,short y,char *text)
 
 // ===== ShowTextMenuDoubleRows @ 0001a33c
 
-/* DrawTextWindow + TrackMenuChoice(firstChoice, content, 2): a menu with 16-pixel rows;
+/* The same with 16-pixel rows (each choice is two lines high).
+   [source: window.c]
+   ---- analysis note:
+   DrawTextWindow + TrackMenuChoice(firstChoice, content, 2): a menu with 16-pixel rows;
    gDisabledChoices = 0 afterwards. */
 
 short ShowTextMenuDoubleRows(short x,short y,char *text)
@@ -6956,7 +7421,8 @@ short ShowTextMenuDoubleRows(short x,short y,char *text)
 
 // ===== ShowCStrWindow @ 0001a386
 
-/* ShowTextWindowHandle(x, y, GetCStr(cstrId)) if the CStr exists. */
+/* ShowTextWindowHandle(x, y, GetCStr(cstrId)) if the CStr exists.
+   [source: window.c] */
 
 void ShowCStrWindow(short x,short y,CStrId cstrId)
 
@@ -6973,7 +7439,11 @@ void ShowCStrWindow(short x,short y,CStrId cstrId)
 
 // ===== ShowTextWindow @ 0001a3b4
 
-/* Draws a text window at (x, y) without input (DrawTextWindow with no background save); returns
+/* Draws a text window at (x, y) without input.  Returns nothing; callers
+   that use the value get DrawTextWindow's first choice line as a signed byte.
+   [source: window.c]
+   ---- analysis note:
+   Draws a text window at (x, y) without input (DrawTextWindow with no background save); returns
    DrawTextWindow's first choice line as a signed byte. */
 
 short ShowTextWindow(short x,short y,char *text)
@@ -6988,7 +7458,10 @@ short ShowTextWindow(short x,short y,char *text)
 
 // ===== ShowTextWindowHandle @ 0001a3d8
 
-/* Named: locks a text handle and draws it as a text window */
+/* Locks a text handle and draws it as a text window.
+   [source: window.c]
+   ---- analysis note:
+   Named: locks a text handle and draws it as a text window */
 
 void ShowTextWindowHandle(short x,short y,Handle text)
 
@@ -7002,7 +7475,10 @@ void ShowTextWindowHandle(short x,short y,Handle text)
 
 // ===== RandomFrameStyle @ 0001a416
 
-/* Random window frame colour 1..5 (3 is replaced by 1). */
+/* A random window frame colour 1..5 (3 is replaced by 1).
+   [source: window.c]
+   ---- analysis note:
+   Random window frame colour 1..5 (3 is replaced by 1). */
 
 short RandomFrameStyle(void)
 
@@ -7021,7 +7497,15 @@ short RandomFrameStyle(void)
 
 // ===== DrawTextWindow @ 0001a446
 
-/* Word-wraps text into a box at (x, y) (x = -1 centres; kept inside 320x200). saveBits (optional)
+/* Word-wraps text into a box at (x, y); x == -1 centres it.  The box is
+   kept inside the 320 x 200 screen.  If saveBits is given, the screen under
+   the box is saved into it (in the sprite offscreen).  The box is filled,
+   framed in gNextFrameStyle (then reset to -1) and the lines drawn in
+   colour 9.  contentRect (optional) gets the box inset by (5, 7).
+   Returns the first choice line.
+   [source: window.c]
+   ---- analysis note:
+   Word-wraps text into a box at (x, y) (x = -1 centres; kept inside 320x200). saveBits (optional)
    gets the box's
    bounds and the sprite offscreen and saves the screen under it (SaveScreenBits(&saveBits): a
    one-level handle).
@@ -7089,7 +7573,10 @@ short DrawTextWindow(short x,short y,char *text,Rect *contentRect,BitMap *saveBi
 
 // ===== TextWidthNoCodes @ 0001a610
 
-/* TextWidth of text[firstByte .. firstByte+byteCount) ignoring '$n' colour codes. */
+/* TextWidth of text[firstByte .. firstByte + byteCount), skipping '$n' codes.
+   [source: window.c]
+   ---- analysis note:
+   TextWidth of text[firstByte .. firstByte+byteCount) ignoring '$n' colour codes. */
 
 short TextWidthNoCodes(char *text,short firstByte,short byteCount)
 
@@ -7128,7 +7615,16 @@ short TextWidthNoCodes(char *text,short firstByte,short byteCount)
 
 // ===== WordWrapText @ 0001a678
 
-/* Measures the CR-separated lines (widths in a 24-entry array, so at most 24 lines). If the widest
+/* Measures the CR-separated lines (at most 24).  If the widest is wider
+   than 190 pixels the text is re-wrapped IN PLACE (spaces become CRs): all
+   of it at gWrapWidth if there are no choice lines, else only the lines
+   above the choices, at 1.5 x the widest choice line (116..190).
+   gWrapWidth is reset to 270.  Returns the widest line's width;
+   *lineCount = lines, *firstChoice = the first line that starts with a
+   space (choices are indented), -1 if none.
+   [source: window.c]
+   ---- analysis note:
+   Measures the CR-separated lines (widths in a 24-entry array, so at most 24 lines). If the widest
    exceeds 190 px it re-wraps IN PLACE (spaces -> CR): with no choice lines all text at gWrapWidth,
    otherwise only the lines above the choices, at 1.5 x the widest choice line clamped to 116..190.
    Resets gWrapWidth to 270. Returns the widest line width; *lineCount = lines; *firstChoice = first
@@ -7247,7 +7743,10 @@ short WordWrapText(char *text,short *lineCount,short *firstChoice)
 
 // ===== DrawWindowFrame @ 0001a8ba
 
-/* Draws the standard window frame round r in colour: DrawWindowFrameEx(r, colour, 0). */
+/* DrawWindowFrameEx(r, colour, 0).
+   [source: window.c]
+   ---- analysis note:
+   Draws the standard window frame round r in colour: DrawWindowFrameEx(r, colour, 0). */
 
 void DrawWindowFrame(Rect *r,short colour)
 
@@ -7259,7 +7758,11 @@ void DrawWindowFrame(Rect *r,short colour)
 
 // ===== DrawWindowFrameEx @ 0001a8da
 
-/* Draws a window frame round r in colour: corner notches 4 px deep (3 if narrow), then three nested
+/* A window frame in colour around box: notched corners (4 pixels, 3 if
+   narrow), then four nested outlines (narrow: a thinner, stepped frame).
+   [source: window.c]
+   ---- analysis note:
+   Draws a window frame round r in colour: corner notches 4 px deep (3 if narrow), then three nested
    outlines (narrow == 0) or a narrower two-step frame (narrow != 0). Restores fgColor. */
 
 void DrawWindowFrameEx(Rect *r,short colour,short narrow)
@@ -7349,7 +7852,12 @@ void DrawWindowFrameEx(Rect *r,short colour,short narrow)
 
 // ===== DrawWrappedLines @ 0001ab6e
 
-/* Draws lineCount lines of text inside box: line i at (10, 14 + 8i) relative to the box; '$n' sets
+/* Draws lineCount lines of text inside box: line i at (10, 14 + 8 i) from
+   the box's corner.  '$n' sets the pen colour to n ($3 -> 0, $0 -> 9);
+   disabled choice lines are drawn in grey.
+   [source: window.c]
+   ---- analysis note:
+   Draws lineCount lines of text inside box: line i at (10, 14 + 8i) relative to the box; '$n' sets
    the pen colour to n ($3 -> 0, $0 -> 9 = normal text); choice lines (i >= firstChoice) with their
    bit set in gDisabledChoices are greyed (colour 7). */
 
@@ -7400,7 +7908,12 @@ void DrawWrappedLines(Rect *box,char *text,short lineCount,short firstChoice)
 
 // ===== TrackMenuChoice @ 0001ac94
 
-/* Rows of rowLines * 8 pixels from line firstLine of rect; hilites the row under the mouse (9 ->
+/* Lets the player pick a choice: rows of rowLines * 8 pixels from line
+   firstLine of rect.  The row under the mouse is hilited (colour 9 -> 4),
+   disabled rows are skipped; a click flashes the row (4 -> 1) and returns it.
+   [source: window.c]
+   ---- analysis note:
+   Rows of rowLines * 8 pixels from line firstLine of rect; hilites the row under the mouse (9 ->
    4),
    skipping gDisabledChoices; a click flashes it 4 -> 1 and returns the row. */
 
@@ -7467,7 +7980,12 @@ short TrackMenuChoice(short firstLine,Rect *rect,short rowLines)
 
 // ===== WaitClickToContinue @ 0001ae1c
 
-/* Flushes events and waits up to 420 VBLs (gVblCount) for a click (then until release, animating).
+/* Waits up to 420 VBLs for a click (then for the release, animating).
+   Without a click it shows CStr 255 ("Click to continue...") at (h, v),
+   waits for a mouse-up, restores the screen and returns 1; else 0.
+   [source: window.c]
+   ---- analysis note:
+   Flushes events and waits up to 420 VBLs (gVblCount) for a click (then until release, animating).
    Without a click it shows CStr 255 ('Click to continue...') at (h, v), waits for mouseUp, restores
    the screen and returns 1; else 0.
    Named: waits up to 420 VBLs for a click; then shows CStr 0xff "Click to continue..." and waits
@@ -7516,7 +8034,11 @@ LAB_0001ae62:
 
 // ===== TitleMenu @ 0001af0e
 
-/* Named: start menu CStr 0x80 (new career / continue saved game / famous expedition / Hall of
+/* The start menu: new career / continue a saved game / famous expedition /
+   Hall of Fame, until a career is set up.
+   [source: newgame.c]
+   ---- analysis note:
+   Named: start menu CStr 0x80 (new career / continue saved game / famous expedition / Hall of
    Fame), then name, difficulty (CStr 0x86), special skill (CStr 0x87) and RunIntroScript */
 
 void TitleMenu(void)
@@ -7581,14 +8103,18 @@ LAB_0001af3a:
   }
   goto LAB_0001af3a;
 switchD_0001af74_caseD_3:
-  HallOfFame(-99,-99);
+  HallOfFame(HOF_SHOW_ONLY,HOF_SHOW_ONLY);
   goto LAB_0001af3a;
 }
 
 
 // ===== ClearGameState @ 0001b084
 
-/* Named: zeroes voyage state, prisoners, player state, gParty, mission, villains, hidden sites,
+/* Zeroes the voyage state, the prisoners, the player state, the party,
+   the mission, the villains, the hidden sites and the other parties.
+   [source: newgame.c]
+   ---- analysis note:
+   Named: zeroes voyage state, prisoners, player state, gParty, mission, villains, hidden sites,
    other parties */
 
 void ClearGameState(void)
@@ -7638,7 +8164,10 @@ void ClearGameState(void)
 
 // ===== InitLoadedEra @ 0001b138
 
-/* Named: after loading: town count, LoadMainTables(gEra), current city (marked known), LoadMapData
+/* After loading a game: town count, the era's tables, the current city, the map.
+   [source: newgame.c]
+   ---- analysis note:
+   Named: after loading: town count, LoadMainTables(gEra), current city (marked known), LoadMapData
     */
 
 void InitLoadedEra(void)
@@ -7657,7 +8186,10 @@ void InitLoadedEra(void)
 
 // ===== LoadCities @ 0001b19c
 
-/* LoadCities(era id): City resource -> gCityHeader (routes, count, 28-byte records). */
+/* Copies the 'City' resource of an era into gCityData.
+   [source: newgame.c]
+   ---- analysis note:
+   LoadCities(era id): City resource -> gCityHeader (routes, count, 28-byte records). */
 
 void LoadCities(short era)
 
@@ -7683,7 +8215,10 @@ void LoadCities(short era)
 
 // ===== LoadMainTables @ 0001b224
 
-/* LoadMainTables(era id): Main resource (512 bytes) -> gMainTables. */
+/* Copies the 'Main' resource of an era into gMainTables; lets the others go.
+   [source: newgame.c]
+   ---- analysis note:
+   LoadMainTables(era id): Main resource (512 bytes) -> gMainTables. */
 
 void LoadMainTables(short era)
 
@@ -7722,7 +8257,10 @@ void LoadMainTables(short era)
 
 // ===== ChooseEraAndStart @ 0001b306
 
-/* Named: CStr 0x82/0x83 (special historical period / select time period), LoadCities +
+/* A new career: the era (a special period or the default 1660), then the nationality.
+   [source: newgame.c]
+   ---- analysis note:
+   Named: CStr 0x82/0x83 (special historical period / select time period), LoadCities +
    LoadMainTables + ChooseStartingSetup + ApplyStartingSetup */
 
 void ChooseEraAndStart(void)
@@ -7755,7 +8293,10 @@ void ChooseEraAndStart(void)
 
 // ===== ChooseFamousExpedition @ 0001b3a2
 
-/* Menu (CStr 129) -> Char 17..22, loads its era's cities and tables, applies it. */
+/* A famous expedition: Char 17..22 from a menu, with its own era and date.
+   [source: newgame.c]
+   ---- analysis note:
+   Menu (CStr 129) -> Char 17..22, loads its era's cities and tables, applies it. */
 
 void ChooseFamousExpedition(void)
 
@@ -7788,7 +8329,11 @@ void ChooseFamousExpedition(void)
 
 // ===== ChooseStartingSetup @ 0001b48e
 
-/* Offers up to 4 Char setups from gSetupChoices[era] (CStr 'Which nationality will you choose?':
+/* Offers the era's setups (one per nationality) and returns the chosen
+   one's handle; gSetupId = its id.
+   [source: newgame.c]
+   ---- analysis note:
+   Offers up to 4 Char setups from gSetupChoices[era] (CStr 'Which nationality will you choose?':
    one setup
    per nationality), returns the chosen one's handle; gSetupId = the choice. */
 
@@ -7840,7 +8385,12 @@ CharSetup ** ChooseStartingSetup(short era)
 
 // ===== InitSchedules @ 0001b652
 
-/* Game rules, see analysis/game_rules.md */
+/* The date and the schedules: the treasure fleet's and silver train's
+   positions on their routes, the villains' name list, and a first log of
+   the relations between the nations.
+   [source: newgame.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void InitSchedules(void)
 
@@ -7918,7 +8468,13 @@ void InitSchedules(void)
 
 // ===== AskFamilyName @ 0001b85c
 
-/* Family-name dialog: CStr 0x85 + Continue (CStr 0x43) + a TE field preset to CStr 0x42
+/* The family-name dialog: CStr 133 with a Continue button and a text field
+   preset to "Incognito".  Return, Enter or the button end it; at most 11
+   characters.  The name is copied to name.
+   BUG (original): DrawWrappedLines is called without firstChoice.
+   [source: newgame.c]
+   ---- analysis note:
+   Family-name dialog: CStr 0x85 + Continue (CStr 0x43) + a TE field preset to CStr 0x42
    'Incognito'.
    Return / Enter or the button end it; at most 11 characters (SysBeep). Copies the text to name
    (terminated). */
@@ -8029,7 +8585,11 @@ LAB_0001bb7e:
 
 // ===== ApplyStartingSetup @ 0001bbde
 
-/* Copies a Char record into the party block, ship list, reputation, ranks, nation
+/* Copies a 'Char' setup into the party, ships, reputation, ranks and the
+   nation matrix; picks one of its 4 start positions and the nearest town.
+   [source: newgame.c]
+   ---- analysis note:
+   Copies a Char record into the party block, ship list, reputation, ranks, nation
    matrix; picks one of 4 start positions and the nearest town. */
 
 void ApplyStartingSetup(CharSetup **setup)
@@ -8061,7 +8621,15 @@ void ApplyStartingSetup(CharSetup **setup)
 
 // ===== RunIntroScript @ 0001bd10
 
-/* Interprets Data 0: one intro story/quiz script per starting setup (see open_data.md). */
+/* Runs the intro script of the starting setup ('Data' 0: one script per
+   setup, each ended by -1).  An op < 0 clears the screen first:
+     0 end, 'a' a sword fight, '2'..'7' a picture, ')' AskMonth,
+     '*' the quiz answer, 6 "gotten off to a rather unpromising start?",
+     anything else a text (CStr op).
+   Returns 0 to start the career, 1 to go back to the title menu.
+   [source: newgame.c]
+   ---- analysis note:
+   Interprets Data 0: one intro story/quiz script per starting setup (see open_data.md). */
 
 short RunIntroScript(ushort setup)
 
@@ -8210,7 +8778,11 @@ LAB_0001bfdc:
 
 // ===== SailingMasterAdvice @ 0001c040
 
-/* Named: CStr 0x88/0x89: the nearest city of every other nation with distance (CStr 0x47/0x48) and
+/* The sailing master's advice at the start: for every other nation the
+   nearest city, with its distance (a few / many days) and direction.
+   [source: newgame.c]
+   ---- analysis note:
+   Named: CStr 0x88/0x89: the nearest city of every other nation with distance (CStr 0x47/0x48) and
    direction (CSt# 0x1b) */
 
 void SailingMasterAdvice(void)
@@ -8371,7 +8943,12 @@ void SailingMasterAdvice(void)
 
 // ===== AskMonth @ 0001c3f2
 
-/* Intro quiz, first question: "When will the treasure fleet arrive?" (CSTR_CAREFULLY_CONSULT) in a
+/* The first question of the intro quiz: "When will the treasure fleet
+   arrive?" in a box at (8, 88)-(258, 165) with the 12 months in two
+   columns.  Returns the month clicked, 0..11.
+   [source: newgame.c]
+   ---- analysis note:
+   Intro quiz, first question: "When will the treasure fleet arrive?" (CSTR_CAREFULLY_CONSULT) in a
    framed box (8, 88, 258, 165), with the 12 month names (CSTL_MONTHS_QUOTED) in two columns of 6 at
    x 14 / 134, y 30..70 (8 apart). Returns the clicked month 0..11 (SelectMonthFromGrid on the box
    inset by 4, 7). RunIntroScript (op ')') turns it into gSetupId = (month + 2) * 2, adds the early
@@ -8415,7 +8992,10 @@ short AskMonth(void)
 
 // ===== SelectMonthFromGrid @ 0001c53a
 
-/* Named: mouse selection in the 2x6 month grid of AskMonth (CSt# 0x1f), returns the month 0..11 */
+/* Lets the player click one of count months in AskMonth's grid; returns it.
+   [source: newgame.c]
+   ---- analysis note:
+   Named: mouse selection in the 2x6 month grid of AskMonth (CSt# 0x1f), returns the month 0..11 */
 
 short SelectMonthFromGrid(Rect *grid,short count)
 
@@ -8478,7 +9058,10 @@ short SelectMonthFromGrid(Rect *grid,short count)
 
 // ===== GetMonthCellRect @ 0001c6e6
 
-/* Named: rectangle of month n in the AskMonth grid */
+/* The rectangle of month n in AskMonth's grid.
+   [source: newgame.c]
+   ---- analysis note:
+   Named: rectangle of month n in the AskMonth grid */
 
 void GetMonthCellRect(Rect *r,short month)
 
@@ -8493,7 +9076,12 @@ void GetMonthCellRect(Rect *r,short month)
 
 // ===== VoyageEvent @ 0001c732
 
-/* Handles the map engine's exit code: 1 sail ho (SeaEncounter / StartSeaBattle, avoided -> town
+/* Handles the map engine's exit code: sail ho (an encounter, or the town's
+   alert rises when avoided), food running low, a reef, the voyage's end, or
+   the travel menu. Returns 1 only when the voyage ends.
+   [source: voyage.c]
+   ---- analysis note:
+   Handles the map engine's exit code: 1 sail ho (SeaEncounter / StartSeaBattle, avoided -> town
    alert +16), 2 food (cap 20 days; none left -> CStr 307, 5 tons, a third of the crew leaves; else
    CStr 161), 3 reef (CStr 308, flagship lost, crew capped at fleet capacity), 4 voyage ends
    (gPartyLocation |= 2, returns 1), 5 nothing, other: TravelMenu. Returns 1 only for 4, which ends
@@ -8576,7 +9164,13 @@ short VoyageEvent(VoyageEventCode event)
 
 // ===== SailVoyage @ 0001c91c
 
-/* Voyage loop: InitBattleStruct(&gVoyageState, 2 navigation, 0); new voyage (initState 0) or
+/* The voyage loop: sets up the map engine's block for a new or a resumed
+   voyage, loads the sprites, runs MapVoyageEngine, takes the position and
+   the town back, lets the days pass, and repeats until VoyageEvent ends the
+   voyage.
+   [source: voyage.c]
+   ---- analysis note:
+   Voyage loop: InitBattleStruct(&gVoyageState, 2 navigation, 0); new voyage (initState 0) or
    resume; loads Sprite resources 37-40, 43, 46, 47; MapVoyageEngine(&gVoyageState); copies onLand,
    cityOfs, townAlert back; AdvanceDays(frames / 64 + 1); repeats until VoyageEvent(gEngineResult)
    returns non-zero.
@@ -8674,7 +9268,15 @@ void SailVoyage(void)
 
 // ===== SetupCoastalBattle @ 0001cc2a
 
-/* Builds the coastal battlefield in gScreenTiles: approach dx/dy = sign(party - town) (land mode:
+/* Builds the coastal battlefield around the current town in gScreenTiles:
+   the approach direction (sign of party - town; for a town attack only one
+   axis), a canned coast picked by the land mask of the town's neighbours,
+   land cleared, 9-24 clusters of woods and clearings, and the town. Mode 1
+   (fort sea battle) stops there; mode 0 (town attack) also places the
+   player's units 1-3 from the crew and the defenders 7..4 in gLandUnits.
+   [source: voyage.c]
+   ---- analysis note:
+   Builds the coastal battlefield in gScreenTiles: approach dx/dy = sign(party - town) (land mode:
    horizontal only), coast template gCoastStartPos[mask] -> BuildMapView, land cleared to 'T', 9-24
    woods / swamp clusters, the town ('P'/'Q'). mode 1 (fort sea battle) stops after DrawScreenTiles;
    mode 0 also places player units 1-3 (from gParty.crew) and defenders 7..4 (4 cavalry; a garrison
@@ -8915,7 +9517,11 @@ LAB_0001d064:
 
 // ===== PlaceRandomTerrainTile @ 0001d240
 
-/* Named: coastal battle map generation: drops a feature tile at a random spot around a centre */
+/* Drops the cluster's tile at a random spot around its centre (cx, cy),
+   on land only; odd counts take the next tile char.
+   [source: voyage.c]
+   ---- analysis note:
+   Named: coastal battle map generation: drops a feature tile at a random spot around a centre */
 
 void PlaceRandomTerrainTile(LandBattleBlock *battle)
 
@@ -8964,7 +9570,11 @@ void PlaceRandomTerrainTile(LandBattleBlock *battle)
 
 // ===== GetUnitTileEffect @ 0001d302
 
-/* terrain effect of the tile under a ship or land unit: 0 clear, 1 cover, 2 swamp, 3 water
+/* The terrain effect under the work unit (0 clear, 1 cover, 2 swamp,
+   3 water) into battle->moved.
+   [source: voyage.c]
+   ---- analysis note:
+   terrain effect of the tile under a ship or land unit: 0 clear, 1 cover, 2 swamp, 3 water
    (gTileEffect) */
 
 void GetUnitTileEffect(LandBattleBlock *battle)
@@ -8981,7 +9591,8 @@ void GetUnitTileEffect(LandBattleBlock *battle)
 
 // ===== Sign @ 0001d34c
 
-/* -1, 0 or 1. */
+/* -1, 0 or 1.
+   [source: voyage.c] */
 
 short Sign(short x)
 
@@ -9005,7 +9616,13 @@ short Sign(short x)
 
 // ===== InitSystem @ 0001d36a
 
-/* Named: tamper CRC check, screen/port setup, InitMemoryManager, MoreMasters, sprites, anim buffer,
+/* Start-up: the tamper check (CRC16 of the protection code), the screen and
+   its port, the memory manager, sprites, animation buffer, event queue,
+   mouse, critical error handler, sound, drive mode, the title picture and
+   the resource file; then a fade to the standard palette.
+   [source: system.c]
+   ---- analysis note:
+   Named: tamper CRC check, screen/port setup, InitMemoryManager, MoreMasters, sprites, anim buffer,
    event queue, mouse, SoundInit, DetectDriveMode, title picture, OpenResFile(0) */
 
 void InitSystem(void)
@@ -9083,7 +9700,12 @@ void InitSystem(void)
 
 // ===== QuitToDesktop @ 0001d53a
 
-/* Named: closes resource files, swaps back disk A in floppy mode, frees heap, removes mouse driver
+/* Shut-down: closes the resource files and the Hall of Fame, asks for disk
+   A again in floppy mode, frees the heap, restores the critical error
+   handler, removes the mouse driver and the sound, and drains the keyboard.
+   [source: system.c]
+   ---- analysis note:
+   Named: closes resource files, swaps back disk A in floppy mode, frees heap, removes mouse driver
    and sound, Pterm */
 
 void QuitToDesktop(void)
@@ -9123,7 +9745,11 @@ void QuitToDesktop(void)
 
 // ===== ClearScreen @ 0001d5ea
 
-/* Fills the screen with colour 0, sets the standard palette and the arrow cursor, stops the town
+/* Fills the screen with colour 0, sets the standard palette and the arrow
+   cursor, and stops the town animations.
+   [source: system.c]
+   ---- analysis note:
+   Fills the screen with colour 0, sets the standard palette and the arrow cursor, stops the town
    animations (gAnimsRunning = false). */
 
 void ClearScreen(void)
@@ -9141,7 +9767,16 @@ void ClearScreen(void)
 
 // ===== ShowTitlePicture @ 0001d630
 
-/* Title screen at start-up (InitSystem): opens XPIRATES.REZ, seeks to the long at its start, reads
+/* The title screen: reads the LZW-packed title from XPIRATES.REZ into the
+   sprite offscreen bitmap and unpacks it into a NewPtr block holding the
+   palette, the picture (BitMap header + pixels) and an overlay (BitMap
+   header + rows). Dissolves the picture onto the screen, waits 45 ticks,
+   copies the overlay rows right-aligned into the picture, draws the version
+   at (290, 197) and dissolves the overlay rect onto the screen. Any failure
+   returns quietly.
+   [source: system.c]
+   ---- analysis note:
+   Title screen at start-up (InitSystem): opens XPIRATES.REZ, seeks to the long at its start, reads
    30,372 bytes of LZW data into the sprite offscreen bitmap and decompresses them into a
    39,000-byte NewPtr block: palette[16], the picture's BitMap header + pixels (copied to the
    offscreen bitmap), then an overlay BitMap header + rows. Flushes events, plays sound 1,
@@ -9244,7 +9879,11 @@ void ShowTitlePicture(void)
 
 // ===== ShipTypeName @ 0001d904
 
-/* CSt#11 name index of a ship: type & 7; type 5 (Frigate) is shown as 8 (Fast galleon) before era
+/* The CSt#11 name of a ship type: type & 7, but a frigate is called a fast
+   galleon before era 4.
+   [source: seabtl.c]
+   ---- analysis note:
+   CSt#11 name index of a ship: type & 7; type 5 (Frigate) is shown as 8 (Fast galleon) before era
    4.
    Game rules, see analysis/game_rules.md */
 
@@ -9263,7 +9902,13 @@ short ShipTypeName(short type)
 
 // ===== SeaEncounter @ 0001d93a
 
-/* Sail ho! dialogs (CStr 154/155 sighting, 156 ship type, 157 captain, 158 action menu): picks
+/* The "sail ho!" dialogue. Picks the ship met (the town's nation's ships by
+   the voyage's alert and the crew; 40% any ship; a mission's pirate; the
+   treasure galleon near its town) and its captain; *level is the enemy
+   captain's level. Returns 1 to fight, 0 when the player sails on.
+   [source: seabtl.c]
+   ---- analysis note:
+   Sail ho! dialogs (CStr 154/155 sighting, 156 ship type, 157 captain, 158 action menu): picks
    gEncounterShip (nation table by voyage time, crew and town attitude; random ship 40%; mission
    target; treasure galleon near gTreasureFleetTown) and gEncounterCaptain. *level = enemy captain
    level (0..2; 1 for the mission target). Returns 1 to fight, 0 if the player ignores / evades /
@@ -9429,7 +10074,13 @@ short SeaEncounter(short *level)
 
 // ===== CaptureShip @ 0001de5a
 
-/* Game rules, see analysis/game_rules.md */
+/* A ship taken: the plunder menu (keep her, or sink her), the fame, the
+   reputation and the nearest town's prosperity, what her captain knows,
+   the loot (gold, food, goods, second cargo and guns) for TradeScreen, and
+   sailors who wish to join.
+   [source: seabtl.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void CaptureShip(short type,short damage,short guns)
 
@@ -9625,7 +10276,14 @@ void CaptureShip(short type,short damage,short guns)
 
 // ===== SeaBattle @ 0001e424
 
-/* Sea battle at sea (fort 0) or against a fort (fort 1). Sets up the block (InitBattleStruct(block,
+/* A sea battle at sea (fort 0) or against a fort (fort 1): sets up the
+   engine's block and the screen, runs SeaBattleStep until
+   SeaBattleStatusMessage gives an outcome, and deals with it (boarding, the
+   enemy striking, fleeing, sunset, a ship sunk). Returns 1 after a contact
+   or the enemy striking, else 0.
+   [source: seabtl.c]
+   ---- analysis note:
+   Sea battle at sea (fort 0) or against a fort (fort 1). Sets up the block (InitBattleStruct(block,
    3 gunnery, level); +0x10 wind direction, +0x1A wind strength, +0x44 fort, +0x46 town, +0x98 enemy
    ship, +0x9C table 0xF8D2), runs SeaBattleStep until SeaBattleStatusMessage gives an outcome: 5
    close contact (boarding at sea), 6 out of range, 8 sunset / aground, 9 enemy strikes (capture at
@@ -9803,7 +10461,13 @@ LAB_0001e9d0:
 
 // ===== DrawSeaBattlePanel @ 0001ea36
 
-/* Named: bottom panel: both ship types (CSt# 11 or Fort), "guns, men", CSt# 0x8a labels */
+/* The panel below the sea view: both ship types (or the fort), "guns, men"
+   and the other labels; works out where SeaBattleStep draws the numbers.
+   windPos, msgPos and textPos are where the wind line and the two message
+   lines go.
+   [source: seabtl.c]
+   ---- analysis note:
+   Named: bottom panel: both ship types (CSt# 11 or Fort), "guns, men", CSt# 0x8a labels */
 
 void DrawSeaBattlePanel(Point *playerPos,Point *enemyPos,Point *msgPos,short fort)
 
@@ -9866,7 +10530,12 @@ void DrawSeaBattlePanel(Point *playerPos,Point *enemyPos,Point *msgPos,short for
 
 // ===== DrawShipDamage @ 0001ecb8
 
-/* Named: damage lines CSt# 0x17 (Sail damage / Lost a mast / Hull leaking) for both ships
+/* The damage lines (CSt#23: sail damage, lost a mast, hull leaking) of both
+   ships. Returns -1 when the player's flagship sinks, -2 when the enemy
+   does, else 0.
+   [source: seabtl.c]
+   ---- analysis note:
+   Named: damage lines CSt# 0x17 (Sail damage / Lost a mast / Hull leaking) for both ships
    Returns -1 if the player's damage level (damage / 16 - 1) is >= 4 (sunk), else -2 if the enemy's
    is, else 0 (SeaBattleStatusMessage event 7 passes it on as the outcome). */
 
@@ -9931,7 +10600,11 @@ SeaEvent DrawShipDamage(short playerDamage,short enemyDamage,short h1,short v1,s
 
 // ===== DrawWindInfo @ 0001edfc
 
-/* Named: "%s winds from the %s" (CSt# 0x15 strength, CSt# 0x16 direction) and the wind sprite */
+/* "%s winds from the %s" (CSt#21 strength, CSt#22 direction) centred on
+   pos, and the wind indicator.
+   [source: seabtl.c]
+   ---- analysis note:
+   Named: "%s winds from the %s" (CSt# 0x15 strength, CSt# 0x16 direction) and the wind sprite */
 
 void DrawWindInfo(short centerX,short y,short strength,short direction)
 
@@ -9987,7 +10660,12 @@ void DrawWindInfo(short centerX,short y,short strength,short direction)
 
 // ===== SeaBattleStatusMessage @ 0001efb2
 
-/* Named: shows a CSt# 0x8a status (Reloading, Guns loaded, Battle sails, Full sails, ...) or
+/* Shows what the engine reported (CSt#138: reloading, guns loaded, battle
+   or full sails, the damage, the wind) and passes an outcome on: the
+   damage check's, or the event itself when the battle ends.
+   [source: seabtl.c]
+   ---- analysis note:
+   Named: shows a CSt# 0x8a status (Reloading, Guns loaded, Battle sails, Full sails, ...) or
    damage/wind info by code */
 
 SeaEvent SeaBattleStatusMessage
@@ -10066,7 +10744,11 @@ switchD_0001eff4_caseD_3:
 
 // ===== Boarding @ 0001f118
 
-/* Game rules, see analysis/game_rules.md */
+/* Boarding: the fight on deck between the crews, set up from the battle's
+   damage. Returns Melee's result (1 won).
+   [source: seabtl.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short Boarding(SeaBattleBlock *block)
 
@@ -10112,7 +10794,14 @@ short Boarding(SeaBattleBlock *block)
 
 // ===== StartSeaBattle @ 0001f23e
 
-/* Sea-battle entry: with more than one ship the player picks the flagship (CStr 159, swapped into
+/* Starts a sea battle: with more than one ship the player picks the
+   flagship; the wind's strength is random. A null block means a local one.
+   Has no return statement: the original discards SeaBattle's result with
+   (void), which leaves it in d0 sign-extended (the single ext.w after the
+   call), and the callers use that d0 as the battle's outcome.
+   [source: seabtl.c]
+   ---- analysis note:
+   Sea-battle entry: with more than one ship the player picks the flagship (CStr 159, swapped into
    ships[0]); wind strength = rnd(3); returns SeaBattle(block, fort, wind, level) (block NULL -> a
    local 0xA0 block). fort: 0 at sea (boarding possible), 1 against a fort.
    Game rules, see analysis/game_rules.md */
@@ -10477,7 +11166,12 @@ void SupexecRestOfCaller(void)
 
 // ===== InitNewCareerRandomState @ 0001f5a8
 
-/* Named: reputations -16, random "known" city flags by difficulty, clears city runtime fields,
+/* Random state of a new career: reputations -16, towns known at random by
+   difficulty, the towns' runtime fields cleared, and a random treasure fleet
+   schedule entry for the intro quiz. Returns the intro set-up.
+   [source: quiz.c]
+   ---- analysis note:
+   Named: reputations -16, random "known" city flags by difficulty, clears city runtime fields,
    picks a random schedule entry (returned for the intro quiz) */
 
 short InitNewCareerRandomState(void)
@@ -10518,7 +11212,13 @@ short InitNewCareerRandomState(void)
 
 // ===== LoadMapData @ 0001f66e
 
-/* Loads Font 16 (map tiles) -> gMapTiles, Data 1 -> 0x3A078, Data 4 (40x25 block grid)
+/* Loads Font 16 (map tiles) to gMapTiles, Data 1 to gFencingMoves and Data 4
+   (the 40 x 25 block grid) to gMapBlockGrid once, and Data 3 (256 blocks of
+   8 rows, 2 bits per point) to gMapBlocks every time; then stamps terrain 0
+   (town) at every town's map point.
+   [source: quiz.c]
+   ---- analysis note:
+   Loads Font 16 (map tiles) -> gMapTiles, Data 1 -> 0x3A078, Data 4 (40x25 block grid)
    -> gMapBlockGrid, Data 3 (256 blocks x 8 rows, 2 bits per point) -> gMapBlocks; then stamps
    terrain 0 (town) at every city position. */
 
@@ -10586,7 +11286,13 @@ void LoadMapData(void)
 
 // ===== CheckQuizAnswer @ 0001f894
 
-/* Intro quiz result: right (the setup matches the answer derived from the schedule): reputations
+/* The intro quiz result. Right (the set-up matches the answer derived from
+   the schedule): reputations +16 unless this is a loaded game, and an easy
+   intro fight; wrong: hardest difficulty, no cannon, 80 gold, 8 wounds and a
+   hard fight.
+   [source: quiz.c]
+   ---- analysis note:
+   Intro quiz result: right (the setup matches the answer derived from the schedule): reputations
    +16
    unless gGameFlags & 2, bonus {100, 0x20, 0x14, 0x10}; wrong: gDifficulty = 4, no cannon, 80 gold,
    gWounds = 8, bonus {10, 0x10, 200, 0x20}; then bytes {3, 5, 0, 0xFF} at bonus + 8. */
@@ -10641,7 +11347,12 @@ LAB_0001f9ac:
 
 // ===== TakeSunSight @ 0001f9d8
 
-/* Named: latitude reading screen (CStr 0x5f, apprentice hint CStr 0x60), MSpr
+/* The sun sight screen: the picture, a box with the latitude caption (and
+   the dead-reckoning longitude at the lowest difficulty), the sprites, the
+   sun sight itself, and one day passes.
+   [source: sunsight.c]
+   ---- analysis note:
+   Named: latitude reading screen (CStr 0x5f, apprentice hint CStr 0x60), MSpr
    0x12/0x13/0x1c/0x2c/0x2d, runs SunSightLoop, AdvanceDays 1 */
 
 void TakeSunSight(void)
@@ -10745,7 +11456,12 @@ void TakeSunSight(void)
 
 // ===== SunSightLoop @ 0001fdba
 
-/* Named: sun-sight mini game: moves the sextant with the steering input and shows the latitude
+/* The sun sight: the sun rises and sets over 1024 frames while the player
+   steers the gauge; the latitude reading at (x, y) follows the gauge's
+   height above the horizon. Clouds drift by. Ends on fire.
+   [source: sunsight.c]
+   ---- analysis note:
+   Named: sun-sight mini game: moves the sextant with the steering input and shows the latitude
    reading */
 
 void SunSightLoop(short x,short y)
@@ -10846,7 +11562,10 @@ void SunSightLoop(short x,short y)
 
 // ===== CopyBitsClipped @ 00020044
 
-/* Named: CopyBits of the smaller of two rects */
+/* CopyBits of the smaller of the two rectangles.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: CopyBits of the smaller of two rects */
 
 void CopyBitsClipped(BitMap *src,BitMap *dst,Rect *srcRect,Rect *dstRect,short mode,long maskRgn)
 
@@ -10875,7 +11594,10 @@ void CopyBitsClipped(BitMap *src,BitMap *dst,Rect *srcRect,Rect *dstRect,short m
 
 // ===== DrawSpriteMasked @ 000200c2
 
-/* Named: draws a sprite with its mask into a bitmap, clipped to 0x3760a */
+/* Draws image through mask into dst at where, clipped to gSpriteClip.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: draws a sprite with its mask into a bitmap, clipped to 0x3760a */
 
 void DrawSpriteMasked(BitMap *image,BitMap *mask,BitMap *dst,Point *where,short xorMode)
 
@@ -10890,7 +11612,12 @@ void DrawSpriteMasked(BitMap *image,BitMap *mask,BitMap *dst,Point *where,short 
 
 // ===== InitSprites @ 00020128
 
-/* Named: allocates the 320x200 offscreen bitmap and the 16 sprite save buffers once, then copies
+/* Allocates the offscreen bitmap and the background buffers once
+   (72 bytes for the small sprites 0-7, 512 for 8-15), then copies the
+   screen into the offscreen bitmap.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: allocates the 320x200 offscreen bitmap and the 16 sprite save buffers once, then copies
    the screen into it */
 
 void InitSprites(void)
@@ -10923,7 +11650,10 @@ void InitSprites(void)
 
 // ===== CopyScreenToOffscreen @ 000201b8
 
-/* Named: copies the screen into the offscreen bitmap */
+/* Copies the screen into the offscreen bitmap.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: copies the screen into the offscreen bitmap */
 
 void CopyScreenToOffscreen(void)
 
@@ -10937,7 +11667,10 @@ void CopyScreenToOffscreen(void)
 
 // ===== SpriteShutdownNop @ 000201e2
 
-/* Empty function (link/unlk/rts) called once from ShutdownSprites; a stub left from the Mac sprite
+/* Left over from the Mac sprite library.
+   [source: sprite.c]
+   ---- analysis note:
+   Empty function (link/unlk/rts) called once from ShutdownSprites; a stub left from the Mac sprite
    library. */
 
 void SpriteShutdownNop(void)
@@ -10949,7 +11682,10 @@ void SpriteShutdownNop(void)
 
 // ===== EraseSprites @ 000201ea
 
-/* Named: restores the saved backgrounds of all drawn sprites in the offscreen bitmap */
+/* Restores the backgrounds of all drawn sprites in the offscreen bitmap.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: restores the saved backgrounds of all drawn sprites in the offscreen bitmap */
 
 void EraseSprites(void)
 
@@ -10975,7 +11711,11 @@ void EraseSprites(void)
 
 // ===== SpriteSetImage @ 00020258
 
-/* Loads 'MSpr' id into s unless it is already loaded: image / mask BitMaps, hotspot = MSpr bounds
+/* Loads 'MSpr' id into spr unless it already has an image: image and mask
+   bitmaps, the hotspot from the resource's bounds.
+   [source: sprite.c]
+   ---- analysis note:
+   Loads 'MSpr' id into s unless it is already loaded: image / mask BitMaps, hotspot = MSpr bounds
    top-left. Returns 1 if loaded, 0 otherwise.
    Named: loads MSpr id into a sprite slot (frame size, data pointers) */
 
@@ -11033,7 +11773,10 @@ void SpriteSetImage(Sprite *s,MSprId id)
 
 // ===== SpriteRelease @ 00020330
 
-/* Named: clears a sprite slot's flags */
+/* Frees the slot of a loaded sprite that is not drawn.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: clears a sprite slot's flags */
 
 void SpriteRelease(Sprite *s)
 
@@ -11052,7 +11795,11 @@ void SpriteRelease(Sprite *s)
 
 // ===== SpriteSetPosition @ 00020372
 
-/* Named: positions a sprite (with hotspot) and clips its rect to 0x3760a */
+/* Moves spr to (h, v) (its hotspot there), clips it to gSpriteClip and
+   adds the new rectangle to the area to be copied to the screen.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: positions a sprite (with hotspot) and clips its rect to 0x3760a */
 
 void SpriteSetPosition(Sprite *s,short h,short v)
 
@@ -11118,7 +11865,12 @@ void SpriteSetPosition(Sprite *s,short h,short v)
 
 // ===== DrawSprites @ 000204bc
 
-/* Named: saves backgrounds, draws all visible sprites (tint, frame) into the offscreen bitmap and
+/* Saves the backgrounds, draws the visible sprites (tint, frame) into the
+   offscreen bitmap and copies the changed rectangles (or with
+   gSpriteFullCopy the whole clip area) to the screen.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: saves backgrounds, draws all visible sprites (tint, frame) into the offscreen bitmap and
    copies dirty rects to the screen */
 
 void DrawSprites(void)
@@ -11209,7 +11961,10 @@ void DrawSprites(void)
 
 // ===== SetSceneMode @ 00020710
 
-/* Named: sets the scene/sprite mode 0x37614 */
+/* Sets the scene mode (see SceneMode in pirates.h).
+   [source: sprite.c]
+   ---- analysis note:
+   Named: sets the scene/sprite mode 0x37614 */
 
 void SetSceneMode(SceneMode mode)
 
@@ -11232,7 +11987,12 @@ SceneMode GetSceneMode(void)
 
 // ===== AnimateSprites @ 0002072e
 
-/* Named: per frame: updates the 8 actor slots from ids 0x3e48e / positions 0x3d776, 0x3d786 / flags
+/* One frame of the engine-driven sprites 8-15: loads the frames the
+   engines picked, sets xor / frame / tint from gSpriteAttr, positions them
+   and their attachments, then draws the sparkles and all sprites.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: per frame: updates the 8 actor slots from ids 0x3e48e / positions 0x3d776, 0x3d786 / flags
    0x3a48e, sparkles, DrawSprites */
 
 void AnimateSprites(void)
@@ -11326,7 +12086,10 @@ LAB_00020836:
 
 // ===== ResetSprites @ 000208e4
 
-/* Named: InitSprites and clears the 8 actor slots */
+/* Empties the engine sprite tables.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: InitSprites and clears the 8 actor slots */
 
 void ResetSprites(void)
 
@@ -11347,7 +12110,10 @@ void ResetSprites(void)
 
 // ===== ShutdownSprites @ 0002094c
 
-/* Named: erases and releases all sprite slots */
+/* Restores the backgrounds and frees all slots.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: erases and releases all sprite slots */
 
 void ShutdownSprites(void)
 
@@ -11383,7 +12149,11 @@ void SetSpriteClipRect(short left,short top,short right,short bottom)
 
 // ===== SpriteUpdateAttachment @ 000209b2
 
-/* Shows the attachment of actor sprite owner in the slot 8 below it (owner - 8): kind 0x10 MSpr
+/* Places the attachment of spr (the sprite 8 slots before it): a wake or
+   splash steered by gSteerDir, or the flag at the mast for the heading.
+   [source: sprite.c]
+   ---- analysis note:
+   Shows the attachment of actor sprite owner in the slot 8 below it (owner - 8): kind 0x10 MSpr
    0x100 + gSteerDir, 0x20 MSpr 0x200 + gSteerDir, 0x30 MSpr 0x100 at gAttachOffsets[gMouseHeading /
    16]; 0 (or no direction) hides it.
    Named: positions the attached sprite (flag/smoke/weapon, MSpr 0x100+dir) next to its owner by
@@ -11472,7 +12242,10 @@ LAB_00020b26:
 
 // ===== DrawWindIndicator @ 00020b70
 
-/* Named: shows MSpr 0x44c in sprite 0x3e1d0 at the wind direction position (table 0x37656) */
+/* The wind arrow (sprite WIND_SPRITE) at the position for direction dir.
+   [source: sprite.c]
+   ---- analysis note:
+   Named: shows MSpr 0x44c in sprite 0x3e1d0 at the wind direction position (table 0x37656) */
 
 void DrawWindIndicator(short dir)
 
@@ -11489,7 +12262,10 @@ void DrawWindIndicator(short dir)
 
 // ===== FixupMSprBaseAddr @ 00020bd2
 
-/* Points the MSpr header bitmap at its pixel data: (*h)->header.baseAddr = (*h)->pixels.
+/* Points a bitmap handle's baseAddr at the pixels after its header.
+   [source: sprite.c]
+   ---- analysis note:
+   Points the MSpr header bitmap at its pixel data: (*h)->header.baseAddr = (*h)->pixels.
    Needed after every (re)load because the handle's block can move. */
 
 void FixupMSprBaseAddr(MSprResource **h)
@@ -11502,7 +12278,10 @@ void FixupMSprBaseAddr(MSprResource **h)
 
 // ===== NewBitmap @ 00020bee
 
-/* Allocates a bitmap handle: a 14-byte BitMap header (baseAddr = data + 14, rowBytes = ((width +
+/* A width x height 4-plane bitmap in a new handle.
+   [source: sprite.c]
+   ---- analysis note:
+   Allocates a bitmap handle: a 14-byte BitMap header (baseAddr = data + 14, rowBytes = ((width +
    15) & ~15) / 2, bounds 0,0,width,height) followed by the 4-plane pixels. Returns NULL if
    NewHandle fails.
    Named: allocates a handle with a 14-byte bitmap header + w x h 4-plane image */
@@ -11543,7 +12322,11 @@ void DisposeBitmap(BitMap **h)
 
 // ===== InitSeaSparkles @ 00020c86
 
-/* Named: starts the water glitter effect (6 or 12 sparkles) */
+/* Starts the glitter for a map view of the given number of tile rows: 12
+   sparkles on the full view, else 6, each at a random phase.
+   [source: sparkle.c]
+   ---- analysis note:
+   Named: starts the water glitter effect (6 or 12 sparkles) */
 
 void InitSeaSparkles(short rows)
 
@@ -11575,7 +12358,10 @@ void InitSeaSparkles(short rows)
 
 // ===== StopSeaSparkles @ 00020cf8
 
-/* Named: turns the glitter effect off */
+/* Turns the glitter off.
+   [source: sparkle.c]
+   ---- analysis note:
+   Named: turns the glitter effect off */
 
 void StopSeaSparkles(void)
 
@@ -11587,7 +12373,11 @@ void StopSeaSparkles(void)
 
 // ===== PlaceSparkle @ 00020d06
 
-/* Named: random sea tile position for one sparkle */
+/* Puts a sparkle on a random tile of the view; if that is not open sea it
+   stays unplaced (phase 20) and tries again next time.
+   [source: sparkle.c]
+   ---- analysis note:
+   Named: random sea tile position for one sparkle */
 
 void PlaceSparkle(Sparkle *sp)
 
@@ -11615,7 +12405,11 @@ void PlaceSparkle(Sparkle *sp)
 
 // ===== DrawSeaSparkles @ 00020d98
 
-/* Named: draws/animates the sparkle pixels */
+/* One step of the glitter: every sparkle counts its phase down and draws its
+   star of the moment, on the screen and in the sprite offscreen bitmap.
+   [source: sparkle.c]
+   ---- analysis note:
+   Named: draws/animates the sparkle pixels */
 
 void DrawSeaSparkles(void)
 
@@ -11820,7 +12614,9 @@ LAB_000211ac:
 
 // ===== CycleWaterColors @ 000211c8
 
-/* Every other call: colour 5 steps through gWaterColorsA, colour 11 through gWaterColorsB. */
+/* Every other call: colour 5 steps through gWaterColorsA, colour 11 through
+   gWaterColorsB.
+   [source: sparkle.c] */
 
 void CycleWaterColors(void)
 
@@ -11851,7 +12647,11 @@ void CycleWaterColors(void)
 
 // ===== Duel @ 00021254
 
-/* One-to-one sword fight: MeleeRecord {men 1/1, morale 9/9, opponent, nation, skill, MELEE_DUEL};
+/* One-to-one sword fight against opponent (a captain or a kind of opponent)
+   of nation, with the given skill. Returns Melee(): FIGHT_WON, FIGHT_FLED or FIGHT_LOST.
+   [source: melee.c]
+   ---- analysis note:
+   One-to-one sword fight: MeleeRecord {men 1/1, morale 9/9, opponent, nation, skill, MELEE_DUEL};
    returns Melee(anim, &rec): 1 won, 0 fled, -1 lost. Used for villains, rival suitors, a town
    challenge
    (ArriveAtTown) and mutiny leaders (AdvanceDays).
@@ -11878,7 +12678,12 @@ FightResult Duel(AnimId anim,short opponent,NationW nation,short skill)
 
 // ===== Melee @ 0002129e
 
-/* Fight scene: shows picture anim and the title (nation adjective + opponent role, or the captain's
+/* The fight scene: picture anim, title, weapon menu (not in the intro
+   fight), panel, MeleeSetup(), then the outcome. Returns FIGHT_WON,
+   FIGHT_FLED or FIGHT_LOST.
+   [source: melee.c]
+   ---- analysis note:
+   Fight scene: shows picture anim and the title (nation adjective + opponent role, or the captain's
    name), offers the weapon menu (not in the intro fight), runs MeleeSetup(rec, weapon) and handles
    the outcome (crew battle lost -> CapturedByEnemy, crew losses subtracted; duel lost -> CStr 301).
    Returns 1 won, 0 fled, -1 lost.
@@ -12020,7 +12825,11 @@ FightResult Melee(AnimId anim,MeleeRecord *rec)
 
 // ===== CapturedByEnemy @ 000216e0
 
-/* Game rules, see analysis/game_rules.md */
+/* A lost crew battle: one more wound, the prison picture, and the way back
+   (next to the town, if it was one of ours).
+   [source: melee.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void CapturedByEnemy(void)
 
@@ -12062,7 +12871,12 @@ void CapturedByEnemy(void)
 
 // ===== MeleeSetup @ 00021802
 
-/* Builds the 0xA0-byte engine block from rec (see land_and_melee.md A.1) and runs MeleeStep until
+/* Builds the engine block from rec (weapon 0 rapier, 1 longsword,
+   2 cutlass) and runs MeleeStep until the fight ends. Writes the surviving
+   men back. Returns FIGHT_WON, FIGHT_FLED or FIGHT_LOST.
+   [source: melee.c]
+   ---- analysis note:
+   Builds the 0xA0-byte engine block from rec (see land_and_melee.md A.1) and runs MeleeStep until
    the fight ends; weapon 0 Rapier, 1 Longsword, 2 Cutlass. Writes the surviving men back to
    rec->menP / menE. Returns 2 - event: 1 won, 0 fled, -1 lost.
    Game rules, see analysis/game_rules.md */
@@ -12148,7 +12962,11 @@ FightResult MeleeSetup(MeleeRecord *rec,Weapon weapon)
 
 // ===== TavernTellExploits @ 00021b40
 
-/* Named: tavern portrait (Anim 0x32) and CStr 0xa2 "The tavernkeeper listens ... as you describe
+/* The tavernkeeper listens to the story of your last notable deed
+   (from the ship's log).
+   [source: tavern.c]
+   ---- analysis note:
+   Named: tavern portrait (Anim 0x32) and CStr 0xa2 "The tavernkeeper listens ... as you describe
    %s" with the last notable log event (CSt# 0x8e) */
 
 void TavernTellExploits(void)
@@ -12237,7 +13055,12 @@ LAB_00021d60:
 
 // ===== TavernRecruit @ 00021dac
 
-/* Game rules, see analysis/game_rules.md */
+/* Men willing to sign on: more in big towns and for a famous captain,
+   at least a minimum on a small crew, at most what the fleet can carry.
+   Returns 1 if the offer was made.
+   [source: tavern.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short TavernRecruit(void)
 
@@ -12303,7 +13126,11 @@ short TavernRecruit(void)
 
 // ===== TavernInfoSeller @ 00021efe
 
-/* Game rules, see analysis/game_rules.md */
+/* A traveller offers news of town for price gold (NO_OFFER means no
+   offer). Returns 1 if the offer was made.
+   [source: tavern.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 short TavernInfoSeller(short town,ushort price)
 
@@ -12341,7 +13168,11 @@ short TavernInfoSeller(short town,ushort price)
 
 // ===== TavernMapSeller @ 00021fb2
 
-/* Named: 1 in 5: CStr 0x116 scruffy pirate sells part of a treasure map for 500 gold (PayGold 50,
+/* One time in five a scruffy pirate sells a piece of a treasure map for
+   500 gold. Returns 1 if the offer was made.
+   [source: tavern.c]
+   ---- analysis note:
+   Named: 1 in 5: CStr 0x116 scruffy pirate sells part of a treasure map for 500 gold (PayGold 50,
    AddTreasureMapPiece 0) */
 
 short TavernMapSeller(void)
@@ -12366,7 +13197,10 @@ short TavernMapSeller(void)
 
 // ===== VisitTavern @ 00022030
 
-/* Game rules, see analysis/game_rules.md */
+/* A visit to the tavern.
+   [source: tavern.c]
+   ---- analysis note:
+   Game rules, see analysis/game_rules.md */
 
 void VisitTavern(void)
 
@@ -12412,7 +13246,11 @@ void VisitTavern(void)
 
 // ===== TradeScreen @ 0002214e
 
-/* Exchange screen: window (4,0)-(315,86) (107 high in party mode, 80 when there is no free gold
+/* The exchange screen: window, then DrawTradeScreen and TradeLoop in a
+   private copy of the port with the origin at the window's inner corner.
+   [source: trade.c]
+   ---- analysis note:
+   Exchange screen: window (4,0)-(315,86) (107 high in party mode, 80 when there is no free gold
    line), framed, then draws in a copy of gThePort with the origin at the window's inner corner:
    DrawTradeScreen(mode, amounts, prices), TradeLoop(amounts, prices). Free gold (prices[0] == 0,
    amounts[0] != 0, not party mode) is paid out at once ('N gold pieces plundered!', gold10 meant to
@@ -12470,7 +13308,10 @@ void TradeScreen(TradeMode mode,ushort *amounts,short *prices)
 
 // ===== DrawTradeArrows @ 0002227c
 
-/* Draws the 2-character arrow box of one row in colour 1 at x 137, y = line * 8 + 9:
+/* The arrow box of one row at x 137; lastLine also draws its bottom edge.
+   [source: trade.c]
+   ---- analysis note:
+   Draws the 2-character arrow box of one row in colour 1 at x 137, y = line * 8 + 9:
    gTradeArrowGlyphs[arrow] (font chars 0xFC 0xFD, boxed left / right arrow; DrawTradeScreen always
    passes arrow 0). With lastLine the box's bottom edge (gTradeArrowEdge, chars 0xFE 0xFF) goes on
    the next line. Restores colour 9.
@@ -12494,7 +13335,11 @@ void DrawTradeArrows(short line,short arrow,short lastLine)
 // ===== DrawTradeScreen @ 00022312
 
 /* WARNING: Removing unreachable block (ram,0x00022494) */
-/* Draws the exchange screen: column titles gPlayerName / CSt#29[mode] (party mode: CSt#29[4] 'Main
+/* Column titles, the free gold line (the gold is taken at once), the row
+   names, the hold line, the arrows and the button.
+   [source: trade.c]
+   ---- analysis note:
+   Draws the exchange screen: column titles gPlayerName / CSt#29[mode] (party mode: CSt#29[4] 'Main
    party' and [2]), 'Price' column when prices[0] != 0; with free gold (gTradeNoFreeGold == 0) the
    line 'N gold pieces plundered!' is drawn, the gold added to gParty.gold10 (meant to cap at 65535,
    but the 16-bit add wraps) and amounts[0] cleared. Rows (CSt#18): Gold, Food (party: Men), Goods,
@@ -12574,7 +13419,7 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
     MoveTo(190,sVar1);
     DrawCString(text);
   }
-  gThePort->fgColor = 2;
+  gThePort->fgColor = COLOR_GREEN;
   if (gTradePartyMode == false) {
     sVar1 = TL_FOOD;
   }
@@ -12618,7 +13463,7 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
   }
   DrawTradeRowLabel(sVar1,text,(int)hasPrices,0);
   if (gTradePartyMode != false) {
-    gThePort->fgColor = 2;
+    gThePort->fgColor = COLOR_GREEN;
     FormatIndString(text,CSTL_TRADE_LABELS,TL_FOOD);
     DrawTradeRowLabel(6,text,(int)hasPrices,1);
     MoveTo(96,65);
@@ -12685,7 +13530,10 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
 
 // ===== DrawTradeRowLabel @ 00022898
 
-/* Draws a row's name at x 6, y = line * 8 + 9; with units the word CSt#18[9] 'tons' after both
+/* A row's name, with "tons" after both columns and "pieces" for the price.
+   [source: trade.c]
+   ---- analysis note:
+   Draws a row's name at x 6, y = line * 8 + 9; with units the word CSt#18[9] 'tons' after both
    columns (x 96 and 190; DrawTradeScreen passes 0 for cannon and for the men row in party mode);
    with priceColumn CSt#18[8] 'pieces' at x 256 (gold pieces per unit).
    Named: draws a trade row name and the CSt# 0x12 unit words ("tons", "pieces") */
@@ -12717,7 +13565,12 @@ void DrawTradeRowLabel(short line,char *label,short priceColumn,short units)
 
 /* WARNING: Removing unreachable block (ram,0x00022f56) */
 /* WARNING: Removing unreachable block (ram,0x00022c14) */
-/* Exchange loop. have[] = the player's side (gParty food / crew, goods, cargo2, cannon / 2);
+/* The exchange: holding the mouse on an arrow moves one unit at a time
+   (faster and faster), a click moves as much as gold, stock and hold
+   allow. The button stores the result in gParty.
+   [source: trade.c]
+   ---- analysis note:
+   Exchange loop. have[] = the player's side (gParty food / crew, goods, cargo2, cannon / 2);
    holdFree = fleetPoints * 10 - goods - cargo2 - cannon / 2 - food. Mouse on a row's arrows
    (TradeHitTest): left arrow takes one unit from the other side (needs price <= gold10, stock,
    holdFree > 0; party mode: food not below its start), right arrow gives one back (needs the other
@@ -12936,7 +13789,11 @@ LAB_00022a16:
 
 // ===== TradeHitTest @ 00023054
 
-/* Hit test of the arrow column x 138..151 for rows 1..4 (y = (r + 2) * 8 + 5, or (r + 1) * 8 + 5
+/* The arrow under the mouse: *row 1-4 (party mode 2-5), *dir -1 on the
+   left half (take), +1 on the right (give); 0 and 0 when none.
+   [source: trade.c]
+   ---- analysis note:
+   Hit test of the arrow column x 138..151 for rows 1..4 (y = (r + 2) * 8 + 5, or (r + 1) * 8 + 5
    when there is no free-gold line and not party mode, matching DrawTradeRowValues). *row = the row
    (party mode +1: 2 goods .. 5 food, so the crew row cannot be traded), *dir = -1 on the left 8
    pixels (take from the other side), +1 on the right (give). Returns *dir, or 0 when no row is hit
@@ -12993,7 +13850,10 @@ short TradeHitTest(short *row,short *dir)
 
 // ===== DrawTradeGold @ 0002310a
 
-/* Draws both gold amounts, 6 characters each (FormatUnsigned6 puts a fixed '0' in the last place,
+/* The two gold amounts (in gold / 10, shown with a trailing 0).
+   [source: trade.c]
+   ---- analysis note:
+   Draws both gold amounts, 6 characters each (FormatUnsigned6 puts a fixed '0' in the last place,
    so gold10 shows as gold): playerGold at x 46, otherGold at x 140, y 25 (17 without the free-gold
    line).
    Named: draws the two gold amounts (6-digit padded) */
@@ -13022,7 +13882,10 @@ void DrawTradeGold(ushort playerGold,ushort otherGold)
 
 // ===== DrawTradeRowValues @ 00023194
 
-/* Draws one row's numbers on y = (line + 2) * 8 + 9 (4 digits, FormatSigned4): have at x 62, other
+/* The two stock numbers of a row, and the price if there are prices.
+   [source: trade.c]
+   ---- analysis note:
+   Draws one row's numbers on y = (line + 2) * 8 + 9 (4 digits, FormatSigned4): have at x 62, other
    at x 156 and, when prices != NULL and prices[0] != 0, the price prices[line + 1] * 10 (gold10 ->
    gold) at x 222. prices[line + 1] is only the right row without the free-gold line, which never
    coexists with prices (free gold needs prices[0] == 0).
@@ -13050,7 +13913,11 @@ void DrawTradeRowValues(short line,short have,short other,short *prices)
 
 // ===== DrawTradeAllValues @ 00023284
 
-/* Redraws the numbers: rows 1..4 (party mode 1..5) via DrawTradeRowValues (cannon pairs doubled for
+/* All rows (cannon counted in pairs internally, shown singly), in party
+   mode the food in days for each side, and the free hold.
+   [source: trade.c]
+   ---- analysis note:
+   Redraws the numbers: rows 1..4 (party mode 1..5) via DrawTradeRowValues (cannon pairs doubled for
    the display and halved again), on line row - 1 unless the free-gold line is shown. Party mode
    adds line 5 = food in days, food * 256 / crew for both parties (amounts[1] = the other party's
    crew), and the other party's free hold amounts[6] at x 180. holdFree is drawn at x 104 on the
@@ -13113,7 +13980,10 @@ void DrawTradeAllValues(ushort *have,ushort *amounts,short *prices,short holdFre
 
 // ===== FormatUnsigned6 @ 000233ee
 
-/* Writes value into buf as exactly 6 characters, no terminator: buf[5] is always '0' (so a gold10
+/* n as 5 digits and a trailing 0, right-aligned in 6 characters.
+   [source: trade.c]
+   ---- analysis note:
+   Writes value into buf as exactly 6 characters, no terminator: buf[5] is always '0' (so a gold10
    value reads as gold), the digits of value go right-aligned into buf[0..4], the rest is filled
    with 0xCA (blank glyph). value 0 gives '     0'.
    Named: formats an unsigned number into 6 chars right-aligned, blank-padded (0xca) */
@@ -13138,7 +14008,10 @@ void FormatUnsigned6(ushort value,char *buf)
 
 // ===== FormatSigned4 @ 0002344a
 
-/* Writes value into buf as exactly 4 characters, no terminator: right-aligned digits, '-' before
+/* n (clamped to -999..9999) right-aligned in 4 characters.
+   [source: trade.c]
+   ---- analysis note:
+   Writes value into buf as exactly 4 characters, no terminator: right-aligned digits, '-' before
    negative numbers, blanks (0xCA) in front. Values above 9999 show as 9999, below -999 as -999.
    Named: formats a signed number (clamped to 9999/-999) into 4 chars, blank-padded */
 
@@ -13185,7 +14058,11 @@ void FormatSigned4(short value,char *buf)
 
 // ===== AnimateScenes @ 000234da
 
-/* Steps the scene animations; called from the wait / input loops (GetNextEventHotkeys,
+/* Steps the scene animations, at most every 6th VBL: each running group
+   advances by its speed and runs one script step per 256.
+   [source: anim.c]
+   ---- analysis note:
+   Steps the scene animations; called from the wait / input loops (GetNextEventHotkeys,
    WaitClickToContinue, TrackButton, TradeLoop, LoadResourceNoPurge, MonthlyUpdate, ...) so scenes
    keep moving behind dialogs. Only when gAnimsRunning and gVblCount > gAnimLastTick + 5, i.e. at
    most every 6th VBL: for each of the gAnimGroupCount groups with running == 1, accum += speed;
@@ -13217,7 +14094,17 @@ void AnimateScenes(void)
 
 // ===== RunAnimScript @ 0002354e
 
-/* One animation step of group: interprets group->script from the current position until one frame
+/* One step of group's script, up to the next frame drawn:
+     N  repeat the next command N times
+     a-z draw frame (letter & 31) - 1 and end the step
+     (  pick one of the '|'-separated alternatives at random; ":N" gives
+     an alternative the weight N
+     | ) end of the alternative (repeats the group while its count runs)
+     > < scroll the frame left / right, _ ^ up / down
+     NUL start again
+   [source: anim.c]
+   ---- analysis note:
+   One animation step of group: interprets group->script from the current position until one frame
    is drawn. A pending repeat (repeat[level] > 0) re-runs the command at pos[level], else it
    continues at pos[level] + 1. Digits N set repeat[level] = N - 1 for the next command; a letter
    draws frame (c & 0x1F) - 1 (DrawAnimFrame) and ends the step; other characters go through
@@ -13420,7 +14307,11 @@ LAB_00023582:
 
 // ===== DrawAnimFrame @ 00023898
 
-/* Draws frame number frame of group (gAnimFrames[group->firstFrame + frame]; script letter 'a' = 0,
+/* Draws frame of group at its box. A scrolled frame is shown rotated with
+   wrap-around, in four pieces.
+   [source: anim.c]
+   ---- analysis note:
+   Draws frame number frame of group (gAnimFrames[group->firstFrame + frame]; script letter 'a' = 0,
    not range-checked) into gThePort at the group's box: x + gScenePosH, y + gScenePosV, width x
    height. Not scrolled: one CopyBits of the whole box. Scrolled by (scrollH, scrollV): the frame is
    shown rotated with wrap-around in both directions - source (scrollH, scrollV)..(width, height)
@@ -13469,7 +14360,10 @@ void DrawAnimFrame(AnimGroup *group,short frame)
 
 // ===== SkipAnimParens @ 000239ea
 
-/* Named: returns the index after the matching ')' in an Anim script */
+/* Returns the index after the ')' that matches the '(' before pos.
+   [source: anim.c]
+   ---- analysis note:
+   Named: returns the index after the matching ')' in an Anim script */
 
 short SkipAnimParens(char *script,short pos)
 
@@ -13492,7 +14386,12 @@ short SkipAnimParens(char *script,short pos)
 
 // ===== LoadAnimPicture @ 00023a26
 
-/* Loads and shows scene picture id in *frame. InitAnimBuffer; GetResource('Anim', id) (LoadResource
+/* Loads scene picture id into the picture buffer and shows it in *frame
+   (twice, side by side, for the two-panel pictures). Any failure returns
+   early, with whatever was set so far.
+   [source: picture.c]
+   ---- analysis note:
+   Loads and shows scene picture id in *frame. InitAnimBuffer; GetResource('Anim', id) (LoadResource
    if purged); LZW_Decompress into the sprite offscreen bitmap's memory; on success: gScenePosH/V =
    frame->left/top + 5, gAnimsRunning = 1, copies the 0x2E-byte AnimResourceHeader,
    gSceneWidth/Height = its width/height, sets the 16 hardware colours from hdr.palette (XBIOS 7
@@ -13587,7 +14486,13 @@ void LoadAnimPicture(AnimId id,short twoPanels,short variantA,short variantB,Rec
 
 // ===== DecodePackBitsPlanarBitmap @ 00023cca
 
-/* Decodes a planar PackBits picture (scene background or animation frame) into a new bitmap from
+/* Decodes a planar PackBits picture into a new bitmap: per row, the four
+   plane rows are unpacked and then interleaved word by word into the ST
+   layout. src is read through a 256-byte window. Returns 0 when the bitmap
+   cannot be allocated or a row is corrupt.
+   [source: picture.c]
+   ---- analysis note:
+   Decodes a planar PackBits picture (scene background or animation frame) into a new bitmap from
    AllocBitmap(width, height). Per row: 4 plane rows of planeBytes = rowBytes / 4 each are unpacked
    (UnpackBitsRow) into planeRows[4][40], reading src through a 256-byte window that is refilled
    when fewer than maxPacked = planeBytes + ceil(planeBytes / 128) bytes remain (the unread rest
@@ -13666,7 +14571,12 @@ LAB_00023ce8:
 
 // ===== ParseAnimGroupHeader @ 00023e3e
 
-/* Fills group from the AnimGroupHeader at src (12 bytes: frameCount, width, height, x, y, speed):
+/* Fills group from the group header at src (box, speed, the script as a
+   Pascal string padded to even length) and copies the frame offsets that
+   follow. Returns the number of frames.
+   [source: picture.c]
+   ---- analysis note:
+   Fills group from the AnimGroupHeader at src (12 bytes: frameCount, width, height, x, y, speed):
    copies the box and speed, sets running = 1 and clears scroll, accum, firstFrame (LoadAnimPicture
    sets it afterwards), unused14, level and pos[0]. repeat[0] = 1 makes the first RunAnimScript step
    re-run position 0 instead of starting at 1. The script is the Pascal string at src + 12: len
@@ -13708,7 +14618,11 @@ short ParseAnimGroupHeader(uchar *src,AnimGroup *group,ushort *frameOffsets)
 
 // ===== InitAnimBuffer @ 00023f28
 
-/* Resets the picture / animation buffer. On the first call (gAnimBufAllocated == 0) it allocates
+/* Resets the picture buffer, which frees every bitmap at once. The buffer
+   itself is allocated on the first call.
+   [source: picture.c]
+   ---- analysis note:
+   Resets the picture / animation buffer. On the first call (gAnimBufAllocated == 0) it allocates
    the 24,400-byte (0x5F50) buffer with NewPtr into gAnimBufBase; the result is not checked. Every
    call then sets gAnimBufFree = 0x5F50 and gAnimBufNext = gAnimBufBase, which frees all earlier
    AllocAnimBuffer / AllocBitmap blocks at once. Called by InitSystem at start-up (so the buffer is
@@ -13729,7 +14643,10 @@ void InitAnimBuffer(void)
 
 // ===== AllocAnimBuffer @ 00023f68
 
-/* Bump allocator in the picture buffer: returns gAnimBufNext and advances it by size; gAnimBufFree
+/* Takes size bytes from the picture buffer (no overflow check).
+   [source: picture.c]
+   ---- analysis note:
+   Bump allocator in the picture buffer: returns gAnimBufNext and advances it by size; gAnimBufFree
    -= size. There is no overflow check and gAnimBufFree is never read, so blocks past the 24,400
    bytes run into whatever follows. Nothing is freed individually - InitAnimBuffer resets the whole
    buffer. Only caller: AllocBitmap. */
@@ -13748,7 +14665,10 @@ Ptr AllocAnimBuffer(Size size)
 
 // ===== AllocBitmap @ 00023f96
 
-/* Allocates a width x height 4-plane bitmap in the picture buffer: AllocAnimBuffer(14 + height *
+/* A width x height 4-plane bitmap in the picture buffer.
+   [source: picture.c]
+   ---- analysis note:
+   Allocates a width x height 4-plane bitmap in the picture buffer: AllocAnimBuffer(14 + height *
    rowBytes), rowBytes = ((width + 15) & ~15) / 2, then fills the 14-byte BitMap header (baseAddr =
    header + 14, bounds 0,0,width,height) and returns it. The NULL check can only trigger on the
    first block when InitAnimBuffer's NewPtr failed. The size is cut to a signed word (muls.w +
@@ -13777,7 +14697,10 @@ BitMap * AllocBitmap(short width,short height)
 
 // ===== DrawPicture @ 00024012
 
-/* DrawPictureEx(x, y, id, 0, 0): picture with random colour variants. */
+/* Scene picture anim at (x, y) with random colour variants.
+   [source: picture.c]
+   ---- analysis note:
+   DrawPictureEx(x, y, id, 0, 0): picture with random colour variants. */
 
 short DrawPicture(short x,short y,AnimId id)
 
@@ -13791,7 +14714,11 @@ short DrawPicture(short x,short y,AnimId id)
 
 // ===== DrawPictureEx @ 00024034
 
-/* Shows scene picture id at (x, y) with colour variants A/B (0 = random): frame {x, y, x + 0x99, y
+/* Scene picture anim at (x, y) with colour variants A and B (0 = random),
+   153 x 121 or 297 wide for the two-panel pictures; kept above line 200.
+   [source: picture.c]
+   ---- analysis note:
+   Shows scene picture id at (x, y) with colour variants A/B (0 = random): frame {x, y, x + 0x99, y
    + 121}, or 0x129 wide for the two-panel pictures 100 ALLEY / 101 FORT / 103 DECK (x capped at
    31); moved up to y 77 if it would pass line 199. 0x5A (TOWN2) forces variant A 1, 0x5B is TOWN2
    with variant A 2. Calls LoadAnimPicture; returns 1. */
@@ -13843,7 +14770,10 @@ short DrawPictureEx(short x,short y,AnimId id,short variantA,short variantB)
 
 // ===== CopyBits @ 00024108
 
-/* Copies a width x height rectangle from src at (srcH, srcV) to dst at (dstH, dstV) via
+/* CopyBitsLow for a non-empty rectangle.
+   [source: picture.c]
+   ---- analysis note:
+   Copies a width x height rectangle from src at (srcH, srcV) to dst at (dstH, dstV) via
    CopyBitsLow, unless the size is empty. No result (D0 is left over). A GrafPort * works as either
    bitmap (portBits comes first). */
 
@@ -13860,7 +14790,10 @@ void CopyBits(BitMap *src,short srcH,short srcV,BitMap *dst,short dstH,short dst
 
 // ===== StopAnimsInRect @ 00024146
 
-/* Stops every running scene animation whose box overlaps r, so a window drawn over it is not
+/* Stops the animation groups that overlap *r (a window drawn over them).
+   [source: picture.c]
+   ---- analysis note:
+   Stops every running scene animation whose box overlaps r, so a window drawn over it is not
    painted over (clears flag +8 of the 0x13C-byte records at 0x3B08A). */
 
 void StopAnimsInRect(Rect *r)
@@ -13901,7 +14834,11 @@ void StopAnimsInRect(Rect *r)
 
 // ===== LoadPalC @ 00024206
 
-/* Applies the colour variants of picture id: GetResource('PalC', id) holds two PalCGroups back to
+/* Sets the colours of 'PalC' resource id: variant A of the first table,
+   variant B of the second (0 = random). Remembers the variants used.
+   [source: picture.c]
+   ---- analysis note:
+   Applies the colour variants of picture id: GetResource('PalC', id) holds two PalCGroups back to
    back; ApplyPalCVariant(groupA, variantA) and (groupB, variantB); the variants used go to
    gLastVariantA/B. No PalC resource: nothing changes. */
 
@@ -13935,7 +14872,11 @@ void LoadPalC(AnimId id,short variantA,short variantB)
 
 // ===== ApplyPalCVariant @ 00024298
 
-/* Variant 0 picks a random 1..5; then sets every entry's palette colour with XBIOS 7
+/* A colour table: count, then per entry the colour register and five
+   variants. Sets variant (1-5, 0 = random) and returns it.
+   [source: picture.c]
+   ---- analysis note:
+   Variant 0 picks a random 1..5; then sets every entry's palette colour with XBIOS 7
    Setcolor(entry.index, entry.colours[variant - 1]). Returns the variant used. */
 
 short ApplyPalCVariant(PalCGroup *group,short variant)
@@ -13964,7 +14905,10 @@ short ApplyPalCVariant(PalCGroup *group,short variant)
 
 // ===== GetLastPictureVariants @ 000242f8
 
-/* Returns gLastVariantA/B, the variants of the last picture (callers keep them per town and pass
+/* The colour variants of the last picture.
+   [source: picture.c]
+   ---- analysis note:
+   Returns gLastVariantA/B, the variants of the last picture (callers keep them per town and pass
    them back to DrawPictureEx). */
 
 void GetLastPictureVariants(uchar *variantA,uchar *variantB)
@@ -13978,7 +14922,11 @@ void GetLastPictureVariants(uchar *variantA,uchar *variantB)
 
 // ===== UnpackBitsRow @ 0002431c
 
-/* PackBits row decoder (the Mac's UnpackBits plus a source bound): header n 0..127 copies n + 1
+/* Unpacks one PackBits row of count bytes from *srcp (srcAvail bytes
+   left) to *dstp and advances both. Returns 1 when the data runs out.
+   [source: picture.c]
+   ---- analysis note:
+   PackBits row decoder (the Mac's UnpackBits plus a source bound): header n 0..127 copies n + 1
    literal bytes, -1..-127 repeats the next byte 1 - n times, -128 is skipped. Writes exactly dstLen
    bytes and advances *src / *dst. Returns 0 when the row is complete, 1 if srcAvail runs out or a
    run would pass dstLen (checked before copying, so it never overruns). Only caller:
@@ -14057,7 +15005,11 @@ LAB_00024390:
 
 // ===== SaveGameDialog @ 000243aa
 
-/* Named: SaveFileSelector, creat, WriteSaveHeader (description CStr 0x5a) + WriteSaveGame,
+/* The save dialog: asks for a file name, then writes the game.  Returns 1
+   when the game was saved, 0 when the player cancelled or gave up.
+   [source: savegame.c]
+   ---- analysis note:
+   Named: SaveFileSelector, creat, WriteSaveHeader (description CStr 0x5a) + WriteSaveGame,
    FileErrorAlert retry */
 
 short SaveGameDialog(void)
@@ -14137,7 +15089,10 @@ LAB_00024436:
 
 // ===== WriteSaveHeader @ 0002454e
 
-/* Writes 'mPir', the word length (incl. NUL) and the description; 0, or -4 on a write error. */
+/* Writes the header of a saved game; 0, or ERR_WRITE.
+   [source: savegame.c]
+   ---- analysis note:
+   Writes 'mPir', the word length (incl. NUL) and the description; 0, or -4 on a write error. */
 
 SaveError WriteSaveHeader(short fd,char *description)
 
@@ -14162,7 +15117,10 @@ SaveError WriteSaveHeader(short fd,char *description)
 
 // ===== WriteSaveGame @ 000245c4
 
-/* Blocks: gPlayerState 0x104, gParty 0x1C, gOtherParties 0x54, gHiddenSites 0x18,
+/* Writes the game state; 0, or ERR_WRITE.
+   [source: savegame.c]
+   ---- analysis note:
+   Blocks: gPlayerState 0x104, gParty 0x1C, gOtherParties 0x54, gHiddenSites 0x18,
    0x3D5A4 8, 0x3D758 0x18, 0x3AFA6 0x20, 0x3A484 8, count.w + 4*count at 0x3D654,
    gCityHeader 0x4BA, 0x3D5B2 0xA0, 0x3AFDE 0xA8. Preceded by a header (0x2454E). */
 
@@ -14192,7 +15150,11 @@ SaveError WriteSaveGame(short fd)
 
 // ===== LoadGameDialog @ 00024784
 
-/* Named: LoadFileSelector, open, ReadSaveHeader + ReadSaveGame, FileErrorAlert retry */
+/* The load dialog: lets the player pick a saved game and reads it.
+   Returns 1 when a game was loaded.
+   [source: savegame.c]
+   ---- analysis note:
+   Named: LoadFileSelector, open, ReadSaveHeader + ReadSaveGame, FileErrorAlert retry */
 
 short LoadGameDialog(void)
 
@@ -14245,7 +15207,11 @@ LAB_00024870:
 
 // ===== ReadSaveHeader @ 00024876
 
-/* Reads and skips the tag, length and description; 0, or -2 on a read error.
+/* Reads past the header of a saved game; 0, or ERR_READ.  Neither the tag
+   nor the length is checked.
+   [source: savegame.c]
+   ---- analysis note:
+   Reads and skips the tag, length and description; 0, or -2 on a read error.
    The length is not checked against the 256-byte desc (a longer one overwrites tag, descLen and the
    frame), and the tag is not compared with 'mPir'. */
 
@@ -14268,7 +15234,10 @@ SaveError ReadSaveHeader(short fd)
 
 // ===== ReadSaveGame @ 000248d2
 
-/* Mirror of WriteSaveGame. */
+/* Reads the game state; 0, or ERR_READ.
+   [source: savegame.c]
+   ---- analysis note:
+   Mirror of WriteSaveGame. */
 
 SaveError ReadSaveGame(short fd)
 
@@ -14297,7 +15266,11 @@ SaveError ReadSaveGame(short fd)
 
 // ===== BuildSaveDescription @ 00024ab4
 
-/* *out = CStr 0x5A '%s in %s (%u) / %s; %u0 gold pieces.' with gPlayerName, the town, the year,
+/* *out = the description of the game for the file selector:
+   "<name> in <town> (<year>) / <Difficulty>; <gold>0 gold pieces."
+   [source: savegame.c]
+   ---- analysis note:
+   *out = CStr 0x5A '%s in %s (%u) / %s; %u0 gold pieces.' with gPlayerName, the town, the year,
    the capitalised CSt#7 difficulty word and gPersonalGold10. */
 
 void BuildSaveDescription(Handle *out)
@@ -14330,7 +15303,10 @@ void BuildSaveDescription(Handle *out)
 
 // ===== FileErrorAlert @ 00024b44
 
-/* Named: "Can't write/create/read/open game file" alert with Try again / Cancel */
+/* The "can't ... game file" alert: 1 for "Try again", 0 for "Cancel".
+   [source: savegame.c]
+   ---- analysis note:
+   Named: "Can't write/create/read/open game file" alert with Try again / Cancel */
 
 short FileErrorAlert(SaveError err,char *fileName)
 
@@ -14365,7 +15341,11 @@ short FileErrorAlert(SaveError err,char *fileName)
 
 // ===== HallOfFame @ 00024bdc
 
-/* ReadHallOfFame, WriteHallOfFame(fd, title, score), close. title -99: only show the table. */
+/* Shows the Hall of Fame, entering the player with title and score unless
+   title is HOF_SHOW_ONLY.
+   [source: savegame.c]
+   ---- analysis note:
+   ReadHallOfFame, WriteHallOfFame(fd, title, score), close. title -99: only show the table. */
 
 void HallOfFame(short title,short score)
 
@@ -14382,7 +15362,10 @@ void HallOfFame(short title,short score)
 
 // ===== ReadHallOfFame @ 00024c1e
 
-/* EnsureResFileOpen, then open HALL_O_F.AME for read/write, or create it; returns the handle. */
+/* Opens the Hall of Fame file for reading and writing, creating it if need be.
+   [source: savegame.c]
+   ---- analysis note:
+   EnsureResFileOpen, then open HALL_O_F.AME for read/write, or create it; returns the handle. */
 
 short ReadHallOfFame(void)
 
@@ -14400,7 +15383,12 @@ short ReadHallOfFame(void)
 
 // ===== WriteHallOfFame @ 00024c64
 
-/* Reads the 10 entries (zeroed if the file is short), inserts the player before the first lower
+/* Reads the table (empty if the file is short), enters the player before the
+   first lower score, shows the table with the new entry in HOF_NEW_COLOR, waits
+   for a click and writes the table back if it changed.
+   [source: savegame.c]
+   ---- analysis note:
+   Reads the 10 entries (zeroed if the file is short), inserts the player before the first lower
    score unless title == -99, draws 'Pirates! Hall of Fame' (name, CSt#262[title], score; the new
    entry in colour 4),
    waits for a click and writes the table back when it changed. */
@@ -14501,7 +15489,11 @@ short WriteHallOfFame(short fd,short title,short score)
 
 // ===== DrawLoadDialog @ 00024ef6
 
-/* Load selector: frame, title, current directory, saved-games list box and 'Game Information' box.
+/* The load selector's frame, title, current directory, file list box
+   (listRect) and description box (infoRect).
+   [source: filesel.c]
+   ---- analysis note:
+   Load selector: frame, title, current directory, saved-games list box and 'Game Information' box.
     */
 
 void DrawLoadDialog(char *title,Rect *dialogRect,Rect *listRect,Rect *infoRect)
@@ -14550,7 +15542,11 @@ void DrawLoadDialog(char *title,Rect *dialogRect,Rect *listRect,Rect *infoRect)
 
 // ===== DrawSaveDialog @ 00025090
 
-/* Named: frame, title, path, file list and name field of the save selector */
+/* The save selector's frame, title, current directory, file list box
+   (listRect) and name field (fieldRect, followed by ".PIR").
+   [source: filesel.c]
+   ---- analysis note:
+   Named: frame, title, path, file list and name field of the save selector */
 
 void DrawSaveDialog(char *title,Rect *dialogRect,Rect *listRect,Rect *fieldRect)
 
@@ -14603,7 +15599,11 @@ void DrawSaveDialog(char *title,Rect *dialogRect,Rect *listRect,Rect *fieldRect)
 
 // ===== SetupFileDialogButtons @ 00025272
 
-/* Titles Page Up / Page Down / Cancel / Load (mode 3) or Save, places them right of the
+/* Page Up and Page Down right of the list, Cancel and Load (DIALOG_LOAD)
+   or Save at the bottom; makes them the button list with ids BTN_....
+   [source: filesel.c]
+   ---- analysis note:
+   Titles Page Up / Page Down / Cancel / Load (mode 3) or Save, places them right of the
    list and above the dialog bottom, SetButtonList(buttons, 4), ids 0..3. */
 
 void SetupFileDialogButtons(Button *buttons,Rect *dialogRect,Rect *listRect,FileDialogMode mode)
@@ -14654,7 +15654,10 @@ void SetupFileDialogButtons(Button *buttons,Rect *dialogRect,Rect *listRect,File
 
 // ===== DrawFileList @ 0002539c
 
-/* Clears listRect (inset 1) and draws up to 12 file names from first, 8 pixels apart. */
+/* Clears the list box and draws up to twelve names from first on.
+   [source: filesel.c]
+   ---- analysis note:
+   Clears listRect (inset 1) and draws up to 12 file names from first, 8 pixels apart. */
 
 void DrawFileList(Rect *listRect,SaveFileEntry *first)
 
@@ -14685,7 +15688,10 @@ void DrawFileList(Rect *listRect,SaveFileEntry *first)
 
 // ===== DrawFileDescription @ 0002542a
 
-/* Clears infoRect and draws entry->line1 / line2 in colour 4 (nothing more if entry is NULL). */
+/* Clears the description box and draws the description of entry.
+   [source: filesel.c]
+   ---- analysis note:
+   Clears infoRect and draws entry->line1 / line2 in colour 4 (nothing more if entry is NULL). */
 
 void DrawFileDescription(Rect *infoRect,SaveFileEntry *entry)
 
@@ -14718,7 +15724,10 @@ void DrawFileDescription(Rect *infoRect,SaveFileEntry *entry)
 
 // ===== HiliteFileListItem @ 000254e6
 
-/* Row item->number - top->number (0..11) of the list recoloured 9 -> 4 (on) or 4 -> 9. */
+/* Shows item highlighted (on) or not, when it is on the page starting at top.
+   [source: filesel.c]
+   ---- analysis note:
+   Row item->number - top->number (0..11) of the list recoloured 9 -> 4 (on) or 4 -> 9. */
 
 void HiliteFileListItem(Rect *listRect,SaveFileEntry *item,SaveFileEntry *top,short on)
 
@@ -14753,7 +15762,10 @@ void HiliteFileListItem(Rect *listRect,SaveFileEntry *item,SaveFileEntry *top,sh
 
 // ===== FileListClick @ 0002557e
 
-/* Row (where.v - listRect.top - 2) / 8 (0..11) -> entry top->number + row (<= count) becomes
+/* A click in the list at where selects the file under it.
+   [source: filesel.c]
+   ---- analysis note:
+   Row (where.v - listRect.top - 2) / 8 (0..11) -> entry top->number + row (<= count) becomes
    *selected:
    hilite moved, description redrawn in infoRect. */
 
@@ -14791,7 +15803,11 @@ void FileListClick(Point where,Rect *listRect,SaveFileEntry **selected,SaveFileE
 
 // ===== FileListPage @ 00025644
 
-/* dir 0 up / 1 down by 11 lines (top number clamped to 1 .. count - 11), dims Page Up / Page Down
+/* Pages the list up (dir 0) or down by eleven names, dims Page Up and Page
+   Down at the ends, and redraws it; *top becomes the new first line.
+   [source: filesel.c]
+   ---- analysis note:
+   dir 0 up / 1 down by 11 lines (top number clamped to 1 .. count - 11), dims Page Up / Page Down
    at the ends, redraws the list from the new top, re-hilites selected, *top = the new top node. */
 
 void FileListPage(short dir,Rect *listRect,Button *buttons,SaveFileEntry **top,
@@ -14839,7 +15855,12 @@ void FileListPage(short dir,Rect *listRect,Button *buttons,SaveFileEntry **top,
 
 // ===== ReadSaveFileInfo @ 00025710
 
-/* Opens dta->d_fname; needs tag 'mPir'. New 0x74-byte node with the name and,
+/* A new list entry for the file of dta when it is a saved game ('mPir'),
+   with its description when withInfo is set; NULL otherwise.  The lengths
+   are not checked.
+   [source: filesel.c]
+   ---- analysis note:
+   Opens dta->d_fname; needs tag 'mPir'. New 0x74-byte node with the name and,
    if withInfo, the description (word length + text: line1 up to CR, line2 the rest; no bounds). The
    length word is read into the 120-byte desc unchecked (MWC read sign-extends it); with no CR or
    length 0 the line-1 counter ends at -1 (decrement before the test, 0x25820), the CR skip makes it
@@ -14926,7 +15947,10 @@ SaveFileEntry * ReadSaveFileInfo(DTA *dta,short withInfo)
 
 // ===== FreeFileList @ 0002588c
 
-/* DisposePtr on every node. */
+/* Frees every entry of a list.
+   [source: filesel.c]
+   ---- analysis note:
+   DisposePtr on every node. */
 
 void FreeFileList(SaveFileEntry *first)
 
@@ -14944,7 +15968,10 @@ void FreeFileList(SaveFileEntry *first)
 
 // ===== InsertFileSorted @ 000258bc
 
-/* strcmp-sorted insert into the doubly linked list. */
+/* Inserts node into the list *head, sorted by name.
+   [source: filesel.c]
+   ---- analysis note:
+   strcmp-sorted insert into the doubly linked list. */
 
 void InsertFileSorted(SaveFileEntry **head,SaveFileEntry *node)
 
@@ -14979,7 +16006,17 @@ void InsertFileSorted(SaveFileEntry **head,SaveFileEntry *node)
 
 // ===== ScanSaveFiles @ 00025932
 
-/* Fsfirst/Fsnext over *.PIR: ReadSaveFileInfo + InsertFileSorted for each, numbers the nodes,
+/* The sorted, numbered list of the saved games here; *count = their number.
+   
+   Hand edit (source/tools/handedits.py): the original shares one test of d0
+   between Fsfirst and Fsnext,
+    trap Fsfirst; X: move.l d0,d0; bne out; <body>; trap Fsnext; bra X
+   while the compiler tests again after Fsnext ("move.l d0,d0; beq body", 2
+   bytes more). No C form gives the shared test, so the build compiles this
+   module with cc -S, replaces the bottom test with "bra.s X" and assembles it.
+   [source: filesel.c]
+   ---- analysis note:
+   Fsfirst/Fsnext over *.PIR: ReadSaveFileInfo + InsertFileSorted for each, numbers the nodes,
    *count = their number; returns the first node. */
 
 SaveFileEntry * ScanSaveFiles(short *count,short withInfo)
@@ -15013,7 +16050,10 @@ SaveFileEntry * ScanSaveFiles(short *count,short withInfo)
 
 // ===== FileExists @ 000259bc
 
-/* Fsetdta(local DTA) + Fsfirst(name, 0): 1 if the file exists, else 0. */
+/* 1 if the file name exists.
+   [source: filesel.c]
+   ---- analysis note:
+   Fsetdta(local DTA) + Fsfirst(name, 0): 1 if the file exists, else 0. */
 
 short FileExists(char *name)
 
@@ -15029,7 +16069,11 @@ short FileExists(char *name)
 
 // ===== LoadFileSelector @ 000259e8
 
-/* Load dialog: list of save files with descriptions (DrawFileDescription, FileListClick), Page
+/* The load selector: the saved games with their descriptions.  On Load,
+   reply->name is the chosen file and reply->good 1; on Cancel good is 0.
+   [source: filesel.c]
+   ---- analysis note:
+   Load dialog: list of save files with descriptions (DrawFileDescription, FileListClick), Page
    Up / Down, Cancel, Load (default when there are files). Load: reply->name = selected name, good =
    1; Cancel: 0. */
 
@@ -15146,7 +16190,13 @@ void LoadFileSelector(char *prompt,SaveReply *reply)
 
 // ===== SaveFileSelector @ 00025cb2
 
-/* Save dialog: prompt, a TE field with defaultName up to its '.' (the '.' is overwritten with 0),
+/* The save selector: a name field with defaultName up to its '.' (which is
+   overwritten) and the saved games of the directory.  Names are upper case,
+   at most eight characters, without spaces.  On Save, reply->name is the
+   name + ".PIR" and good 1, unless an existing file is not to be replaced.
+   [source: filesel.c]
+   ---- analysis note:
+   Save dialog: prompt, a TE field with defaultName up to its '.' (the '.' is overwritten with 0),
    the save-file list (paged when > 12 files), Cancel / Save. Names: upper case, no spaces, at most
    8 characters.
    Save: reply->name = name + ".PIR", good = 1, 'Replace existing NAME?' if it exists; Cancel: good
@@ -15326,7 +16376,10 @@ void SaveFileSelector(char *prompt,char *defaultName,SaveReply *reply)
 
 // ===== GetCurrentDirPath @ 000261de
 
-/* Named: builds "X:\path\" of the current drive/dir via GEMDOS Dgetdrv/Dgetpath (writes 'Z',':'
+/* buf = "X:\path\" of the current drive and directory.
+   [source: filesel.c]
+   ---- analysis note:
+   Named: builds "X:\path\" of the current drive/dir via GEMDOS Dgetdrv/Dgetpath (writes 'Z',':'
    then path + '\') */
 
 void GetCurrentDirPath(char *buf)
@@ -15350,7 +16403,10 @@ void GetCurrentDirPath(char *buf)
 
 // ===== PromptInsertDisk @ 0002624c
 
-/* PromptInsertDisk(char *what, char *drive): 'insert <what> in drive <drive>'. */
+/* "Please insert <what> into drive <drive>.  Click 'Continue' when ready."
+   [source: filesel.c]
+   ---- analysis note:
+   PromptInsertDisk(char *what, char *drive): 'insert <what> in drive <drive>'. */
 
 void PromptInsertDisk(char *what,char *drive)
 
@@ -15370,7 +16426,14 @@ void PromptInsertDisk(char *what,char *drive)
 
 // ===== AlertBox @ 000262ce
 
-/* Modal message box at (h, v) with the wrapped text and up to two buttons: buttons[0] (id 0, bottom
+/* A modal box at (h, v) with the wrapped text and one or two buttons:
+   button0 (id 0, left, none when NULL) and button1 (id 1, right, the
+   default).  The screen under it is saved and restored, the animations
+   pause and the caller's button list is kept.  Returns the button id
+   (Return = 1); a click outside the box beeps.
+   [source: filesel.c]
+   ---- analysis note:
+   Modal message box at (h, v) with the wrapped text and up to two buttons: buttons[0] (id 0, bottom
    left, title button0; hidden when button0 is NULL) and buttons[1] (id 1, bottom right, title
    button1, default). Size max(text width, 160) + 20 by lines * 8 + 38; the screen under it is saved
    in the sprite offscreen bitmap and restored. Animations paused, arrow cursor shown, the caller's
@@ -15492,7 +16555,10 @@ AlertButton AlertBox(short h,short v,char *text,char *button0,char *button1)
 
 // ===== DetectDriveMode @ 000265e0
 
-/* Sets gDriveMode at startup: nflops = peekw(0x4A6) (TOS _nflops), drive = Dgetdrv() (GEMDOS 0x19,
+/* Sets gDriveMode at start-up from the current drive and _nflops.
+   [source: filesel.c]
+   ---- analysis note:
+   Sets gDriveMode at startup: nflops = peekw(0x4A6) (TOS _nflops), drive = Dgetdrv() (GEMDOS 0x19,
    0 = A:, 1 = B:, 2 = C: ...). drive > 1 -> 2 (started from a hard disk); else nflops == 2 -> 1
    (two floppy drives); otherwise gDriveMode keeps its initial 0 (one floppy drive). The decompiled
    C shows an unconditional gDriveMode = 2 because Ghidra cannot see the GEMDOS result in D0 - see
@@ -15526,7 +16592,10 @@ void DetectDriveMode(void)
 
 // ===== IsFloppyMode @ 0002661e
 
-/* Returns 1 when playing from floppies (gDriveMode < 2), else 0. */
+/* 1 when the game runs from floppies.
+   [source: filesel.c]
+   ---- analysis note:
+   Returns 1 when playing from floppies (gDriveMode < 2), else 0. */
 
 short IsFloppyMode(void)
 
@@ -15537,7 +16606,12 @@ short IsFloppyMode(void)
 
 // ===== OpenResFileWithDiskPrompt @ 00026636
 
-/* Waits until gResFileNames[fileIndex] exists (2 = file 0, asking for the boot disk).
+/* Waits until the resource file fileIndex exists (RES_FILE_BOOT: file A on
+   the boot disk), asking for the disk, or on a hard disk explaining and
+   quitting.
+   [source: filesel.c]
+   ---- analysis note:
+   Waits until gResFileNames[fileIndex] exists (2 = file 0, asking for the boot disk).
    Hard disk: 'Can't open the resource file ...' and quit. Floppy: drive select and
    PromptInsertDisk(gDiskNames[i],
    gDriveNames[drive]). Returns FileExists's result. */
@@ -15604,7 +16678,10 @@ LAB_00026664:
 
 // ===== ShowCenteredMessage @ 00026782
 
-/* One-line framed box centred at x 0x9E, y 0x50..0x66 ('Saving game...', 'Loading game...'). */
+/* msg in a framed box centred on the screen ("Saving game...").
+   [source: filesel.c]
+   ---- analysis note:
+   One-line framed box centred at x 0x9E, y 0x50..0x66 ('Saving game...', 'Loading game...'). */
 
 void ShowCenteredMessage(char *msg)
 
@@ -15630,7 +16707,12 @@ void ShowCenteredMessage(char *msg)
 
 // ===== DiskErrorAlert @ 00026830
 
-/* TOS critical-error handler (etv_critic, BIOS Setexc 0x101 in InitSystem): err -13 'This disk is
+/* The TOS critical-error handler (etv_critic): explains a write-protected
+   disk or a drive that does not respond, and asks for a retry.  GEMDOS is
+   not re-entrant, so the key polling of GetOSEvent is off meanwhile.
+   [source: filesel.c]
+   ---- analysis note:
+   TOS critical-error handler (etv_critic, BIOS Setexc 0x101 in InitSystem): err -13 'This disk is
    write protected...', else 'This drive is not responding...'; AlertBox 'Continue'; returns 0x10000
    = retry.
    gGemdosKeyPoll is 0 meanwhile (GEMDOS is not re-entrant). */
@@ -15657,7 +16739,10 @@ long DiskErrorAlert(short err,short drive)
 
 // ===== TEHideCaret @ 00026884
 
-/* Draws the caret line (selRect.left, viewRect.top..bottom) in bkColor; caretState = 0. */
+/* Erases the caret line at selRect.left in the background colour.
+   [source: textedit.c]
+   ---- analysis note:
+   Draws the caret line (selRect.left, viewRect.top..bottom) in bkColor; caretState = 0. */
 
 void TEHideCaret(TERec *te)
 
@@ -15676,7 +16761,10 @@ void TEHideCaret(TERec *te)
 
 // ===== TEShowCaret @ 000268e2
 
-/* Draws the caret line in colour 9; caretState = 1. */
+/* Draws the caret line at selRect.left.
+   [source: textedit.c]
+   ---- analysis note:
+   Draws the caret line in colour 9; caretState = 1. */
 
 void TEShowCaret(TERec *te)
 
@@ -15695,7 +16783,10 @@ void TEShowCaret(TERec *te)
 
 // ===== TEShowSelection @ 0002693c
 
-/* caretMode 0: InvertRect(selRect); else TEShowCaret. */
+/* Shows the caret, or inverts the selected range.
+   [source: textedit.c]
+   ---- analysis note:
+   caretMode 0: InvertRect(selRect); else TEShowCaret. */
 
 void TEShowSelection(TERec *te)
 
@@ -15712,7 +16803,10 @@ void TEShowSelection(TERec *te)
 
 // ===== TEHideSelection @ 00026968
 
-/* caretMode 0: InvertRect(selRect) again; else TEHideCaret. */
+/* Hides the caret, or inverts the selected range back.
+   [source: textedit.c]
+   ---- analysis note:
+   caretMode 0: InvertRect(selRect) again; else TEHideCaret. */
 
 void TEHideSelection(TERec *te)
 
@@ -15729,7 +16823,11 @@ void TEHideSelection(TERec *te)
 
 // ===== TECalcSelection @ 00026994
 
-/* selRect.left = selRect.right = viewRect.left + TextWidth(text, 0, selStart) - 1, caretMode = 1;
+/* Works out selRect from selStart and selEnd.  A selection that runs past
+   the last character extends to the right edge of the field.
+   [source: textedit.c]
+   ---- analysis note:
+   selRect.left = selRect.right = viewRect.left + TextWidth(text, 0, selStart) - 1, caretMode = 1;
    with a range: caretMode = 0 and selRect.right += TextWidth(selStart .. selEnd), or viewRect.right
    when
    selEnd == teLength + 1. */
@@ -15763,7 +16861,10 @@ void TECalcSelection(TERec *te)
 
 // ===== TENew @ 00026a0c
 
-/* NewHandle(0x2A), locked: viewRect = selRect top/bottom = rect, selStart = selEnd = teLength = 0,
+/* A new, empty field in rect, with its record and text locked.
+   [source: textedit.c]
+   ---- analysis note:
+   NewHandle(0x2A), locked: viewRect = selRect top/bottom = rect, selStart = selEnd = teLength = 0,
    caretState 0, hText = NewHandle(0x29) (locked), caretTime = gVblCount. */
 
 TEHandle TENew(Rect *rect)
@@ -15801,7 +16902,10 @@ TEHandle TENew(Rect *rect)
 
 // ===== TESetText @ 00026a90
 
-/* Copies min(length, 40) characters (strncpy) into hText; selStart = selEnd = teLength = n;
+/* Replaces the text with the first length (at most 40) characters of text.
+   [source: textedit.c]
+   ---- analysis note:
+   Copies min(length, 40) characters (strncpy) into hText; selStart = selEnd = teLength = n;
    TECalcSelection. */
 
 void TESetText(char *text,long length,TEHandle hTE)
@@ -15826,7 +16930,10 @@ void TESetText(char *text,long length,TEHandle hTE)
 
 // ===== TEUpdate @ 00026aea
 
-/* Draws the whole text at (viewRect.left, viewRect.bottom - 1). rUpdate is not used. */
+/* Draws the whole text.  rUpdate is not used.
+   [source: textedit.c]
+   ---- analysis note:
+   Draws the whole text at (viewRect.left, viewRect.bottom - 1). rUpdate is not used. */
 
 void TEUpdate(Rect *rUpdate,TEHandle hTE)
 
@@ -15854,7 +16961,10 @@ void TEActivate(TEHandle hTE)
 
 // ===== TESetSelect @ 00026b3e
 
-/* selStart = selStart; selEnd = min(selEnd, teLength + 1); TECalcSelection. (Words, not longs.) */
+/* Selects selStart .. selEnd; selEnd is cut to one past the last character.
+   [source: textedit.c]
+   ---- analysis note:
+   selStart = selStart; selEnd = min(selEnd, teLength + 1); TECalcSelection. (Words, not longs.) */
 
 void TESetSelect(short selStart,short selEnd,TEHandle hTE)
 
@@ -15874,7 +16984,10 @@ void TESetSelect(short selStart,short selEnd,TEHandle hTE)
 
 // ===== TEIdle @ 00026b7c
 
-/* In caret mode: once gVblCount >= caretTime, toggles the caret and sets caretTime += 30. */
+/* Blinks the caret every 30 VBLs.
+   [source: textedit.c]
+   ---- analysis note:
+   In caret mode: once gVblCount >= caretTime, toggles the caret and sets caretTime += 30. */
 
 void TEIdle(TEHandle hTE)
 
@@ -15901,7 +17014,10 @@ void TEIdle(TEHandle hTE)
 
 // ===== TEDeleteSelection @ 00026bcc
 
-/* Removes selStart .. selEnd from the text; teLength -= the count. */
+/* Removes the characters selStart .. selEnd - 1.
+   [source: textedit.c]
+   ---- analysis note:
+   Removes selStart .. selEnd from the text; teLength -= the count. */
 
 void TEDeleteSelection(TERec *te)
 
@@ -15930,7 +17046,10 @@ void TEDeleteSelection(TERec *te)
 
 // ===== TEInsertChar @ 00026c1a
 
-/* Caret: inserts ch at selStart (shifting the tail right, teLength + 1). Range: replaces the
+/* Inserts ch at the caret, or replaces the selected range by ch.
+   [source: textedit.c]
+   ---- analysis note:
+   Caret: inserts ch at selStart (shifting the tail right, teLength + 1). Range: replaces the
    first selected character with ch and deletes the rest. */
 
 void TEInsertChar(short ch,TERec *te)
@@ -15980,7 +17099,10 @@ void TEInsertChar(short ch,TERec *te)
 
 // ===== TEEraseFromCaret @ 00026cac
 
-/* Fills (selRect.left, viewRect.top) .. viewRect.bottom-right with bkColor. */
+/* Clears the field from the caret to its right edge.
+   [source: textedit.c]
+   ---- analysis note:
+   Fills (selRect.left, viewRect.top) .. viewRect.bottom-right with bkColor. */
 
 void TEEraseFromCaret(TERec *te)
 
@@ -16000,7 +17122,10 @@ void TEEraseFromCaret(TERec *te)
 
 // ===== TEDrawFromCaret @ 00026ce2
 
-/* Draws text[selStart .. teLength] at (selRect.left + 1, viewRect.bottom - 1). */
+/* Draws the text from the caret on.
+   [source: textedit.c]
+   ---- analysis note:
+   Draws text[selStart .. teLength] at (selRect.left + 1, viewRect.bottom - 1). */
 
 void TEDrawFromCaret(TERec *te)
 
@@ -16013,7 +17138,12 @@ void TEDrawFromCaret(TERec *te)
 
 // ===== TEKey @ 00026d32
 
-/* Accepts letters / digits (_ctype & 0x0B), backspace (8), '_' and ' '; returns 1 if handled.
+/* Handles a key: letters, digits, '_' and ' ' are inserted, backspace
+   deletes.  Leaves 1 in D0 when the key was taken (there is no return
+   statement: the callers read the caretMode store's register).
+   [source: textedit.c]
+   ---- analysis note:
+   Accepts letters / digits (_ctype & 0x0B), backspace (8), '_' and ' '; returns 1 if handled.
    selEnd = min(selEnd, teLength). Backspace in caret mode deletes the character before the caret.
    Redraws from
    the caret and shows the caret (caretMode = 1). No length check: the callers cap it (AskFamilyName
@@ -16064,7 +17194,10 @@ short TEKey(short key,TEHandle hTE)
 
 // ===== TEPixelToChar @ 00026e20
 
-/* Character index under x, walking CharWidth from viewRect.left + width(text[0]) - 3. */
+/* The character index under the screen column x.
+   [source: textedit.c]
+   ---- analysis note:
+   Character index under x, walking CharWidth from viewRect.left + width(text[0]) - 3. */
 
 short TEPixelToChar(short x,TERec *te)
 
@@ -16090,7 +17223,10 @@ short TEPixelToChar(short x,TERec *te)
 
 // ===== TEClick @ 00026e76
 
-/* If there is text: hides the selection, caret = TEPixelToChar(pt.h), TECalcSelection, TEShowCaret.
+/* Puts the caret under the click.  extend is not used.
+   [source: textedit.c]
+   ---- analysis note:
+   If there is text: hides the selection, caret = TEPixelToChar(pt.h), TECalcSelection, TEShowCaret.
    extend is not used. */
 
 void TEClick(Point pt,short extend,TEHandle hTE)
@@ -16150,7 +17286,10 @@ void TEDispose(TEHandle hTE)
 
 // ===== GetCStr @ 00026f10
 
-/* Named: GetResource('CStr', id) and loads it if purged; returns the handle */
+/* The CStr resource id, loaded.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: GetResource('CStr', id) and loads it if purged; returns the handle */
 
 Handle GetCStr(CStrId id)
 
@@ -16167,7 +17306,11 @@ Handle GetCStr(CStrId id)
 
 // ===== FormatIndString @ 00026f46
 
-/* Copies string `index` of CSt# list listId into buf and returns buf; buf = "" and NULL if the list
+/* Copies string index of the CSt# list listId into buf and returns buf;
+   buf = "" and NULL when the list or the string does not exist.
+   [source: strbtn.c]
+   ---- analysis note:
+   Copies string `index` of CSt# list listId into buf and returns buf; buf = "" and NULL if the list
    or entry
    is missing. No formatting and no varargs: words pushed before a call belong to the formatter
    called next
@@ -16208,7 +17351,10 @@ char * FormatIndString(char *buf,CStListId listId,short index)
 
 // ===== DrawCString @ 00026fce
 
-/* Named: draws a NUL-terminated string at the pen position (strlen + DrawText) */
+/* Draws s at the pen.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: draws a NUL-terminated string at the pen position (strlen + DrawText) */
 
 void DrawCString(char *s)
 
@@ -16223,7 +17369,12 @@ void DrawCString(char *s)
 
 // ===== FormatCaptainName @ 00026ff8
 
-/* Named: "<rank> <surname>": bit7 clear -> CSt#4 rank ((id&7)+2) + surname list 0x3e4c7 index
+/* The name of captain id: bit 7 clear, "<rank> <name>" with the rank from
+   bits 0-2 and the name index from bits 3-6 in the current name list; bit 7
+   set, a name from the next list.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: "<rank> <surname>": bit7 clear -> CSt#4 rank ((id&7)+2) + surname list 0x3e4c7 index
    id>>3; bit7 set -> name from list 0x3e4c7+1 */
 
 void FormatCaptainName(ushort id,char *buf)
@@ -16249,7 +17400,10 @@ void FormatCaptainName(ushort id,char *buf)
 
 // ===== AppendHandleToString @ 00027088
 
-/* Named: strips the trailing NUL of a string handle and appends another handle (HandAndHand) */
+/* Appends the string in src to the string in dst.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: strips the trailing NUL of a string handle and appends another handle (HandAndHand) */
 
 void AppendHandleToString(Handle dst,Handle src)
 
@@ -16267,7 +17421,10 @@ void AppendHandleToString(Handle dst,Handle src)
 
 // ===== AppendCStringToHandle @ 000270ca
 
-/* Named: strips the trailing NUL of a string handle and appends a C string incl. NUL (PtrAndHand)
+/* Appends s to the string in h.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: strips the trailing NUL of a string handle and appends a C string incl. NUL (PtrAndHand)
     */
 
 void AppendCStringToHandle(Handle h,char *s)
@@ -16288,7 +17445,10 @@ void AppendCStringToHandle(Handle h,char *s)
 
 // ===== FormatHandle @ 00027120
 
-/* Named: copies a format-string handle (HandToHand) and expands %-args into a new handle */
+/* A new handle: the format string in format with its arguments expanded.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: copies a format-string handle (HandToHand) and expands %-args into a new handle */
 
 Handle FormatHandle(Handle format,...)
 
@@ -16307,7 +17467,10 @@ Handle FormatHandle(Handle format,...)
 
 // ===== FormatCString @ 00027174
 
-/* Named: copies a C format string into a new handle (PtrToHand) and expands %-args */
+/* A new handle: format with its arguments expanded.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: copies a C format string into a new handle (PtrToHand) and expands %-args */
 
 Handle FormatCString(char *format,...)
 
@@ -16325,7 +17488,15 @@ Handle FormatCString(char *format,...)
 
 // ===== ExpandFormatArgs @ 000271c0
 
-/* Named: printf-like formatter: finds the next '%' and dispatches through the 9-entry table at
+/* Replaces each conversion of format (already copied into dst) by its
+   argument from args:
+    %s string %d int  %u unsigned %l long
+    %h handle %n captain id %c char  %% a '%'
+   %d / %u of 0 followed by '0' are deleted.  An unknown conversion stays in
+   dst; Munger then meets it first for the next one and loops for ever.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: printf-like formatter: finds the next '%' and dispatches through the 9-entry table at
    0x31fdc (%s %d %u %h %c %n ...)
    An unknown %x is skipped (default entry 0x271D4) and stays in dst; the search for the next known
    conversion then meets it first and Munger loops for ever (partial match, see Munger). */
@@ -16461,7 +17632,11 @@ override_jmp_00027206_case_8:
 
 // ===== ShowCStrMenuFormatted @ 0002744e
 
-/* Formats CStr cstrId with the printf-style arguments (GetCStr, HandToHand, ExpandFormatArgs) and
+/* Shows CStr cstrId, formatted with the arguments, as a menu at (x, y);
+   returns the chosen line, or -1 when the CStr does not exist.
+   [source: strbtn.c]
+   ---- analysis note:
+   Formats CStr cstrId with the printf-style arguments (GetCStr, HandToHand, ExpandFormatArgs) and
    shows it with ShowTextMenu at (x, y); returns the chosen line, or -1 if the CStr does not exist.
     */
 
@@ -16493,7 +17668,11 @@ short ShowCStrMenuFormatted(short x,short y,CStrId cstrId,...)
 
 // ===== ShowCStrWindowFormatted @ 000274ea
 
-/* Formats CStr cstrId with the printf-style arguments (GetCStr, HandToHand, ExpandFormatArgs) and
+/* Shows CStr cstrId, formatted with the arguments, as a text window at
+   (x, y).  Returns -1 when the CStr does not exist (nothing otherwise).
+   [source: strbtn.c]
+   ---- analysis note:
+   Formats CStr cstrId with the printf-style arguments (GetCStr, HandToHand, ExpandFormatArgs) and
    shows it with ShowTextWindow at (x, y). No result: D0 = -1 if the CStr is missing (0x27502),
    otherwise undefined; callers ignore it. */
 
@@ -16521,7 +17700,10 @@ void ShowCStrWindowFormatted(short x,short y,CStrId cstrId,...)
 
 // ===== ConfirmAction @ 0002757e
 
-/* Named: shows CStr 0x90 "Are you sure you want to %h? Yes No" with the given CStr as argument at
+/* A yes/no menu (CStr 144) around CStr id: 1 for "Yes".
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: shows CStr 0x90 "Are you sure you want to %h? Yes No" with the given CStr as argument at
    (0x50,0x88); returns 1 when the first choice (0) was taken */
 
 short ConfirmAction(CStrId cstrId)
@@ -16538,7 +17720,11 @@ short ConfirmAction(CStrId cstrId)
 
 // ===== GetNextEventHotkeys @ 000275b4
 
-/* Named: GetNextEvent wrapper that also handles Alt-Q (quit: sound off + exit) and Alt-M (toggles
+/* GetNextEvent that also handles the global keys: Alternate-Q quits,
+   Alternate-M switches the music on or off.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: GetNextEvent wrapper that also handles Alt-Q (quit: sound off + exit) and Alt-M (toggles
    music flag 0x321bc) */
 
 short GetNextEventHotkeys(short mask,EventRecord *ev)
@@ -16571,7 +17757,10 @@ short GetNextEventHotkeys(short mask,EventRecord *ev)
 
 // ===== SaveScreenBits @ 00027652
 
-/* Copies the screen area at (h, v), the size of (*bits)->bounds, into *bits (CopyBits from
+/* Copies the screen at (h, v) into the bitmap *bits.
+   [source: strbtn.c]
+   ---- analysis note:
+   Copies the screen area at (h, v), the size of (*bits)->bounds, into *bits (CopyBits from
    gThePort, cursor hidden). */
 
 void SaveScreenBits(BitMap **bits,short h,short v)
@@ -16586,7 +17775,10 @@ void SaveScreenBits(BitMap **bits,short h,short v)
 
 // ===== RestoreScreenBits @ 0002769c
 
-/* Copies *bits back to the screen at (h, v) (CopyBits to gThePort, cursor hidden). */
+/* Copies the bitmap *bits back to the screen at (h, v).
+   [source: strbtn.c]
+   ---- analysis note:
+   Copies *bits back to the screen at (h, v) (CopyBits to gThePort, cursor hidden). */
 
 void RestoreScreenBits(BitMap **bits,short h,short v)
 
@@ -16600,7 +17792,10 @@ void RestoreScreenBits(BitMap **bits,short h,short v)
 
 // ===== PreloadResource @ 000276e6
 
-/* Named: GetResource(type,id) and LoadResource if not in memory (used with 'Anim'/'CStr') */
+/* Loads resource (type, id) unless it is in memory.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: GetResource(type,id) and LoadResource if not in memory (used with 'Anim'/'CStr') */
 
 void PreloadResource(ResType res,short id)
 
@@ -16617,7 +17812,10 @@ void PreloadResource(ResType res,short id)
 
 // ===== LoadResourceNoPurge @ 00027718
 
-/* Named: loads a resource and marks it non-purgeable (HNoPurge) */
+/* Loads resource (type, id) and makes it unpurgeable.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: loads a resource and marks it non-purgeable (HNoPurge) */
 
 void LoadResourceNoPurge(ResType type,short id)
 
@@ -16638,7 +17836,10 @@ void LoadResourceNoPurge(ResType type,short id)
 
 // ===== ReleaseResourceById @ 0002775c
 
-/* Named: GetResource then HUnlock + HPurge (marks it purgeable again) */
+/* Unlocks resource (type, id) and makes it purgeable.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: GetResource then HUnlock + HPurge (marks it purgeable again) */
 
 void ReleaseResourceById(ResType type,short id)
 
@@ -16656,7 +17857,10 @@ void ReleaseResourceById(ResType type,short id)
 
 // ===== FrameRoundRect @ 00027792
 
-/* Named: draws a rectangle outline with cut (rounded) corners using MoveTo/LineTo */
+/* Outlines r with the corners cut off.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: draws a rectangle outline with cut (rounded) corners using MoveTo/LineTo */
 
 void FrameRoundRect(Rect *r)
 
@@ -16675,7 +17879,10 @@ void FrameRoundRect(Rect *r)
 
 // ===== ShowSingleButton @ 0002783a
 
-/* Named: sets up the single button at 0x37e50 (rect + CStr title) and draws it */
+/* Sets up the single button in r with the title CStr titleId, and draws it.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: sets up the single button at 0x37e50 (rect + CStr title) and draws it */
 
 void ShowSingleButton(Rect *r,CStrId titleCStr)
 
@@ -16740,7 +17947,10 @@ void MaybeDisposeSingleButton(void)
 
 // ===== SetButtonHilite @ 000278d0
 
-/* If b->flags != flags: undoes the frame inset (-2 for a default button, else -1), sets flags,
+/* Gives b new flags and redraws it.
+   [source: strbtn.c]
+   ---- analysis note:
+   If b->flags != flags: undoes the frame inset (-2 for a default button, else -1), sets flags,
    DrawButton(b). Flags: 0 normal, 1 default (double frame), 2 dimmed, 4 hidden. */
 
 void SetButtonHilite(Button *b,ButtonFlags flags)
@@ -16768,7 +17978,11 @@ void SetButtonHilite(Button *b,ButtonFlags flags)
 
 // ===== DrawButton @ 0002791c
 
-/* Named: draws a button: fill, rounded frame, optional double frame, centred title (+0xc); flags
+/* Draws b: filled, with cut corners (a double frame for the default
+   button) and the title centred.  The frame insets the rect.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: draws a button: fill, rounded frame, optional double frame, centred title (+0xc); flags
    +0xa: 1 default, 2 dimmed, 4 hidden */
 
 void DrawButton(Button *b)
@@ -16810,7 +18024,10 @@ void DrawButton(Button *b)
 
 // ===== ButtonHit @ 00027a22
 
-/* Named: returns 1 if the point is inside an enabled, visible button */
+/* 1 if pt is in b and b is neither dimmed nor hidden.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: returns 1 if the point is inside an enabled, visible button */
 
 short ButtonHit(Button *b,Point pt)
 
@@ -16827,7 +18044,10 @@ short ButtonHit(Button *b,Point pt)
 
 // ===== TrackButton @ 00027a60
 
-/* Named: inverts the button while the mouse button is held, returns 1 if released inside */
+/* Inverts b while the mouse is held on it; 1 if released inside.
+   [source: strbtn.c]
+   ---- analysis note:
+   Named: inverts the button while the mouse button is held, returns 1 if released inside */
 
 short TrackButton(Button *b,Point pt)
 
@@ -16914,7 +18134,10 @@ void DrawButtonList(void)
 
 // ===== FindAndTrackButton @ 00027b50
 
-/* For the first visible, enabled button of gButtonList under pt (ButtonHit): TrackButton; returns
+/* The id of the button clicked at pt and released inside, else NO_BUTTON.
+   [source: strbtn.c]
+   ---- analysis note:
+   For the first visible, enabled button of gButtonList under pt (ButtonHit): TrackButton; returns
    its id when released inside, else -1.
    Named: finds the button under the point, tracks it and returns its id (+8) or -1 */
 
@@ -16946,7 +18169,10 @@ short FindAndTrackButton(Point pt)
 
 // ===== InitEventQueue @ 00027ba6
 
-/* Named: links the 19 free event records into a ring at 0x37e74 */
+/* Links the 20 queue elements into a ring.
+   [source: event.c]
+   ---- analysis note:
+   Named: links the 19 free event records into a ring at 0x37e74 */
 
 void InitEventQueue(void)
 
@@ -16963,7 +18189,10 @@ void InitEventQueue(void)
 
 // ===== FlushEvents @ 00027be6
 
-/* Named: empties the event queue (head = tail) */
+/* Empties the queue.
+   [source: event.c]
+   ---- analysis note:
+   Named: empties the event queue (head = tail) */
 
 void FlushEvents(void)
 
@@ -16975,7 +18204,11 @@ void FlushEvents(void)
 
 // ===== PostEvent @ 00027bf8
 
-/* Named: appends {what, message, mouse x/y, modifiers 0x381c6, VBL time} if the type is enabled in
+/* Appends an event with the current mouse position, modifiers and time,
+   if its type is enabled in gSysEvtMask.  A full queue loses its oldest event.
+   [source: event.c]
+   ---- analysis note:
+   Named: appends {what, message, mouse x/y, modifiers 0x381c6, VBL time} if the type is enabled in
    mask 0x37ba6 */
 
 void PostEvent(short eventNum,long eventMsg)
@@ -17004,7 +18237,11 @@ void PostEvent(short eventNum,long eventMsg)
 
 // ===== GetOSEvent @ 00027c70
 
-/* Named: dequeues the next event, or builds a null event with mouse position/time */
+/* Removes the next event from the queue and returns 1; with an empty queue
+   it returns 0 and a null event holding the mouse position and time.
+   [source: event.c]
+   ---- analysis note:
+   Named: dequeues the next event, or builds a null event with mouse position/time */
 
 short GetOSEvent(EventRecord *theEvent)
 
@@ -17045,7 +18282,10 @@ short GetOSEvent(EventRecord *theEvent)
 
 // ===== GetNextEvent @ 00027cf4
 
-/* Named: dequeues events until one matches the mask */
+/* Removes events until one matches eventMask; 0 if the queue runs dry.
+   [source: event.c]
+   ---- analysis note:
+   Named: dequeues events until one matches the mask */
 
 short GetNextEvent(short eventMask,EventRecord *theEvent)
 
@@ -17064,7 +18304,10 @@ short GetNextEvent(short eventMask,EventRecord *theEvent)
 
 // ===== EventAvail @ 00027d22
 
-/* Named: peeks for a matching event without removing it */
+/* Copies the first event matching eventMask without removing it.
+   [source: event.c]
+   ---- analysis note:
+   Named: peeks for a matching event without removing it */
 
 short EventAvail(short eventMask,EventRecord *theEvent)
 
@@ -17090,7 +18333,10 @@ short EventAvail(short eventMask,EventRecord *theEvent)
 
 // ===== Button @ 00027d72
 
-/* gMouseButtons & 2: left button down (non-zero).
+/* Non-zero while the left mouse button is down.
+   [source: event.c]
+   ---- analysis note:
+   gMouseButtons & 2: left button down (non-zero).
    Named: returns mouse-button-down state (0x38204 & 2) */
 
 short Button(void)
@@ -17102,7 +18348,10 @@ short Button(void)
 
 // ===== GetMouse @ 00027d84
 
-/* Named: returns the mouse position in local coordinates (minus origin 0x3a074/76) */
+/* The mouse position in the current port's local coordinates.
+   [source: event.c]
+   ---- analysis note:
+   Named: returns the mouse position in local coordinates (minus origin 0x3a074/76) */
 
 void GetMouse(Point *mouseLoc)
 
@@ -17115,7 +18364,10 @@ void GetMouse(Point *mouseLoc)
 
 // ===== StillDown @ 00027db2
 
-/* 1 while the left button is down and no mouseUp is queued (no callers).
+/* 1 while the button is down and no mouse-up is queued.
+   [source: event.c]
+   ---- analysis note:
+   1 while the left button is down and no mouseUp is queued (no callers).
    Named: true while the button is down and no mouse-up event is queued */
 
 short StillDown(void)
@@ -17141,7 +18393,11 @@ short StillDown(void)
 
 // ===== WaitMouseUp @ 00027df2
 
-/* Removes a queued mouseUp and returns 0; otherwise returns Button().
+/* Consumes a queued mouse-up (and every event before it) and returns 0;
+   otherwise returns Button().
+   [source: event.c]
+   ---- analysis note:
+   Removes a queued mouseUp and returns 0; otherwise returns Button().
    Named: consumes a queued mouse-up event; returns whether the button is still down */
 
 short WaitMouseUp(void)
@@ -17166,7 +18422,10 @@ short WaitMouseUp(void)
 
 // ===== OpenPort @ 00027e36
 
-/* Named: initialises a graf port on the screen bitmap 0x3d79c, makes it current, fg 9 / bg 6 */
+/* Initialises port on the whole screen and makes it the current port.
+   [source: qdraw.c]
+   ---- analysis note:
+   Named: initialises a graf port on the screen bitmap 0x3d79c, makes it current, fg 9 / bg 6 */
 
 void OpenPort(GrafPort *port)
 
@@ -17197,7 +18456,10 @@ void OpenPort(GrafPort *port)
 
 // ===== ClosePort @ 00027e86
 
-/* Empty (paired with OpenPort). */
+/* Nothing to release.
+   [source: qdraw.c]
+   ---- analysis note:
+   Empty (paired with OpenPort). */
 
 void ClosePort(void)
 
@@ -17208,7 +18470,10 @@ void ClosePort(void)
 
 // ===== SetPortBits @ 00027e8e
 
-/* Named: copies a 14-byte bitmap descriptor into the current port */
+/* Retargets the current port to the bitmap bm.
+   [source: qdraw.c]
+   ---- analysis note:
+   Named: copies a 14-byte bitmap descriptor into the current port */
 
 void SetPortBits(BitMap *bm)
 
@@ -17231,7 +18496,10 @@ void SetPortBits(BitMap *bm)
 
 // ===== FillRectColor @ 00027eb0
 
-/* Fills r (local coordinates) with colour on gThePort: swaps fgColor around FillRectLow. */
+/* Fills r with colour, keeping the port's foreground colour.
+   [source: qdraw.c]
+   ---- analysis note:
+   Fills r (local coordinates) with colour on gThePort: swaps fgColor around FillRectLow. */
 
 void FillRectColor(Rect *r,ColorIndex colour)
 
@@ -17252,7 +18520,11 @@ void FillRectColor(Rect *r,ColorIndex colour)
 
 // ===== FrameRect @ 00027f22
 
-/* Outlines r (local coordinates) in gThePort->fgColor with MoveTo/LineTo, keeping the pen; right
+/* Outlines r in the foreground colour, keeping the pen.  Unlike the Mac,
+   the right and bottom edges are part of the frame.
+   [source: qdraw.c]
+   ---- analysis note:
+   Outlines r (local coordinates) in gThePort->fgColor with MoveTo/LineTo, keeping the pen; right
    and bottom edges included (unlike the Mac). */
 
 void FrameRect(Rect *r)
@@ -17273,7 +18545,10 @@ void FrameRect(Rect *r)
 
 // ===== InvertRect @ 00027f94
 
-/* XOR-inverts r (local coordinates) on gThePort via InvertRectLow. */
+/* XOR-inverts r.
+   [source: qdraw.c]
+   ---- analysis note:
+   XOR-inverts r (local coordinates) on gThePort via InvertRectLow. */
 
 void InvertRect(Rect *r)
 
@@ -17286,7 +18561,10 @@ void InvertRect(Rect *r)
 
 // ===== RecolorRect @ 00027fe2
 
-/* Pixels of colour from become colour to inside r (ReplaceColorInRect, global coordinates). */
+/* Inside r, pixels of colour from become colour to.
+   [source: qdraw.c]
+   ---- analysis note:
+   Pixels of colour from become colour to inside r (ReplaceColorInRect, global coordinates). */
 
 void RecolorRect(Rect *r,short from,short to)
 
@@ -17299,7 +18577,10 @@ void RecolorRect(Rect *r,short from,short to)
 
 // ===== InsetRect @ 00028038
 
-/* Shrinks r by dh on the left and right and dv on the top and bottom (negative values grow it). */
+/* Shrinks r by dh at the left and right and by dv at the top and bottom.
+   [source: qdraw.c]
+   ---- analysis note:
+   Shrinks r by dh on the left and right and dv on the top and bottom (negative values grow it). */
 
 void InsetRect(Rect *r,short dh,short dv)
 
@@ -17314,7 +18595,10 @@ void InsetRect(Rect *r,short dh,short dv)
 
 // ===== UnionRect @ 00028066
 
-/* dst = bounding rectangle of a and b. */
+/* dst = the bounding rectangle of a and b.
+   [source: qdraw.c]
+   ---- analysis note:
+   dst = bounding rectangle of a and b. */
 
 void UnionRect(Rect *a,Rect *b,Rect *dst)
 
@@ -17355,7 +18639,10 @@ void UnionRect(Rect *a,Rect *b,Rect *dst)
 
 // ===== PtInRect @ 000280d8
 
-/* 1 if pt lies in r (all four edges inclusive), else 0.
+/* 1 if pt lies in r, all four edges included.
+   [source: qdraw.c]
+   ---- analysis note:
+   1 if pt lies in r (all four edges inclusive), else 0.
    Named: 1 if (x,y) lies inside the rect */
 
 short PtInRect(Point pt,Rect *r)
@@ -17375,7 +18662,10 @@ short PtInRect(Point pt,Rect *r)
 
 // ===== SetOrigin @ 00028114
 
-/* Makes (h, v) the local coordinate of the screen's top-left (gOriginH/V), as on the Mac;
+/* Makes (h, v) the local coordinates of the screen's top-left corner.
+   [source: qdraw.c]
+   ---- analysis note:
+   Makes (h, v) the local coordinate of the screen's top-left (gOriginH/V), as on the Mac;
    SetOrigin(-r.left, -r.top) puts local (0, 0) at the corner of r. One origin for all ports. */
 
 void SetOrigin(short h,short v)
@@ -17389,7 +18679,10 @@ void SetOrigin(short h,short v)
 
 // ===== LocalToGlobal @ 0002812c
 
-/* Converts *pt from local to screen coordinates (adds gOriginH / gOriginV).
+/* Local to screen coordinates.
+   [source: qdraw.c]
+   ---- analysis note:
+   Converts *pt from local to screen coordinates (adds gOriginH / gOriginV).
    Named: adds the origin to a point */
 
 void LocalToGlobal(Point *pt)
@@ -17403,7 +18696,10 @@ void LocalToGlobal(Point *pt)
 
 // ===== GlobalToLocal @ 0002814e
 
-/* Converts *pt from screen to local coordinates (subtracts gOriginH / gOriginV).
+/* Screen to local coordinates.
+   [source: qdraw.c]
+   ---- analysis note:
+   Converts *pt from screen to local coordinates (subtracts gOriginH / gOriginV).
    Named: subtracts the origin from a point */
 
 void GlobalToLocal(Point *pt)
@@ -17430,7 +18726,10 @@ void SetPt(Point *pt,short h,short v)
 
 // ===== SubPt @ 0002818a
 
-/* *dst -= src (Mac SubPt). */
+/* dst -= src
+   [source: qdraw.c]
+   ---- analysis note:
+   *dst -= src (Mac SubPt). */
 
 void SubPt(Point src,Point *dst)
 
@@ -17443,7 +18742,10 @@ void SubPt(Point src,Point *dst)
 
 // ===== MoveTo @ 000281a8
 
-/* Sets the pen of gThePort to local (h, v): pnLoc = (h - gOriginH, v - gOriginV). */
+/* Moves the pen to (h, v).
+   [source: qdraw.c]
+   ---- analysis note:
+   Sets the pen of gThePort to local (h, v): pnLoc = (h - gOriginH, v - gOriginV). */
 
 void MoveTo(short h,short v)
 
@@ -17456,7 +18758,10 @@ void MoveTo(short h,short v)
 
 // ===== LineTo @ 000281d8
 
-/* Draws a line from the pen to local (h, v) on gThePort (DrawLineLow) and moves the pen there. */
+/* Draws a line from the pen to (h, v); the pen moves there.
+   [source: qdraw.c]
+   ---- analysis note:
+   Draws a line from the pen to local (h, v) on gThePort (DrawLineLow) and moves the pen there. */
 
 void LineTo(short h,short v)
 
@@ -17468,7 +18773,10 @@ void LineTo(short h,short v)
 
 // ===== Line @ 00028206
 
-/* Draws a line from the pen by (dh, dv) (DrawLineLow, global coordinates). */
+/* Draws a line from the pen by (dh, dv).
+   [source: qdraw.c]
+   ---- analysis note:
+   Draws a line from the pen by (dh, dv) (DrawLineLow, global coordinates). */
 
 void Line(short dh,short dv)
 
@@ -17480,7 +18788,10 @@ void Line(short dh,short dv)
 
 // ===== SysBeep @ 00028248
 
-/* Named: Bconout(2,7) bell */
+/* Rings the console bell.
+   [source: qdraw.c]
+   ---- analysis note:
+   Named: Bconout(2,7) bell */
 
 void SysBeep(void)
 
@@ -17492,7 +18803,10 @@ void SysBeep(void)
 
 // ===== QuitGame @ 00028260
 
-/* Named: exit(0) */
+/* Leaves the game: exit(0).
+   [source: toolutil.c]
+   ---- analysis note:
+   Named: exit(0) */
 
 void QuitGame(void)
 
@@ -17504,7 +18818,17 @@ void QuitGame(void)
 
 // ===== Munger @ 00028272
 
-/* Named: Mac-style Munger: search a pattern in a handle and replace/insert bytes (resizes the
+/* Mac Munger: searches the handle's data from offset for the len1 bytes at
+   ptr1 (ptr1 == 0: take len1 bytes at offset; len1 < 0: up to the end),
+   then replaces them with the len2 bytes at ptr2, resizing the handle.
+   Returns the offset after the inserted bytes, or the offset of the match
+   when ptr2 is 0, or -1 when the pattern is not found.
+   
+   BUG (latent): after a partial match the search does not advance, so the
+   same position matches again and the loop never ends.
+   [source: toolutil.c]
+   ---- analysis note:
+   Named: Mac-style Munger: search a pattern in a handle and replace/insert bytes (resizes the
    handle)
    BUG (latent): after a partial match the search does not advance: on a mismatch 0x28310-0x2831E
    branches back to 0x282BE with A3 unchanged, the first byte matches again and the compare repeats
@@ -17566,7 +18890,13 @@ long Munger(Handle h,long offset,void *ptr1,long len1,void *ptr2,long len2)
 
 // ===== BlockMove @ 000283d4
 
-/* Memory Manager BlockMove(src, dst, count), overlap-safe (memmove). Addresses are masked to 24
+/* Mac BlockMove(src, dst, count), overlap-safe (memmove). The addresses are
+   masked to 24 bits. When dst lies inside (src, src + count) it copies
+   backwards. Long words when src and dst are both even, bytes otherwise and
+   for the rest.
+   [source: toolutil.c]
+   ---- analysis note:
+   Memory Manager BlockMove(src, dst, count), overlap-safe (memmove). Addresses are masked to 24
    bits.
    If dst lies inside (src, src + count) it copies backwards, else forwards. Long words when src and
    dst are
@@ -17630,7 +18960,11 @@ void BlockMove(void *srcPtr,void *destPtr,Size byteCount)
 
 // ===== NumToString @ 00028482
 
-/* Decimal ASCII of n with a '-' sign, using gPowersOf10 (5 digits: correct only for |n| < 100000).
+/* Decimal ASCII of n into s, with a '-' sign. Five digits at most: only
+   correct for |n| < 100000.
+   [source: toolutil.c]
+   ---- analysis note:
+   Decimal ASCII of n with a '-' sign, using gPowersOf10 (5 digits: correct only for |n| < 100000).
     */
 
 void NumToString(long n,char *s)
@@ -17672,7 +19006,12 @@ void NumToString(long n,char *s)
 
 // ===== ReopenResFile @ 00028528
 
-/* Re-opens a closed resource file after a disk swap: asks for disk A or B (map->fileIndex & 1,
+/* Re-opens a resource file that CloseResFileHandles closed: asks for its
+   disk (A or B), opens it and keeps the GEMDOS handle in map->fileRef (-1 if
+   that fails).  Returns whether the file is open; the callers ignore it.
+   [source: reopen.c]
+   ---- analysis note:
+   Re-opens a closed resource file after a disk swap: asks for disk A or B (map->fileIndex & 1,
    OpenResFileWithDiskPrompt), opens gResFileNames[...] and stores the GEMDOS handle in map->fileRef
    (-1 if it fails). Callers ignore any result. */
 
@@ -17790,7 +19129,16 @@ ulong trampoline_to_diskcheck(void)
 
 // ===== CloseResFileHandles @ 00028580
 
-/* If gDriveMode < 2 (floppies): close every open resource file and set its fileRef to -1;
+/* On floppies, closes every open resource file and marks it closed (-1):
+   ReopenResFile opens it again, with a disk prompt, when a resource is next
+   read from it.  On a hard disk the files stay open.
+   
+   Hand edit (tools/handedits.py): the original tests the handle with
+   `tst 20(a5); nop; ble`, in the bytes of the `cmpi $1, 20(a5); blt` that
+   `fileRef >= 1` compiles to.  No C form gives that tst.
+   [source: closeres.c]
+   ---- analysis note:
+   If gDriveMode < 2 (floppies): close every open resource file and set its fileRef to -1;
    ReopenResFile reopens it (with a disk prompt) when a resource is next loaded. On a hard disk the
    files stay open. */
 
@@ -17822,7 +19170,9 @@ void CloseResFileHandles(void)
    First call (fileIndex 0): code-CRC self-patch at 0x28682, vector check A, track-79 disk
    check, DecryptOpenResFile(key), wipe, backup-disk prompt, check B. The bytes marked
    'decrypted' were patched into this database by DecryptOpenResFile.java; on disk they are
-   encrypted (stored value in each EOL comment). */
+   encrypted (stored value in each EOL comment).
+   Without the copy protection the rebuild replaces it with a plain C version
+   (source/dat/src/openres.c). */
 
 short OpenResFile(short fileIndex)
 
@@ -18045,7 +19395,10 @@ ulong AfterDiskCheck_WipeProtection(void)
 
 // ===== CloseResFiles @ 00028982
 
-/* Closes the resource files when playing from floppies: CloseResFileHandles. */
+/* Closes the resource files when playing from floppies.
+   [source: resource.c]
+   ---- analysis note:
+   Closes the resource files when playing from floppies: CloseResFileHandles. */
 
 void CloseResFiles(void)
 
@@ -18057,7 +19410,11 @@ void CloseResFiles(void)
 
 // ===== GetResource @ 00028990
 
-/* Looks theType/theID up in every open resource file (gResFileList, newest first) and returns its
+/* The resource theType / theID of the newest open file that has one, loaded
+   if it was not; NULL if there is none.
+   [source: resource.c]
+   ---- analysis note:
+   Looks theType/theID up in every open resource file (gResFileList, newest first) and returns its
    handle via LoadPreloadResource (loading it if needed); NULL if there is no such resource. */
 
 Handle GetResource(ResType theType,short theID)
@@ -18096,7 +19453,12 @@ Handle GetResource(ResType theType,short theID)
 
 // ===== LoadResource @ 00028a0a
 
-/* Re-reads a purged resource into its existing handle (ReallocHandle), the same way
+/* Reads a purged resource back into its handle (ReallocHandle), the way
+   LoadPreloadResource reads it.  Does nothing if the handle still holds its
+   data or is not a resource.
+   [source: resource.c]
+   ---- analysis note:
+   Re-reads a purged resource into its existing handle (ReallocHandle), the same way
    LoadPreloadResource reads it; does nothing if the handle still holds data or is not a resource.
     */
 
@@ -18138,7 +19500,11 @@ void LoadResource(Handle theResource)
 
 // ===== ReleaseResource @ 00028b06
 
-/* Finds the resource entry holding theResource; if there is one, disposes the handle and clears
+/* Disposes a resource's handle and forgets it, so that the next GetResource
+   reads it again.  A handle that is not a resource is left alone.
+   [source: resource.c]
+   ---- analysis note:
+   Finds the resource entry holding theResource; if there is one, disposes the handle and clears
    ref->handle so the next GetResource reads it again. Non-resource handles are left alone. */
 
 void ReleaseResource(Handle theResource)
@@ -18157,7 +19523,14 @@ void ReleaseResource(Handle theResource)
 
 // ===== LoadPreloadResource @ 00028b36
 
-/* Returns ref->handle, reading the resource first if it is not loaded: reopens the file if closed,
+/* ref's handle, reading the resource first if it is not loaded: re-opens
+   the file if it is closed, seeks to the data, reads the 4-byte length, then
+   the data into a new handle, and marks the handle purgeable or locks it as
+   the attributes say.  GetResource loads every resource with it, and
+   OpenResFile the preloaded ones.
+   [source: resource.c]
+   ---- analysis note:
+   Returns ref->handle, reading the resource first if it is not loaded: reopens the file if closed,
    seeks to header.dataOffset + the 24-bit offset, reads the 4-byte length, NewHandle, reads the
    data (only the low 16 bits of the length, 0x28BA2, and MWC read sign-extends them: a low word >=
    0x8000 reads to the end of the file and overruns the handle), HSetRBit, then HPurge / MoveHHi +
@@ -18200,7 +19573,10 @@ Handle LoadPreloadResource(ResRefEntry *ref,ResMap *map)
 
 // ===== ReleaseResourceRef @ 00028c06
 
-/* Disposes ref->handle (if any) and clears it. */
+/* Disposes ref's handle, if it has one, and forgets it.
+   [source: resource.c]
+   ---- analysis note:
+   Disposes ref->handle (if any) and clears it. */
 
 void ReleaseResourceRef(ResRefEntry *ref)
 
@@ -18215,7 +19591,11 @@ void ReleaseResourceRef(ResRefEntry *ref)
 
 // ===== FindResRefByHandle @ 00028c2c
 
-/* Searches every open resource file's references for the one holding h; stores its map in *mapOut
+/* The reference of the open file that holds h, NULL if none does.  Its map
+   goes to *mapOut, unless mapOut is NULL.
+   [source: resource.c]
+   ---- analysis note:
+   Searches every open resource file's references for the one holding h; stores its map in *mapOut
    if mapOut is not NULL. Returns the entry, or NULL. */
 
 ResRefEntry * FindResRefByHandle(Handle h,ResMap **mapOut)
@@ -18255,7 +19635,12 @@ ResRefEntry * FindResRefByHandle(Handle h,ResMap **mapOut)
 
 // ===== PurgeResources @ 00028ca2
 
-/* Empties (EmptyHandle) every loaded resource handle that is unlocked and purgeable according to
+/* Empties every loaded resource whose handle is unlocked and purgeable.
+   These are the master pointer's flags (HLock, HPurge), not the resource
+   attributes.
+   [source: resource.c]
+   ---- analysis note:
+   Empties (EmptyHandle) every loaded resource handle that is unlocked and purgeable according to
    its master pointer flags (0x80 locked clear, 0x40 purgeable set - the handle flags HLock/HPurge
    set, not ResAttributes). Leaves 0 in D0; callers ignore it. */
 
@@ -18289,7 +19674,12 @@ void PurgeResources(void)
 
 // ===== EnsureResFileOpen @ 00028d2a
 
-/* Named: makes sure the odd-indexed (disk B) resource file is open, re-opening or prompting for it
+/* Makes sure the disk B file (an odd fileIndex) is open: re-opens it if it
+   was closed, or opens it with a disk prompt if it never was.  (The goto
+   keeps the re-open at the end of the function, where the original has it.)
+   [source: resource.c]
+   ---- analysis note:
+   Named: makes sure the odd-indexed (disk B) resource file is open, re-opening or prompting for it
     */
 
 void EnsureResFileOpen(void)
@@ -18329,7 +19719,10 @@ void ClearTraceVector(void)
 
 // ===== MergeFreeBlocks @ 00028d88
 
-/* b absorbs the free blocks that follow it; returns its new size. */
+/* b absorbs the free blocks that follow it; returns its new length.
+   [source: memory.c]
+   ---- analysis note:
+   b absorbs the free blocks that follow it; returns its new size. */
 
 long MergeFreeBlocks(HeapBlock *b)
 
@@ -18350,7 +19743,12 @@ long MergeFreeBlocks(HeapBlock *b)
 
 // ===== FindFreeBlock @ 00028dc0
 
-/* First fit for size + 8 (+1 to even); splits off the rest when >= 12 bytes, else pads. NULL if
+/* First fit for size bytes of data.  The rest of the block is split off
+   when it is at least 12 bytes long; otherwise it becomes padding.
+   Returns the block with its pad count in the flags byte, or NULL.
+   [source: memory.c]
+   ---- analysis note:
+   First fit for size + 8 (+1 to even); splits off the rest when >= 12 bytes, else pads. NULL if
    none. */
 
 HeapBlock * FindFreeBlock(long size)
@@ -18396,7 +19794,10 @@ HeapBlock * FindFreeBlock(long size)
 
 // ===== FreeBlock @ 00028e56
 
-/* Marks b free and merges it with the following free blocks. */
+/* Marks b free and merges it with the free blocks after it.
+   [source: memory.c]
+   ---- analysis note:
+   Marks b free and merges it with the following free blocks. */
 
 void FreeBlock(HeapBlock *b)
 
@@ -18409,7 +19810,10 @@ void FreeBlock(HeapBlock *b)
 
 // ===== NewMasterPointer @ 00028e72
 
-/* Takes a master pointer from gFreeMasters (MoreMasters when it is empty); NULL if none. */
+/* An unused master pointer (MoreMasters when there is none), or NULL.
+   [source: memory.c]
+   ---- analysis note:
+   Takes a master pointer from gFreeMasters (MoreMasters when it is empty); NULL if none. */
 
 Handle NewMasterPointer(void)
 
@@ -18429,7 +19833,11 @@ Handle NewMasterPointer(void)
 
 // ===== AllocHeapBlock @ 00028ea6
 
-/* FindFreeBlock, else CompactHeap (and PurgeHeap + CompactHeap) and retry; marks the block 0x80,
+/* A handle block of size bytes for master, compacting and then purging the
+   heap if need be.  Returns the data pointer, or NULL.
+   [source: memory.c]
+   ---- analysis note:
+   FindFreeBlock, else CompactHeap (and PurgeHeap + CompactHeap) and retry; marks the block 0x80,
    stores master; returns the data pointer (header + 8) or NULL. */
 
 Ptr AllocHeapBlock(long size,Handle master)
@@ -18458,7 +19866,12 @@ Ptr AllocHeapBlock(long size,Handle master)
 
 // ===== ResizeHeapBlock @ 00028f14
 
-/* Grows / shrinks b in place (using a following free block) or moves it (AllocHeapBlock,
+/* Gives block b a data size of size bytes: in place when it shrinks or the
+   next block is free and big enough, else by moving it.  Returns the data
+   pointer, or NULL.
+   [source: memory.c]
+   ---- analysis note:
+   Grows / shrinks b in place (using a following free block) or moves it (AllocHeapBlock,
    BlockMove, FreeBlock); returns the data pointer or NULL. */
 
 Ptr ResizeHeapBlock(HeapBlock *b,long size)
@@ -18531,7 +19944,12 @@ LAB_0002902c:
 
 // ===== CompactHeap @ 00029052
 
-/* Slides unlocked handle blocks down over free space (updating master pointers) until a free block
+/* Slides unlocked handle blocks down over the free space, updating their
+   master pointers, until a free block of needed bytes exists.  Returns the
+   data size of the largest free block seen.
+   [source: memory.c]
+   ---- analysis note:
+   Slides unlocked handle blocks down over free space (updating master pointers) until a free block
    of needed bytes exists; returns the largest free block size - 8. */
 
 long CompactHeap(long needed)
@@ -18585,7 +20003,11 @@ long CompactHeap(long needed)
 
 // ===== PurgeHeap @ 00029136
 
-/* Empties unlocked purgeable handles (master pointer = NULL, block freed) until needed bytes are
+/* Empties unlocked purgeable handles (their master pointers become NULL)
+   until a free block of needed bytes exists.
+   [source: memory.c]
+   ---- analysis note:
+   Empties unlocked purgeable handles (master pointer = NULL, block freed) until needed bytes are
    free. */
 
 void PurgeHeap(long needed)
@@ -18634,7 +20056,12 @@ LAB_00029176:
 
 // ===== MaxMem @ 000291f4
 
-/* CompactHeap(needed); if that is not enough (or needed == 0) PurgeHeap + CompactHeap. Returns
+/* Compacts the heap, and purges it as well when that is not enough.  There
+   is no return statement: D0 holds needed when the first compaction was
+   enough, else CompactHeap's result.
+   [source: memory.c]
+   ---- analysis note:
+   CompactHeap(needed); if that is not enough (or needed == 0) PurgeHeap + CompactHeap. Returns
    needed when
    the first compaction sufficed, else the size after purging. */
 
@@ -18654,7 +20081,10 @@ long MaxMem(long needed)
 
 // ===== MoreMasters @ 0002922a
 
-/* Named: allocates a block of 63 master pointers (NewPtr 0x100) and links them into the free list
+/* Allocates 64 master pointers: the first links the blocks, 63 go free.
+   [source: memory.c]
+   ---- analysis note:
+   Named: allocates a block of 63 master pointers (NewPtr 0x100) and links them into the free list
     */
 
 void MoreMasters(void)
@@ -18679,7 +20109,10 @@ void MoreMasters(void)
 
 // ===== NewHandle @ 00029294
 
-/* Named: allocates a relocatable block and returns its handle */
+/* A new handle of byteCount bytes.
+   [source: memory.c]
+   ---- analysis note:
+   Named: allocates a relocatable block and returns its handle */
 
 Handle NewHandle(Size byteCount)
 
@@ -18698,7 +20131,10 @@ Handle NewHandle(Size byteCount)
 
 // ===== DisposeHandle @ 000292be
 
-/* Named: frees a handle's block and returns the master pointer to the free list */
+/* Frees h's block and returns its master pointer to the free chain.
+   [source: memory.c]
+   ---- analysis note:
+   Named: frees a handle's block and returns the master pointer to the free list */
 
 void DisposeHandle(Handle h)
 
@@ -18717,7 +20153,10 @@ void DisposeHandle(Handle h)
 
 // ===== GetHandleSize @ 000292fe
 
-/* Memory Manager GetHandleSize(h): 0 for a nil or purged handle, else the block size from the
+/* The data size of h's block: 0 for a nil or purged handle.
+   [source: memory.c]
+   ---- analysis note:
+   Memory Manager GetHandleSize(h): 0 for a nil or purged handle, else the block size from the
    8-byte HeapBlock header in front of *h: (sizeFlags & 0xFFFFFF) - pad (low nibble of the flags
    byte) - 8. */
 
@@ -18740,7 +20179,10 @@ Size GetHandleSize(Handle h)
 
 // ===== SetHandleSize @ 0002934c
 
-/* Named: resizes the block of a handle (keeps the flag byte) */
+/* Resizes h's block, keeping the master pointer's flags.
+   [source: memory.c]
+   ---- analysis note:
+   Named: resizes the block of a handle (keeps the flag byte) */
 
 void SetHandleSize(Handle h,Size newSize)
 
@@ -18761,7 +20203,10 @@ void SetHandleSize(Handle h,Size newSize)
 
 // ===== ReallocHandle @ 00029394
 
-/* Named: empties then reallocates the block of a handle with a new size */
+/* Gives h a new, empty block of byteCount bytes.
+   [source: memory.c]
+   ---- analysis note:
+   Named: empties then reallocates the block of a handle with a new size */
 
 void ReallocHandle(Handle h,Size byteCount)
 
@@ -18779,7 +20224,10 @@ void ReallocHandle(Handle h,Size byteCount)
 
 // ===== EmptyHandle @ 000293c6
 
-/* Named: frees the block of a handle but keeps the master pointer (NIL) */
+/* Frees h's block; the master pointer stays allocated and becomes NULL.
+   [source: memory.c]
+   ---- analysis note:
+   Named: frees the block of a handle but keeps the master pointer (NIL) */
 
 void EmptyHandle(Handle h)
 
@@ -18795,7 +20243,12 @@ void EmptyHandle(Handle h)
 
 // ===== MaybeMoveHHi @ 000293f6
 
-/* Moves an unlocked handle's block up into free space higher in the heap (compaction helper, used
+/* Moves an unlocked handle's block up the heap: first slides the unlocked
+   handle blocks above it down over the free space, then moves the block into
+   the free space that gathered above them (before HLock of a resource).
+   [source: memory.c]
+   ---- analysis note:
+   Moves an unlocked handle's block up into free space higher in the heap (compaction helper, used
    before HLock for locked resources). */
 
 void MaybeMoveHHi(Handle h)
@@ -18952,7 +20405,10 @@ void HClrRBit(Handle h)
 
 // ===== NewPtr @ 00029628
 
-/* Memory Manager NewPtr(byteCount): MaxMem(byteCount) (compact / purge), FindFreeBlock (first fit);
+/* A non-relocatable block of size bytes, or NULL.
+   [source: memory.c]
+   ---- analysis note:
+   Memory Manager NewPtr(byteCount): MaxMem(byteCount) (compact / purge), FindFreeBlock (first fit);
    marks the block as a pointer block (flags bit 0x40) and returns the address after the 8-byte
    header, or nil. */
 
@@ -18985,7 +20441,10 @@ void DisposePtr(Ptr p)
 
 // ===== GetPtrSize @ 00029676
 
-/* Named: size of a NewPtr block (header length minus padding) */
+/* The data size of p's block.
+   [source: memory.c]
+   ---- analysis note:
+   Named: size of a NewPtr block (header length minus padding) */
 
 Size GetPtrSize(Ptr p)
 
@@ -19006,7 +20465,10 @@ Size GetPtrSize(Ptr p)
 
 // ===== HandToHand @ 000296ac
 
-/* Named: replaces *h by a new handle holding a copy of its data */
+/* Replaces *theHndl by a copy of itself.
+   [source: memory.c]
+   ---- analysis note:
+   Named: replaces *h by a new handle holding a copy of its data */
 
 void HandToHand(Handle *theHndl)
 
@@ -19026,7 +20488,10 @@ void HandToHand(Handle *theHndl)
 
 // ===== PtrToHand @ 000296fc
 
-/* Named: creates a new handle holding a copy of a buffer */
+/* dstHndl = a new handle holding a copy of size bytes at srcPtr.
+   [source: memory.c]
+   ---- analysis note:
+   Named: creates a new handle holding a copy of a buffer */
 
 void PtrToHand(void *srcPtr,Handle *dstHndl,long size)
 
@@ -19044,7 +20509,10 @@ void PtrToHand(void *srcPtr,Handle *dstHndl,long size)
 
 // ===== PtrAndHand @ 00029732
 
-/* Named: appends a buffer to a handle */
+/* Appends size bytes at p to h.
+   [source: memory.c]
+   ---- analysis note:
+   Named: appends a buffer to a handle */
 
 void PtrAndHand(void *ptr1,Handle hand2,long size)
 
@@ -19060,7 +20528,10 @@ void PtrAndHand(void *ptr1,Handle hand2,long size)
 
 // ===== HandAndHand @ 0002977e
 
-/* Named: appends the data of one handle to another */
+/* Appends the contents of aHndl to bHndl.
+   [source: memory.c]
+   ---- analysis note:
+   Named: appends the data of one handle to another */
 
 void HandAndHand(Handle hand1,Handle hand2)
 
@@ -19078,7 +20549,11 @@ void HandAndHand(Handle hand1,Handle hand2)
 
 // ===== InitMemoryManager @ 000297dc
 
-/* Named: supervisor setup, Malloc()s the heap (0x38004) and creates the first master pointers */
+/* Takes all free memory but 10000 bytes for the heap and creates the first
+   master pointers.  gMemSizeClass records how much there was.
+   [source: memory.c]
+   ---- analysis note:
+   Named: supervisor setup, Malloc()s the heap (0x38004) and creates the first master pointers */
 
 void InitMemoryManager(void)
 
@@ -19112,7 +20587,10 @@ void InitMemoryManager(void)
 
 // ===== FreeHeapMemory @ 000298a8
 
-/* Named: Mfree(0x38004) the whole heap on exit */
+/* Returns the heap to GEMDOS.
+   [source: memory.c]
+   ---- analysis note:
+   Named: Mfree(0x38004) the whole heap on exit */
 
 void FreeHeapMemory(void)
 

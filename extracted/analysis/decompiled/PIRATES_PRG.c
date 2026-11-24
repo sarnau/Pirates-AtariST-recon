@@ -131,7 +131,12 @@ LAB_0001009a:
 
 // ===== main @ 00010122
 
-/* The loader. Line-A init + hide mouse; save the 16 colours while setting them to black
+/* PIRATES.PRG - the loader.
+   Hides the mouse, blacks out the palette, switches to low resolution,
+   shows the logo from XPIRATES.REZ, fades it in, then runs PIRATES.DAT.
+   [source: main.c]
+   ---- analysis note:
+   The loader. Line-A init + hide mouse; save the 16 colours while setting them to black
    (Setcolor(i, 0)); save the resolution and switch to low. Malloc(0x4800) (Pterm(1) if it fails).
    If the current drive is a floppy (Dgetdrv < 2): Dsetdrv(0) unless already A:, Dsetpath("\").
    XPIRATES.REZ: Fseek 4, read the 32-byte palette and the 18432-byte (0x4800) logo, close; any
