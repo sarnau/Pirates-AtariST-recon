@@ -234,6 +234,8 @@ The comments of the `C_CODE` files (the C versions of the ten assembly modules) 
 
 A function's comment ends its plate comment, under `---- C version (file.c, C_CODE):`. A comment inside a C function that names an assembly address (`/* 0x2b0fe: scroll: ... */`) becomes a `[C_CODE file.c] ...` line of the PRE comment at that address, and the decompiler shows it in the function body. On the 24 Nov run, 114 plates and 33 PRE lines were set. Four C helpers have no assembly function of their own and were left out: `MeleeRandom`, and gfxprim's `LineFlat`, `LineSteep` and `LineVertical`. The check against Ghidra also found 26 header addresses in the C_CODE files that pointed 2 to 92 bytes away from their function; these are corrected.
 
+`tools/checkaddrs.py` with `ghidra_scripts/CheckAddrs.java` checks every address written in the sources and docs against Ghidra; the steps are in the script's docstring. It flags a symbol named next to an address that is not at it, and a code address that falls inside an instruction. On 24 Nov, apart from the C_CODE files, two of the 3,065 mentions were wrong, and both are fixed. The 59 it still reports are names next to addresses that are not theirs (`Supexec`, call sites) or run-time addresses from other builds.
+
 ## Converting a game module (how the modules were made)
 
 1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.

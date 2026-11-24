@@ -2565,7 +2565,7 @@ For example, TAV's first group has 5 frames of 29 × 24 at (102, 6), speed 250, 
 
 All 15 fields of `AnimGroup` (0x13C bytes, `gAnimGroups[30]`) were checked against every user: ParseAnimGroupHeader,
 AnimateScenes, RunAnimScript, DrawAnimFrame, StopAnimsInRect, and the command handlers. The handlers are assembly
-behind `gAnimCmdTable` (0x2365C..0x2388A), which Ghidra cannot follow, so I read them in the listing.
+behind `gAnimCmdTable` (0x2365C..0x2388B), which Ghidra cannot follow, so I read them in the listing.
 
 | Offset | Field | Behaviour |
 |---|---|---|

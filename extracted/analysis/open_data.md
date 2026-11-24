@@ -285,7 +285,7 @@ the screen tile map 0x3E5AA, +0x80…+0x96 the standard engine pointers, +0x9E A
 
 ### 0x3AFDE (168 = 42 × 4): per-town portrait variants
 
-`gTownPortraitVariants = 0x3AFDE + 4·town`; bytes +0,+1 = picture variant of the governor's daughter,
+`gPortraitVariants` (0x3AFDE, 42 × 4 bytes); governor.c points `gTownPortraitVariants` (0x37D38) at entry `gCurrentCityIndex`. Bytes +0,+1 = picture variant of the governor's daughter,
 +2,+3 = variant of the governor portrait (Anim 51), passed to `DrawPictureEx → LoadAnimPicture` and stored
 back by `GetLastPictureVariants` so the same faces reappear; all four cleared when the governor changes (line ~1434).
 Confidence: confirmed.
