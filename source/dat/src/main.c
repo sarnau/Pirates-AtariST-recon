@@ -56,6 +56,9 @@ main()
 	    PROTECT_CRC_INIT, PROTECT_CRC_POLY) != PROTECT_CRC)
 		Pterm(2);
 #endif
+#if C_CHECK
+	ChkInit();	/* the check build's buffers, before the heap takes the memory (ccheck.c) */
+#endif
 	InitSystem();
 	do {
 		if (retireResult < RETIRE_PLAY_ON) {

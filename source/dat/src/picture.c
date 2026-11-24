@@ -70,8 +70,14 @@ Rect *frame;
 	if (*res == 0)
 		LoadResource(res);
 	data = (*gSpriteOffscreen)->baseAddr;
+#if FIX_BUGS && C_CODE
+	/* fix for bug 2.7 (original_game_bugs.md), the LZW part: at most the 32,000 bytes of the offscreen bitmap */
+	if (LZW_DecodeMax(*res, data, GetHandleSize(res), 32000L))
+		return;
+#else
 	if (LZW_Decompress(*res, data, GetHandleSize(res)))
 		return;
+#endif
 	gScenePosH = frame->left + 5;
 	gScenePosV = frame->top + 5;
 	gAnimsRunning = 1;

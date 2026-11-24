@@ -852,6 +852,11 @@ int fort, level;
 	wind = (unsigned)XbiosRandom() % 3;
 	if (gParty.shipCount > 1) {
 		men = gParty.crew - gParty.shipCount * MEN_PER_SHIP + MEN_PER_SHIP;
+#if FIX_BUGS && C_CODE
+		/* fix for bug 2.6 (original_game_bugs.md), as InitBattleShips in seaeng.c: the flagship keeps one man */
+		if (men < 1)
+			men = gParty.crew > 0;
+#endif
 		guns = men / 4 > gParty.cannon ? gParty.cannon : men / 4;
 		pick = ShowCStrMenuFormatted(24, 24, CSTR_WE_MEN_CANNON_READY, men, guns,
 		    FormatIndString(word, CSTL_WIND_STRENGTH, wind), h = BuildShipListText(&gParty, 0));

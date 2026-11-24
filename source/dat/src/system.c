@@ -167,7 +167,12 @@ ShowTitlePicture()
 	buf = NewPtr(TITLE_SIZE);
 	if (buf == 0)
 		return;
+#if FIX_BUGS && C_CODE
+	/* fix for bug 2.7 (original_game_bugs.md), the LZW part: at most TITLE_SIZE bytes into buf */
+	if (LZW_DecodeMax((*gSpriteOffscreen)->baseAddr, buf, (long)TITLE_LZW_SIZE, TITLE_SIZE)) {
+#else
 	if (LZW_Decompress((*gSpriteOffscreen)->baseAddr, buf, (long)TITLE_LZW_SIZE)) {
+#endif
 		DisposePtr(buf);
 		return;
 	}

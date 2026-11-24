@@ -119,11 +119,13 @@ Groups:
 * **FIX_BUGS:** both calls pass lineCount as firstChoice, i.e. no choice lines (newgame.c, filesel.c).
 * **Where:** mwc_library.md "Mac Toolbox types" (DrawWrappedLines), "AskFamilyName, SaveFileSelector, SaveReply".
 
-### 1.10 CopyBitsLow never shields the cursor around the source — `0x2ED68 CopyBitsLow`, 0x2ED7A [asm]
+### 1.10 CopyBitsLow never shields the cursor around the source — `0x2ED68 CopyBitsLow`, 0x2ED7A [asm] [run]
 * **What:** to choose which rectangle to shield, it compares the low word of `src` (a `BitMap *`) with the high word
   of `gCursorScreen` (a pixel address, 0x381DA). They never match, so the destination rectangle is always shielded.
 * **Effect:** none visible: SaveScreenBits, the one caller that copies from the screen, hides the cursor itself.
-* **FIX_BUGS:** not fixed: CopyBitsLow is assembly (blit.s), and the assembler has no conditionals.
+* **FIX_BUGS:** with C_CODE only (CopyBitsLow is in gfxprim.s, which the assembler cannot make conditional):
+  gfxprim.c shields the source rectangle too when `src->baseAddr == gCursorScreen`. Tested with a copy from under a
+  shown cursor: the C copy has no cursor in it, the assembly's has [run].
 * **Where:** mwc_library.md "Mac Toolbox types" (CopyBitsLow).
 
 ### 1.11 Every career starts in "January" — `0x1861A AdvanceDays` [dec] [run]
@@ -279,7 +281,10 @@ Groups:
   value as menP. Run time, crew 10 with 3 sloops: "We have −6 men and 8 cannon ready for battle", battle block crew
   0xFFFA (−6) and guns 8 (the crew limit is skipped), and the boarding starts with menP −6 ("Shaken", playerPoints 8).
   The first crew-roll loss clamps menP to 1.
-* **FIX_BUGS:** not fixed: InitBattleShips is assembly (seaeng.s).
+* **FIX_BUGS:** with C_CODE only (InitBattleShips is in seaeng.s): seaeng.c keeps at least one man on the flagship
+  (none only when the party has no crew), so its gun limit applies; StartSeaBattle's menu (seabtl.c) shows the same
+  number. Tested in Hatari with crew 10 and 3 sloops: crew 1, guns 0, the rest elsewhere, the written-back totals
+  unchanged; without FIX_BUGS the C reproduces crew −6 and 8 guns [run].
 * **Where:** sea_battle.md 4.
 
 ### 2.7 Unchecked buffers in the picture and sound code [dec] [asm]
@@ -300,7 +305,7 @@ Groups:
   (0x2E48C–0x2E49E). The index wraps at 30, so nothing is written outside the ring, but with more than 29 bytes
   pending the tail overtakes the head and queued messages are lost.
 * **Effect:** none with the game's own data. The MIDI loss depends on timing, not data [L].
-* **FIX_BUGS:** the C parts are fixed (picture.c): AllocAnimBuffer returns NULL when the buffer is full (or was never allocated) and AllocBitmap passes the size as a long; ParseAnimGroupHeader cuts the script to 251 bytes and the NUL; DecodePackBitsPlanarBitmap rejects a picture wider than 320 pixels; LoadAnimPicture sets gAnimGroupCount to 0 when a picture fails to decode (without that, the half-loaded groups kept animating with a NULL frame: a bus error in CopyBitsLow, found in the emulator test). Tested in Hatari with crafted pictures (runtime_verification.md, "FIX_BUGS test with corrupted data") [run]. Not fixed: LZW_Decompress (lzw.s) and MidiSend3 (mididigi.s) are assembly.
+* **FIX_BUGS:** the C parts are fixed (picture.c): AllocAnimBuffer returns NULL when the buffer is full (or was never allocated) and AllocBitmap passes the size as a long; ParseAnimGroupHeader cuts the script to 251 bytes and the NUL; DecodePackBitsPlanarBitmap rejects a picture wider than 320 pixels; LoadAnimPicture sets gAnimGroupCount to 0 when a picture fails to decode (without that, the half-loaded groups kept animating with a NULL frame: a bus error in CopyBitsLow, found in the emulator test). Tested in Hatari with crafted pictures (runtime_verification.md, "FIX_BUGS test with corrupted data") [run]. With C_CODE also the assembly parts: lzw.c stops a stream whose code width passes 11 bits, does not use an uninitialised previous code, bounds its string stack and its output (LZW_DecodeMax; LoadAnimPicture passes 32,000 bytes, ShowTitlePicture TITLE_SIZE), each returning −1 [run: valid data decodes the same, the title into 32,000 bytes fails without writing beyond]; mididigi.c drops a MIDI message that does not fit the ring whole [run: 20 messages back to back, none queued lost].
 * **Where:** mwc_library.md "Mac Toolbox types" (picture buffer, animation groups), "ShowTitlePicture" (LoadAnimPicture
   details), "MIDI output driver".
 
@@ -326,6 +331,9 @@ Groups:
   0x7F)`, evaluated when `frames & 0x3F == 0`. On every second evaluation d = range − 512; below 512 it wraps and
   gives row 3, so Main +0xD1…+0xEB (bytes that are not a table) are read as the stance.
 * **Effect:** at close range the enemy's stance every 128 frames is whatever those bytes say.
+* **Intended?** No: a real row 3 needs a range of at least 9,831, but over 8,000 already ends the battle, so the
+  wrap is the only way there, and the bytes read are leftover data. Only ranges 500–511 on one evaluation in two
+  are affected (below 500 the same frame sets contact). Left as it is, like the other quirks.
 * **Where:** open_data.md (Main +0x080 / +0x0D1); game_data.md; sea_battle.md 6; game_rules.md 3.5.
 
 ### 3.2 Defenders are fast on water — `0x15CC8 LandBattleStep`, 0x15EE4–0x15F02 [dec] [asm]

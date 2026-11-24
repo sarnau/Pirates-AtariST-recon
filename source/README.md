@@ -135,7 +135,7 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downl
 
 | Fixed | Not fixed |
 |---|---|
-| **Real bugs:** 1.1 plunder gold cap; 1.2 mission attitude; 1.3 the squares beside a town; 1.4 villains and garrisons; 1.5 villainPresent; 1.6 dividing the party; 1.7 fort landing fame; 1.9 DrawWrappedLines; 1.11 the January start; 1.12 crew share; 1.13 fame wrap; 1.16 the next voyage starts where PlacePartyNextToTown put the party; 1.17 land-battle damage in 32 bits | **Assembly, which the switch cannot reach:** 1.10 (blit.s), 2.6 (seaeng.s), and the LZW / MIDI parts of 2.7. **1.14** PlaceCastawayOnIsland: a working search only finds inlets the ship cannot leave. |
+| **Real bugs:** 1.1 plunder gold cap; 1.2 mission attitude; 1.3 the squares beside a town; 1.4 villains and garrisons; 1.5 villainPresent; 1.6 dividing the party; 1.7 fort landing fame; 1.9 DrawWrappedLines; 1.11 the January start; 1.12 crew share; 1.13 fame wrap; 1.16 the next voyage starts where PlacePartyNextToTown put the party; 1.17 land-battle damage in 32 bits | **In assembly, fixed only with `C_CODE` (below):** 1.10 (gfxprim.s), 2.6 (seaeng.s), and the LZW / MIDI parts of 2.7. **1.14** PlaceCastawayOnIsland: a working search only finds inlets the ship cannot leave. |
 | **Latent bugs:** 2.1 save-file lengths; 2.2 resource lengths (unprotected build only, because resprot.s branches into resource.c at fixed offsets); 2.3 NearestTown; 2.4 home-town test; 2.5 map piece; 2.7 picture buffers (the C parts); 2.8 Munger hang | **Quirks (section 3):** left as they may be intended |
 
 **Tested in Hatari (unprotected, fixed against unfixed):**
@@ -145,6 +145,68 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downl
   - 1.6 now refuses to divide a party that cannot man every ship. An earlier fix left the main party with one man, which lost the last ship.
 - **Corrupted data:** 2.2 and 2.7 were tested with deliberately corrupted copies of APIRATES.REZ (`images_runtime/fix22_*.png`, `fix27_*.png`). 2.7's fix needed a repair in LoadAnimPicture (see the bug list).
   - 1.16 and 1.17 were fixed after the first test, and tested (`fix116_*.png`, `fix117_*.png`).
+
+## Building with C instead of assembly (`C_CODE`)
+
+`C_CODE` (default 0) replaces the ten assembly modules of the game with C. With 1, `linkdat.py` links `seaeng.c`
+… `lzw.c` in their place: the same functions, under the same names, in plain C, including all their data (fonts,
+cursors, tunes, the digitised samples, generated from the `.s` files). The protection is hand-written assembly that
+checksums and patches itself, so `C_CODE` needs `COPY_PROTECTION 0`, and `--c-code` switches it off. The hand edits
+of compiler output (`tools/handedits.py`) are left out too.
+
+```bash
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_C uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py --c-code [--fix-bugs]
+```
+
+The output goes to `build/noprot_ccode/` (`noprot_ccode_fixed/`). The loader is the unprotected one (`mwcbuild.py prg
+--no-protection`); its two Line-A opcodes stay in `prg/linea.s`.
+
+| Assembly module | C | What stays assembly, and why |
+|---|---|---|
+| `seaeng.s` sea battle, `meleeeng.s` sword fight | `seaeng.c`, `meleeeng.c` | nothing |
+| `mapeng.s` map voyage | `mapeng.c` + `mapbss.s` | `mapbss.s`: gParty and gOtherParties, 112 bytes of BSS, no code. The engines reach their globals as gParty − 0x2F4 + a 16-bit offset, so gParty must lie in module 37's BSS as in the original; an uninitialised C global is a common that `ld` places after all BSS, an initialised one goes in front of every module's BSS |
+| `asmutil.s`, `lzw.s`, `blit.s` | `asmutil.c`, `lzw.c`, `blit.c` | nothing |
+| `gfxprim.s` drawing | `gfxprim.c` | nothing; the self-modifying plot code is plain C |
+| `ikbd.s` keyboard, mouse, cursor | `ikbd.c` + `ikbdvec.s` | `ikbdvec.s`: the three KBDVECS entries, which TOS calls with the packet in A0 |
+| `sound.s` sound driver, `mididigi.s` MIDI and samples | `sound.c`, `mididigi.c` + `sndvec.s` | `sndvec.s`: the two MFP Timer A interrupt entries (end in `rte`), reading and setting SR |
+
+- **Bugs:** with `--fix-bugs` too, the bugs that lay in the assembly are fixed (1.10, 2.6, the LZW and MIDI parts of
+  2.7; see the table above and `extracted/analysis/original_game_bugs.md`). Quirk 3.1 is confirmed unintended but left.
+- **Mixed builds:** `--c-code=seaeng,asmutil` replaces only the listed modules. Where the remaining assembly calls a
+  converted module in its own way (register arguments, registers it expects kept, machine-code tables it copies), the
+  module's bridge `x<stem>.s` (`xasmutil.s`, `xblit.s`) is linked; the full build needs none. `sound`+`mididigi` and
+  `gfxprim`+`ikbd` are converted together.
+- **The engine offsets:** after every `C_CODE` link, `linkdat.py` checks that each global the engines reach as
+  ENGINE_BASE + a 16-bit offset is within range (the full build: −0x6CD6 … +0x7AA6).
+- **Saved games** do not carry over between the original and a `C_CODE` build: the data moves, and the saved state
+  holds engine offsets.
+- **Not the original:** like the other variants, the result is not compared with the shipped file.
+
+**How it was checked:**
+- **Function by function:** each module was written against its `.s` file and tested with a differential program
+  under Hatari that links both and compares memory and results: 0 differences in about 2.3 million checks for the
+  utilities and LZW (all 66 LZW pictures of the game included), 47,902 drawing and input operations, 1,934 blits,
+  616 sword-fight trials.
+- **In the game,** each module alone and all ten together, against the unprotected assembly build with the same
+  random seed and the same input: per-frame dumps of the engines (about 4,000 sea-battle frames in 16 scenarios, 10
+  voyages, 5 fights), the YM register writes of all 24 sounds per Timer A tick, the MIDI bytes, screenshots. All
+  identical, except where timing decides (how many random numbers the slower build draws while a screen waits, where a
+  sample is cut off by the next one).
+- **The check build** (`--c-check`, `C_CHECK 1`, a test build): `dat/src/ccheck.c` and `ccheckv.s` link each
+  assembly module together with its C version. Every call the game's C code makes to one of 21 functions (the three
+  engines, the leaf routines of the utilities, LZW, drawing and blits) runs the assembly, puts the memory back, runs
+  the C and compares data, BSS, heap, stack and screens byte for byte; XBIOS Random() is answered from a seed in the
+  saved memory. Run with 4 MB of RAM; the harness sets what interrupts change during a call (mouse, VBL count, event
+  queue, sound) as excluded. Result over the scenarios of all agents (sea battles, fort battles, voyages, fights,
+  menus, title, maps, battles' sprites): 0 differences in the C, apart from the mouse cursor drawn at another place
+  when the mouse moved during a call.
+- **Compiler traps** met on the way are in `dat/idioms.md` ("Traps for new C").
+
+**Speed:** the engines and the sound driver are as fast as the assembly (melee 4 % faster). The leaf routines are
+slower, because MWC has no `movep`, no indexed addressing and builds longs from words with extra instructions:
+LZW 1.4×, map tiles 1.6×, sprites 1.2×, dissolves 1.2×, lines 1.4×, shifted CopyBits 1.5× (text, fills and
+aligned copies are as fast or faster). The title comes up 1.6 s later; on the map the game runs about 20 % fewer
+frames.
 
 ## Names shared with Ghidra
 

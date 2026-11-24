@@ -78,6 +78,23 @@ Established while matching the game modules, each by compiling with the real com
 - **Engine base 0x37D1C:** it lies inside town.c's 84-byte static `gMerchantPictureVariants[42][2]`. Other modules reach it as a symbol plus a constant (melee.c: `gFencingMoves - &gEngineA5Base`; seabtl.c: `(char *)&gParty - 0x2F4`). [A][D][E]
 - **Big globals that are single objects:** `gCityData` (CityResource, 1,210 bytes), `gPlayerState` (260 bytes), `gVoyageState` (160) and `gParty` (28). Many Ghidra names are fields inside these, which matters for ordering the commons. [C][E]
 
+## Traps for new C (found writing the C_CODE modules) [ccode]
+
+These are places where MWC 3.0.5 compiles correct-looking C into code that does something else. They matter for C
+written from scratch (the C_CODE versions of the assembly modules), not for the rebuild, which only had to match
+bytes. Check the `cc -S` output for them.
+- **`ptr + i` with i a 16-bit variable or struct field** is a long add: `adda.l field,an` takes the following word
+  along, `movea.l dn,an` the register's high word. The subscript `p[i]` sign-extends correctly (`movea dn,an`).
+- **A pointer difference is a 16-bit int:** `end - start` over more than 32 KB comes out negative or wrong. Write
+  `(long)end - (long)start`.
+- **`(unsigned)(a + b) >> n`** can lose the cast and shift with `asr`; `(unsigned)(x - 44) >> 3` did, other sums
+  did not. Assign to an `unsigned` variable first, then shift.
+- **`(char)ucharptr[i]`** is not sign-extended, and **`(unsigned char)charptr[i]`** still is: the cast on a byte
+  load is lost. Read through a pointer of the wanted type: `((char *)p)[i]`, an `unsigned char *` base.
+- **`(int)(unsigned expression)`** used as an index was zero-extended (`swap`/`clr`/`swap`), not sign-extended.
+- **A store of 0 to a hardware register** compiles to `clr.b`, which reads the register first; store a variable
+  holding 0 instead (sound.c, mididigi.c).
+
 ## Hand edits (no C form found; applied by tools/handedits.py)
 - **ScanSaveFiles (filesel.c, 2 bytes):** the original loop is `trap Fsfirst; X: move.l d0,d0; bne out; body; trap Fsnext; bra X`, one test of d0 shared by both calls and no variable. Every C form tried gives `move.l d0,d0; beq body` after Fsnext, or a stored variable. The forms tried: do-while, `if (!Fsfirst()) for (;;) { …; if (Fsnext()) break; }`, gotos, long and register variables, a first-time flag. The build applies it as a hand edit (`tools/handedits.py`), like `CloseResFileHandles`'s `tst` + `nop`.
 

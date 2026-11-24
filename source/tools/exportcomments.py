@@ -8,7 +8,7 @@ Writes one line per commented function: name, file, comment (the text of the
 extracted/analysis/ghidra_scripts/ApplySourceComments.java puts these at the
 top of the functions' plate comments. Assembly functions are left out: their
 headers in the .s files were made from the Ghidra comments in the first place.
-Code only the variants have (#if FIX_BUGS, #if !COPY_PROTECTION) is left out too.
+Code only the variants have (#if FIX_BUGS, #if !COPY_PROTECTION, #if C_CODE) is left out too.
 """
 import re, sys
 from pathlib import Path
@@ -40,12 +40,13 @@ def clean(text):
 def variant_only(src, pos):
     """True if pos lies in code the shipped game does not have: #if FIX_BUGS, #if !COPY_PROTECTION, or the
     #else of #if COPY_PROTECTION."""
-    variant = {'FIX_BUGS': True, '!COPY_PROTECTION': True, 'COPY_PROTECTION': False, '!FIX_BUGS': False}
+    variant = {'FIX_BUGS': True, '!COPY_PROTECTION': True, 'COPY_PROTECTION': False, '!FIX_BUGS': False,
+               'C_CODE': True, '!C_CODE': False, 'C_CHECK': True}
     stack = []
     for m in re.finditer(r'^#[ \t]*(if|ifdef|ifndef|else|endif)\b([^\n]*)', src[:pos], re.M):
         d, cond = m.group(1), m.group(2).split('/*')[0].strip()
         if d.startswith('if'):
-            stack.append([cond, variant.get(cond, bool(re.search(r'(?<!!)\bFIX_BUGS\b|!COPY_PROTECTION', cond)))])
+            stack.append([cond, variant.get(cond, bool(re.search(r'(?<!!)\b(?:FIX_BUGS|C_CODE|C_CHECK)\b|!COPY_PROTECTION', cond)))])
         elif d == 'else' and stack:
             c = stack[-1][0]
             stack[-1][1] = c in variant and not variant[c]

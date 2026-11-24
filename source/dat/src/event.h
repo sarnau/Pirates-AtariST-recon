@@ -10,7 +10,7 @@
 #define MOUSE_UP	2
 #define KEY_DOWN	3
 #define KEY_UP		4
-#define RIGHT_DOWN	12	/* the right mouse button (posted by ikbd.s) */
+#define RIGHT_DOWN	12	/* the right mouse button (posted by ikbd.s, or ikbd.c with C_CODE) */
 #define RIGHT_UP	13
 
 #define EVERY_EVENT	0xFFFF	/* event mask: all events */

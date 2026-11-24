@@ -43,6 +43,27 @@
 #endif
 
 /*
+ * C_CODE 0 (the default) links the assembly modules (seaeng.s ... lzw.s).
+ * 1 (cc -DC_CODE=1, or tools/linkdat.py --c-code) replaces them with C:
+ * seaeng.c ... lzw.c, the same functions under the same names, plus small
+ * files for what C cannot express (sndvec.s: the MFP interrupt entries;
+ * ikbdvec.s: the IKBD vectors that pass their packet in A0; mapbss.s:
+ * gParty in its BSS place, which ENGINE_BASE depends on). The
+ * hand edits of compiler output (tools/handedits.py) are left out too.
+ * It needs COPY_PROTECTION 0, because the protection is hand-written
+ * assembly that checksums and patches itself. It combines with FIX_BUGS,
+ * which then also fixes the bugs that lay in the assembly. C_CHECK 1
+ * (linkdat.py --c-check) is a test build that links both versions and
+ * compares them call by call; see ccheck.c.
+ */
+#ifndef C_CODE
+#define C_CODE	0
+#endif
+#if C_CODE && COPY_PROTECTION
+#error C_CODE needs COPY_PROTECTION 0
+#endif
+
+/*
  * Routines whose names collide with another within the 15 significant
  * characters of a symbol; see tools/names_alias.tsv.
  */

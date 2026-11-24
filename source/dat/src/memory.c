@@ -641,3 +641,14 @@ FreeHeapMemory()
 {
 	Mfree(gHeap);
 }
+
+#if C_CHECK
+/* For the check build (ccheck.c): the heap's address, its first block and the end of its sentinel. */
+ChkHeapRange(start, first, end)
+char **start, **first, **end;
+{
+	*start = (char *)gHeap;
+	*first = (char *)&gHeap->first;
+	*end = (char *)gHeap->end + SENTINEL;
+}
+#endif

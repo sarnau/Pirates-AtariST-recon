@@ -21,6 +21,23 @@ extracted/analysis/original_game_bugs.md): the original game's bugs are fixed.
 It combines with --no-protection; the output goes to source/build/<variant>/
 (fixed, noprot, noprot_fixed) and is not compared.
 
+--c-code builds the game with its assembly modules replaced by C (C_CODE 1,
+see pirates.h): each file of C_CODE_FILES is replaced by its C files, the
+hand edits of handedits.py are left out, and the copy protection with them
+(--c-code implies --no-protection). --c-code=seaeng,asmutil replaces only the
+listed modules; such a mixed build also links each converted module's bridge
+x<stem>.s (8.3 name), if it has one, for the calls the remaining assembly
+makes in its own way (register arguments and the like). The output goes to
+noprot_ccode[_fixed].
+
+--c-check builds the differential check (C_CHECK, see ccheck.c): the assembly
+modules and their C replacements are both linked, the C functions renamed by
+the generated header cchk.h, and the C callers of the functions ccheck.c
+checks go through its wrappers, which run the assembly and the C version from
+the same memory state and compare the results. --c-check=a,b limits it to
+those modules; without a list it checks CHECK_DEFAULT (not the interrupt-driven
+input and sound modules). Output: noprot_ccheck[_fixed].
+
 PIRATES_OUT, if set, replaces source/build/ as the output directory, so that
 runs in parallel (each with its own PIRATES_TREE) do not overwrite each other.
 """
@@ -64,6 +81,99 @@ def compare(a: bytes, b: bytes):
     return rows
 
 
+# the assembly modules that C_CODE replaces, and their C files (plus the glue that C cannot express)
+C_CODE_FILES = {
+    'seaeng.s': ['seaeng.c'],
+    'mapeng.s': ['mapeng.c', 'mapbss.s'],
+    'meleeeng.s': ['meleeeng.c'],
+    'asmutil.s': ['asmutil.c'],
+    'sound.s': ['sound.c', 'sndvec.s'],
+    'mididigi.s': ['mididigi.c'],
+    'gfxprim.s': ['gfxprim.c'],
+    'ikbd.s': ['ikbd.c', 'ikbdvec.s'],
+    'blit.s': ['blit.c'],
+    'lzw.s': ['lzw.c'],
+}
+
+
+# modules whose C versions only work together (register-argument calls between them that have no C form)
+C_CODE_TOGETHER = (('sound.s', 'mididigi.s'), ('gfxprim.s', 'ikbd.s'))
+# glue files a --c-check build leaves out because the assembly module defines the same symbols
+CHECK_SKIP = ('mapbss.s',)
+
+# the modules a --c-check build checks by default: the interrupt-driven ones (input, sound) are left out,
+# because their state changes between the two runs of a call
+CHECK_DEFAULT = ('seaeng.s', 'mapeng.s', 'meleeeng.s', 'asmutil.s', 'gfxprim.s', 'blit.s', 'lzw.s')
+# functions that C code calls with stack arguments but whose assembly takes them in registers: in a check build
+# without their module, the C replacements call them through these stubs of ccheckv.s
+CHECK_REG_STUBS = {'ShieldCursor': ('ikbd.s', 'kShieldRect')}
+
+
+# what the engines reach as ENGINE_BASE (gParty - 0x2F4) + a 16-bit offset field, with the bytes beyond the
+# symbol that an offset can reach (gCities: the city records through gCurrentCity)
+ENGINE_TARGETS = {'gMainTables': 0x100, 'gSpriteFrame': 8, 'gMoveHistory_gLandUnits': 0x200, 'gEngineResult': 4,
+                  'gScreenTiles': 0x400, 'gCities': 64 * 28, 'gCurrentCity': 0, 'gEncounterShip': 8,
+                  'gSeaPanelLayout': 0, 'gFencingMoves': 0x400, 'gHiddenSites': 0x100, 'gParty': 4 * 28}
+
+
+def engine_offsets(unx):
+    """The range of the engines' offsets from ENGINE_BASE in a linked program; a C_CODE build must keep them
+    within 16 bits (signed), like the original (see mapbss.s)."""
+    import libcheck
+    syms = {n: v for n, t, v in libcheck.prg_symbols(mwcobj.read_prg(unx))}
+    base = syms['gParty_'] - 0x2F4
+    rows = {n: (syms[n[:15] + '_'] - base, syms[n[:15] + '_'] - base + extra) for n, extra in ENGINE_TARGETS.items()
+            if n[:15] + '_' in syms}
+    return rows, all(-0x8000 <= lo and hi <= 0x7FFF for lo, hi in rows.values())
+
+
+def bridge_file(asm):
+    """The bridge of a converted module for the assembly that still calls it in a mixed build."""
+    return ('x' + Path(asm).stem)[:8] + '.s'
+
+
+def text_globals(path):
+    """The global labels in the text section of an assembly file: its functions."""
+    out, sect = [], None
+    for line in path.read_text(encoding='latin-1').splitlines():
+        code = line.split('/')[0].strip()
+        if code in ('.shri', '.prvi', '.text'):
+            sect = 'text'
+        elif code.startswith(('.shrd', '.prvd', '.bssd', '.data', '.bss', '.strn')):
+            sect = 'data'
+        m = re.match(r'\.globl\s+(\w+)_$', code)
+        if m and sect == 'text':
+            out.append(m.group(1))
+    return out
+
+
+def check_header(asm_files):
+    """cchk.h for a --c-check build: the C replacements' functions get names of their own (c...,
+    at most 15 characters, MWC's limit), and the C callers of the checked functions call the
+    wrappers of ccheck.c (k...) instead."""
+    checked = re.search(r'CHECKED:([^*]*)\*/', (SRC / 'ccheck.c').read_text()).group(1).split()
+    names = [n for f in asm_files for n in text_globals(SRC / f)]
+    used, cname, kname = set(), {}, {}
+    for i, n in enumerate(names):
+        for pre, table in (('c', cname), ('k', kname)):
+            v = pre + n[:14]
+            if v in used or len(n) > 14 and any(o != n and o[:14] == n[:14] for o in names):
+                v = f'{pre}{n[:11]}{i:03d}'
+            used.add(v)
+            table[n] = v
+    rows = ['/* cchk.h - GENERATED by tools/linkdat.py for a --c-check build; see ccheck.c. */',
+            '#ifdef CCODE_FILE']
+    rows += [f'#define {n}\t{cname[n]}' for n in names]
+    rows += [f'#define {n}\t{stub}' for n, (mod, stub) in CHECK_REG_STUBS.items() if mod not in asm_files]
+    rows += ['#else', '#ifdef CCHECK_FILE']
+    rows += [f'#define C_{n}\t{cname[n]}' for n in names]
+    rows += [f'#define K_{n}\t{kname[n]}' for n in names if n in checked]
+    rows += ['#else']
+    rows += [f'#define {n}\t{kname[n]}' for n in names if n in checked]
+    rows += ['#endif', '#endif', '']
+    return '\n'.join(rows)
+
+
 # assembly that exists only for the copy protection, and what replaces it without it
 PROTECTION_FILES = ('diskchk.s', 'tramp.s', 'resprot.s', 'trace.s')
 NOPROT_REPLACES = {'resprot.s': 'openres.c'}
@@ -71,22 +181,73 @@ NOPROT_REPLACES = {'resprot.s': 'openres.c'}
 
 def main(args):
     files = module_files()
+    late = []
     protect = '--no-protection' not in args
     fix = '--fix-bugs' in args
+    ccode = check = None
+    for a in args:
+        if a.split('=')[0] in ('--c-code', '--c-check'):
+            check = a.startswith('--c-check')
+            mods = a.split('=', 1)[1].split(',') if '=' in a else [Path(f).stem for f in (CHECK_DEFAULT if check else C_CODE_FILES)]
+            ccode = [m + '.s' for m in mods]
+            bad = [m for m in ccode if m not in C_CODE_FILES]
+            if bad:
+                print('not a C_CODE module:', ', '.join(bad)); return 1
+            for group in C_CODE_TOGETHER if not check else ():   # a check build links the assembly too
+                if any(m in ccode for m in group) and not all(m in ccode for m in group):
+                    print('these modules are converted together:', ', '.join(Path(m).stem for m in group)); return 1
+            protect = False
     cflags = ('' if protect else '-DCOPY_PROTECTION=0 ') + ('-DFIX_BUGS=1 ' if fix else '')
-    variant = '_'.join(v for v, on in (('noprot', not protect), ('fixed', fix)) if on)
+    if ccode:
+        cflags += '-DC_CODE=1 ' + ('-DC_CHECK=1 ' if check else '')
+    variant = '_'.join(v for v, on in (('noprot', not protect), ('ccheck' if check else 'ccode', ccode),
+                                         ('fixed', fix)) if on)
     if not protect:
         files = [NOPROT_REPLACES.get(f, f) for f in files if f not in PROTECTION_FILES or f in NOPROT_REPLACES]
+    if ccode:
+        mixed = len(ccode) < len(C_CODE_FILES)
+        out = []
+        for f in files:
+            if f not in ccode:
+                out.append(f)
+                continue
+            if check:
+                out.append(f)
+            out += [c for c in C_CODE_FILES[f] if not (check and c in CHECK_SKIP)]
+            if mixed and not check and (SRC / bridge_file(f)).exists():
+                out.append(bridge_file(f))
+        files = out + (['ccheck.c', 'ccheckv.s'] if check else [])
+        if check:
+            # the C side goes after commons.o, so its data and BSS lie beyond everything the engines reach as
+            # ENGINE_BASE + 16 bits (the assembly side keeps the original order)
+            late = [f for f in files if f not in module_files() or f in ('ccheck.c', 'ccheckv.s')]
+            late = [f for f in late if f not in PROTECTION_FILES and f not in NOPROT_REPLACES.values()]
+            files = [f for f in files if f not in late]
+        missing = [f for f in files + late if not (SRC / f).exists()]
+        if missing:
+            print('missing source files:', ', '.join(missing)); return 1
     tree = mwcenv.Tree()
     for p in SRC.iterdir():
         if p.suffix in ('.c', '.s', '.h'):
             tree.put(f'src/{p.name.upper()}', p.read_text())
-    objs = ' '.join(f'c:\\obj\\{Path(f).stem}.o' for f in files)
+    if check:
+        tree.put('src/CCHK.H', check_header(ccode))
+    def obj(f):
+        """the object of f; in a check build a C replacement's beside its assembly one (8.3 names)"""
+        stem = Path(f).stem
+        if check and f.endswith('.c') and any(f in C_CODE_FILES[a] for a in ccode):
+            stem = stem[:7] + 'c'
+        return f'c:\\obj\\{stem}.o'
+    objs = ' '.join(obj(f) for f in files)
+    late_objs = ''.join(' ' + obj(f) for f in late)
     cmds = []
     if '--no-compile' not in args:
-        edited = handedits.prepare(tree, files, cflags)   # cc -S + hand edit, see handedits.py
-        cmds += [f'cc {cflags}-c -o c:\\obj\\{Path(f).stem}.o ' + edited.get(f, f'c:\\src\\{f}') for f in files + ['commons.s']]
-    link = f'ld -X -o c:\\obj\\{{out}} \\lib\\crts0.o {objs} \\lib\\libm217.a \\lib\\libc.a c:\\obj\\commons.o'
+        edited = {} if ccode else handedits.prepare(tree, files, cflags)   # cc -S + hand edit, see handedits.py
+        cmds += [f'cc {cflags}-c -o {obj(f)} ' + edited.get(f, f'c:\\src\\{f}') for f in files + late + ['commons.s']]
+    if late:
+        link = f'ld -X -o c:\\obj\\{{out}} \\lib\\crts0.o {objs} c:\\obj\\commons.o{late_objs} \\lib\\libm217.a \\lib\\libc.a'
+    else:
+        link = f'ld -X -o c:\\obj\\{{out}} \\lib\\crts0.o {objs} \\lib\\libm217.a \\lib\\libc.a c:\\obj\\commons.o'
     cmds += [link.format(out='pirates.unx'), link.format(out='pirates.dat'), 'strip c:\\obj\\pirates.dat']
     for f in ('PIRATES.DAT', 'PIRATES.UNX'):
         if (tree.path / 'obj' / f).exists():
@@ -102,6 +263,13 @@ def main(args):
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copy(built, dest / 'PIRATES.DAT')
     shutil.copy(tree.path / 'obj/PIRATES.UNX', dest / 'pirates.unx')
+    if ccode:
+        rows, ok = engine_offsets((tree.path / 'obj/PIRATES.UNX').read_bytes())
+        lo, hi = min(r[0] for r in rows.values()), max(r[1] for r in rows.values())
+        print(f'engine offsets from ENGINE_BASE: {lo:#x} .. {hi:#x}' + ('' if ok else '  OUT OF 16-BIT RANGE: ' +
+              ', '.join(n for n, (a, b) in rows.items() if a < -0x8000 or b > 0x7FFF)))
+        if not ok:
+            return 1
     if variant:
         p = mwcobj.read_prg(built.read_bytes())
         print(f'PIRATES.DAT ({variant}): {built.stat().st_size} bytes (text {len(p.text)}, data {len(p.data)}, bss {p.bss}) -> {dest}')
