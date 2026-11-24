@@ -5265,7 +5265,8 @@ LAB_00017e30:
 Point GetSteeringInput(short mode,short heading)
 
 {
-  short sVar1;
+  SceneMode SVar1;
+  short sVar2;
   Point mousePos;
   Point dir;
   Point down;
@@ -5273,20 +5274,21 @@ Point GetSteeringInput(short mode,short heading)
   Point up;
   
   if (gRightClickPulse != 0) {
-    if (((gRightClickPulse == 1) && (mode == 2)) && (sVar1 = GetSceneMode(), sVar1 == 0)) {
+    if (((gRightClickPulse == 1) && (mode == 2)) &&
+       (SVar1 = GetSceneMode(), SVar1 == SCENE_SEA_BATTLE)) {
       gRightClickPulse = 2;
       goto LAB_00017e8c;
     }
     gRightClickPulse = 0;
-    if ((mode == 2) && (sVar1 = GetSceneMode(), sVar1 == 0)) {
+    if ((mode == 2) && (SVar1 = GetSceneMode(), SVar1 == SCENE_SEA_BATTLE)) {
       down.h = 0;
       down.v = 1;
       gSteerDir = gSteerDir | 8;
       return down;
     }
   }
-  sVar1 = GetNextEventHotkeys(-1,&gEvent);
-  if (sVar1 != 0) {
+  sVar2 = GetNextEventHotkeys(-1,&gEvent);
+  if (sVar2 != 0) {
     switch(gEvent.what) {
     case 1:
       gFirePressed = true;
@@ -5305,7 +5307,7 @@ Point GetSteeringInput(short mode,short heading)
       }
       break;
     case 0xc:
-      if ((mode == 2) && (sVar1 = GetSceneMode(), sVar1 == 0)) {
+      if ((mode == 2) && (SVar1 = GetSceneMode(), SVar1 == SCENE_SEA_BATTLE)) {
         gRightClickPulse = 1;
 LAB_00017e8c:
         up.h = 0;
@@ -5315,8 +5317,8 @@ LAB_00017e8c:
       }
     }
   }
-  sVar1 = ReadSteeringKeys(&gEvent,&dir);
-  if (sVar1 == 0) {
+  sVar2 = ReadSteeringKeys(&gEvent,&dir);
+  if (sVar2 == 0) {
     switch(mode) {
     case 0:
     case 1:
@@ -5333,10 +5335,10 @@ LAB_00017e8c:
   else {
     if ((mode == 2) && ((heading + 8U & 0xfff0) == (uint)gMouseHeading)) {
       gMouseHeading = (char)(dir.h << 4) + gMouseHeading;
-      sVar1 = CosMul((uint)gMouseHeading,-100);
-      mousePos.v = sVar1 + 100;
-      sVar1 = SinMulThunk((uint)gMouseHeading,100);
-      mousePos.h = sVar1 + 160;
+      sVar2 = CosMul((uint)gMouseHeading,-100);
+      mousePos.v = sVar2 + 100;
+      sVar2 = SinMulThunk((uint)gMouseHeading,100);
+      mousePos.h = sVar2 + 160;
     }
     else {
       if (mode != -1) {
@@ -5406,33 +5408,34 @@ void PauseGame(void)
 
 {
   short level;
-  short sVar1;
-  undefined2 uVar2;
+  SceneMode SVar1;
+  short sVar2;
+  undefined2 uVar3;
   Point centre;
   Point savedMouse;
   short cursorLevel;
   EventRecord ev;
   
   level = GetCursorLevel();
-  sVar1 = GetSceneMode();
+  SVar1 = GetSceneMode();
   PlaySound(SND_OFF);
   GetMouse(&savedMouse);
   GlobalToLocal(&savedMouse);
   centre.h = 160;
   centre.v = 100;
   SetMousePosition(&centre);
-  if ((sVar1 == 1) || (sVar1 == 4)) {
-    uVar2 = 0x6708;
+  if ((SVar1 == SCENE_MELEE) || (SVar1 == SCENE_SUNSIGHT)) {
+    uVar3 = 0x6708;
   }
   else {
-    uVar2 = 0x6570;
+    uVar3 = 0x6570;
   }
-  SetCursor((Cursor *)CONCAT22(3,uVar2));
+  SetCursor((Cursor *)CONCAT22(3,uVar3));
   ShowCursor();
   do {
     do {
-      sVar1 = GetNextEventHotkeys(8,&ev);
-    } while (sVar1 == 0);
+      sVar2 = GetNextEventHotkeys(8,&ev);
+    } while (sVar2 == 0);
   } while ((char)ev.message != ' ');
   FlushEvents();
   InitCursor();
@@ -8628,7 +8631,7 @@ void SailVoyage(void)
     LoadResourceNoPurge(RT_MSPR,MSPR_MEN46);
     LoadResourceNoPurge(RT_MSPR,MSPR_MEN47);
     SetSpriteClipRect(0,0,319,199);
-    SetSceneMode(3);
+    SetSceneMode(SCENE_SAILING);
     ResetSprites();
     MapVoyageEngine(&gVoyageState);
     PlaySound(SND_STOP_ALL);
@@ -9651,7 +9654,7 @@ short SeaBattle(SeaBattleBlock *battle,short fort,short wind,short level)
   battle->enemyShipOfs = (int)gEncounterShip + -0x7d1c;
   battle->panelOfs = -0x72e;
   battle->tileMapOfs = 0x688e;
-  SetSceneMode(0);
+  SetSceneMode(SCENE_SEA_BATTLE);
   gAnimsRunning = false;
   for (i = 0x16; i < 0x1a; i = i + 1) {
     LoadResourceNoPurge(RT_MSPR,i);
@@ -9778,7 +9781,7 @@ LAB_0001e9d0:
   if (gNearestTownDist < 0xc) {
     gTownAlert = gNearestTownDist * -2 + 0x18 + gTownAlert;
   }
-  SetSceneMode(3);
+  SetSceneMode(SCENE_SAILING);
   return result;
 }
 
@@ -10706,9 +10709,9 @@ void TakeSunSight(void)
   InitBattleStruct((EngineBlock *)0x0,0,0);
   ResetSprites();
   gThePort->mode = 1;
-  SetSceneMode(4);
+  SetSceneMode(SCENE_SUNSIGHT);
   SunSightLoop(iVar3 + sVar2,176);
-  SetSceneMode(3);
+  SetSceneMode(SCENE_SAILING);
   gThePort->mode = 0;
   ShutdownSprites();
   ReleaseResourceById(RT_MSPR,MSPR_GAUGE);
@@ -11193,7 +11196,7 @@ void DrawSprites(void)
 
 /* Named: sets the scene/sprite mode 0x37614 */
 
-void SetSceneMode(short mode)
+void SetSceneMode(SceneMode mode)
 
 {
   gSceneMode = mode;
@@ -11205,7 +11208,7 @@ void SetSceneMode(short mode)
 
 /* Named: returns the scene/sprite mode 0x37614 */
 
-short GetSceneMode(void)
+SceneMode GetSceneMode(void)
 
 {
   return gSceneMode;
@@ -11257,7 +11260,7 @@ void AnimateSprites(void)
         s->flags = s->flags & ~SPR_FRAME;
         s->flags = s->flags | SPR_FRAME;
       }
-      if (gSceneMode == 0) {
+      if (gSceneMode == SCENE_SEA_BATTLE) {
         if ((bVar1 & 0x40) == 0) {
           if ((bVar1 & 0x80) == 0) goto LAB_00020836;
           s->tint = '\x01';
@@ -11268,7 +11271,7 @@ LAB_000207f2:
         s->tint = '\x04';
         s->tintTo = '\0';
       }
-      else if (gSceneMode == 1) {
+      else if (gSceneMode == SCENE_MELEE) {
         if ((bVar1 & 0x40) == 0) {
           if ((bVar1 & 0x80) == 0) goto LAB_000207fe;
           cVar2 = '\v';
@@ -11295,7 +11298,7 @@ LAB_00020836:
         s->flags = s->flags | SPR_VISIBLE;
         SpriteSetPosition(s,gSpriteX[i] + -24,gSpriteY[i] + -50);
       }
-      if ((gSceneMode != 0) || (i == 1)) {
+      if ((gSceneMode != SCENE_SEA_BATTLE) || (i == 1)) {
         SpriteUpdateAttachment(s,gSpriteAttr[i] & 0x30);
       }
       gSpriteAttr[i] = '\0';
@@ -11896,7 +11899,7 @@ short Melee(AnimId anim,MeleeRecord *rec)
                     /* WARNING: Subroutine does not return */
     Pterm(2);
   }
-  SetSceneMode(1);
+  SetSceneMode(SCENE_MELEE);
   InitCursor();
   if (rec->mode != MELEE_INTRO) {
     PreloadResource(RT_CSTL,CSTL_WEAPONS);
@@ -11994,7 +11997,7 @@ short Melee(AnimId anim,MeleeRecord *rec)
       gFame = -1;
     }
   }
-  SetSceneMode(3);
+  SetSceneMode(SCENE_SAILING);
   return result;
 }
 
@@ -12018,7 +12021,7 @@ void CapturedByEnemy(void)
   else {
     awayReg = true;
   }
-  SetSceneMode(3);
+  SetSceneMode(SCENE_SAILING);
   gWounds = gWounds + 1;
   DrawPicture(16,64,ANIM_PRISON);
   strcpy(buf,gCurrentCity->name);

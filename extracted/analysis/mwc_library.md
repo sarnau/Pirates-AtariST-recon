@@ -2056,6 +2056,8 @@ call with a constant id shows a bare number any more.
 
 ### Sound ids (ApplySoundEnums.java)
 
+The same names, values and comments are `enum SoundId` and `enum TuneGroup` in `source/dat/src/pirates.h`; `CheckSourceEnums.java` compares every enum of pirates.h with Ghidra (`SceneMode`, from `ApplySceneModeEnum.java`, and the log enums from `ApplyLogEnums.java` too). Ghidra keeps one name per value, so the source's aliases (`LOG_RELATION`, `LOG_MISSION_ACCEPTED`, `LOG_MISSION_DONE`) are not in it.
+
 **`SoundId`** (2 bytes) holds the PlaySound command numbers (`gSoundStartTable`):
 
 | Ids | Members |
