@@ -4,7 +4,8 @@ Usage (from the hatari-mcp checkout, which provides the emulator driver):
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp
   uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg
 
---no-protection builds without the copy protection (-DCOPY_PROTECTION=0) into
+--no-protection builds without the copy protection (-DCOPY_PROTECTION=0, and
+without the target's protection_files: vectors.s for the loader) into
 source/build/noprot/, without comparing.
 
 Target "prg" rebuilds PIRATES.PRG from source/prg and checks it against the
@@ -25,7 +26,8 @@ MWC305 = MWC / 'Mark Williams C for the Atari ST, 3.0.5'
 CRT0_217 = MWC / 'Mark Williams C 2.1.7 (Atari ST)/mark_williams_1/LIB/CRTS0.O'
 
 TARGETS = {
-    'prg': dict(src=HERE.parent / 'prg', files=['main.c', 'vectors.s'], out='PIRATES.PRG',
+    'prg': dict(src=HERE.parent / 'prg', files=['main.c', 'linea.s', 'vectors.s'], out='PIRATES.PRG',
+                protection_files=['vectors.s'],
                 orig=ROOT / 'extracted/files_DiskA/AUTO/PIRATES.PRG'),
 }
 
@@ -61,9 +63,10 @@ def main(target: str, protect: bool = True) -> int:
     cflags = '' if protect else '-DCOPY_PROTECTION=0 '
     tree = Path(tempfile.mkdtemp(prefix='mwc_'))
     install(tree)
-    for f in t['files']:
+    files = [f for f in t['files'] if protect or f not in t.get('protection_files', ())]
+    for f in files:
         shutil.copy(t['src'] / f, tree / f.upper())
-    sources = ' '.join('c:\\' + f for f in t['files'])
+    sources = ' '.join('c:\\' + f for f in files)
     out = 'c:\\' + t['out'].lower()
     h.start(); h.set_turbo(True); h.mount_gemdos(str(tree))
     try:

@@ -4,7 +4,7 @@ C and assembly source that the original compiler turns back into the shipped bin
 
 | Program | Status | Source |
 |---|---|---|
-| `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/vectors.s` |
+| `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/linea.s`, `prg/vectors.s` |
 | `PIRATES.DAT` (the game, 169,339 bytes) | **byte-identical** (SHA-1 `8d874a32923a9504aeadb5bd78b29e0d381c36b7`) | `dat/src/`: the 46 modules as 37 C and 14 assembly files (module 34 is split into six), the shared headers `pirates.h`, `qdraw.h`, `event.h`, `textedit.h` and `strbtn.h`, and the generated `commons.s`. See also the module map `dat/modules.md` and the idioms `dat/idioms.md` |
 
 ## Building
@@ -17,7 +17,7 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/D
 
 `tools/mwcbuild.py`:
 1. Installs MWC 3.0.5 into a fresh temporary tree, following its `INSTALL.DAT`.
-2. Mounts that tree as drive C: and runs `cc -o pirates.prg main.c vectors.s`, then `strip pirates.prg`.
+2. Mounts that tree as drive C: and runs `cc -o pirates.prg main.c linea.s vectors.s`, then `strip pirates.prg`.
 3. Copies the result to `build/` and compares it with `extracted/files_DiskA/AUTO/PIRATES.PRG`.
 
 A build takes about a minute. The toolchain itself is not in this repository: it is read from `/Users/sarnau/Hatari_C/Compiler/Mark Williams C/`.
@@ -110,13 +110,13 @@ Both write to `build/noprot/`. Build the loader and the game with the same setti
 | Track-79 key-disk check, run-time patch, self-decrypting `OpenResFile`, "insert your key disk / backup copy" prompts, wiping of the protection code, check B | `openres.c`: a plain C `OpenResFile`, the decrypted logic only. `diskchk.s`, `tramp.s`, `resprot.s` and `trace.s` are left out of the link. |
 | CRC checks of the protection code (`main.c`, `system.c`, `career.c`, `melee.c`): `Pterm(2)` on a mismatch | removed |
 | Checks of the loader's junk vectors (`VerifyLoaderVectors_A/B` in `main.c`, `system.c`, `monthly.c`, `quiz.c`, `town.c`, `tavern.c`) | removed |
-| PIRATES.PRG's junk bus, trace and trap vectors (`InstallJunkVectors` / `RestoreVectors`) | not installed |
+| PIRATES.PRG's junk bus, trace and trap vectors (`InstallJunkVectors` / `RestoreVectors`) | not installed, and `vectors.s` is left out of the link (the Line-A mouse calls are in `linea.s`); the loader is 1,972 bytes |
 | The manual check (`CheckQuizAnswer`, quiz.c): a wrong answer starts the career on the hardest level, broke, wounded, and in an intro fight it cannot win | every answer counts as right (the question is still asked) |
 | The key-disk prompt texts (`filesel.c`) | left out |
 
-The C sources use `#if COPY_PROTECTION`, and the default build sees exactly the tokens it did before, so it stays byte-identical. The assembler has no conditionals, so `linkdat.py` swaps the protection-only `.s` files for `openres.c` (`PROTECTION_FILES`, `NOPROT_REPLACES`).
+The C sources use `#if COPY_PROTECTION`, and the default build sees exactly the tokens it did before, so it stays byte-identical. The assembler has no conditionals, so `linkdat.py` swaps the protection-only `.s` files for `openres.c` (`PROTECTION_FILES`, `NOPROT_REPLACES`), and `mwcbuild.py` leaves out the loader's `vectors.s` (`protection_files`).
 
-**Tested in Hatari:** the unprotected PIRATES.PRG and PIRATES.DAT were run from a plain folder mounted as C:, with no disk at all. They show the title, reach the main menu, start a career (period, nation, name, difficulty, skill), get through the intro and the quiz with an arbitrary answer, and start the duel for the ship. The pictures and the sword-fight sprites come from both resource files.
+**Tested in Hatari:** the unprotected PIRATES.PRG and PIRATES.DAT were run from a plain folder mounted as C:, with no disk at all. They show the title, reach the main menu, start a career (period, nation, name, difficulty, skill), get through the intro and the quiz with an arbitrary answer, and start the duel for the ship. With the loader stripped of `vectors.s` the game reaches Port Royale, and the bus, trace and trap vectors stay as TOS set them throughout. The pictures and the sword-fight sprites come from both resource files.
 
 **Saving and loading, also without protection, from the folder (hard-disk mode):**
 - **Saving:** in St. Kitts, "Check information" → "Save game" wrote `SaveGame.PIR` (2.1 KB) into the folder. It starts with the `mPir` signature and the description "Incognito in St. Kitts (1660) / Apprentice". "Apprentice" also shows that the wrong quiz answer cost nothing.

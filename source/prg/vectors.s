@@ -1,20 +1,11 @@
-/ PIRATES.PRG - hand-written assembly: Line-A mouse calls and the
-/ junk exception vectors installed while PIRATES.DAT runs.
-/ The 3.0.5 assembler has no absolute-short mode, so those instructions
-/ are written as .word with the mnemonic in the comment.
+/ PIRATES.PRG - hand-written assembly: the junk exception vectors
+/ installed while PIRATES.DAT runs (copy protection: PIRATES.DAT checks
+/ them). Linked only with COPY_PROTECTION 1; it follows linea.s, which
+/ keeps the shipped layout. The 3.0.5 assembler has no absolute-short
+/ mode, so those instructions are written as .word with the mnemonic in
+/ the comment.
 
 	.shri
-
-	.globl	LineA_InitHideMouse_
-LineA_InitHideMouse_:
-	.word	0xA000
-	.word	0xA00A
-	rts
-
-	.globl	LineA_ShowMouse_
-LineA_ShowMouse_:
-	.word	0xA009
-	rts
 
 / Runs the rest of the caller in supervisor mode: the caller's return
 / address on the stack becomes the Supexec argument.

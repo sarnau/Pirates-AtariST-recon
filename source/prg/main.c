@@ -8,8 +8,9 @@
 /*
  * COPY_PROTECTION 1 (the default) builds the shipped loader, byte for byte.
  * 0 (cc -DCOPY_PROTECTION=0, tools/mwcbuild.py prg --no-protection) leaves
- * out the junk exception vectors installed while PIRATES.DAT runs; build the
- * game with the same setting (see source/dat/src/pirates.h).
+ * out the junk exception vectors installed while PIRATES.DAT runs (vectors.s
+ * is then not linked at all); build the game with the same setting (see
+ * source/dat/src/pirates.h).
  */
 #ifndef COPY_PROTECTION
 #define COPY_PROTECTION	1
