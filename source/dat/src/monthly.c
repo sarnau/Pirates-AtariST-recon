@@ -271,7 +271,9 @@ int boxX, boxY;
 	register int i;
 
 	endVbl = gVblCount + 60;
+#if COPY_PROTECTION
 	VerifyLoaderVectors_B();
+#endif
 	h = FormatHandle(GetCStr(CSTR_DATE_FORMAT),
 	    FormatIndString(monthName, CSTL_MONTHS_SHORT, gMonth % 12),
 	    gYearsInEra + (gMonth / 12 + gEra * 20 + START_YEAR));

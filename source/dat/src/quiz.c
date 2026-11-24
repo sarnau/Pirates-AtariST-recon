@@ -4,7 +4,8 @@
  *
  * The intro quiz asks when the treasure fleet arrives: InitNewCareerRandomState
  * picks a schedule entry, CheckQuizAnswer compares the player's choice with
- * the answer derived from it and fills in the intro fight.
+ * the answer derived from it and fills in the intro fight (a manual check:
+ * part of the copy protection).
  */
 #include "pirates.h"
 
@@ -106,7 +107,13 @@ MeleeRecord *rec;
 	int slot;
 	int correct;
 
+#if COPY_PROTECTION
 	VerifyLoaderVectors_B();
+	/*
+	 * The manual check: a wrong answer starts the career on the hardest
+	 * level, broke and wounded, with an intro fight that cannot be won.
+	 * Without COPY_PROTECTION every answer counts as right.
+	 */
 	for (slot = gQuizIndex;
 	     gCityData.treasureFleetRoute[slot] == gCityData.treasureFleetRoute[slot - 1];
 	     slot--)
@@ -124,7 +131,9 @@ MeleeRecord *rec;
 		rec->moraleP = 16;
 		rec->menE = 200;
 		rec->moraleE = 32;
-	} else if (!(gGameFlags & GF_LOADED_GAME)) {
+	} else
+#endif
+	if (!(gGameFlags & GF_LOADED_GAME)) {
 		for (i = 0; i <= 3; i++)
 			gReputation[i] += 16;
 		rec->menP = 100;

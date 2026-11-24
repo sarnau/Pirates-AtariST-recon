@@ -28,9 +28,11 @@ char gCareerEndInPort = 1;	/* the career ended in port; a char takes a word */
 
 int gWrapWidth = 270;		/* text window wrap width in pixels */
 
+#if COPY_PROTECTION
 extern VerifyLoaderVectors_A();
 extern unsigned CRC16_Args();
 extern DiskProtectionCheck();
+#endif
 extern InitSystem();
 extern TitleMenu();
 extern PlayCareer();
@@ -48,10 +50,12 @@ main()
 	int retireResult;
 
 	retireResult = -1;
+#if COPY_PROTECTION
 	VerifyLoaderVectors_A();
 	if (CRC16_Args(DiskProtectionCheck, protect_code_words - 8,
 	    PROTECT_CRC_INIT, PROTECT_CRC_POLY) != PROTECT_CRC)
 		Pterm(2);
+#endif
 	InitSystem();
 	do {
 		if (retireResult < 0) {

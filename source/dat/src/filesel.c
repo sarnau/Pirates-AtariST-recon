@@ -62,9 +62,11 @@ static char *gDiskNames[] = {
 	"the disk that you booted from"
 };
 char *gResFileNames[] = { "APIRATES.REZ", "BPIRATES.REZ" };
+#if COPY_PROTECTION		/* used by OpenResFile's key-disk check (resprot.s) */
 char *gKeyDiskPrompt = "your original $7Pirates! key disk$3 (Disk A)";
 char *gBackupDiskPrompt = "a $7backup copy$3 of Disk A";
 char *gKeyDiskPromptArgs[] = { "$7A:", "$7B:" };
+#endif
 int gDriveMode = ONE_FLOPPY;
 static char gRootPath[] = "\\";		/* not used */
 

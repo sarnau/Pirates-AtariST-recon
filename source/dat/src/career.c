@@ -246,8 +246,10 @@ int mode;
 	register LogEntry *e;
 
 	shown = 0;
+#if COPY_PROTECTION
 	if (CRC16_Args(CRC16_Words, crc_code_words, 0x110, 0x1964) != 0xBDC8)
 		Pterm(2);
+#endif
 	FormatIndString(word, CSTL_LOG_HEADERS, mode);
 	PtrToHand(word, &text, (long)strlen(word) + 1);
 	FormatIndString(format, CSTL_LOG_ENTRIES, 0);

@@ -56,7 +56,9 @@ ShowTownArrival()
 	char overland;
 
 	overland = (gCurrentCity->flags & CITY_OVERLAND) != 0;
+#if COPY_PROTECTION
 	VerifyLoaderVectors_B();
+#endif
 	if (!(gGameFlags & GF_LOADED_GAME)) {
 		AddLogEntry(LOG_VISIT, gCurrentCityIndex);
 		ClearScreen();

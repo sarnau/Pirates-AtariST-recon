@@ -50,7 +50,7 @@ def closeres(s: str) -> str:
 EDITS = {'filesel.c': filesel, 'closeres.c': closeres}
 
 
-def prepare(tree, files):
+def prepare(tree, files, cflags=''):
     """For every file with an edit: compile it with cc -S (one extra emulator boot),
     apply the edit and leave the result as src/<STEM>.S in the tree. Returns
     {file: the ST path to compile instead}."""
@@ -62,7 +62,7 @@ def prepare(tree, files):
         p = tree.path / 'obj' / f'{stem.upper()}.S'
         if p.exists():
             p.unlink()
-    log = tree.batch([f'cc -S -o c:\\obj\\{f.rsplit(".", 1)[0]}.s c:\\src\\{f}' for f in todo])
+    log = tree.batch([f'cc {cflags}-S -o c:\\obj\\{f.rsplit(".", 1)[0]}.s c:\\src\\{f}' for f in todo])
     out = {}
     for f in todo:
         stem = f.rsplit('.', 1)[0]

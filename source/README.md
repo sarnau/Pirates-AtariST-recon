@@ -49,7 +49,7 @@ The result is copied to `build/PIRATES.DAT`; `build/pirates.unx` is the unstripp
   - The rebuild instead defines the whole region in `dat/src/commons.s`, a BSS-only module linked after libc, so its BSS starts at 0x39BAE. Every label in it sits at its original address. The file is generated from the Ghidra labels by `tools/gencommons.py`.
   - No C module may define a common itself: this `ld` reserves space for a common even when another object defines the symbol. The C modules only declare these globals `extern`.
 - **The engines' A5 base, 0x37D1C,** lies inside town.c's static `gMerchantPictureVariants`, so it has no symbol of its own. The C and assembly modules reach it as `gParty − 0x2F4` (gParty is at 0x38010).
-- **The hand edit in `filesel.c`.** In `ScanSaveFiles`, `Fsfirst` and `Fsnext` share one test of d0. No C form compiles to that, so the build compiles the module with `cc -S` and replaces the bottom test with a branch (2 bytes). `resource.s` is a whole module of edited compiler output, kept as `.s`.
+- **The hand edit in `filesel.c`.** In `ScanSaveFiles`, `Fsfirst` and `Fsnext` share one test of d0. No C form compiles to that, so the build compiles the module with `cc -S` and replaces the bottom test with a branch (2 bytes). `CloseResFileHandles` (`closeres.c`) gets a second edit of the same kind: `tst` + `nop` instead of a 6-byte `cmpi`.
 - **The protection needs no post-link step.** `resprot.s` holds `OpenResFile` encrypted, as it is on the disk, so the CRC-checked bytes come out the same.
 - **Symbol names** are cut to 16 characters (name + `_`). Names that would collide are renamed and listed in `tools/names_alias.tsv`.
 - **Post-processing:** the shipped binary was run through `strip`. That is why its symbol area holds exactly the 48-byte object header with flag 0x0400 set.
@@ -90,6 +90,33 @@ These are the details that decide byte identity. Each was found by diffing a bui
 - **String literals:** `.strn`, where they occur. They are never pooled.
 - **Statics:** `.bssd`, in source order.
 - **Uninitialised globals:** `.comm`, allocated by `ld`.
+
+## Building without the copy protection
+
+`COPY_PROTECTION` (default 1) decides whether the protection is built. With 0, both programs are built without it. They are not the original binaries, but they run from any disk or folder.
+
+```bash
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg --no-protection
+```
+
+```bash
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_N uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py --no-protection
+```
+
+Both write to `build/noprot/`. Build the loader and the game with the same setting, because the protected game checks the vectors that the protected loader installs.
+
+| Protection | With `COPY_PROTECTION=0` |
+|---|---|
+| Track-79 key-disk check, run-time patch, self-decrypting `OpenResFile`, "insert your key disk / backup copy" prompts, wiping of the protection code, check B | `openres.c`: a plain C `OpenResFile`, the decrypted logic only. `diskchk.s`, `tramp.s`, `resprot.s` and `trace.s` are left out of the link. |
+| CRC checks of the protection code (`main.c`, `system.c`, `career.c`, `melee.c`): `Pterm(2)` on a mismatch | removed |
+| Checks of the loader's junk vectors (`VerifyLoaderVectors_A/B` in `main.c`, `system.c`, `monthly.c`, `quiz.c`, `town.c`, `tavern.c`) | removed |
+| PIRATES.PRG's junk bus, trace and trap vectors (`InstallJunkVectors` / `RestoreVectors`) | not installed |
+| The manual check (`CheckQuizAnswer`, quiz.c): a wrong answer starts the career on the hardest level, broke, wounded, and in an intro fight it cannot win | every answer counts as right (the question is still asked) |
+| The key-disk prompt texts (`filesel.c`) | left out |
+
+The C sources use `#if COPY_PROTECTION`, and the default build sees exactly the tokens it did before, so it stays byte-identical. The assembler has no conditionals, so `linkdat.py` swaps the protection-only `.s` files for `openres.c` (`PROTECTION_FILES`, `NOPROT_REPLACES`).
+
+**Tested in Hatari:** the unprotected PIRATES.PRG and PIRATES.DAT were run from a plain folder mounted as C:, with no disk at all. They show the title, reach the main menu, start a career (period, nation, name, difficulty, skill), get through the intro and the quiz with an arbitrary answer, and start the duel for the ship. The pictures and the sword-fight sprites come from both resource files.
 
 ## Converting a game module (how the modules were made)
 

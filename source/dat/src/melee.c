@@ -77,9 +77,11 @@ MeleeRecord *rec;
 
 	menBefore = rec->menP;
 	PreloadResource(RT_CSTL, CSTL_MORALE);
+#if COPY_PROTECTION
 	/* tamper check over the protection code */
 	if (CRC16_Args(CRC16_Words, crc_code_words, 472, 1961) != 0x3FB5)
 		Pterm(2);
+#endif
 	SetSceneMode(SCENE_MELEE);
 	InitCursor();
 	if (rec->mode != MELEE_INTRO) {

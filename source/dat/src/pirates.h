@@ -15,6 +15,20 @@
 #include "event.h"
 
 /*
+ * COPY_PROTECTION 1 (the default) builds the shipped game, byte for byte:
+ * the track-79 key-disk check, the encrypted OpenResFile, the CRC checks of
+ * the protection code (Pterm(2) when they fail) and the checks of the
+ * loader's junk exception vectors. 0 (cc -DCOPY_PROTECTION=0, or
+ * tools/linkdat.py --no-protection) leaves all of that out and uses a plain
+ * C OpenResFile; the result runs from any disk or folder but is not the
+ * original binary. PIRATES.PRG must be built with the same setting: the
+ * protected game checks the vectors the protected loader installs.
+ */
+#ifndef COPY_PROTECTION
+#define COPY_PROTECTION	1
+#endif
+
+/*
  * Routines whose names collide with another within the 15 significant
  * characters of a symbol; see tools/names_alias.tsv.
  */

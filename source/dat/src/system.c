@@ -20,7 +20,9 @@
 #define TITLE_LZW_SIZE	30372		/* compressed title picture */
 #define TITLE_SIZE	39000L		/* decompressed: palette, picture, overlay */
 
+#if COPY_PROTECTION
 extern DiskProtectionCheck();
+#endif
 extern DiskErrorAlert();
 
 /* the version, in the title font */
@@ -38,8 +40,10 @@ static long gOldCriticHandler;
  */
 InitSystem()
 {
+#if COPY_PROTECTION
 	if (CRC16_Args(DiskProtectionCheck, protect_code_words, CRC_INIT, CRC_POLY) != CRC_PROTECT)
 		Pterm(2);
+#endif
 	gScreenBits.baseAddr = Physbase();
 	gScreenBits.rowBytes = SCREEN_ROWBYTES;
 	gScreenBits.bounds.left = 0;
@@ -181,7 +185,9 @@ ShowTitlePicture()
 	Setpalette(palette);
 	DissolveCopy(picture.baseAddr, gScreenBits.baseAddr, &picture.bounds);
 	WaitTicks(45L);
+#if COPY_PROTECTION
 	VerifyLoaderVectors_A();
+#endif
 	while (GetNextEventHotkeys(EVERY_EVENT, &gEvent))
 		;
 	BlockMove(buf + pos, &overlay, 14L);

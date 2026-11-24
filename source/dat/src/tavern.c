@@ -167,7 +167,9 @@ VisitTavern()
 
 	ClearScreen();
 	TavernTellExploits();
+#if COPY_PROTECTION
 	VerifyVectorsB();	/* VerifyLoaderVectors_B, renamed for the 16-character symbol limit */
+#endif
 	TavernRecruit();
 	do {
 		gVisitFlags |= VF_TAVERN_DONE;

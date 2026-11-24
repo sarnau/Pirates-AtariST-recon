@@ -4,6 +4,9 @@ Usage (from the hatari-mcp checkout, which provides the emulator driver):
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp
   uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg
 
+--no-protection builds without the copy protection (-DCOPY_PROTECTION=0) into
+source/build/noprot/, without comparing.
+
 Target "prg" rebuilds PIRATES.PRG from source/prg and checks it against the
 original on the disk (extracted/files_DiskA/AUTO/PIRATES.PRG).
 
@@ -53,8 +56,9 @@ def run(cmd: str) -> str:
     return reply
 
 
-def main(target: str) -> int:
+def main(target: str, protect: bool = True) -> int:
     t = TARGETS[target]
+    cflags = '' if protect else '-DCOPY_PROTECTION=0 '
     tree = Path(tempfile.mkdtemp(prefix='mwc_'))
     install(tree)
     for f in t['files']:
@@ -63,16 +67,19 @@ def main(target: str) -> int:
     out = 'c:\\' + t['out'].lower()
     h.start(); h.set_turbo(True); h.mount_gemdos(str(tree))
     try:
-        print(run(f'C:\\BIN\\CC.TTP -o {out} {sources}'))
+        print(run(f'C:\\BIN\\CC.TTP {cflags}-o {out} {sources}'))
         print(run(f'C:\\BIN\\STRIP.PRG {out}'))
     finally:
         h.quit()
     built = tree / t['out']
-    dest = ROOT / 'source/build' / t['out']
-    dest.parent.mkdir(exist_ok=True)
+    dest = ROOT / 'source/build' / ('' if protect else 'noprot') / t['out']
+    dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(built, dest)
     a, b = built.read_bytes(), t['orig'].read_bytes()
     print(f"{t['out']}: {len(a)} bytes, sha1 {hashlib.sha1(a).hexdigest()}  -> {dest}")
+    if not protect:
+        print('built without copy protection: not compared with the original')
+        return 0
     if a == b:
         print('BYTE-IDENTICAL to', t['orig'])
         return 0
@@ -82,4 +89,5 @@ def main(target: str) -> int:
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else 'prg'))
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    sys.exit(main(args[0] if args else 'prg', '--no-protection' not in sys.argv))

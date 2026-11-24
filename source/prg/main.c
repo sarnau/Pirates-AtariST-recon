@@ -5,6 +5,16 @@
  */
 #include <osbind.h>
 
+/*
+ * COPY_PROTECTION 1 (the default) builds the shipped loader, byte for byte.
+ * 0 (cc -DCOPY_PROTECTION=0, tools/mwcbuild.py prg --no-protection) leaves
+ * out the junk exception vectors installed while PIRATES.DAT runs; build the
+ * game with the same setting (see source/dat/src/pirates.h).
+ */
+#ifndef COPY_PROTECTION
+#define COPY_PROTECTION	1
+#endif
+
 #define LOGOSIZE	0x4800
 #define LOGOH		192
 #define LOGOW		96
@@ -14,8 +24,10 @@ long _stksize = 640;		/* stack for crt0 (the library default is 2 KB) */
 char copyright[] = "Pirates! ST copyright 1989 MPS Labs / Microprose Software.Portions of this code copyright Mark Williams Company.";
 
 extern LineA_InitHideMouse();
+#if COPY_PROTECTION
 extern InstallJunkVectors();
 extern RestoreVectors();
+#endif
 
 main()
 {
@@ -58,9 +70,13 @@ main()
 	Mfree(buf);
 	FadeInPalette(logoPalette);
 	Setpalette(logoPalette);
+#if COPY_PROTECTION
 	InstallJunkVectors();
+#endif
 	fd = Pexec(0, "PIRATES.DAT", "", "");
+#if COPY_PROTECTION
 	RestoreVectors();
+#endif
 	Setpalette(savedPalette);
 	Setscreen(-1L, -1L, rez);
 	return fd;
