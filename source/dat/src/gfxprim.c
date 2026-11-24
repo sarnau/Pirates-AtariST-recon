@@ -289,7 +289,7 @@ int h, v;
 }
 
 /*
- * 0x2E816: plots the pixel (h, v) (screen coordinates) of port in
+ * 0x2E818: plots the pixel (h, v) (screen coordinates) of port in
  * port->fgColor (XOR with mode bit 1). Unused in this game.
  */
 PlotPixel(port, h, v)
@@ -300,7 +300,7 @@ int h, v;
 }
 
 /*
- * 0x2E832: plots the pixel (h, v) (screen coordinates) of port in
+ * 0x2E836: plots the pixel (h, v) (screen coordinates) of port in
  * port->fgColor (XOR with mode bit 1), with the cursor shielded around it.
  * Called by DrawLineLow for a line of one point (the assembly takes its
  * arguments in A5 / D0 / D1).
@@ -329,7 +329,7 @@ int h, v;
 }
 
 /*
- * 0x2E8A6: fills the rectangle (left, top)-(right, bottom) of port's bitmap
+ * 0x2E8A2: fills the rectangle (left, top)-(right, bottom) of port's bitmap
  * (screen coordinates, edges included) with port->fgColor, with the cursor
  * shielded around the rectangle as passed. left / right are swapped if
  * reversed, top / bottom are not: the fill starts at top and covers
@@ -397,7 +397,7 @@ int left, top, right, bottom;
 }
 
 /*
- * 0x2E9C4: inverts the rectangle (left, top)-(right, bottom) of port's
+ * 0x2E9D8: inverts the rectangle (left, top)-(right, bottom) of port's
  * bitmap on all 4 planes (colour c becomes c ^ 15), edges included, with the
  * cursor hidden. Like FillRectLow: left / right sorted, top / bottom not.
  */
@@ -452,7 +452,7 @@ int left, top, right, bottom;
 }
 
 /*
- * 0x2EAC4: draws len characters of text (len < 0: up to the NUL; a NUL
+ * 0x2EABA: draws len characters of text (len < 0: up to the NUL; a NUL
  * always ends it) in the 8-pixel proportional font at port->pnLoc (the
  * glyph's top row is pnLoc.v - 6) in port->fgColor, advancing the pen by
  * each character's width + 1 and wrapping to 8 rows lower at x 320. Mode
@@ -595,7 +595,7 @@ int len;
 }
 
 /*
- * 0x2ED22: the width of character c in pixels, spacing column included
+ * 0x2ED24: the width of character c in pixels, spacing column included
  * (font width + 1), 0 for a character the font does not draw.
  */
 CharWidth(c)

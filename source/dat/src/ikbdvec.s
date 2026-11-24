@@ -21,7 +21,7 @@
 / ----------------------------------------------------------------------
 / void IkbdSysVec(void)
 /
-/ kv->ikbdsys, ikbd.s's IkbdSysHandler (0x2F0B2): the TOS handler, then
+/ kv->ikbdsys, ikbd.s's IkbdSysHandler (0x2F0B4): the TOS handler, then
 / IkbdSysByte(D0) (ikbd.c).
 	.globl	IkbdSysVec_
 IkbdSysVec_:

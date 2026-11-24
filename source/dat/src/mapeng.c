@@ -66,7 +66,7 @@ typedef struct {
 /*
  * The block's map view origin applied to a fine position (x = map x * 256,
  * y = map y * 128): the sprite position on the screen, each axis clamped to
- * 0 (off the range 0..360 / 0..255).  0x2bb48
+ * 0 (off the range 0..360 / 0..255).  0x2bb42
  */
 static
 MapToScreenCoords(b, x, y, sx, sy)
@@ -95,7 +95,7 @@ int *sx, *sy;
  * gParty's map point, heading 0x40 with the mouse put there, wind 0xC0.
  * Then frames to frames & 63, maxShipType = the largest type of the fleet,
  * the storm cloud frames into sprite slots 0-3, initState 2,
- * nearestStormDist 999, and the storm sprites cleared.  0x2ba52
+ * nearestStormDist 999, and the storm sprites cleared.  0x2ba2c
  */
 static
 MapEngineInitPosition(b)
@@ -134,7 +134,7 @@ register VoyageState *b;
 
 /*
  * cityOfs = the offset of the town nearest to the map point (NearestTown
- * over townCount towns) from the engine base.  0x2bb2a
+ * over townCount towns) from the engine base.  0x2bb20
  */
 static
 MapEngineNearestTown(b)
@@ -145,7 +145,7 @@ register VoyageState *b;
 
 /*
  * encounterParty = the number (1..3) of the first other party standing on
- * the map point, 0 if none.  0x2bb88
+ * the map point, 0 if none.  0x2bb8a
  */
 static
 MapFindPartyAtPosition(b)

@@ -212,7 +212,7 @@ static char gMeleeOpponentSpriteOfs[35 * 4] = {
 };
 
 /*
- * RandomMod (asmutil.s 0x2C8B0, which takes n in D0): XbiosRandom() modulo |n|, as an unsigned
+ * RandomMod (asmutil.s 0x2C8B2, which takes n in D0): XbiosRandom() modulo |n|, as an unsigned
  * 16-bit division; 0 for n = 0.
  */
 static int

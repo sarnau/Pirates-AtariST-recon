@@ -366,7 +366,7 @@ int key;
 }
 
 /*
- * 0x2F0B2: the C part of the kv->ikbdsys handler IkbdSysVec (ikbdvec.s),
+ * 0x2F0B4: the C part of the kv->ikbdsys handler IkbdSysVec (ikbdvec.s),
  * which first runs the TOS handler: b is what that left in D0, the received
  * byte (for a key TOS leaves ASCII << 16 | scan code). Skips the bytes of
  * IKBD packets (headers 0xF6..0xFF). Keys (bit 7 = break): Control and Alt
@@ -471,7 +471,7 @@ register KbdVecs *kv;
 }
 
 /*
- * 0x2F27A: puts the TOS keyboard handler back into kv. Returns kv (A0 in
+ * 0x2F278: puts the TOS keyboard handler back into kv. Returns kv (A0 in
  * the assembly).
  */
 KbdVecs *
@@ -483,7 +483,7 @@ KbdVecs *kv;
 }
 
 /*
- * 0x2F28A: the VBL queue routine. Counts the VBL, lets the arrow keys move
+ * 0x2F28C: the VBL queue routine. Counts the VBL, lets the arrow keys move
  * the mouse when gMouseKeysEnabled, then takes a position queued by
  * SetMousePosition, or adds gMouseDelta to gMousePos (clamped to the screen)
  * when the mouse moved or the cursor is animated (the hourglass frames flip
@@ -574,7 +574,7 @@ MoveCursorByKeys()
 }
 
 /*
- * 0x2F440: draws the cursor gCursor into gCursorScreen with its hot spot at
+ * 0x2F442: draws the cursor gCursor into gCursorScreen with its hot spot at
  * (x, y): 20 rows (clipped at the top and bottom of the screen) of 1 or 2
  * chunks, the image where the mask is set; the edge masks clip it at the
  * left and right of the screen. (The assembly takes x, y in D1 / D2.)
@@ -826,7 +826,7 @@ unsigned char *packet;
 }
 
 /*
- * 0x2F83A: hooks joyvec, mousevec and the keyboard handler (InstallKeyboard-
+ * 0x2F840: hooks joyvec, mousevec and the keyboard handler (InstallKeyboard-
  * Handler), sets the cursor's screen and image, clears the counters and the
  * mouse state with the cursor hidden (level 1) and puts VblMouseHandler into
  * the VBL queue (Supexec).
@@ -883,7 +883,7 @@ InstallVblHandler()
 }
 
 /*
- * 0x2F904: takes VblMouseHandler out of the VBL queue, hides the cursor and
+ * 0x2F908: takes VblMouseHandler out of the VBL queue, hides the cursor and
  * puts the TOS keyboard, mouse and joystick handlers back.
  */
 RemoveMouseDriver()
@@ -898,7 +898,7 @@ RemoveMouseDriver()
 }
 
 /*
- * 0x2F934 (supervisor, Supexec): clears the VBL queue slot of VblMouseHandler.
+ * 0x2F93E (supervisor, Supexec): clears the VBL queue slot of VblMouseHandler.
  */
 RemoveVblHandler()
 {
@@ -906,7 +906,7 @@ RemoveVblHandler()
 }
 
 /*
- * 0x2F93C: one more level of hiding; the first (0 -> 1) erases the cursor.
+ * 0x2F948: one more level of hiding; the first (0 -> 1) erases the cursor.
  * The level is raised before, so the VBL handler no longer draws.
  */
 HideCursor()
@@ -937,7 +937,7 @@ ShowCursor()
 }
 
 /*
- * 0x2F9A0: -(the hide level): 0 shown, < 0 hidden.
+ * 0x2F9A2: -(the hide level): 0 shown, < 0 hidden.
  */
 GetCursorLevel()
 {
@@ -945,7 +945,7 @@ GetCursorLevel()
 }
 
 /*
- * 0x2F9A8: selects the cursor c, redrawn at once if it is shown; the two
+ * 0x2F9AC: selects the cursor c, redrawn at once if it is shown; the two
  * hourglasses (gCursors[2] and [4]) start the VBL's animation.
  */
 SetCursor(c)
@@ -968,7 +968,7 @@ Cursor *c;
 }
 
 /*
- * 0x2FA24: selects the cutlass gCursors[0], stops the animation and shows
+ * 0x2FA22: selects the cutlass gCursors[0], stops the animation and shows
  * the cursor: a hidden cursor is drawn and its level set to 0 (whatever it
  * was), a shown one redrawn unless it already is the cutlass.
  */
@@ -1003,7 +1003,7 @@ Point *pt;
 }
 
 /*
- * 0x2FA8C: hides the cursor if the screen rectangle *r comes near it: the
+ * 0x2FA8E: hides the cursor if the screen rectangle *r comes near it: the
  * cursor's chunks (32 x 20 pixels from gCursorTopLeft, x rounded down to a
  * chunk) and 16 pixels around them, edges touching counting. Nothing if the
  * cursor is hidden already. Pair it with UnshieldCursor. (The assembly takes

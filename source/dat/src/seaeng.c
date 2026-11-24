@@ -676,7 +676,7 @@ writeBack:
 }
 
 /*
- * 0x2A91A: plays the sound queued in block->queuedSound, unless SND_NONE.
+ * 0x2A91C: plays the sound queued in block->queuedSound, unless SND_NONE.
  */
 SeaBattlePlayPendingSound(b)
 SeaBattleBlock *b;
@@ -720,7 +720,7 @@ register SeaBattleBlock *b;
 }
 
 /*
- * 0x2A9D2: draws the four numbers of the panel (the player's guns and
+ * 0x2AA2E: draws the four numbers of the panel (the player's guns and
  * men, the enemy's guns and men) at the places gSeaPanelLayout gives, and
  * sets event 7 (SeaBattleStatusMessage then draws the damage).
  */

@@ -2,6 +2,7 @@
 
   python3 exportcomments.py dat > comments_dat.tsv
   python3 exportcomments.py prg > comments_prg.tsv
+  python3 exportcomments.py ccode > comments_ccode.tsv
 
 Writes one line per commented function: name, file, comment (the text of the
 /* ... */ block without its frame, line breaks as \\n). The Ghidra script
@@ -9,6 +10,13 @@ extracted/analysis/ghidra_scripts/ApplySourceComments.java puts these at the
 top of the functions' plate comments. Assembly functions are left out: their
 headers in the .s files were made from the Ghidra comments in the first place.
 Code only the variants have (#if FIX_BUGS, #if !COPY_PROTECTION, #if C_CODE) is left out too.
+
+The ccode mode exports the comments of the C_CODE files instead (the C versions of the ten assembly modules),
+for extracted/analysis/ghidra_scripts/ApplyCCodeComments.java. One line per comment: kind, address, name, file,
+text. kind 'plate' is the comment above a function (address: the one the comment starts or ends with, else
+~ and the first one it names that is not another .s file's, else empty; name: the C function's); kind 'pre' is a comment inside a function that names an address of the
+assembly (address: the first one it names). Static helpers whose comment names no address of their own are left
+out (they have no function in Ghidra), and so are comments that are only an address and a label name.
 """
 import re, sys
 from pathlib import Path
@@ -69,5 +77,62 @@ def main(which):
             print(f'{name}\t{f.name}\t' + text.replace('\\', '\\\\').replace('\t', ' ').replace('\n', '\\n'))
 
 
+# the C files of linkdat.py's C_CODE_FILES (the .s glue files have no comments to export)
+CCODE = ['seaeng.c', 'mapeng.c', 'meleeeng.c', 'asmutil.c', 'sound.c', 'mididigi.c', 'gfxprim.c', 'ikbd.c',
+         'blit.c', 'lzw.c']
+ADDR = r'0x[0-9A-Fa-f]{5}\b'
+
+
+def blank_comments(src):
+    """src with comments and string / char literals blanked (same length), for counting braces."""
+    return re.sub(r'''/\*.*?\*/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"''',
+                  lambda m: re.sub(r'[^\n]', ' ', m.group(0)), src, flags=re.S)
+
+
+def one_line(text):
+    return ' '.join(text.split())
+
+
+def ccode():
+    for fn in CCODE:
+        src = (SRC['dat'] / fn).read_text(encoding='latin-1')
+        code = blank_comments(src)
+        headers = {}
+        for m in DEF.finditer(src):
+            text = clean(m.group(1))
+            head = re.match(r'(' + ADDR + r')(?:\s+\w+)?:\s*', text) or re.match(r'(' + ADDR + r')[\s,]*', text)
+            tail = re.search(r'\s+(' + ADDR + r')$', text)
+            addr = head.group(1) if head else tail.group(1) if tail else ''
+            if head:
+                text = text[head.end():]
+            elif tail:
+                text = text[:tail.start()]
+            else:	# 'RandomMod (0x2C8B2) with a stack argument': a hint, used if the name is not found
+                hint = re.search(r'(?<!\.s )' + ADDR, text)
+                addr = '~' + hint.group(0) if hint else ''
+            line = src[src.rfind('\n', 0, m.start(2)) + 1:m.start(2)]
+            headers[m.start()] = True
+            if not addr and re.search(r'\bstatic\b', line):
+                continue
+            print(f'plate\t{addr.lower()}\t{m.group(2)}\t{fn}\t' + text.replace('\\', '\\\\').replace('\t', ' ').replace('\n', '\\n'))
+        depth = 0
+        last = 0
+        for m in re.finditer(r'/\*((?:(?!\*/).)*)\*/', src, re.S):
+            depth += code.count('{', last, m.start()) - code.count('}', last, m.start())
+            last = m.start()
+            if depth <= 0 or m.start() in headers:
+                continue
+            text = one_line(m.group(1))
+            a = re.search(ADDR, text)
+            if not a:
+                continue
+            rest = text[a.end():].lstrip(':,').strip() if a.start() == 0 else text
+            named = a.start() == 0 and text[a.end():a.end() + 1] == ':'	# '0x2BEEC: parried'
+            if not rest or not named and len(re.sub(ADDR, '', rest).split()) <= 1:	# '0x2BCAC FrameLoop'
+                continue
+            print(f'pre\t{a.group(0).lower()}\t\t{fn}\t' + rest.replace('\\', '\\\\').replace('\t', ' '))
+
+
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'dat')
+    which = sys.argv[1] if len(sys.argv) > 1 else 'dat'
+    ccode() if which == 'ccode' else main(which)

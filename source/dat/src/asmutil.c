@@ -51,7 +51,7 @@ static unsigned char gSineTable[128] = {
 };
 
 /*
- * The body of SinMul (0x2C7C6): r * sin(angle) / 256, angle 0..255 a full
+ * The body of SinMul (0x2C7C4): r * sin(angle) / 256, angle 0..255 a full
  * turn (only its low 8 bits count). The second half of the turn negates r
  * (-32768 stays -32768, as with neg.w). The assembly takes the 32-bit
  * product tab * r (muls) shifted right by 8; with r = 256 * h + l (h = r >> 8 signed, l = r & 0xFF) that is

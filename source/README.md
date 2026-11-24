@@ -228,6 +228,12 @@ The function comments are shared too. Each C function's comment is at the top of
 
 The assembly functions are left out, because their headers in the `.s` files were taken from Ghidra in the first place. Functions only the variants have (`#if FIX_BUGS`, `#if !COPY_PROTECTION`) are left out too. On the 24 Nov run, 360 of the game's functions got their source comment, and so did the loader's `main` (from `prg/main.c`'s header).
 
+The comments of the `C_CODE` files (the C versions of the ten assembly modules) go into Ghidra as well, below the assembly's own notes:
+- run `python3 source/tools/exportcomments.py ccode > comments_ccode.tsv`;
+- run `extracted/analysis/ghidra_scripts/ApplyCCodeComments.java` with that file's path. It is safe to re-run.
+
+A function's comment ends its plate comment, under `---- C version (file.c, C_CODE):`. A comment inside a C function that names an assembly address (`/* 0x2b0fe: scroll: ... */`) becomes a `[C_CODE file.c] ...` line of the PRE comment at that address, and the decompiler shows it in the function body. On the 24 Nov run, 114 plates and 33 PRE lines were set. Four C helpers have no assembly function of their own and were left out: `MeleeRandom`, and gfxprim's `LineFlat`, `LineSteep` and `LineVertical`. The check against Ghidra also found 26 header addresses in the C_CODE files that pointed 2 to 92 bytes away from their function; these are corrected.
+
 ## Converting a game module (how the modules were made)
 
 1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.

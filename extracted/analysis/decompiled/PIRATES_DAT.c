@@ -20615,7 +20615,15 @@ void FreeHeapMemory(void)
      partyOfs +0x94 (0x2F3) -> gParty - 1: +3 crew, +5 cannon, +0xF shipCount, +0x14 ships[]
      panelOfs +0x9C (-0x72E, SeaBattle) -> gSeaPanelLayout: +8/+0xA speed x, +0xE speedY
      tileMapOfs +0x4A (0x688E, SeaBattle) -> gScreenTiles[25][40]
-     (helpers: cityOfs +0x46 = gCurrentCity, enemyShipOfs +0x98 = gEncounterShip, per call) */
+     (helpers: cityOfs +0x46 = gCurrentCity, enemyShipOfs +0x98 = gEncounterShip, per call)
+   ---- C version (seaeng.c, C_CODE):
+   one leg of a sea battle. Runs frames (at least 4 VBLs each, the
+   steering, both ships, the broadsides, the wind, the enemy AI, the sprites
+   and the queued sound) until a frame sets block->event. Then it writes the
+   event to gEngineResult, the flagship's crew, cannon and ships[0] (type and
+   damage) to gParty, and to gMoveHistory_gLandUnits[0] the ship that would
+   be left behind when fleeing (-1 for none), and returns. Frame 0 sets up
+   both ships (InitBattleShips). */
 
 void SeaBattleStep(SeaBattleBlock *battle)
 
@@ -21540,7 +21548,9 @@ void SeaBattleStep(SeaBattleBlock *battle)
 // ===== SeaBattlePlayPendingSound @ 0002a91c
 
 /* bsr helper of SeaBattleStep: block in A3 (not on the stack).
-   Named: plays the sound queued in block +0x58 unless 0xff */
+   Named: plays the sound queued in block +0x58 unless 0xff
+   ---- C version (seaeng.c, C_CODE):
+   plays the sound queued in block->queuedSound, unless SND_NONE. */
 
 void SeaBattlePlayPendingSound(SeaBattleBlock *battle)
 
@@ -21557,7 +21567,14 @@ void SeaBattlePlayPendingSound(SeaBattleBlock *battle)
 /* bsr helper of SeaBattleStep: block in A3, soft stack in A4 (exprSp), engine base in A5 (a5Base);
    none on the stack.
    Named: a ship left the view: either re-centres all coordinates on 16000 or (when distance large)
-   ends the battle (state 6) writing back party position/result */
+   ends the battle (state 6) writing back party position/result
+   ---- C version (seaeng.c, C_CODE):
+   a ship has left the view. In a fort battle after frame 16 that
+   ends the battle: event 6, and the result 1 tells SeaBattleStep to write
+   back and return (the assembly's jump to SeaBattleStepExit). Otherwise
+   every coordinate is moved so that the player is at (16000, 16000), the
+   view is centred on the midpoint of the ships (sprite (180, 122)), the
+   frame counter goes to the next n * 4 - 1, and the result is 0. */
 
 void SeaBattleRecenterOrEscape(SeaBattleBlock *battle,ushort *exprSp,byte *a5Base)
 
@@ -21653,7 +21670,11 @@ void SeaBattleRecenterOrEscape(SeaBattleBlock *battle,ushort *exprSp,byte *a5Bas
 // ===== SeaBattleDrawStatusNumbers @ 0002aa2e
 
 /* bsr helper of SeaBattleStep: block in A3, engine base in A5 (a5Base); neither on the stack.
-   Named: draws the four crew/cannon numbers of the status panel, sets state 7 */
+   Named: draws the four crew/cannon numbers of the status panel, sets state 7
+   ---- C version (seaeng.c, C_CODE):
+   draws the four numbers of the panel (the player's guns and
+   men, the enemy's guns and men) at the places gSeaPanelLayout gives, and
+   sets event 7 (SeaBattleStatusMessage then draws the damage). */
 
 void SeaBattleDrawStatusNumbers(SeaBattleBlock *battle,byte *a5Base)
 
@@ -21678,7 +21699,15 @@ void SeaBattleDrawStatusNumbers(SeaBattleBlock *battle,byte *a5Base)
 
 /* bsr helper of SeaBattleStep: block in A3, soft stack in A4 (exprSp), engine base in A5 (a5Base);
    none on the stack.
-   Game rules, see analysis/game_rules.md */
+   Game rules, see analysis/game_rules.md
+   ---- C version (seaeng.c, C_CODE):
+   frame 0 of a battle. The flagship gets the crew less 8 for each
+   other ship (at most (type + 2) * 32) and the cannon (at most a quarter of
+   its men and (type + 2) * 4); the rest is crewElsewhere / gunsElsewhere.
+   The enemy's guns and men come from its ship record and the town's
+   attitude. The player is put at (16000, 16000), the enemy 2000..4999 units
+   (4000 for a fort) away in the direction of the town, both heading for
+   each other; the mouse is set to the player's heading. */
 
 void InitBattleShips(SeaBattleBlock *battle,ushort *exprSp,byte *a5Base)
 
@@ -21845,7 +21874,13 @@ void SeaBattleStepExit(void)
      partyOfs +0x94 (0x2F3) -> gParty - 1: +1 x, +2 y, +3 crew, +0xF shipCount, +0x14 ships[]; +
    i*0x1C = gOtherParties[i-1]
      cityOfs +0x2E (gCurrentCity - A5, then the nearest gCities record) -> City: +1 x, +2 y
-     tileMapOfs +0x52 (0x688E, SailVoyage) -> gScreenTiles[25][40] */
+     tileMapOfs +0x52 (0x688E, SailVoyage) -> gScreenTiles[25][40]
+   ---- C version (mapeng.c, C_CODE):
+   Map-sailing engine on block (gVoyageState), one frame per 3 VBLs at
+   least, until an event, a town or the fire button ends the voyage; the
+   event code (VOYAGE_...) is left in gEngineResult.  Game rules: see
+   analysis/game_rules.md and mwc_library.md (gVoyageState, storms, speed,
+   going ashore). */
 
 void MapVoyageEngine(VoyageState *block)
 
@@ -21880,6 +21915,7 @@ void MapVoyageEngine(VoyageState *block)
   
   savedSp = abStackY_e8 + 0x84;
   do {
+                    /* [C_CODE mapeng.c] a new or resumed voyage */
     if ((block->initState & 0xfe) == RESUME_NEW) {
       block->noiseLevel = 0xfc;
       block->frames = block->frames | 0x3f;
@@ -21911,6 +21947,8 @@ void MapVoyageEngine(VoyageState *block)
       else {
         block->steerLockFrames = block->steerLockFrames + -1;
       }
+                    /* [C_CODE mapeng.c] the target speed from the sail table of the largest ship
+                       type */
                     /* A5[mainOfs2 + maxShipType * 16 + sector] =
                        gMainTables.speed[maxShipType][sector], sector = ((heading + 8 - windDir) >>
                        4) & 0xF */
@@ -21943,6 +21981,7 @@ void MapVoyageEngine(VoyageState *block)
         }
         exprTop = (int)exprTop >> 1;
       }
+                    /* [C_CODE mapeng.c] the speed eases 2 towards the target; move */
       uVar9 = block->speed;
       cVar15 = -(exprTop != uVar9);
       if (0 < (int)(exprTop - uVar9)) {
@@ -21959,6 +21998,7 @@ void MapVoyageEngine(VoyageState *block)
       block->fineY = exprTop - sVar6;
     }
     else {
+                    /* [C_CODE mapeng.c] ashore: walk 2 per step, the walking sprite blinks */
       PVar5 = GetSteeringInput(STEER_MODE_ZONE,(short)((ulong)unaff_D6 >> 0x10));
       block->walkDx = PVar5.h;
       block->fineX = PVar5.h * 2 + block->fineX;
@@ -21968,6 +22008,7 @@ void MapVoyageEngine(VoyageState *block)
                         */
       gEngineA5Base[block->spriteFrameOfs + 6] = ((byte)(block->frames >> 1) & 1) + 0x2e;
     }
+                    /* [C_CODE mapeng.c] clamp the fine position to the map (x keeps its low bit) */
     uVar7 = (uint)block->fineX >> 1;
     if (0x4f2c < uVar7) {
       uVar7 = 0x4f2c;
@@ -21991,6 +22032,7 @@ void MapVoyageEngine(VoyageState *block)
                     /* A5[spriteFrameOfs + 4] = gSpriteFrame[4] (party sprite; +0x30 when
                        maxShipType > 2) */
     gEngineA5Base[block->spriteFrameOfs + 4] = bVar16;
+                    /* [C_CODE mapeng.c] near an edge of the view? */
     block->scratch = 0;
     iVar18 = ((uint)block->fineX >> 3) - block->viewX;
     if (0x10e < iVar18) {
@@ -22013,6 +22055,8 @@ void MapVoyageEngine(VoyageState *block)
       block->scratch = 1;
     }
     if (0 < block->scratch) {
+                    /* [C_CODE mapeng.c] scroll: centre the view, 48 / 32 ahead when heading across
+                        */
       exprTop = ((uint)block->fineX >> 3) - 0xa0;
       iVar8 = (int)(char)block->heading;
       iVar18 = iVar8;
@@ -22082,6 +22126,7 @@ void MapVoyageEngine(VoyageState *block)
       CopyScreenToOffscreen();
       InitSeaSparkles(0x18);
     }
+                    /* [C_CODE mapeng.c] the sprites of the ship and the party */
     if (block->onLand < 1) {
       exprTop = block->fineX;
       exprNext = block->fineY;
@@ -22105,6 +22150,7 @@ void MapVoyageEngine(VoyageState *block)
       gSpriteAttr[6] = 0x10;
       gSpriteAttr[4] = ATTR_TINT1;
     }
+                    /* [C_CODE mapeng.c] the terrain under the party; a town ends the voyage */
     block->mapX = (uint)block->fineX >> 8;
     block->mapY = (uint)block->fineY >> 7;
     TVar10 = GetTerrain(block->mapX,block->mapY);
@@ -22131,6 +22177,7 @@ LAB_0002ba18:
     else {
       block->leftTownTile = 1;
     }
+                    /* [C_CODE mapeng.c] going ashore or back on board */
     exprTop = block->scratch & 1U ^ 1;
     exprNext = exprTop;
     if (block->onLand != exprTop) {
@@ -22146,6 +22193,7 @@ LAB_0002ba18:
         gSteerDir = 0;
       }
       else {
+                    /* [C_CODE mapeng.c] into the sea: on board if near the ship, else stay */
         iVar18 = block->fineX - block->shipFineX;
         if (iVar18 < 0) {
           iVar18 = -iVar18;
@@ -22177,12 +22225,15 @@ LAB_0002ba18:
        (uVar7 = RandomMod(0x100), (uVar7 & (block->scratch << 3 | 7U)) == 0)) {
       block->scratch = 5 - ((uint)block->scratch >> 1);
     }
+                    /* [C_CODE mapeng.c] every 128 frames the wind turns towards 0x90..0xF0 */
     if ((block->frames & 0x7fU) == 0) {
       exprTop = block->windDir;
       sVar6 = RandomMod(7);
       exprNext = (sVar6 - ((uint)block->windDir >> 4)) + 10;
       block->windDir = exprTop + ((int)exprNext >> 1) * 0x10 & 0xff;
     }
+                    /* [C_CODE mapeng.c] every 128 frames the nearest town: alert, sail ho, crew
+                       check */
     if ((block->frames + 4U & 0x7f) == 0) {
       exprTop = block->cityOfs;
       MapEngineNearestTown(block);
@@ -22224,6 +22275,8 @@ LAB_0002ba18:
         }
       }
     }
+                    /* [C_CODE mapeng.c] every 64 frames each party eats; warn about the food,
+                       starve the others */
     if ((block->frames + 2U & 0x3f) == 0) {
       iVar18 = 3;
       do {
@@ -22258,6 +22311,8 @@ LAB_0002ba18:
         iVar18 = iVar18 + -1;
       } while (iVar18 != -1);
     }
+                    /* [C_CODE mapeng.c] every 16 frames at sea a reef under the ship (tile 0x5E /
+                       0x5F) */
     if ((block->onLand == 0) && ((block->frames + 1U & 0xf) == 0)) {
       uVar7 = ((uint)block->fineX >> 3) - block->viewX;
       if (0x168 < (int)uVar7) {
@@ -22290,6 +22345,7 @@ LAB_0002ba18:
         }
       }
     }
+                    /* [C_CODE mapeng.c] the storms, records 1.. of the table at moveHistoryOfs */
     block->nearestStormDist = 9999;
     exprTop = 0;
     sVar6 = block->windStrength;
@@ -22403,6 +22459,8 @@ LAB_0002ba18:
         pbVar20 = pbVar20 + 4;
       } while (iVar8 != -1);
     }
+                    /* [C_CODE mapeng.c] the sea noise follows the nearest storm, fades out ashore
+                        */
     uVar7 = (uint)block->nearestStormDist >> 2;
     if (0xfc < uVar7) {
       uVar7 = 0xfc;
@@ -22467,7 +22525,13 @@ LAB_0002ba18:
 /* bsr helper of MapVoyageEngine: block in A3, soft stack in A4 (exprSp), engine base in A5
    (a5Base); none on the stack.
    Named: map-sailing start: sets fine position from gParty x/y, cursor heading, clears other-party
-   sprites */
+   sprites
+   ---- C version (mapeng.c, C_CODE):
+   Voyage start: for a new voyage (initState 0) the fine position from
+   gParty's map point, heading 0x40 with the mouse put there, wind 0xC0.
+   Then frames to frames & 63, maxShipType = the largest type of the fleet,
+   the storm cloud frames into sprite slots 0-3, initState 2,
+   nearestStormDist 999, and the storm sprites cleared. */
 
 void MapEngineInitPosition(VoyageState *block,ushort *exprSp,byte *a5Base)
 
@@ -22520,7 +22584,10 @@ void MapEngineInitPosition(VoyageState *block,ushort *exprSp,byte *a5Base)
 // ===== MapEngineNearestTown @ 0002bb20
 
 /* bsr helper of MapVoyageEngine: block in A3 (not on the stack).
-   Named: NearestTown of the current fine position, stores the city pointer in +0x2e */
+   Named: NearestTown of the current fine position, stores the city pointer in +0x2e
+   ---- C version (mapeng.c, C_CODE):
+   cityOfs = the offset of the town nearest to the map point (NearestTown
+   over townCount towns) from the engine base. */
 
 void MapEngineNearestTown(VoyageState *block)
 
@@ -22536,7 +22603,11 @@ void MapEngineNearestTown(VoyageState *block)
 // ===== MapToScreenCoords @ 0002bb42
 
 /* bsr helper of MapVoyageEngine: block in A3, soft stack in A4 (exprSp); neither on the stack.
-   Named: converts map fine coordinates into screen coordinates relative to the view, clamped */
+   Named: converts map fine coordinates into screen coordinates relative to the view, clamped
+   ---- C version (mapeng.c, C_CODE):
+   The block's map view origin applied to a fine position (x = map x * 256,
+   y = map y * 128): the sprite position on the screen, each axis clamped to
+   0 (off the range 0..360 / 0..255). */
 
 void MapToScreenCoords(VoyageState *block,ushort *exprSp)
 
@@ -22575,7 +22646,10 @@ void MapToScreenCoords(VoyageState *block,ushort *exprSp)
 // ===== MapFindPartyAtPosition @ 0002bb8a
 
 /* bsr helper of MapVoyageEngine: block in A3, engine base in A5 (a5Base); neither on the stack.
-   Named: index (1..3) of another party standing on the current map point, else 0 */
+   Named: index (1..3) of another party standing on the current map point, else 0
+   ---- C version (mapeng.c, C_CODE):
+   encounterParty = the number (1..3) of the first other party standing on
+   the map point, 0 if none. */
 
 void MapFindPartyAtPosition(VoyageState *block,byte *a5Base)
 
@@ -22608,7 +22682,10 @@ void MapFindPartyAtPosition(VoyageState *block,byte *a5Base)
    (a5Base); none on the stack.
    Named: places sprites for the other land parties (gOtherParties) on the screen
    The base A5 + engine[+0x94] is &gParty - 1, so base + 28*i + 1 / + 2 / + 0xF are
-   gOtherParties[i-1].x / .y / .shipCount for i = 1..3. */
+   gOtherParties[i-1].x / .y / .shipCount for i = 1..3.
+   ---- C version (mapeng.c, C_CODE):
+   Puts the other parties (gOtherParties[0..2]) into sprite slots 7, 5 and
+   3, frame 43, at their map points. */
 
 void MapPlaceOtherParties(VoyageState *block,ushort *exprSp,byte *a5Base)
 
@@ -22652,7 +22729,9 @@ void MapVoyageEngineExit(void)
 // ===== SetCursorFromHeading @ 0002bc44
 
 /* gMouseHeading = heading; puts the mouse at (160 + SinMul, 100 + CosMul), a circle of radius 100.
-    */
+   ---- C version (mapeng.c, C_CODE):
+   gMouseHeading = heading; puts the mouse on the circle of radius 100
+   around the screen centre (160, 100) in that direction. */
 
 void SetCursorFromHeading(short heading)
 
@@ -22685,7 +22764,18 @@ void SetCursorFromHeading(short heading)
      spriteFrameOfs +0x84 (0x6772) -> gSpriteFrame[8]: 0..2 opponent parts, 3..5 player parts
      moveHistoryOfs +0x86 (0x680E) -> gMoveHistory_gLandUnits as byte[16] move history (the AI
    replays it with aiDelay)
-     resultOfs +0x8A (0x6CA0) -> gEngineResult (event) */
+     resultOfs +0x8A (0x6CA0) -> gEngineResult (event)
+   ---- C version (meleeeng.c, C_CODE):
+   runs frames of the sword fight on block until one of them sets an event, then writes
+   the event to gEngineResult (through resultOfs) and returns.  The first call (frameCounter 0)
+   only places the fencers and draws the men counts (event 4).  Each later frame (A.3):
+   the player's input -> command -> state, his attack against the opponent's guard, the player's
+   sprites (slots 3-5) and step, the move code into the history; the opponent replays that
+   history with a random lag, attacks, is drawn (slots 0-2) and steps; AnimateSprites, the delayed
+   sounds; every 16th frame the crew roll (crew melee) and the men counts; every 32nd the test
+   for a fighter down; then the wait of 3 * (6 - skill - (mode != 0)) VBLs, skipped while a
+   digitised sample plays.  Events: 1 won, 2 the player left the field, 3 lost, 4 the balance
+   changed by 8 points (MeleeSetup redraws the morale labels and calls again). */
 
 void MeleeStep(MeleeBlock *block)
 
@@ -22721,6 +22811,7 @@ void MeleeStep(MeleeBlock *block)
       block->delayedSound2 = SND_CANNON_ENEMY;
       block->frameCounter = 1;
 LAB_0002c5ec:
+                    /* [C_CODE meleeeng.c] the men counts, 3 digits (not in the intro fight) */
       if (-1 < block->mode) {
         MoveTo(block->textXPlayer,block->textY);
         DrawNumberPaddedReg(block->menP,3);
@@ -22802,15 +22893,19 @@ LAB_0002c5ec:
             }
           }
         }
-        else if (block->distance < 0x24) {
-          block->scratch = 7;
-          block->queuedSound = SND_PARRY;
-          block->playerState = ((int)(block->attack & 0xcU) >> 2) + FS_PARRIED_THRUST;
-          block->playerStateOfs = block->stateBaseOfs + block->playerState * 0x18;
-          block->attack = 0;
+        else {
+                    /* [C_CODE meleeeng.c] parried */
+          if (block->distance < 0x24) {
+            block->scratch = 7;
+            block->queuedSound = SND_PARRY;
+            block->playerState = ((int)(block->attack & 0xcU) >> 2) + FS_PARRIED_THRUST;
+            block->playerStateOfs = block->stateBaseOfs + block->playerState * 0x18;
+            block->attack = 0;
+          }
         }
         MeleePlayPendingSound(block);
       }
+                    /* [C_CODE meleeeng.c] the player's three parts, sprite slots 3-5 */
                     /* A5[playerStateOfs + 9] = gFencingMoves.states[playerState].pose */
       block->playerPose = (uint)gEngineA5Base[(long)block->playerStateOfs + 9];
       block->playerPoseOfs = block->playerPose * 0x18 + block->stateBaseOfs;
@@ -22866,6 +22961,7 @@ LAB_0002c5ec:
       if (296 < block->playerX) {
         block->event = 2;
       }
+                    /* [C_CODE meleeeng.c] the move code into the history slot of this frame pair */
                     /* A5[playerStateOfs + 0x17] = gFencingMoves.states[playerState].code */
                     /* A5[moveHistoryOfs + ((frameCounter >> 1) & 0xF)] = gMoveHistory_gLandUnits
                        byte n (16-byte move history) = code */
@@ -22937,15 +23033,19 @@ LAB_0002c5ec:
             }
           }
         }
-        else if (block->distance < 0x24) {
-          block->scratch = 7;
-          block->queuedSound = SND_PARRY;
-          block->oppState = ((int)(block->attack & 0xcU) >> 2) + FS_PARRIED_THRUST;
-          block->oppStateOfs = block->stateBaseOfs + block->oppState * 0x18;
-          block->attack = 0;
+        else {
+                    /* [C_CODE meleeeng.c] parried */
+          if (block->distance < 0x24) {
+            block->scratch = 7;
+            block->queuedSound = SND_PARRY;
+            block->oppState = ((int)(block->attack & 0xcU) >> 2) + FS_PARRIED_THRUST;
+            block->oppStateOfs = block->stateBaseOfs + block->oppState * 0x18;
+            block->attack = 0;
+          }
         }
         MeleePlayPendingSound(block);
       }
+                    /* [C_CODE meleeeng.c] the opponent's three parts, sprite slots 0-2 */
                     /* A5[oppStateOfs + 9] = gFencingMoves.states[oppState].pose */
       block->oppPose = (uint)gEngineA5Base[(long)block->oppStateOfs + 9];
       block->oppPoseOfs = block->oppPose * 0x18 + block->stateBaseOfs;
@@ -23060,6 +23160,7 @@ LAB_0002c5ec:
     }
     bVar12 = gSamplePlaying;
     bVar12 = gSamplePlaying;
+                    /* [C_CODE meleeeng.c] the frame delay, from now (A.6) */
     if (bVar12 == false) {
       uVar9 = -block->skill + 6;
       if (block->mode != 0) {
@@ -23071,6 +23172,7 @@ LAB_0002c5ec:
       } while (uVar2 < lVar1 + (ulong)uVar9 * 3);
     }
     if (block->event != 0) {
+                    /* [C_CODE meleeeng.c] StoreResult, then MeleeStepExit */
                     /* A5[resultOfs] = gEngineResult = event */
       gEngineA5Base[block->resultOfs] = (byte)block->event;
                     /* WARNING: Subroutine does not return */
@@ -23084,7 +23186,11 @@ LAB_0002c5ec:
 
 /* bsr helper of MeleeStep: block in A3, soft stack in A4 (exprSp); neither on the stack.
    Named: fencing/melee: moves one point from the enemy (+0x72) to the player (+0xa); enemy at 0 ->
-   result 1 */
+   result 1
+   ---- C version (meleeeng.c, C_CODE):
+   moves one balance point from the enemy to the player, if the
+   enemy has one.  Every 8th point of the player sets event 4 (redraw the morale labels); the
+   enemy left with less than 1 is exhausted (exhaustedSide 1). */
 
 void MaybeMeleeShiftToPlayer(MeleeBlock *block,ushort *exprSp)
 
@@ -23111,7 +23217,10 @@ void MaybeMeleeShiftToPlayer(MeleeBlock *block,ushort *exprSp)
 
 /* bsr helper of MeleeStep: block in A3, soft stack in A4 (exprSp); neither on the stack.
    Named: inverse: moves one point from the player (+0xa) to the enemy (+0x72); player at 0 ->
-   result 3 */
+   result 3
+   ---- C version (meleeeng.c, C_CODE):
+   the mirror image; the player left with less than 1 point is
+   exhausted (exhaustedSide 3). */
 
 void MaybeMeleeShiftToEnemy(MeleeBlock *block,ushort *exprSp)
 
@@ -23137,7 +23246,11 @@ void MaybeMeleeShiftToEnemy(MeleeBlock *block,ushort *exprSp)
 // ===== MeleeInitPositions @ 0002c71a
 
 /* bsr helper of MeleeStep: block in A3, soft stack in A4 (exprSp); neither on the stack.
-   Named: sets the start positions of both fencers and a random first move */
+   Named: sets the start positions of both fencers and a random first move
+   ---- C version (meleeeng.c, C_CODE):
+   the start positions of both fencers (player 200, opponent 141, both at y 182), state
+   0 for both, the opponent's button mode 1 - rnd(4), and event 4 (the first step returns at
+   once). */
 
 void MeleeInitPositions(MeleeBlock *block,ushort *exprSp)
 
@@ -23166,7 +23279,11 @@ void MeleeInitPositions(MeleeBlock *block,ushort *exprSp)
 // ===== MeleePlayPendingSound @ 0002c76e
 
 /* bsr helper of MeleeStep: block in A3 (not on the stack).
-   Named: plays the queued sound (+0x3e) or flags the special clash sounds 5/6 */
+   Named: plays the queued sound (+0x3e) or flags the special clash sounds 5/6
+   ---- C version (meleeeng.c, C_CODE):
+   plays the queued sound, if any, and clears the queue.  The two blows go into the
+   delay line instead: SND_BLOW_OPPONENT into slot 1 (plays a frame later), SND_BLOW_PLAYER into
+   slot 2 (plays at the end of this frame, after the hit is drawn). */
 
 void MeleePlayPendingSound(MeleeBlock *block)
 
@@ -23204,7 +23321,10 @@ void MeleeStepExit(void)
 
 // ===== SinMulThunk @ 0002c7ae
 
-/* SinMul(angle, r) with stack arguments. */
+/* SinMul(angle, r) with stack arguments.
+   ---- C version (asmutil.c, C_CODE):
+   r * sin(angle) / 256 (SinMul with stack arguments, 0x2C7AE); angle 0..255
+   is a full turn. */
 
 short SinMulThunk(short angle,short r)
 
@@ -23218,7 +23338,9 @@ short SinMulThunk(short angle,short r)
 
 // ===== CosMul @ 0002c7b8
 
-/* CosMulReg(angle, r) with stack arguments (falls into it). */
+/* CosMulReg(angle, r) with stack arguments (falls into it).
+   ---- C version (asmutil.c, C_CODE):
+   r * cos(angle) / 256 (0x2C7B8): SinMul of angle + 64. */
 
 short CosMul(short angle,short r)
 
@@ -23276,7 +23398,11 @@ short SinMul(short angle,short r)
 
 // ===== IntToPString @ 0002c7e2
 
-/* Pascal string of value (length byte, '-', digits) via gPowersOf10W. */
+/* Pascal string of value (length byte, '-', digits) via gPowersOf10W.
+   ---- C version (asmutil.c, C_CODE):
+   Writes value as a Pascal string to buf (0x2C7E2): the length byte, a '-'
+   for a negative value, then the digits without leading zeros. -32768 comes
+   out as "-32768" (neg.w leaves 0x8000, which then counts as 32768). No NUL. */
 
 void IntToPString(short value,char *buf)
 
@@ -23321,7 +23447,12 @@ void IntToPString(short value,char *buf)
 
 // ===== BlockMoveBackward @ 0002c82e
 
-/* Copies count bytes from src to dst starting at the end (overlap-safe). */
+/* Copies count bytes from src to dst starting at the end (overlap-safe).
+   ---- C version (asmutil.c, C_CODE):
+   Copies count bytes from src to dst, starting at the end (0x2C82E), so that
+   an overlapping move to a higher address is safe. Like the assembly's dbf
+   loop, count is an unsigned word (-1 copies 65,535 bytes) while the start
+   offset src + count is signed. */
 
 void BlockMoveBackward(void *src,void *dst,short count)
 
@@ -23342,7 +23473,14 @@ void BlockMoveBackward(void *src,void *dst,short count)
 
 // ===== DrawNumberPadded @ 0002c83c
 
-/* DrawNumberPaddedReg(value, width) with stack arguments (falls into it). */
+/* DrawNumberPaddedReg(value, width) with stack arguments (falls into it).
+   ---- C version (asmutil.c, C_CODE):
+   Draws value right-aligned to |width| characters at the pen of gThePort
+   (DrawNumberPadded 0x2C83C, DrawNumberPaddedReg 0x2C844), padded in front
+   with the blank glyph 0xCA (width > 0) or '0' (width < 0). As in the
+   assembly, the field width is the low byte of width (signed, |-128| stays
+   -128 and gives no padding) while the pad character goes by the sign of
+   the whole word. */
 
 void DrawNumberPadded(short value,short width)
 
@@ -23424,7 +23562,11 @@ void DrawNumberPaddedReg(short value,short width)
 // ===== RandomMod @ 0002c8b2
 
 /* XbiosRandom() % |n|; 0 for n == 0.
-   Game rules, see analysis/game_rules.md */
+   Game rules, see analysis/game_rules.md
+   ---- C version (asmutil.c, C_CODE):
+   RandomMod (0x2C8B2) with a stack argument (the assembly takes n in D0):
+   XbiosRandom() % |n|, 0 for n == 0. |-32768| is 32768 (divu by 0x8000).
+   Game rules, see analysis/game_rules.md. */
 
 short RandomMod(short n)
 
@@ -23447,7 +23589,12 @@ short RandomMod(short n)
 // ===== SDiv @ 0002c8c8
 
 /* dividend / divisor (signed words); 0 for divisor 0.
-   Game rules, see analysis/game_rules.md */
+   Game rules, see analysis/game_rules.md
+   ---- C version (asmutil.c, C_CODE):
+   SDiv (0x2C8C8) with stack arguments (the assembly takes D0 = divisor,
+   D1 = dividend): dividend / divisor, signed words, rounded towards zero;
+   0 for divisor 0. -32768 / -1 overflows divs, which leaves the dividend.
+   Game rules, see analysis/game_rules.md. */
 
 short SDiv(short divisor,short dividend)
 
@@ -23465,7 +23612,10 @@ short SDiv(short divisor,short dividend)
 // ===== WaitTicks @ 0002c8d4
 
 /* Busy-waits ticks VBLs (gVblCount).
-   Named: busy-waits n VBL ticks (0x3820c) */
+   Named: busy-waits n VBL ticks (0x3820c)
+   ---- C version (asmutil.c, C_CODE):
+   Busy-waits ticks vertical blanks (0x2C8D4): until gVblCount reaches its
+   value at the start + ticks (an unsigned compare, as the assembly's bcs). */
 
 void WaitTicks(long ticks)
 
@@ -23501,7 +23651,9 @@ void WaitTicksReg(long ticks)
 
 // ===== XbiosRandom @ 0002c8f0
 
-/* XBIOS Random() >> 8: 16 random bits. */
+/* XBIOS Random() >> 8: 16 random bits.
+   ---- C version (asmutil.c, C_CODE):
+   XBIOS Random() >> 8 (0x2C8F0): 16 random bits. */
 
 ulong XbiosRandom(void)
 
@@ -23517,7 +23669,18 @@ ulong XbiosRandom(void)
 
 /* Draws count 8x8 tiles (char 'P' = tile 0 of gMapTiles, 32 bytes, 4 planes) at pixel x, line y of
    screen
-   with MOVEP; transparent: tile pixels of colour 15 leave the screen as it is. */
+   with MOVEP; transparent: tile pixels of colour 15 leave the screen as it is.
+   ---- C version (asmutil.c, C_CODE):
+   Draws count 8x8 map tiles (0x2C8FC) at pixel x, line y of screen: tiles
+   holds one character per tile, 'P' (80) being tile 0 of gMapTiles (32
+   bytes: 8 rows of the 4 plane bytes). x is taken down to a multiple of 8;
+   the tiles go to the plane bytes at even / odd offsets of each 16-pixel
+   group. With transparent, the tile's colour-15 pixels leave the screen as
+   it is.
+   Like the assembly, the screen offset and the tile offset are unsigned
+   words (zero-extended): a character below 'P' reads 64 KB minus its
+   distance past gMapTiles. The assembly also adds the upper words of the
+   caller's D0 and D6, which are 0 at every call site (moveq / word moves). */
 
 void DrawTileString(char *tiles,void *screen,short x,short y,short count,short transparent)
 
@@ -23675,7 +23838,9 @@ void PlaySelectedSound(TuneGroup group,short index)
 
 // ===== IsSoundPlaying @ 0002ca60
 
-/* ORs the ticksLeft of the 3 channels: non-zero while any channel plays. */
+/* ORs the ticksLeft of the 3 channels: non-zero while any channel plays.
+   ---- C version (sound.c, C_CODE):
+   non-zero while any channel plays (the three ticksLeft ORed). */
 
 short IsSoundPlaying(void)
 
@@ -23688,7 +23853,10 @@ short IsSoundPlaying(void)
 
 /* Patches the sound interrupt switch at 0x2CD80 to rts (off), stops all three sound channels
    (0x2CB70) and
-   zeroes the PSG registers except the mixer (0x2CA9E), then patches it back to nop (on). */
+   zeroes the PSG registers except the mixer (0x2CA9E), then patches it back to nop (on).
+   ---- C version (sound.c, C_CODE):
+   sound 9: with the tick off, MIDI notes off and the PSG reset; the tick is then on
+   again, even if SoundOff had turned it off. */
 
 void StopAllSounds(void)
 
@@ -23704,7 +23872,10 @@ void StopAllSounds(void)
 // ===== ResetSoundChip @ 0002ca9e
 
 /* ClearSoundChannels, zeroes YM registers 13..0 except the mixer, then falls into
-   YMMixerSetBits(0x3F): all tone and noise off. */
+   YMMixerSetBits(0x3F): all tone and noise off.
+   ---- C version (sound.c, C_CODE):
+   clears the channels, zeroes PSG registers 13..0 except the mixer, then mixer |= 0x3F
+   (all tone and noise off). */
 
 void ResetSoundChip(void)
 
@@ -23728,7 +23899,9 @@ void ResetSoundChip(void)
 
 // ===== YMMixerSetBits @ 0002cab8
 
-/* Mixer (reg 7) |= bits: turns tone/noise off. */
+/* Mixer (reg 7) |= bits: turns tone/noise off.
+   ---- C version (sound.c, C_CODE):
+   (YMMixerSetBits): mixer (reg 7) |= bits, turning tone / noise off. */
 
 void __killD012A3 YMMixerSetBits(short bits)
 
@@ -23759,7 +23932,9 @@ void __killD012A3 YMMixerClearBits(short mask)
 
 // ===== YMWriteReg @ 0002cad0
 
-/* Writes D1 to YM2149 register D0 (IPL 7 around it). Clobbers A3. */
+/* Writes D1 to YM2149 register D0 (IPL 7 around it). Clobbers A3.
+   ---- C version (sound.c, C_CODE):
+   (register entry YMWriteReg): PSG register reg = value, with the IPL at 7. */
 
 void __killA3 YMWriteReg(byte reg,byte value)
 
@@ -23772,7 +23947,9 @@ void __killA3 YMWriteReg(byte reg,byte value)
 
 // ===== YMReadReg @ 0002cae4
 
-/* Returns YM2149 register D0 in D1.b (upper D1 unchanged). Clobbers A3. */
+/* Returns YM2149 register D0 in D1.b (upper D1 unchanged). Clobbers A3.
+   ---- C version (sound.c, C_CODE):
+   (YMReadReg): PSG register reg (0..255), with the IPL at 7. */
 
 byte __killD1A3 YMReadReg(byte reg)
 
@@ -23787,7 +23964,9 @@ byte __killD1A3 YMReadReg(byte reg)
 
 // ===== ClearSoundChannels @ 0002caf6
 
-/* Zeroes 0x38082..0x38175: gSavedVolumes and the 3 gSoundChannels. */
+/* Zeroes 0x38082..0x38175: gSavedVolumes and the 3 gSoundChannels.
+   ---- C version (sound.c, C_CODE):
+   zeroes gSoundStateStart, gSavedVolumes and the three channels (0x38082..0x38175). */
 
 void ClearSoundChannels(void)
 
@@ -23840,7 +24019,9 @@ void __killD012A3 YMWriteReg16(short reg,ushort value)
 
 /* Sound command 10. Unless already off: patches 0x2CD80 to rts (the channel update stops),
    saves PSG volumes 8..10 in gSavedVolumes and zeroes them, then falls into AllChannelsMidiNoteOff.
-    */
+   ---- C version (sound.c, C_CODE):
+   sound 10: unless already off, stops the tick, saves PSG volumes 8..10 and zeroes
+   them, and sends the MIDI note-offs. */
 
 void SoundOff(void)
 
@@ -23884,7 +24065,9 @@ void SoundOff(void)
 
 // ===== AllChannelsMidiNoteOff @ 0002cb70
 
-/* ChannelMidiNoteOff for channels 0, 1, 2 (the last one by falling through). */
+/* ChannelMidiNoteOff for channels 0, 1, 2 (the last one by falling through).
+   ---- C version (sound.c, C_CODE):
+   ChannelMidiNoteOff for channels 0, 1, 2. */
 
 void AllChannelsMidiNoteOff(void)
 
@@ -23919,7 +24102,9 @@ void AllChannelsMidiNoteOff(void)
 
 // ===== ChannelMidiNoteOff @ 0002cb8a
 
-/* If ch->midiNote has bit 15 set: velocity 0 and MidiSend3(ch) (falls into the thunk). */
+/* If ch->midiNote has bit 15 set: velocity 0 and MidiSend3(ch) (falls into the thunk).
+   ---- C version (sound.c, C_CODE):
+   (ChannelMidiNoteOff): if a MIDI note is on in ch, sends its note-off (velocity 0). */
 
 void __saveall ChannelMidiNoteOff(SoundChannel *ch)
 
@@ -23978,7 +24163,9 @@ void __saveall MidiSend3(byte *msg)
 
 // ===== SoundOn @ 0002cb9c
 
-/* Sound command 11. Unless already on: patches 0x2CD80 back to nop and restores the volumes. */
+/* Sound command 11. Unless already on: patches 0x2CD80 back to nop and restores the volumes.
+   ---- C version (sound.c, C_CODE):
+   sound 11: unless already on, starts the tick again and restores the volumes. */
 
 void SoundOn(void)
 
@@ -23997,7 +24184,10 @@ void SoundOn(void)
 // ===== PlaySound @ 0002cbd2
 
 /* Sound driver entry: ids above 0x17 are ignored; otherwise Supexec(gSoundStartTable[id])
-   with D1-D3/A0-A3 saved. See ApplySoundDriver.java for the id list. */
+   with D1-D3/A0-A3 saved. See ApplySoundDriver.java for the id list.
+   ---- C version (sound.c, C_CODE):
+   sound driver entry. Ids above 0x17 are ignored; otherwise gSoundStartTable[id]
+   runs in supervisor mode. */
 
 void PlaySound(SoundId id)
 
@@ -24013,7 +24203,9 @@ void PlaySound(SoundId id)
 // ===== SoundInit @ 0002cc5a
 
 /* Once (gSoundInstalled): Supexec(SoundSaveConterm), ClearSoundChannels, MidiInstall,
-   PlaySound(9), Supexec(SoundInstallTimerA). */
+   PlaySound(9), Supexec(SoundInstallTimerA).
+   ---- C version (sound.c, C_CODE):
+   once: conterm, the channels cleared, MIDI installed, StopAllSounds, the tick on. */
 
 void SoundInit(void)
 
@@ -24035,7 +24227,10 @@ void SoundInit(void)
 
 /* Supexec callback: IPL 7; saves vector 0x134 in gSoundOldTimerA, installs
    SoundTimerAInterrupt, enables and unmasks Timer A, TADR 0xCC, TACR 7 (/200: 2457600/200/204 =
-   60.2 Hz); IPL 3. */
+   60.2 Hz); IPL 3.
+   ---- C version (sound.c, C_CODE):
+   (Supexec): IPL 7, Timer A vector -> SndTimerAIntr (the old one saved),
+   Timer A enabled and unmasked, TADR 0xCC, TACR 7 (2457600 / 200 / 204 = 60.2 Hz), IPL 3. */
 
 void SoundInstallTimerA(void)
 
@@ -24059,7 +24254,9 @@ void SoundInstallTimerA(void)
 // ===== SoundShutdown @ 0002ccde
 
 /* If installed: PlaySound(9), Supexec(SoundRemoveTimerA), Supexec(SoundRestoreConterm),
-   then jumps to MidiRemove. */
+   then jumps to MidiRemove.
+   ---- C version (sound.c, C_CODE):
+   if installed, undoes SoundInit: StopAllSounds, Timer A, conterm, MIDI. */
 
 void SoundShutdown(void)
 
@@ -24078,7 +24275,9 @@ void SoundShutdown(void)
 
 // ===== SoundRemoveTimerA @ 0002cd20
 
-/* Supexec callback: restores vector 0x134, disables and masks Timer A. */
+/* Supexec callback: restores vector 0x134, disables and masks Timer A.
+   ---- C version (sound.c, C_CODE):
+   (Supexec): IPL 7, the Timer A vector restored, Timer A disabled and masked, IPL 3. */
 
 void SoundRemoveTimerA(void)
 
@@ -24113,7 +24312,9 @@ void SoundTimerAInterrupt(void)
 // ===== SoundSaveConterm @ 0002cd58
 
 /* Supexec callback: saves conterm in gSavedConterm, then key click off, key repeat off,
-   bell on. */
+   bell on.
+   ---- C version (sound.c, C_CODE):
+   (Supexec): saves conterm, then key click off, bell on, key repeat off. */
 
 void SoundSaveConterm(void)
 
@@ -24126,7 +24327,9 @@ void SoundSaveConterm(void)
 
 // ===== SoundRestoreConterm @ 0002cd74
 
-/* Supexec callback: conterm = gSavedConterm. */
+/* Supexec callback: conterm = gSavedConterm.
+   ---- C version (sound.c, C_CODE):
+   (Supexec): conterm = gSavedConterm. */
 
 void SoundRestoreConterm(void)
 
@@ -24140,7 +24343,10 @@ void SoundRestoreConterm(void)
 
 /* Two patchable words: 0x2CD7E (rts while a sound is being started) and 0x2CD80
    (rts while the sound is off). Then SoundUpdateChannel for channels 0, 1 and 2 (falls through for
-   2). */
+   2).
+   ---- C version (sound.c, C_CODE):
+   (SoundUpdateChannels): the tick, called by SndTimerAIntr (sndvec.s): nothing
+   while a sound is being started or the sound is off; else channels 0, 1, 2. */
 
 void SoundUpdateChannels(void)
 
@@ -24233,7 +24439,11 @@ LAB_0002cf6a:
    first; a 0 or
    an unknown opcode mutes the channel, volume 0 and clears the record). ticksLeft == midiOffTime:
    MIDI note off.
-   Then pitch slide, noise step and volume step. */
+   Then pitch slide, noise step and volume step.
+   ---- C version (sound.c, C_CODE):
+   (SoundUpdateChannel; ch in A0, chan in D3): one tick of a channel. If it plays,
+   ticksLeft counts down; at 0 the next note is read. Otherwise the MIDI note-off at
+   midiOffTime, then the pitch slide, the noise step and the volume step. */
 
 void SoundUpdateChannel(SoundChannel *ch,short channel)
 
@@ -24283,8 +24493,11 @@ void SoundUpdateChannel(SoundChannel *ch,short channel)
     }
     return;
   }
+                    /* [C_CODE sound.c] the next note */
   if ((*ch->dataPtr == 0) || (puVar8 = ParseSoundCommands(ch,ch->dataPtr,channel), 0xf000 < *puVar8)
      ) {
+                    /* [C_CODE sound.c] ChanMute: (inside the tick): the channel ends: mixer off,
+                       volume 0, the record cleared. */
     SoundChannelMixerOff(channel);
     YMWriteReg(cVar3 + 8,0);
     pSVar7 = ch + 1;
@@ -24300,6 +24513,7 @@ void SoundUpdateChannel(SoundChannel *ch,short channel)
   uVar5 = puVar8[1];
   if (uVar5 == 0xffff) {
 LAB_0002cf6a:
+                    /* [C_CODE sound.c] volume 0 */
     ch->volStep = 0;
     YMWriteReg(cVar3 + 8,0);
   }
@@ -24314,6 +24528,7 @@ LAB_0002cf6a:
       if (gMusicOn == MUSIC_OFF) goto LAB_0002cf6a;
       uVar5 = gNotePeriods[(uVar5 & 0xff) - 0x18];
     }
+                    /* [C_CODE sound.c] the tone period */
     YMWriteReg16(channel * 2,uVar5 & 0xfff);
     ch->volStep = ch->volStepPerNote;
     YMWriteReg(cVar3 + 8,(byte)ch->volume);
@@ -24325,7 +24540,9 @@ LAB_0002cf6a:
 
 // ===== SoundChannelMixerOff @ 0002ce58
 
-/* Mixer |= 9 rol channel: tone and noise of that channel off. */
+/* Mixer |= 9 rol channel: tone and noise of that channel off.
+   ---- C version (sound.c, C_CODE):
+   (SoundChannelMixerOff, inside the tick): tone and noise of channel chan off. */
 
 void __killD012A3 SoundChannelMixerOff(short channel)
 
@@ -24338,7 +24555,9 @@ void __killD012A3 SoundChannelMixerOff(short channel)
 
 // ===== StartSoundOnFreeChannel @ 0002ce62
 
-/* Starts data on the first idle channel (0, 1, 2); does nothing if all play. */
+/* Starts data on the first idle channel (0, 1, 2); does nothing if all play.
+   ---- C version (sound.c, C_CODE):
+   (data in A2): starts data on the first idle channel; nothing if all three play. */
 
 void StartSoundOnFreeChannel(ushort *data)
 
@@ -24368,7 +24587,10 @@ void StartSoundOnFreeChannel(ushort *data)
 
 /* StartNoiseBurst(level) with D1-D3/A0-A3 saved (not via Supexec). MapVoyageEngine calls it every
    frame
-   with VoyageState.noiseLevel: the sea noise while sailing (0 loud .. 0xFC silent). */
+   with VoyageState.noiseLevel: the sea noise while sailing (0 loud .. 0xFC silent).
+   ---- C version (sound.c, C_CODE):
+   StartNoiseBurst(level), not through Supexec: MapVoyageEngine calls it every frame
+   with VoyageState.noiseLevel. */
 
 void PlayNoiseBurst(ushort level)
 
@@ -24383,7 +24605,11 @@ void PlayNoiseBurst(ushort level)
 /* level 0 (loud) .. 255 (silent): ticks = max(5, level >> 3) (quieter bursts last longer) and the
    three
    FFE0 volumes = gDigiVolumeTable[level], patched into gSndNoiseBurst; falls into ReplayNoiseBurst
-   (noise period 0x1F on channels 2, 1, 0). */
+   (noise period 0x1F on channels 2, 1, 0).
+   ---- C version (sound.c, C_CODE):
+   (level in D0): the sea noise. The noise period of the three records becomes
+   max(5, level >> 3), their FFE0 volumes gDigiVolumeTable[level] (0 loud .. 255 silent);
+   then ReplayNoiseBurst. */
 
 void StartNoiseBurst(ulong level)
 
@@ -24410,7 +24636,9 @@ void StartNoiseBurst(ulong level)
 
 // ===== ReplayNoiseBurst @ 0002cee6
 
-/* Sound command 8: starts the three gSndNoiseBurst records on channels 2, 1, 0. */
+/* Sound command 8: starts the three gSndNoiseBurst records on channels 2, 1, 0.
+   ---- C version (sound.c, C_CODE):
+   sound 8: the three noise records on channels 2, 1, 0. */
 
 void ReplayNoiseBurst(void)
 
@@ -24427,7 +24655,10 @@ void ReplayNoiseBurst(void)
 // ===== StartSoundOnChannel0 @ 0002cf00
 
 /* StartChannelSound(&gSoundChannels[0], data) with 0x2CD7E patched to rts
-   around it (shared tail at 0x2CF20). */
+   around it (shared tail at 0x2CF20).
+   ---- C version (sound.c, C_CODE):
+   / 0x2CF0C / 0x2CF18 (data in A2): StartChannelSound on channel 0 / 1 / 2, with the
+   tick held off (0x2CD7E = rts) meanwhile. Callable from user mode (PlayNoiseBurst). */
 
 void StartSoundOnChannel0(ushort *data)
 
@@ -24469,7 +24700,10 @@ void StartSoundOnChannel2(ushort *data)
 
 // ===== StartChannelSound @ 0002cf3a
 
-/* dataStart = loopStart = dataPtr = data, ticksLeft = 1 (starts next tick). */
+/* dataStart = loopStart = dataPtr = data, ticksLeft = 1 (starts next tick).
+   ---- C version (sound.c, C_CODE):
+   (StartChannelSound): dataStart = loopStart = dataPtr = data; ticksLeft = 1 (the
+   first note is read at the next tick). */
 
 void __saveall StartChannelSound(SoundChannel *ch,ushort *data)
 
@@ -24485,7 +24719,10 @@ void __saveall StartChannelSound(SoundChannel *ch,ushort *data)
 // ===== ParseSoundCommands @ 0002cfda
 
 /* Executes the FFxx opcodes at data (list in ApplySoundDriver.java)
-   and returns the position of the first non-opcode word (or of an unknown opcode). */
+   and returns the position of the first non-opcode word (or of an unknown opcode).
+   ---- C version (sound.c, C_CODE):
+   (ch in A0, data in A2, chan in D3; inside the tick): runs the FFxx opcodes at data
+   and returns the first word that is not one, or the word after an unknown opcode. */
 
 ushort * __killD012A2A3 ParseSoundCommands(SoundChannel *ch,ushort *data,short channel)
 
@@ -24605,7 +24842,10 @@ LAB_0002d096:
 
 // ===== PlayTune12 @ 0002d110
 
-/* Supexec'd by PlaySound: sound 12: tune on channels 0-2 (two channels for 14). */
+/* Supexec'd by PlaySound: sound 12: tune on channels 0-2 (two channels for 14).
+   ---- C version (sound.c, C_CODE):
+   .. 0x2D214, sounds 12..21 (Supexec'd by PlaySound): a tune on channels 0, 1, 2
+   (tune 14: 0 and 1), each channel started on its own. */
 
 void PlayTune12(void)
 
@@ -24744,7 +24984,9 @@ void PlayTune21(void)
 
 // ===== PlayShotMissSound @ 0002d232
 
-/* Supexec'd by PlaySound: sound 3: gSndShotMiss on a free channel. */
+/* Supexec'd by PlaySound: sound 3: gSndShotMiss on a free channel.
+   ---- C version (sound.c, C_CODE):
+   sound 3: gSndShotMiss on a free channel (sea battle: a shot misses). */
 
 void PlayShotMissSound(void)
 
@@ -24756,7 +24998,9 @@ void PlayShotMissSound(void)
 
 // ===== PlayParrySound @ 0002d23c
 
-/* Supexec'd by PlaySound: sound 7: gSndParry on channel 1. */
+/* Supexec'd by PlaySound: sound 7: gSndParry on channel 1.
+   ---- C version (sound.c, C_CODE):
+   sound 7: gSndParry on channel 1 (melee). */
 
 void PlayParrySound(void)
 
@@ -24768,7 +25012,9 @@ void PlayParrySound(void)
 
 // ===== PlaySwingSound @ 0002d246
 
-/* Supexec'd by PlaySound: sound 4: gSndSwing on channel 0. */
+/* Supexec'd by PlaySound: sound 4: gSndSwing on channel 0.
+   ---- C version (sound.c, C_CODE):
+   sound 4: gSndSwing on channel 0 (melee). */
 
 void PlaySwingSound(void)
 
@@ -24780,7 +25026,9 @@ void PlaySwingSound(void)
 
 // ===== PlayVolleyDefendersSound @ 0002d250
 
-/* Supexec'd by PlaySound: sound 22: gSndVolleyDefenders on channel 2. */
+/* Supexec'd by PlaySound: sound 22: gSndVolleyDefenders on channel 2.
+   ---- C version (sound.c, C_CODE):
+   sound 22: gSndVolleyDefenders on channel 2 (land battle). */
 
 void PlayVolleyDefendersSound(void)
 
@@ -24792,7 +25040,9 @@ void PlayVolleyDefendersSound(void)
 
 // ===== PlayVolleyPiratesSound @ 0002d25a
 
-/* Supexec'd by PlaySound: sound 23: gSndVolleyPirates on channel 2. */
+/* Supexec'd by PlaySound: sound 23: gSndVolleyPirates on channel 2.
+   ---- C version (sound.c, C_CODE):
+   sound 23: gSndVolleyPirates on channel 2 (land battle). */
 
 void PlayVolleyPiratesSound(void)
 
@@ -24808,7 +25058,11 @@ void PlayVolleyPiratesSound(void)
    plays
    once from now on. Called once at the end of InitSystem: during start-up the resource preloader
    loops tune 17
-   (PlaySelectedSound(4, 1)); afterwards it is the one-shot promotion fanfare. Never undone. */
+   (PlaySelectedSound(4, 1)); afterwards it is the one-shot promotion fanfare. Never undone.
+   ---- C version (sound.c, C_CODE):
+   the final FFC0 (restart) of tune 17's channels becomes 0 (end): the start-up loop
+   of tune 17 (PlaySelectedSound(4, 1)) is the one-shot promotion fanfare from now on. Called
+   once, at the end of InitSystem. */
 
 void MakeTune17PlayOnce(void)
 
@@ -24826,7 +25080,10 @@ void MakeTune17PlayOnce(void)
    Receive (TDRE clear): reads MIDI_AciaData and drops it. Transmit (TDRE set): sends
    gMidiQueue[head]
    and advances head mod 30; if the ring is empty writes control 0x95, turning the TX interrupt off.
-    */
+   ---- C version (mididigi.c, C_CODE):
+   the KBDVECS.midisys handler, called by the TOS ACIA interrupt. Nothing unless the
+   MIDI ACIA requests an interrupt. A received byte is read and dropped. Transmit empty: the
+   next queued byte is sent; with the ring empty the TX interrupt is switched off. */
 
 void MidiSysHandler(void)
 
@@ -24867,7 +25124,10 @@ void MidiSysHandler(void)
    compared with the head, so nothing is written outside the ring, but with more than 29 bytes
    pending queued messages are lost) and
    writes control 0xB5 to switch the TX interrupt on; MidiSysHandler then sends them. Saves all
-   registers. */
+   registers.
+   ---- C version (mididigi.c, C_CODE):
+   (msg in A0): queues the 3 bytes at msg (a sound channel's status, key, velocity)
+   and switches the TX interrupt on; MidiSysHandler then sends them. */
 
 void __saveall MidiSend3(byte *msg)
 
@@ -24895,7 +25155,9 @@ void __saveall MidiSend3(byte *msg)
 // ===== MidiAciaReset @ 0002e4b0
 
 /* Supexec callback: MIDI ACIA master reset (0x03), then 0x95: 31250 baud 8N1, RX interrupt on, TX
-   off. */
+   off.
+   ---- C version (mididigi.c, C_CODE):
+   (Supexec): MIDI ACIA master reset, then 31250 baud 8N1, RX interrupt on, TX off. */
 
 void MidiAciaReset(void)
 
@@ -24909,7 +25171,10 @@ void MidiAciaReset(void)
 // ===== MidiInstall @ 0002e4be
 
 /* Empties the ring (head = tail = 0), Supexec(MidiAciaReset), then gMidiKbdVecs = Kbdvbase(), saves
-   midisys in gOldMidiSys and installs MidiSysHandler. Called from the sound driver (0x2CC82). */
+   midisys in gOldMidiSys and installs MidiSysHandler. Called from the sound driver (0x2CC82).
+   ---- C version (mididigi.c, C_CODE):
+   empties the ring, resets the ACIA and installs MidiSysHandler as KBDVECS.midisys
+   (the old one kept). Called by SoundInit. */
 
 void MidiInstall(void)
 
@@ -24927,7 +25192,9 @@ void MidiInstall(void)
 // ===== MidiRemove @ 0002e4fa
 
 /* Supexec(MidiAciaReset) and restores gMidiKbdVecs->midisys = gOldMidiSys. Jumped to by the sound
-   driver (0x2CD1A). */
+   driver (0x2CD1A).
+   ---- C version (mididigi.c, C_CODE):
+   resets the ACIA and restores KBDVECS.midisys. Called by SoundShutdown. */
 
 void MidiRemove(void)
 
@@ -24947,7 +25214,13 @@ void MidiRemove(void)
    Past the end: restores gDigiOldTimerA, stops Timer A, reloads TADR 0xCC / TACR 7 (/200: the ~60
    Hz sound
    driver tick), clears gSamplePlaying. Always clears the Timer A in-service bit and returns with
-   rte. */
+   rte.
+   ---- C version (mididigi.c, C_CODE):
+   (DigiSampleInterrupt, the part after the register save): one sample. While
+   gDigiPtr <= gDigiEnd, the next byte's gDigiVolumeTable triple goes to PSG volumes 8, 9, 10.
+   Past the end: the old Timer A vector (the sound tick) back, Timer A stopped and reloaded
+   with TADR 0xCC / TACR 7 (60 Hz), gSamplePlaying cleared. The caller (sndvec.s) clears the
+   in-service bit and returns with rte. */
 
 void DigiSampleInterrupt(void)
 
@@ -24999,7 +25272,10 @@ void DigiSampleInterrupt(void)
 
 /* PlaySound(2) via Supexec: gDigiTimerA = 0x140, gSampleShipHit + gSampleCannon (0x33836..0x363C9)
    at 9600 Hz: a broadside hits (either ship).
-   Jumps into PlayCannonSampleLow's lea A1 tail. */
+   Jumps into PlayCannonSampleLow's lea A1 tail.
+   ---- C version (mididigi.c, C_CODE):
+   sound 2 (Supexec'd by PlaySound): gSampleShipHit and on into gSampleCannon at
+   9600 Hz (TACR 1, TADR 64): a broadside hits. */
 
 void PlayShipHitSample(void)
 
@@ -25014,7 +25290,9 @@ void PlayShipHitSample(void)
 
 /* PlaySound(1) via Supexec: gDigiTimerA = 0x140, gSampleCannon at 9600 Hz (TADR 64): the player's
    broadside; also played by ShowTitlePicture.
-   Jumps into PlayCannonSampleLow's lea A0/A1 tail. */
+   Jumps into PlayCannonSampleLow's lea A0/A1 tail.
+   ---- C version (mididigi.c, C_CODE):
+   sound 1: gSampleCannon at 9600 Hz: the player's broadside (and the title). */
 
 void PlayCannonSample(void)
 
@@ -25028,6 +25306,9 @@ void PlayCannonSample(void)
 // ===== PlayCannonSampleLow @ 0002e5cc
 
 /* PlaySound(0) via Supexec: gDigiTimerA = 0x154, gSampleCannon at 7314 Hz (TADR 84): the enemy's
+   broadside.
+   ---- C version (mididigi.c, C_CODE):
+   (PlayCannonSampleLow), sound 0: gSampleCannon at 7314 Hz (TADR 84): the enemy's
    broadside. */
 
 void PlayCannonSampleLow(void)
@@ -25042,7 +25323,9 @@ void PlayCannonSampleLow(void)
 // ===== PlayBlowOpponentSample @ 0002e5e4
 
 /* PlaySound(6) via Supexec: gDigiTimerA = 0x128, gSampleBlowOpponent at 15360 Hz (TADR 40): melee,
-   the opponent's blow lands. */
+   the opponent's blow lands.
+   ---- C version (mididigi.c, C_CODE):
+   sound 6: gSampleBlowOpponent at 15360 Hz (TADR 40): the opponent's blow lands. */
 
 void PlayBlowOpponentSample(void)
 
@@ -25056,7 +25339,9 @@ void PlayBlowOpponentSample(void)
 // ===== PlayBlowPlayerSample @ 0002e5fc
 
 /* PlaySound(5) via Supexec: gDigiTimerA = 0x144, gSampleBlowPlayer at 9035 Hz (TADR 68): melee, the
-   player's blow lands. Falls through into PlayDigiSample. */
+   player's blow lands. Falls through into PlayDigiSample.
+   ---- C version (mididigi.c, C_CODE):
+   sound 5: gSampleBlowPlayer at 9035 Hz (TADR 68): the player's blow lands. */
 
 void PlayBlowPlayerSample(void)
 
@@ -25088,7 +25373,11 @@ void PlayBlowPlayerSample(void)
    sets
    gDigiPtr = gDigiEnd and waits until the interrupt has stopped it. Then gSamplePlaying = 0xFF,
    gDigiPtr/gDigiEnd
-   = A0/A1, and Supexec(StartDigiTimerA) (already in supervisor mode: XBIOS just calls it). */
+   = A0/A1, and Supexec(StartDigiTimerA) (already in supervisor mode: XBIOS just calls it).
+   ---- C version (mididigi.c, C_CODE):
+   (start in A0, end in A1; supervisor mode): starts a sample, gDigiTimerA set by the
+   caller. A sample still playing is cut short (gDigiPtr = gDigiEnd until the interrupt has
+   stopped it). Then Supexec(StartDigiTimerA). */
 
 void PlayDigiSample(byte *start,byte *end)
 
@@ -25117,7 +25406,11 @@ void PlayDigiSample(byte *start,byte *end)
    installs
    DigiSampleInterrupt, stops Timer A (TACR 0), clears its in-service bit, loads TADR/TACR from
    gDigiTimerA, and
-   calls StopAllSounds so the PSG volume registers are free for the sample. */
+   calls StopAllSounds so the PSG volume registers are free for the sample.
+   ---- C version (mididigi.c, C_CODE):
+   (Supexec): with the IPL at 7, the Timer A vector -> SndDigiIntr (the old
+   one, the sound tick, kept), Timer A stopped, its in-service bit cleared and reloaded from
+   gDigiTimerA, and StopAllSounds, so the PSG volumes are free for the sample. */
 
 void StartDigiTimerA(void)
 
@@ -25145,7 +25438,13 @@ void StartDigiTimerA(void)
    4-plane Bresenham line from port->pnLoc to (h, v) (screen coordinates) in port->fgColor (XOR when
    mode bit 1 is set: opcode set colour + 16); patches its own plot opcodes (SMC); leaves the pen at
    (h, v). Same point -> SetPixel; same row -> FillRectLow; otherwise flat (|dy| < dx,
-   gLinePlotRegOps) or steep (gPixelPlotOps). */
+   gLinePlotRegOps) or steep (gPixelPlotOps).
+   ---- C version (gfxprim.c, C_CODE):
+   draws a line from port->pnLoc to (h, v) (screen coordinates) in
+   port->fgColor, XOR when mode bit 1 is set, and leaves the pen at (h, v).
+   A single point goes to SetPixel, a horizontal line to FillRectLow; any
+   other line is a Bresenham line with the cursor shielded around its
+   bounding box: flat (|dy| < dx) or steep, from the left end. */
 
 void DrawLineLow(GrafPort *port,short h,short v)
 
@@ -25350,7 +25649,10 @@ LAB_0002e80a:
 // ===== PlotPixel @ 0002e818
 
 /* C entry for SetPixel: plots one pixel at screen (h, v) on port in port->fgColor (XOR if mode bit
-   1). Loads A5/D0/D1 and calls SetPixel. Unused in this game (no caller, no pointer). */
+   1). Loads A5/D0/D1 and calls SetPixel. Unused in this game (no caller, no pointer).
+   ---- C version (gfxprim.c, C_CODE):
+   plots the pixel (h, v) (screen coordinates) of port in
+   port->fgColor (XOR with mode bit 1). Unused in this game. */
 
 void PlotPixel(GrafPort *port,short h,short v)
 
@@ -25368,7 +25670,12 @@ void PlotPixel(GrafPort *port,short h,short v)
    the bit is in the low byte (byte-wide BSET/BCLR, bit mod 8); D1 = (fgColor, + 16 in XOR mode) *
    16; then pea UnshieldCursor / pea gPixelPlotOps + D1 / rts runs the colour's entry in place,
    whose RTS goes to UnshieldCursor, which returns to the caller. Called by DrawLineLow for a
-   zero-length line and by PlotPixel. */
+   zero-length line and by PlotPixel.
+   ---- C version (gfxprim.c, C_CODE):
+   plots the pixel (h, v) (screen coordinates) of port in
+   port->fgColor (XOR with mode bit 1), with the cursor shielded around it.
+   Called by DrawLineLow for a line of one point (the assembly takes its
+   arguments in A5 / D0 / D1). */
 
 void SetPixel(GrafPort *port,short h,short v)
 
@@ -25430,7 +25737,13 @@ uint PixelBitIndex(GrafPort *port,short h,short v)
    Inclusive edges; left/right swapped if reversed but not top/bottom (bottom < top fills the wrong
    rows). Assumes 160-byte lines (gScreenRowOffset).
    Fills the screen rectangle (left, top)-(right, bottom) of port's bitmap with port->fgColor
-   (4-plane edge masks 0x371A0 / 0x371C0). */
+   (4-plane edge masks 0x371A0 / 0x371C0).
+   ---- C version (gfxprim.c, C_CODE):
+   fills the rectangle (left, top)-(right, bottom) of port's bitmap
+   (screen coordinates, edges included) with port->fgColor, with the cursor
+   shielded around the rectangle as passed. left / right are swapped if
+   reversed, top / bottom are not: the fill starts at top and covers
+   |bottom - top| + 1 rows downwards. */
 
 void FillRectLow(GrafPort *port,short left,short top,short right,short bottom)
 
@@ -25525,7 +25838,11 @@ void FillRectLow(GrafPort *port,short left,short top,short right,short bottom)
    right mask, fp-4 left mask. XORs each plane with the mask (middle chunks NOT.L), so colour c -> c
    ^ 15. HideCursor/ShowCursor round it. Inclusive edges; top/bottom not swapped; assumes 160-byte
    lines.
-   XOR-inverts the screen rectangle (left, top)-(right, bottom) on all 4 planes of port's bitmap. */
+   XOR-inverts the screen rectangle (left, top)-(right, bottom) on all 4 planes of port's bitmap.
+   ---- C version (gfxprim.c, C_CODE):
+   inverts the rectangle (left, top)-(right, bottom) of port's
+   bitmap on all 4 planes (colour c becomes c ^ 15), edges included, with the
+   cursor hidden. Like FillRectLow: left / right sorted, top / bottom not. */
 
 void InvertRectLow(GrafPort *port,short left,short top,short right,short bottom)
 
@@ -25599,7 +25916,16 @@ void InvertRectLow(GrafPort *port,short left,short top,short right,short bottom)
 
 /* Draws len characters of text (len < 0: up to the NUL) in the 8-pixel proportional font (widths
    0x368A0, glyphs 0x369A0) at port->pnLoc in port->fgColor, advancing the pen; mode bit 0 paints
-   bkColor behind the glyphs. Unlike the Mac's DrawText it takes the port explicitly. */
+   bkColor behind the glyphs. Unlike the Mac's DrawText it takes the port explicitly.
+   ---- C version (gfxprim.c, C_CODE):
+   draws len characters of text (len < 0: up to the NUL; a NUL
+   always ends it) in the 8-pixel proportional font at port->pnLoc (the
+   glyph's top row is pnLoc.v - 6) in port->fgColor, advancing the pen by
+   each character's width + 1 and wrapping to 8 rows lower at x 320. Mode
+   bit 0 (opaque) paints bkColor behind the glyphs: the character's width +
+   1 columns for wide characters (width 8), 8 columns for the others. The
+   cursor is hidden meanwhile. A glyph above the screen top is drawn from
+   line 0 with its top rows (as the assembly). */
 
 void DrawText(GrafPort *port,char *text,short len)
 
@@ -25782,7 +26108,10 @@ void DrawText(GrafPort *port,char *text,short len)
 
 // ===== CharWidth @ 0002ed24
 
-/* Width of character c in the font width table (0x368A0) + 1; 0 if the character is undefined. */
+/* Width of character c in the font width table (0x368A0) + 1; 0 if the character is undefined.
+   ---- C version (gfxprim.c, C_CODE):
+   the width of character c in pixels, spacing column included
+   (font width + 1), 0 for a character the font does not draw. */
 
 short CharWidth(short c)
 
@@ -25799,7 +26128,11 @@ short CharWidth(short c)
 
 // ===== TextWidth @ 0002ed38
 
-/* Named: pixel width of len characters starting at offset */
+/* Named: pixel width of len characters starting at offset
+   ---- C version (gfxprim.c, C_CODE):
+   the width in pixels of count characters of text from offset
+   firstByte (NULs included), as DrawText advances the pen. count is a
+   16-bit loop count: -1 counts 65535 characters, as the assembly's dbf. */
 
 short TextWidth(char *text,short firstByte,short byteCount)
 
@@ -25836,7 +26169,14 @@ short TextWidth(char *text,short firstByte,short byteCount)
    source/destination row skip, D6 chunks - 1, D7 height - 1; fp-2 left mask, fp-4 right mask. Uses
    each bitmap's rowBytes; width/height are counts.
    Copies a width x height rectangle between two 4-plane bitmaps, shifting for the bit offset
-   between srcH and dstH, with the cursor shielded (ShieldCursor ... UnshieldCursor). */
+   between srcH and dstH, with the cursor shielded (ShieldCursor ... UnshieldCursor).
+   ---- C version (gfxprim.c, C_CODE):
+   copies a width x height rectangle from (srcH, srcV) of src to
+   (dstH, dstV) of dst (4-plane bitmaps, each with its own rowBytes),
+   shifting each row for the bit offset between srcH and dstH, with the
+   cursor shielded (see bug 1.10). The rows are copied top down, the chunks
+   left to right, the planes in order, as the assembly: an overlapping copy
+   gives the same result. */
 
 void CopyBitsLow(BitMap *src,short srcH,short srcV,BitMap *dst,short dstH,short dstV,short width,
                 short height)
@@ -26047,7 +26387,9 @@ LAB_0002f074:
 // ===== GetKeys @ 0002f082
 
 /* Mac GetKeys: copies gKeyMap (16 bytes) to *keys.
-   Named: copies the 128-bit key-down map 0x381b6 (Mac GetKeys) */
+   Named: copies the 128-bit key-down map 0x381b6 (Mac GetKeys)
+   ---- C version (ikbd.c, C_CODE):
+   GetKeys (Mac): copies the 128-bit key-down map to *keys. */
 
 void GetKeys(KeyMap *keys)
 
@@ -26065,7 +26407,11 @@ void GetKeys(KeyMap *keys)
 /* Returns -1 if bit 7 - (key & 7) of byte key >> 3 of *keys is set, else 0. The IKBD handler stores
    scan code k in bit (k & 7) (Mac order), so this tests the mirrored bit: callers flip the low 3
    bits of a scan code first.
-   Named: tests one scan-code bit in a key map */
+   Named: tests one scan-code bit in a key map
+   ---- C version (ikbd.c, C_CODE):
+   0xFF if bit 7 - (key & 7) of byte key >> 3 of *keys is set, else
+   0. The keyboard handler keeps scan code k in bit k & 7, so callers flip the
+   low 3 bits of a scan code first. */
 
 short IsKeyInMap(KeyMap *keys,short key)
 
@@ -26085,7 +26431,18 @@ short IsKeyInMap(KeyMap *keys,short key)
    (left / right button). Other keys set / clear their gKeyMap bit and post keyDown (3) / keyUp (4)
    with message scan << 8 | ascii. ascii is the code the TOS handler left in D0's upper word; when
    it is 0 or Control is down it comes from gKeytblShift / gKeytblCaps / gKeytblNormal (by
-   gModifiers Shift / Caps Lock) instead. */
+   gModifiers Shift / Caps Lock) instead.
+   ---- C version (ikbd.c, C_CODE):
+   the C part of the kv->ikbdsys handler IkbdSysVec (ikbdvec.s),
+   which first runs the TOS handler: b is what that left in D0, the received
+   byte (for a key TOS leaves ASCII << 16 | scan code). Skips the bytes of
+   IKBD packets (headers 0xF6..0xFF). Keys (bit 7 = break): Control and Alt
+   toggle their gModifiers bit on make and break, Caps Lock on make, the
+   Shift keys toggle MOD_LSHIFT / MOD_RSHIFT and keep MOD_SHIFT while either
+   is down, Insert / ClrHome act as the left / right mouse button. Other keys
+   set or clear their gKeyMap bit and post KEY_DOWN / KEY_UP with the message
+   (b's high word) << 16 | scan << 8 | ASCII; the ASCII comes from TOS, or
+   from the key tables if TOS gave none or Control is down. */
 
 void IkbdSysHandler(void)
 
@@ -26207,7 +26564,11 @@ void IkbdSysHandler(void)
 
 /* kv (A0) = Kbdvbase(): gOldIkbdSys = kv->ikbdsys, kv->ikbdsys = IkbdSysHandler; clears gModifiers,
    gKeyMap and gIkbdSkip; Keytbl(-1, -1, -1) (XBIOS 16) -> gKeytblNormal / gKeytblShift /
-   gKeytblCaps. */
+   gKeytblCaps.
+   ---- C version (ikbd.c, C_CODE):
+   installs the keyboard handler in kv (Kbdvbase()), clears the
+   modifiers, the key map and the packet state and fetches the TOS key
+   tables. Returns kv (the assembly takes and returns it in A0). */
 
 KBDVECS * InstallKeyboardHandler(KBDVECS *a0)
 
@@ -26232,7 +26593,10 @@ KBDVECS * InstallKeyboardHandler(KBDVECS *a0)
 
 // ===== RemoveKeyboardHandler @ 0002f278
 
-/* kv (A0): kv->ikbdsys = gOldIkbdSys. */
+/* kv (A0): kv->ikbdsys = gOldIkbdSys.
+   ---- C version (ikbd.c, C_CODE):
+   puts the TOS keyboard handler back into kv. Returns kv (A0 in
+   the assembly). */
 
 KBDVECS * RemoveKeyboardHandler(KBDVECS *kv)
 
@@ -26249,7 +26613,14 @@ KBDVECS * RemoveKeyboardHandler(KBDVECS *kv)
    it becomes gMousePos, else gMousePos += gMouseDelta clamped to 0..319 / 0..199 (only when
    something moved or the cursor animates). Animated cursors (gCursorAnimate) swap gCursors[2] <->
    [3] / [4] <-> [5] every 4 VBLs (gCursorAnimNext). Clears gMouseDelta and, unless the cursor is
-   hidden, redraws it (RestoreUnderCursor, SaveUnderCursor, DrawMouseCursor). */
+   hidden, redraws it (RestoreUnderCursor, SaveUnderCursor, DrawMouseCursor).
+   ---- C version (ikbd.c, C_CODE):
+   the VBL queue routine. Counts the VBL, lets the arrow keys move
+   the mouse when gMouseKeysEnabled, then takes a position queued by
+   SetMousePosition, or adds gMouseDelta to gMousePos (clamped to the screen)
+   when the mouse moved or the cursor is animated (the hourglass frames flip
+   every 4 VBLs). Then gMouseDelta is cleared and, unless the cursor is
+   hidden, the cursor is redrawn there. */
 
 void VblMouseHandler(void)
 
@@ -26327,7 +26698,11 @@ void VblMouseHandler(void)
 
 /* Arrow keys (gKeyMap scan codes 0x48 up, 0x4B left, 0x4D right, 0x50 down) add to gMouseDelta: 3
    px horizontally / 2 px vertically per VBL, 1 px with Shift.
-   Named: moves the mouse position 0x381e2/e4 with the cursor keys (slower with modifier bit 2) */
+   Named: moves the mouse position 0x381e2/e4 with the cursor keys (slower with modifier bit 2)
+   ---- C version (ikbd.c, C_CODE):
+   the arrow keys (scan codes 0x48 up, 0x4B left, 0x4D right, 0x50
+   down) add to gMouseDelta: 3 pixels across and 2 down per VBL, 1 with
+   Shift. */
 
 void MoveCursorByKeys(void)
 
@@ -26366,7 +26741,12 @@ void MoveCursorByKeys(void)
 
 // ===== DrawMouseCursor @ 0002f442
 
-/* Draws the mouse cursor image with its hotspot at (x, y); x, y in D1, D2. */
+/* Draws the mouse cursor image with its hotspot at (x, y); x, y in D1, D2.
+   ---- C version (ikbd.c, C_CODE):
+   draws the cursor gCursor into gCursorScreen with its hot spot at
+   (x, y): 20 rows (clipped at the top and bottom of the screen) of 1 or 2
+   chunks, the image where the mask is set; the edge masks clip it at the
+   left and right of the screen. (The assembly takes x, y in D1 / D2.) */
 
 void DrawMouseCursor(short x,short y)
 
@@ -26524,7 +26904,12 @@ LAB_0002f500:
 
 /* Sets gCursorTopLeft = (x, y) - hotspot and copies the screen there into gCursorSaveBuf: 2 x
    16-pixel chunks (16 bytes) per row, 1 chunk at the left/right edge, up to 20 rows clipped to the
-   screen; x, y in D1, D2. */
+   screen; x, y in D1, D2.
+   ---- C version (ikbd.c, C_CODE):
+   gCursorTopLeft = (x, y) - the hot spot, and copies the screen
+   there into gCursorSaveBuf: 2 chunks (16 bytes) per row, 1 at the left or
+   right screen edge, up to 20 rows clipped to the screen. (The assembly
+   takes x, y in D1 / D2.) */
 
 void SaveUnderCursor(short x,short y)
 
@@ -26602,7 +26987,10 @@ LAB_0002f6bc:
 
 /* Copies gCursorSaveBuf back to the screen at (gCursorTopLeft.h & ~15, gCursorTopLeft.v): 2 chunks
    (16 bytes) per row, 1 chunk at the left/right edge, up to 20 rows clipped to the screen - the
-   reverse of SaveUnderCursor. */
+   reverse of SaveUnderCursor.
+   ---- C version (ikbd.c, C_CODE):
+   copies gCursorSaveBuf back to the screen at gCursorTopLeft (the
+   reverse of SaveUnderCursor): erases the cursor. */
 
 void RestoreUnderCursor(void)
 
@@ -26680,7 +27068,15 @@ LAB_0002f75c:
    a relative mouse packet, packet[1] / packet[2] added to gMouseDelta.h / gMouseDelta.v. The button
    bits (or a fake packet: 0x0A left down, 0x02 left up, 0x09 right down, 0x01 right up) update
    gMouseButtons; a left change posts mouseDown (1) / mouseUp (2) and sets / clears MOD_BUTTON_DOWN,
-   a right change posts event 12 / 13. */
+   a right change posts event 12 / 13.
+   ---- C version (ikbd.c, C_CODE):
+   the C part of the kv->mousevec handler MousePacketVec (ikbdvec.s)
+   and the target of Insert / ClrHome. A relative mouse packet (header bit 7)
+   adds its motion to gMouseDelta; its button bits, or those of a fake packet
+   (0x0A left down, 0x02 left up, 0x09 right down, 0x01 right up), update
+   gMouseButtons. A change posts RIGHT_DOWN / RIGHT_UP for the right button
+   or else MOUSE_DOWN / MOUSE_UP (and sets / clears MOD_BUTTON_DOWN) for the
+   left; when both change in one packet only the right one is posted. */
 
 void HandleMousePacket(uchar *packet)
 
@@ -26741,7 +27137,11 @@ void HandleMousePacket(uchar *packet)
 // ===== HandleJoystickPacket @ 0002f824
 
 /* kv->joyvec: gJoystick = packet[2] (joystick 1: bits 0-3 directions, bit 7 fire) and PostEvent(14,
-   state). */
+   state).
+   ---- C version (ikbd.c, C_CODE):
+   the C part of the kv->joyvec handler JoyPacketVec (ikbdvec.s):
+   gJoystick = packet[2] (joystick 1: bits 0-3 the directions, bit 7 fire),
+   posted as event 14. */
 
 void HandleJoystickPacket(uchar *packet)
 
@@ -26759,7 +27159,12 @@ void HandleJoystickPacket(uchar *packet)
    gCursorScreen = screen, gCursor = c; clears the counters and mouse state, hide level 1;
    Supexec(InstallVblHandler).
    Named: hooks joyvec/mousevec, installs the keyboard handler, sets screen + cursor, clears mouse
-   state and VBL counter */
+   state and VBL counter
+   ---- C version (ikbd.c, C_CODE):
+   hooks joyvec, mousevec and the keyboard handler (InstallKeyboard-
+   Handler), sets the cursor's screen and image, clears the counters and the
+   mouse state with the cursor hidden (level 1) and puts VblMouseHandler into
+   the VBL queue (Supexec). */
 
 void InitMouseDriver(Ptr screen,Cursor *c)
 
@@ -26798,7 +27203,11 @@ void InitMouseDriver(Ptr screen,Cursor *c)
 // ===== InstallVblHandler @ 0002f8e4
 
 /* Supervisor (Supexec): puts VblMouseHandler into the first empty slot of the TOS VBL queue
-   (_vblqueue, nvbls slots) and remembers it in gVblSlot. */
+   (_vblqueue, nvbls slots) and remembers it in gVblSlot.
+   ---- C version (ikbd.c, C_CODE):
+   (supervisor, Supexec): puts VblMouseHandler into the first empty
+   slot of the TOS VBL queue and remembers the slot. Like the assembly's dbf
+   it looks at nvbls + 1 slots. */
 
 void InstallVblHandler(void)
 
@@ -26825,7 +27234,10 @@ void InstallVblHandler(void)
 
 /* Supexec(RemoveVblHandler), HideCursor, RemoveKeyboardHandler(gKbdVecs); restores kv->joyvec /
    kv->mousevec (kv still in A0 from RemoveKeyboardHandler).
-   Named: hides the cursor and restores the keyboard/mouse/joystick vectors */
+   Named: hides the cursor and restores the keyboard/mouse/joystick vectors
+   ---- C version (ikbd.c, C_CODE):
+   takes VblMouseHandler out of the VBL queue, hides the cursor and
+   puts the TOS keyboard, mouse and joystick handlers back. */
 
 void RemoveMouseDriver(void)
 
@@ -26843,7 +27255,9 @@ void RemoveMouseDriver(void)
 
 // ===== RemoveVblHandler @ 0002f93e
 
-/* Supervisor (Supexec): *gVblSlot = 0. */
+/* Supervisor (Supexec): *gVblSlot = 0.
+   ---- C version (ikbd.c, C_CODE):
+   (supervisor, Supexec): clears the VBL queue slot of VblMouseHandler. */
 
 void RemoveVblHandler(void)
 
@@ -26855,7 +27269,10 @@ void RemoveVblHandler(void)
 
 // ===== HideCursor @ 0002f948
 
-/* Increments gCursorHideLevel; the first hide (0 -> 1) erases the cursor (RestoreUnderCursor). */
+/* Increments gCursorHideLevel; the first hide (0 -> 1) erases the cursor (RestoreUnderCursor).
+   ---- C version (ikbd.c, C_CODE):
+   one more level of hiding; the first (0 -> 1) erases the cursor.
+   The level is raised before, so the VBL handler no longer draws. */
 
 void HideCursor(void)
 
@@ -26880,7 +27297,11 @@ void HideCursor(void)
    ShowCursor is harmless); at 0 it redraws - D1/D2 = gMousePos into SaveUnderCursor (pushed and
    popped, since it subtracts the hotspot) and DrawMouseCursor. The new level is stored only after
    the redraw, so the VBL mouse handler (which moves the cursor only at level 0) never draws over a
-   half-drawn cursor. */
+   half-drawn cursor.
+   ---- C version (ikbd.c, C_CODE):
+   one level of hiding less (never below 0); at 0 the cursor is
+   drawn at gMousePos. The level is stored only after the drawing, so the
+   VBL handler never draws over a half-drawn cursor. */
 
 void ShowCursor(void)
 
@@ -26915,7 +27336,9 @@ void ShowCursor(void)
 // ===== GetCursorLevel @ 0002f9a2
 
 /* -gCursorHideLevel: 0 shown, < 0 hidden.
-   Named: returns -(hide level) */
+   Named: returns -(hide level)
+   ---- C version (ikbd.c, C_CODE):
+   -(the hide level): 0 shown, < 0 hidden. */
 
 short GetCursorLevel(void)
 
@@ -26926,7 +27349,10 @@ short GetCursorLevel(void)
 
 // ===== SetCursor @ 0002f9ac
 
-/* Sets gCursor (redrawing it if visible); sets gCursorAnimate for the animated hourglasses. */
+/* Sets gCursor (redrawing it if visible); sets gCursorAnimate for the animated hourglasses.
+   ---- C version (ikbd.c, C_CODE):
+   selects the cursor c, redrawn at once if it is shown; the two
+   hourglasses (gCursors[2] and [4]) start the VBL's animation. */
 
 void SetCursor(Cursor *c)
 
@@ -26954,7 +27380,11 @@ void SetCursor(Cursor *c)
 
 // ===== InitCursor @ 0002fa22
 
-/* Selects the standard cutlass cursor gCursors[0] and redraws it. */
+/* Selects the standard cutlass cursor gCursors[0] and redraws it.
+   ---- C version (ikbd.c, C_CODE):
+   selects the cutlass gCursors[0], stops the animation and shows
+   the cursor: a hidden cursor is drawn and its level set to 0 (whatever it
+   was), a shown one redrawn unless it already is the cutlass. */
 
 void InitCursor(void)
 
@@ -26985,7 +27415,10 @@ void InitCursor(void)
 
 /* Queues *pt as the new mouse position (gMouseSetPos, gMouseSetPending); VblMouseHandler applies
    it.
-   Named: requests a new mouse position (applied by the VBL handler) */
+   Named: requests a new mouse position (applied by the VBL handler)
+   ---- C version (ikbd.c, C_CODE):
+   queues *pt as the new mouse position; the VBL handler takes it
+   (without clamping). */
 
 void SetMousePosition(Point *pt)
 
@@ -27003,7 +27436,13 @@ void SetMousePosition(Point *pt)
    = the cursor's area, x (gCursorTopLeft.h & ~15) - 16 .. + 48 and y gCursorTopLeft.v - 16 .. + 36
    (the 32 x 20 saved area plus about 16 pixels all round), each clipped to r; if they overlap
    (touching counts) HideCursor and gCursorShielded = 0xFF. Pair with UnshieldCursor. Callers
-   (DrawLineLow, SetPixel, FillRectLow, CopyBitsLow) reload D0-D2/A0 afterwards. */
+   (DrawLineLow, SetPixel, FillRectLow, CopyBitsLow) reload D0-D2/A0 afterwards.
+   ---- C version (ikbd.c, C_CODE):
+   hides the cursor if the screen rectangle *r comes near it: the
+   cursor's chunks (32 x 20 pixels from gCursorTopLeft, x rounded down to a
+   chunk) and 16 pixels around them, edges touching counting. Nothing if the
+   cursor is hidden already. Pair it with UnshieldCursor. (The assembly takes
+   r in A0.) */
 
 void ShieldCursor(Rect *r)
 
@@ -27052,7 +27491,9 @@ void ShieldCursor(Rect *r)
    change. Otherwise clears it and BRA ShowCursor (tail call - ShowCursor returns to our caller),
    which changes D0 and, when the hide level reaches 0, redraws the cursor and clobbers D0-D2/A0-A2.
    Reached by JSR at the end of DrawLineLow, FillRectLow and CopyBitsLow, and as the return address
-   pushed by SetPixel. */
+   pushed by SetPixel.
+   ---- C version (ikbd.c, C_CODE):
+   shows the cursor again if ShieldCursor hid it. */
 
 void UnshieldCursor(void)
 
@@ -27071,7 +27512,14 @@ void UnshieldCursor(void)
 // ===== DissolveCopy @ 0002fb0e
 
 /* Named: copies a rect between bitmaps pixel by pixel in LFSR pseudo-random order (dissolve fade)
-    */
+   ---- C version (blit.c, C_CODE):
+   copies the pixels of area (left, top, right, bottom inclusive,
+   in the 160-byte-line bitmaps src and dst) from src to dst one at a time,
+   in the pseudo-random order of a 17-bit LFSR (taps 0x12000): state bits
+   0-7 are y - top, bits 8-16 are x - left.  Every state but 0 comes up once
+   (state 1 twice: the sequence is run to its end once more), then (left,
+   top) is copied, the one pixel that state 0 would be; that last pixel is
+   copied even when area is empty. */
 
 void DissolveCopy(Ptr src,Ptr dst,Rect *area)
 
@@ -27140,7 +27588,22 @@ LAB_0002fbb0:
 
 // ===== DrawMaskedBitmap @ 0002fbdc
 
-/* Named: clipped 4-plane blit with a 1-plane mask (optional XOR mode), used for MSpr sprites */
+/* Named: clipped 4-plane blit with a 1-plane mask (optional XOR mode), used for MSpr sprites
+   ---- C version (blit.c, C_CODE):
+   draws a 4-plane image (planes: rows of ((width + 15) & ~15) / 16
+   chunks of 4 plane words) through its 1-plane mask (mask: one word per
+   chunk; 1 = draw the image pixel) at (x, y) into the 160-byte-line bitmap
+   screen, clipped to clip (left, top inclusive; right, bottom exclusive).
+   xorMode != 0 draws the image inverted where the mask is set.
+   
+   As in the assembly: whole 16-pixel chunks are clipped by stepping the
+   source; the pixels left of the clip are masked only in the first screen
+   chunk and those right of it only in the last; a row of the image that
+   does not start on a chunk boundary covers one screen chunk more than it
+   has source chunks, and the last one holds only what spills over from the
+   one before (so the last source chunk of an image whose width is not a
+   multiple of 16 can be dropped).  It reads the plane words of the chunk
+   before each row (masked out). */
 
 void DrawMaskedBitmap(void *screen,short x,short y,ushort *planes,short width,short height,
                      ushort *mask,Rect *clip,short xorMode)
@@ -27350,7 +27813,11 @@ LAB_0002fd18:
 
 // ===== ReplaceColorInRect @ 0002ff3c
 
-/* Pixels of colour from become colour to in (left, top) .. (right, bottom) of port's bitmap. */
+/* Pixels of colour from become colour to in (left, top) .. (right, bottom) of port's bitmap.
+   ---- C version (blit.c, C_CODE):
+   in port's bitmap (160-byte lines), the pixels of colour from in
+   the rectangle (left, top) .. (right, bottom), all inclusive, become colour
+   to.  The rectangle must not be empty (the counts are dbf counts). */
 
 void ReplaceColorInRect(GrafPort *port,short left,short top,short right,short bottom,short from,
                        short to)
@@ -27423,7 +27890,9 @@ void ReplaceColorInRect(GrafPort *port,short left,short top,short right,short bo
 
 // ===== CopyScreen @ 0003004e
 
-/* Copies a 32000-byte screen. */
+/* Copies a 32000-byte screen.
+   ---- C version (blit.c, C_CODE):
+   copies a 32000-byte screen from src to dst. */
 
 void CopyScreen(void *src,void *dst)
 
@@ -27454,7 +27923,10 @@ void CopyScreen(void *src,void *dst)
 
 // ===== FillScreenColor @ 00030070
 
-/* Fills a 32000-byte screen with colour (two planes longs from gColourPlanes[colour]). */
+/* Fills a 32000-byte screen with colour (two planes longs from gColourPlanes[colour]).
+   ---- C version (blit.c, C_CODE):
+   fills a 32000-byte screen with colour: the two longs of
+   gColourPlanes[colour] (planes 0-1 and 2-3) alternately. */
 
 void FillScreenColor(void *screen,short colour)
 
@@ -27496,7 +27968,11 @@ void FillScreenColor(void *screen,short colour)
    is the previous round's last code). Output is not bounded, and the maximum code width is not
    checked against the 2048-entry tables (over 11, prefix runs into suffix and suffix past 0x39B5A).
    Returns 0 when the input runs out, -1 on a code above nextCode. Callers: LoadAnimPicture ('Anim'
-   resources) and ShowTitlePicture. */
+   resources) and ShowTitlePicture.
+   ---- C version (lzw.c, C_CODE):
+   LZW_Decompress (bug 2.7): LZW_DecodeMax with LZW_OUT_MAX bytes of output
+   at most. LoadAnimPicture's picture buffer is smaller (32,000 bytes); a
+   caller that knows its buffer should call LZW_DecodeMax. */
 
 short LZW_Decompress(uchar *src,uchar *dst,long srcLen)
 
@@ -27531,6 +28007,8 @@ short LZW_Decompress(uchar *src,uchar *dst,long srcLen)
   avail = 8;
   stackTop = stack + 6;
   do {
+                    /* [C_CODE lzw.c] (re)start: the 256 literals, the rest empty (ResetDict
+                       0x30496) */
     prefix = prefix + 0x800;
     suffix = suffix + 0x800;
     nbits = 0x6ff;
@@ -27555,6 +28033,8 @@ short LZW_Decompress(uchar *src,uchar *dst,long srcLen)
     limit = 0x200;
     do {
       do {
+                    /* [C_CODE lzw.c] the next code (ReadCode 0x303DA): leftover bits, then whole
+                       words */
         code = word >> (0x10 - avail & 0x3f);
         while ((int)avail < nbits) {
           if (in < src + (srcLen & 0xfffffffe)) {
@@ -27586,6 +28066,7 @@ short LZW_Decompress(uchar *src,uchar *dst,long srcLen)
           *puVar3 = unaff_D2b;
           uVar2 = prevCode;
         }
+                    /* [C_CODE lzw.c] its string, last byte first (DecodeCode 0x30410) */
         while (uVar1 = *(uint *)((long)prefix + (long)(int)(uVar2 * 2)), uVar1 != 0xffff) {
           puVar4 = stackTop + -2;
           stackTop = stackTop + -2;
@@ -27597,6 +28078,8 @@ short LZW_Decompress(uchar *src,uchar *dst,long srcLen)
         for (; dst = dst + 1, stack + 6 != stackTop; stackTop = stackTop + 2) {
           *dst = *stackTop;
         }
+                    /* [C_CODE lzw.c] a new entry: the previous string + this one's first byte
+                       (AddEntry 0x30434) */
         *(uint *)((long)prefix + (long)(int)(nextCode * 2)) = prevCode;
         suffix[(int)nextCode] = unaff_D2b;
         nextCode = nextCode + 1;
