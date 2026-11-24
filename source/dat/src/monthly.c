@@ -13,7 +13,7 @@
 #define EV_NEW_GOVERNOR		LOG_NEW_GOVERNOR
 #define EV_TREASURY_LOST	LOG_PIRATES_PLUNDER
 
-#define CSTR_DATE_FORMAT	85
+#define CSTR_FMT_INDENT_NAME_NUMBER	85
 
 #define START_YEAR		1560
 
@@ -279,7 +279,7 @@ int boxX, boxY;
 #if COPY_PROTECTION
 	VerifyLoaderVectors_B();
 #endif
-	h = FormatHandle(GetCStr(CSTR_DATE_FORMAT),
+	h = FormatHandle(GetCStr(CSTR_FMT_INDENT_NAME_NUMBER),
 	    FormatIndString(monthName, CSTL_MONTHS_SHORT, gMonth % 12),
 	    gYearsInEra + (gMonth / 12 + gEra * 20 + START_YEAR));
 	HLock(h);

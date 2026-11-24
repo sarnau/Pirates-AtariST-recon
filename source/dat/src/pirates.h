@@ -129,9 +129,9 @@ typedef struct {
 } ResRefEntry;			/* 12 bytes */
 
 /* ResRefEntry.attributes */
-#define RES_PRELOAD	0x04	/* loaded by OpenResFile */
-#define RES_LOCKED	0x10	/* moved high and locked once loaded */
-#define RES_PURGEABLE	0x20
+#define resPreload	0x04	/* loaded by OpenResFile */
+#define resLocked	0x10	/* moved high and locked once loaded */
+#define resPurgeable	0x20
 
 /* the data offset of a reference: the low 24 bits of the long at +4 */
 #define RES_DATAOFS(r)	(*(long *)&(r)->attributes & 0xFFFFFFL)
@@ -208,8 +208,8 @@ extern ResMap *gResFileList;	/* resprot.s: the open files, newest first */
 #define CSTR_TREASURE_FLEET	65
 #define CSTR_CONTINUE		67
 #define CSTR_DO_NOT_ENOUGH_LIEUTENANTS 167
-#define CSTR_MEN_FLEE_PANIC	302
-#define CSTR_FORMER_COMRADES	316
+#define CSTR_MEN_FLEE_PANIC_TIDE	302
+#define CSTR_FORMER_COMRADES_TAKE_PITY	316
 
 /* 'Anim' scene pictures */
 #define ANIM_AWARD	0

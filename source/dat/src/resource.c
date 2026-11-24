@@ -109,9 +109,9 @@ Handle theResource;
 			read(map->fileRef, *ref->handle, (int)length);
 #endif
 			HSetRBit(ref->handle);
-			if (ref->attributes & RES_PURGEABLE)
+			if (ref->attributes & resPurgeable)
 				HPurge(ref->handle);
-			if (ref->attributes & RES_LOCKED) {
+			if (ref->attributes & resLocked) {
 				MaybeMoveHHi(ref->handle);
 				HLock(ref->handle);
 			}
@@ -166,9 +166,9 @@ register ResMap *map;
 			read(map->fileRef, *ref->handle, (int)length);
 #endif
 			HSetRBit(ref->handle);
-			if (ref->attributes & RES_PURGEABLE)
+			if (ref->attributes & resPurgeable)
 				HPurge(ref->handle);
-			if (ref->attributes & RES_LOCKED) {
+			if (ref->attributes & resLocked) {
 				MaybeMoveHHi(ref->handle);
 				HLock(ref->handle);
 			}

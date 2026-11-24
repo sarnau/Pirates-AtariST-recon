@@ -8,22 +8,22 @@
 
 
 #define CSTR_SO_BROUGHT_ME_DESPICABLE	258
-#define CSTR_GOVERNOR_PRESENTS		259
+#define CSTR_GOVERNOR_PRESENTS_ELABORATELY_WRITTEN		259
 #define CSTR_I_SHALL_ALSO_GRANT		260
-#define CSTR_FAMILY_WILL_PAY		261
+#define CSTR_S_FAMILY_WILL_PAY		261
 #define CSTR_I_RECENTLY_HAD_NEWS	262
 #define CSTR_HE_WAS_LAST_SEEN		263
-#define CSTR_GOVERNOR_INTRODUCES	266
-#define CSTR_WELL_WHAT_CHEEK		267
-#define CSTR_CAPTURED_MY_HEART		269
-#define CSTR_AMID_MERRIMENT		270
-#define CSTR_DAUGHTER_OVERWHELMED	271
-#define CSTR_OVER_DELICIOUS_DINNER	272
-#define CSTR_THOUGH_OFFENDED_CROWN	273
-#define CSTR_CONVERSE_ABOUT_VARIOUS	274
-#define CSTR_I_AM_DISAPPOINTED		325
-#define CSTR_URGENT_MISSION		326
-#define CSTR_PIRATE_ROAMING_SEAS	329
+#define CSTR_GOVERNOR_INTRODUCES_HIS_YOUNG	266
+#define CSTR_WELL_WHAT_CHEEK_HRMMMPH		267
+#define CSTR_CAPTURED_MY_HEART_WOULD		269
+#define CSTR_AMID_MERRIMENT_CELEBRATION_LOVELY		270
+#define CSTR_GOVERNORS_DAUGHTER_OVERWHELMED_CHARM	271
+#define CSTR_OVER_DELICIOUS_DINNER_GOVERNOR	272
+#define CSTR_THOUGH_OFFENDED_CROWN_WE	273
+#define CSTR_CONVERSE_GOVERNOR_ABOUT_VARIOUS	274
+#define CSTR_I_AM_DISAPPOINTED_FAILED		325
+#define CSTR_I_URGENT_MISSION_GOVERNOR		326
+#define CSTR_PIRATE_AGAIN_ROAMING_SEAS	329
 #define CSTR_I_AM_GREATLY_PLEASED	335
 
 /* CSt#133 (CSTL_GOVERNOR_WAR_NEWS) */
@@ -36,10 +36,10 @@
 #define WAR_NEWS_END		8	/* ".\"" */
 
 /* menu choices */
-#define RANSOM_TAKE		0	/* CSTR_FAMILY_WILL_PAY: "Take the gold" */
-#define DAUGHTER_PROPOSE	1	/* CSTR_GOVERNOR_INTRODUCES: "propose marriage?" */
-#define HEART_FIGHT_DUEL	0	/* CSTR_CAPTURED_MY_HEART: "Fight the duel" */
-#define MISSION_DECLINE		1	/* CSTR_URGENT_MISSION: "decline the mission?" */
+#define RANSOM_TAKE		0	/* CSTR_S_FAMILY_WILL_PAY: "Take the gold" */
+#define DAUGHTER_PROPOSE	1	/* CSTR_GOVERNOR_INTRODUCES_HIS_YOUNG: "propose marriage?" */
+#define HEART_FIGHT_DUEL	0	/* CSTR_CAPTURED_MY_HEART_WOULD: "Fight the duel" */
+#define MISSION_DECLINE		1	/* CSTR_I_URGENT_MISSION_GOVERNOR: "decline the mission?" */
 
 extern unsigned char gInformants;
 
@@ -103,7 +103,7 @@ GovernorWarNews()
 		ShowTextWindow(8, 8, *text);
 	} else {
 		gWrapWidth = 208;
-		ShowCStrWindow(24, 16, CSTR_CONVERSE_ABOUT_VARIOUS);
+		ShowCStrWindow(24, 16, CSTR_CONVERSE_GOVERNOR_ABOUT_VARIOUS);
 	}
 	WaitClickToContinue(64, 176);
 	DisposeHandle(text);
@@ -196,13 +196,13 @@ Promote()
 	gReputation[gCityNation] -= surplus;
 	ClearScreen();
 	PreloadResource(RT_ANIM, ANIM_AWARD);
-	PreloadResource(RT_CSTR, CSTR_GOVERNOR_PRESENTS);
+	PreloadResource(RT_CSTR, CSTR_GOVERNOR_PRESENTS_ELABORATELY_WRITTEN);
 	PreloadResource(RT_CSTR, CSTR_I_SHALL_ALSO_GRANT);
 	SelectSound(TUNE_GROUP_HONOURS, 1);
 	DrawPictureEx(136, 72, ANIM_AWARD, gTownPortraitVariants[2], gTownPortraitVariants[3]);
 	AddLogEntry(LOG_PROMOTED, gCityNation * 64 + rank);
 	gWrapWidth = 256;
-	ShowCStrWindowFormatted(8, 8, CSTR_GOVERNOR_PRESENTS,
+	ShowCStrWindowFormatted(8, 8, CSTR_GOVERNOR_PRESENTS_ELABORATELY_WRITTEN,
 	    FormatIndString(nationAdj, CSTL_NATION_ADJ, gCityNation),
 	    FormatIndString(title, CSTL_RANK_TITLES, rank));
 	PlaySelectedSound(TUNE_GROUP_KEEP, -1);
@@ -229,7 +229,7 @@ OfferRansom()
 	id = gPrisoners[slot] & CAPTAIN_ID;
 	if (id) {
 		amount = ((id & CAPTAIN_RANK) + 1) * 50 * (XbiosRandom() % 3 + 1);
-		if (ShowCStrMenuFormatted(32, 24, CSTR_FAMILY_WILL_PAY, id, amount) == RANSOM_TAKE) {
+		if (ShowCStrMenuFormatted(32, 24, CSTR_S_FAMILY_WILL_PAY, id, amount) == RANSOM_TAKE) {
 			gParty.gold10 += amount;
 			gPrisoners[slot] = 0;
 		}
@@ -283,23 +283,23 @@ GovernorsDaughter()
 			affection <<= 1;
 		gNameListSel = gNameListSel + 2 & 3;
 		opponent = cls * 2 + gCityNation * 32 + (gCurrentCityIndex & 3) * 8 + 1;
-		choice = ShowCStrMenuFormatted(4, 2, CSTR_GOVERNOR_INTRODUCES, opponent);
+		choice = ShowCStrMenuFormatted(4, 2, CSTR_GOVERNOR_INTRODUCES_HIS_YOUNG, opponent);
 		if (choice == DAUGHTER_PROPOSE) {
 			if (affection < 4) {
-				ShowCStrWindowFormatted(8, 8, affection / 2 + CSTR_WELL_WHAT_CHEEK,
+				ShowCStrWindowFormatted(8, 8, affection / 2 + CSTR_WELL_WHAT_CHEEK_HRMMMPH,
 				    FormatIndString(buf, CSTL_DIFFICULTY, gDifficulty));
 				WaitClickToContinue(96, 176);
 			} else {
 				FormatIndString(buf, CSTL_RANK_TITLES, gRank[gCityNation]);
-				if (ShowCStrMenuFormatted(8, 8, CSTR_CAPTURED_MY_HEART, buf, gPlayerName) == HEART_FIGHT_DUEL
+				if (ShowCStrMenuFormatted(8, 8, CSTR_CAPTURED_MY_HEART_WOULD, buf, gPlayerName) == HEART_FIGHT_DUEL
 				    && Duel(ANIM_ALLEY, opponent, -1, 0) == FIGHT_WON) {
 					ClearScreen();
 					gMarried = cls + 1;
 					PreloadResource(RT_ANIM, ANIM_WEDDING);
-					PreloadResource(RT_CSTR, CSTR_AMID_MERRIMENT);
+					PreloadResource(RT_CSTR, CSTR_AMID_MERRIMENT_CELEBRATION_LOVELY);
 					SelectSound(TUNE_GROUP_HONOURS, XbiosRandom() & 1);
 					DrawPicture(32, 88, ANIM_WEDDING);
-					ShowCStrWindow(16, 8, CSTR_AMID_MERRIMENT);
+					ShowCStrWindow(16, 8, CSTR_AMID_MERRIMENT_CELEBRATION_LOVELY);
 					PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 					WaitClickToContinue(96, 176);
 					gCurrentCity->daughter |= DAUGHTER_MARRIED;
@@ -308,7 +308,7 @@ GovernorsDaughter()
 			}
 		} else if (RANDOM(affection) > 2) {
 			gVisitFlags &= ~VF_NO_DIVIDE & 0xFF;	/* clears the high bits too */
-			ShowCStrWindow(8, 8, CSTR_DAUGHTER_OVERWHELMED);
+			ShowCStrWindow(8, 8, CSTR_GOVERNORS_DAUGHTER_OVERWHELMED_CHARM);
 			WaitClickToContinue(96, 176);
 			gCurrentCity->daughter |= DAUGHTER_INFORMANT;
 			gInformants++;
@@ -329,10 +329,10 @@ int price;
 	int msg;
 
 	if (gReputation[gCityNation] >= 0) {
-		msg = CSTR_OVER_DELICIOUS_DINNER;
+		msg = CSTR_OVER_DELICIOUS_DINNER_GOVERNOR;
 		FormatIndString(nationAdj, CSTL_NATION_ADJ_ARTICLE, gCityNation);
 	} else {
-		msg = CSTR_THOUGH_OFFENDED_CROWN;
+		msg = CSTR_THOUGH_OFFENDED_CROWN_WE;
 		FormatIndString(nationAdj, CSTL_NATION_ADJ, gCityNation);
 	}
 	choice = ShowCStrMenuFormatted(4, 40, msg, nationAdj, price);
@@ -361,7 +361,7 @@ Missions()
 		if (gMission.fromTown == gCurrentCityIndex) {
 			gWrapWidth = 272;
 			if (gMission.type > 0) {
-				ShowCStrWindow(8, 8, CSTR_I_AM_DISAPPOINTED);
+				ShowCStrWindow(8, 8, CSTR_I_AM_DISAPPOINTED_FAILED);
 				gReputation[gCityNation]--;
 				gCurrentCity->attitude--;
 				AddLogEntry(LOG_MISSION_FAILED, 0);
@@ -402,7 +402,7 @@ Missions()
 		}
 	} while (tries == 10);
 	if (gReputation[gCityNation] >> 2 >= type && type != 5 && gCurrentCity->attitude >= 0) {
-		if (ShowCStrMenu(8, 8, CSTR_URGENT_MISSION) == MISSION_DECLINE)
+		if (ShowCStrMenu(8, 8, CSTR_I_URGENT_MISSION_GOVERNOR) == MISSION_DECLINE)
 			return 1;
 		gMission.type = type;
 		gMission.fromTown = gCurrentCityIndex;
@@ -413,13 +413,13 @@ Missions()
 			tries = XbiosRandom() & 3;
 			gMission.pirate = (gCityNation << 2 | tries) << 3 | CAPTAIN_PIRATE;
 			gWrapWidth = 112;
-			ShowCStrWindowFormatted(8, 48, CSTR_PIRATE_ROAMING_SEAS, gMission.pirate,
+			ShowCStrWindowFormatted(8, 48, CSTR_PIRATE_AGAIN_ROAMING_SEAS, gMission.pirate,
 			    target->name);
 			AddLogEntry(gCityNation << 6 | LOG_MISSION_PIRATE,
 			    tries << 6 | gMission.targetTown & 63);
 		} else {
 			gWrapWidth = 112;
-			ShowCStrWindowFormatted(8, 48, type + CSTR_URGENT_MISSION, target->name);
+			ShowCStrWindowFormatted(8, 48, type + CSTR_I_URGENT_MISSION_GOVERNOR, target->name);
 			AddLogEntry(type + LOG_MISSION_ACCEPTED, gMission.targetTown);
 		}
 		return WaitClickToContinue(64, 176);

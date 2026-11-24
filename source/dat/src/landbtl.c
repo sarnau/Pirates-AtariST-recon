@@ -23,8 +23,8 @@
 #define EFFECT_WATER	3
 
 #define MSPR_BOAT	16
-#define MSPR_MEN	26	/* + frame, + 20 pirates, + 7 cavalry */
-#define MSPR_CAVALRY1	34	/* the cavalry's second frame (MSPR_MEN + 7 + frame) */
+#define MSPR_MEN26	26	/* + frame, + 20 pirates, + 7 cavalry */
+#define MSPR_CAVALRY1	34	/* the cavalry's second frame (MSPR_MEN26 + 7 + frame) */
 
 /* gSpriteAttr bits (sprite.c's ATTR_FRAME, ATTACH_WAKE) */
 #define SPRITE_FRAMED	0x08	/* the selected unit */
@@ -41,12 +41,12 @@
 
 #define DEFENDER_COLOR	3	/* the palette entry set to the defenders' nation colour */
 
-#define CSTR_MEN_SCATTERED	317
-#define CSTR_ONCE_PROUD_TOWN	319
-#define CSTR_GOVERNOR_FLEES	320
-#define CSTR_WARNING_PARTYS	321
-#define CSTR_CAPTURED_TREASURE_FLEET	312
-#define CSTR_CAPTURED_SILVER_TRAIN	313
+#define CSTR_MEN_SCATTERED_EXHAUSTED_ATTACK	317
+#define CSTR_ONCE_PROUD_TOWN_MERCY	319
+#define CSTR_LOCAL_GOVERNOR_FLEES_SIGHT	320
+#define CSTR_TOWN_HAD_WARNING_PARTYS	321
+#define CSTR_CAPTURED_ROYAL_SPANISH_TREASURE	312
+#define CSTR_CAPTURED_SILVER_TRAIN_BEARING	313
 
 /* the unit record i (or at the byte offset i << 4) */
 #define UNIT(i)		((char *)gLandUnits + ((i) << 4))
@@ -57,7 +57,7 @@ extern char CheckEvilSpaniardInTown();
 
 /* the sprites of the battle */
 static int gLandBattleSprites[6] = {
-	MSPR_BOAT, MSPR_MEN, MSPR_MEN + 1, MSPR_MEN + 20, MSPR_MEN + 21, MSPR_FORT
+	MSPR_BOAT, MSPR_MEN26, MSPR_MEN26 + 1, MSPR_MEN26 + 20, MSPR_MEN26 + 21, MSPR_FORT
 };
 
 /* the defenders' colour by nation */
@@ -122,7 +122,7 @@ LandBattleBlock *battle;
 			ClearScreen();
 			ShowCursor();
 			if (gParty.crew > 1) {
-				ShowCStrWindowFormatted(24, 24, CSTR_MEN_SCATTERED,
+				ShowCStrWindowFormatted(24, 24, CSTR_MEN_SCATTERED_EXHAUSTED_ATTACK,
 					gCurrentCity->name);
 				WaitClickToContinue(88, 160);
 			}
@@ -221,11 +221,11 @@ SackTown()
 		gCurrentCity->prosperity = 0;
 	gCurrentCity->flags |= CITY_KNOWN;
 	PreloadResource(RT_ANIM, ANIM_HAPPY);
-	PreloadResource(RT_CSTR, CSTR_ONCE_PROUD_TOWN);
-	PreloadResource(RT_CSTR, CSTR_WARNING_PARTYS);
+	PreloadResource(RT_CSTR, CSTR_ONCE_PROUD_TOWN_MERCY);
+	PreloadResource(RT_CSTR, CSTR_TOWN_HAD_WARNING_PARTYS);
 	SelectSound(TUNE_GROUP_GOOD_NEWS, XbiosRandom() & 7);
 	DrawPicture(88, 80, ANIM_HAPPY);
-	ShowCStrWindowFormatted(16, 8, CSTR_ONCE_PROUD_TOWN, gCurrentCity->name);
+	ShowCStrWindowFormatted(16, 8, CSTR_ONCE_PROUD_TOWN_MERCY, gCurrentCity->name);
 	PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 	WaitClickToContinue(80, 160);
 	if (gMission.type == MISSION_RESCUE_SON && gMission.targetTown == gCurrentCityIndex)
@@ -233,7 +233,7 @@ SackTown()
 	if (gTownAlert >= 12) {
 		n = (gTownAlert - 12) / 15 < 2 ? (gTownAlert - 12) / 15 : 2;
 		if (n >= 0) {
-			ShowCStrWindowFormatted(16, 32, CSTR_WARNING_PARTYS,
+			ShowCStrWindowFormatted(16, 32, CSTR_TOWN_HAD_WARNING_PARTYS,
 				FormatIndString(quantity, CSTL_QUANTITY, n));
 			WaitClickToContinue(80, 160);
 		}
@@ -250,7 +250,7 @@ SackTown()
 		gTreasureFleetTown = ROUTE_AWAY;
 		AddLogEntry(LOG_FLEET_CAPTURED, 0);
 		gWrapWidth = 144;
-		ShowCStrWindow(40, 80, CSTR_CAPTURED_TREASURE_FLEET);
+		ShowCStrWindow(40, 80, CSTR_CAPTURED_ROYAL_SPANISH_TREASURE);
 		WaitClickToContinue(80, 160);
 		loot[0] += gMainTables.treasureGalleon[SR_GOLD] * 20;
 		gTreasureFleetRoutePos = 16;
@@ -259,7 +259,7 @@ SackTown()
 		gSilverTrainTown = ROUTE_AWAY;
 		AddLogEntry(LOG_TRAIN_CAPTURED, 0);
 		gWrapWidth = 240;
-		ShowCStrWindow(32, 80, CSTR_CAPTURED_SILVER_TRAIN);
+		ShowCStrWindow(32, 80, CSTR_CAPTURED_SILVER_TRAIN_BEARING);
 		WaitClickToContinue(80, 160);
 		loot[0] += gMainTables.treasureGalleon[SR_GOLD] * 20;
 		gSilverTrainRoutePos = 16;
@@ -282,7 +282,7 @@ SackTown()
 	garrison = gCurrentCity->citizens100 * 10;
 	garrison += garrison ? XbiosRandom() % garrison : 0;
 	if (gParty.crew >= garrison) {
-		n = ShowCStrMenu(24, 24, CSTR_GOVERNOR_FLEES);
+		n = ShowCStrMenu(24, 24, CSTR_LOCAL_GOVERNOR_FLEES_SIGHT);
 		gCurrentCity->nation = n;
 		gCurrentCity->attitude = 2;
 		gCurrentCity->daughter = XbiosRandom() & 15;
@@ -441,7 +441,7 @@ register LandBattleBlock *battle;
 				if (t > 0) {
 					gSpriteX[i] = (battle->unit.x >> 2) + 14;
 					gSpriteY[i] = (battle->unit.y >> 2) + 40;
-					t = MSPR_MEN;
+					t = MSPR_MEN26;
 					if ((i & 4) + battle->moved > 0)
 						t += battle->frames & 1;
 					if (i < 4)

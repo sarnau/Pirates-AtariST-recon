@@ -11,25 +11,25 @@
 #define CSTR_DIVIDE_PLUNDER		87
 #define CSTR_END_GAME			88
 #define CSTR_ADVANCE_LEVEL		89
-#define CSTR_BUSTLING_ACTIVITY		141
-#define CSTR_ROLL_CALL_REVEALS		145
-#define CSTR_JUMPS_OVERBOARD		146
+#define CSTR_BUSTLING_ACTIVITY_WHAT_WILL		141
+#define CSTR_ROLL_CALL_REVEALS_CREW		145
+#define CSTR_JUMPS_OVERBOARD_ESCAPES		146
 #define CSTR_WE_DO_NOT_TRADE		147
-#define CSTR_ARRIVED			150
+#define CSTR_ARRIVED_LOVELY			150
 #define CSTR_WHAT_WILL_DO		151
-#define CSTR_FORT_OPENS_FIRE		152
-#define CSTR_ONE_SHIP_SUNK		153
-#define CSTR_SPOT_EVIL_SPANIARD		256
-#define CSTR_SKILLED_SWORDSMAN		257
-#define CSTR_AMID_ANTICIPATION		280
-#define CSTR_PARTY_RECEIVES		281
-#define CSTR_CREW_SWAGGERS_OFF		282
-#define CSTR_SHIP_CAREENED		283
-#define CSTR_SNEAK_RECOGNIZED		288
-#define CSTR_MEN_SCALE_WALLS		318
-#define CSTR_MEN_ENTER_TOWN		337
+#define CSTR_APPROACH_TOWN_FORT_OPENS		152
+#define CSTR_ONE_SHIPS_SUNK		153
+#define CSTR_SPOT_EVIL_SPANIARD_SNEAKING		256
+#define CSTR_SKILLED_ABLE_SWORDSMAN_I		257
+#define CSTR_AMID_GREAT_ANTICIPATION_PLUNDER		280
+#define CSTR_CAPTAIN_PARTY_RECEIVE_OFFICERS		281
+#define CSTR_CREW_SWAGGERS_OFF_SQUANDER		282
+#define CSTR_SHIP_CAREENED_REFITTED_PROVISIONS		283
+#define CSTR_SNEAK_INTO_TOWN_RECOGNIZED		288
+#define CSTR_MEN_SCALE_WALLS_FORT		318
+#define CSTR_MEN_ENTER_TOWN_ENCOUNTER		337
 
-/* the town menu (CSTR_BUSTLING_ACTIVITY) */
+/* the town menu (CSTR_BUSTLING_ACTIVITY_WHAT_WILL) */
 #define TOWN_GOVERNOR		0
 #define TOWN_TAVERN		1
 #define TOWN_MERCHANT		2
@@ -44,7 +44,7 @@
 #define ARRIVE_LEAVE		3
 #define ARRIVE_UNDECIDED	255	/* ArriveAtTown's result while the menu is shown */
 
-/* after dividing the plunder (CSTR_CREW_SWAGGERS_OFF, + CSTR_ADVANCE_LEVEL) */
+/* after dividing the plunder (CSTR_CREW_SWAGGERS_OFF_SQUANDER, + CSTR_ADVANCE_LEVEL) */
 #define PLUNDER_EXPEDITION	0	/* plan another expedition */
 #define PLUNDER_RETIRE		1
 #define PLUNDER_ADVANCE		2	/* advance to the next difficulty level */
@@ -126,12 +126,12 @@ LeaveTown()
 		n = gParty.crew - 1;
 	if (n > 1) {
 		CrewLeaves(n);
-		ShowCStrWindowFormatted(48, 128, CSTR_ROLL_CALL_REVEALS, n);
+		ShowCStrWindowFormatted(48, 128, CSTR_ROLL_CALL_REVEALS_CREW, n);
 		WaitClickToContinue(96, 176);
 	}
 	n = XbiosRandom() & 7;
 	if (gPrisoners[n] & CAPTAIN_ID && gPartyLocation & LOC_IN_PORT) {
-		ShowCStrWindowFormatted(48, 128, CSTR_JUMPS_OVERBOARD, gPrisoners[n] & CAPTAIN_ID);
+		ShowCStrWindowFormatted(48, 128, CSTR_JUMPS_OVERBOARD_ESCAPES, gPrisoners[n] & CAPTAIN_ID);
 		WaitClickToContinue(96, 176);
 		gPrisoners[n] = 0;
 	}
@@ -181,17 +181,17 @@ DividePlunder()
 #else
 		gFame = ((int)root + gFame + 1) / 2;
 #endif
-		ShowCStrWindowFormatted(16, 2, CSTR_AMID_ANTICIPATION, amount,
+		ShowCStrWindowFormatted(16, 2, CSTR_AMID_GREAT_ANTICIPATION_PLUNDER, amount,
 		    FormatIndString(word, CSTL_ATTITUDE, mood));
 		WaitClickToContinue(96, 176);
 		amount = (long)gParty.gold10 * (gDifficulty + 1) / 20;
-		ShowCStrWindowFormatted(16, 64, CSTR_PARTY_RECEIVES,
+		ShowCStrWindowFormatted(16, 64, CSTR_CAPTAIN_PARTY_RECEIVE_OFFICERS,
 		    FormatIndString(word, CSTL_DIFFICULTY, gDifficulty),
 		    (gDifficulty & 3) * 2 + 2, amount);
 		WaitClickToContinue(96, 176);
 		gPersonalGold10 += amount;
 		CheckCareerOver();
-		menu = GetCStr(CSTR_CREW_SWAGGERS_OFF);
+		menu = GetCStr(CSTR_CREW_SWAGGERS_OFF_SQUANDER);
 		HandToHand(&menu);
 		if (gDifficulty < DIFFICULTY_SWASHBUCKLER) {
 			part = FormatHandle(GetCStr(CSTR_ADVANCE_LEVEL),
@@ -213,7 +213,7 @@ DividePlunder()
 /* The ship is careened and refitted: 4 x 26 days pass, a new party. */
 NewExpedition()
 {
-	ShowCStrWindow(8, 8, CSTR_SHIP_CAREENED);
+	ShowCStrWindow(8, 8, CSTR_SHIP_CAREENED_REFITTED_PROVISIONS);
 	WaitClickToContinue(96, 176);
 	gDiscontent = 240;
 	AdvanceDays(26, 16, 144);
@@ -380,7 +380,7 @@ TownMenu()
 		if (gCurrentCity->citizens100 < 6)
 			gVisitFlags |= VF_GOVERNOR_DONE;
 		gDisabledChoices = gVisitFlags & (VF_NO_DIVIDE | VF_GOVERNOR_DONE);
-		switch (ShowCStrMenuFormatted(112, 120, CSTR_BUSTLING_ACTIVITY, gCurrentCity->name)) {
+		switch (ShowCStrMenuFormatted(112, 120, CSTR_BUSTLING_ACTIVITY_WHAT_WILL, gCurrentCity->name)) {
 		case TOWN_GOVERNOR:
 			VisitGovernor();
 			break;
@@ -422,7 +422,7 @@ CheckEvilSpaniardInTown()
 	gNameListSel = gNameListSel + 3 & 3;
 	for (i = 0, v = gVillains; i < MAX_VILLAINS; i++, v++) {
 		if (v->nationPlus1 && (v->town & VILLAIN_TOWN) == gCurrentCityIndex) {
-			ShowCStrWindowFormatted(32, 64, CSTR_SPOT_EVIL_SPANIARD, v->id);
+			ShowCStrWindowFormatted(32, 64, CSTR_SPOT_EVIL_SPANIARD_SNEAKING, v->id);
 			WaitClickToContinue(96, 176);
 #if FIX_BUGS
 			/* fix for bug 1.5 (original_game_bugs.md): he leaves this town */
@@ -433,10 +433,10 @@ CheckEvilSpaniardInTown()
 			if (Duel(ANIM_ALLEY, v->id, -1, 0) == FIGHT_WON) {	/* -1: NATION_NONE */
 				v->nationPlus1 = 0;
 				PreloadResource(RT_ANIM, ANIM_SPANIARD);
-				PreloadResource(RT_CSTR, CSTR_SKILLED_SWORDSMAN);
+				PreloadResource(RT_CSTR, CSTR_SKILLED_ABLE_SWORDSMAN_I);
 				SelectSound(TUNE_GROUP_GOOD_NEWS, XbiosRandom() & 7);
 				DrawPicture(136, 88, ANIM_SPANIARD);
-				ShowCStrWindowFormatted(8, 8, CSTR_SKILLED_SWORDSMAN,
+				ShowCStrWindowFormatted(8, 8, CSTR_SKILLED_ABLE_SWORDSMAN_I,
 				    FormatIndString(relativeName, CSTL_RELATIVES, gLostRelative));
 				PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 				WaitClickToContinue(96, 176);
@@ -485,7 +485,7 @@ AttackTown()
 	int crewElsewhere;
 
 	picture = ANIM_FORT;
-	message = CSTR_MEN_SCALE_WALLS;
+	message = CSTR_MEN_SCALE_WALLS_FORT;
 	unused = 0;
 	soldiers = gCurrentCity->soldiers10;
 	crewElsewhere = 0;
@@ -521,7 +521,7 @@ AttackTown()
 	}
 	if (!gCurrentCity->forts) {
 		picture = ANIM_ALLEY;
-		message = CSTR_MEN_ENTER_TOWN;
+		message = CSTR_MEN_ENTER_TOWN_ENCOUNTER;
 	}
 	ShowCStrWindow(24, 24, message);
 	WaitClickToContinue(96, 176);
@@ -583,7 +583,7 @@ ArriveAtTown()
 			fleetText = NewHandle(0L);
 		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, ARRIVAL_TRAIN));
 	}
-	text = FormatHandle(GetCStr(CSTR_ARRIVED),
+	text = FormatHandle(GetCStr(CSTR_ARRIVED_LOVELY),
 	    FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, overland ? ARRIVAL_INLAND : ARRIVAL_SEASIDE),
 	    gCurrentCity->name,
 	    fortText, FormatIndString(nationAdj, CSTL_NATION_ADJ, gCityNation), fleetText);
@@ -612,9 +612,9 @@ ArriveAtTown()
 				result = 1;
 			else {
 				ClearScreen();
-				ShowCStrWindow(8, 16, CSTR_FORT_OPENS_FIRE);
+				ShowCStrWindow(8, 16, CSTR_APPROACH_TOWN_FORT_OPENS);
 				if (welcome <= -1.0 && gPartyLocation == LOC_IN_PORT) {
-					ShowCStrWindow(8, 48, CSTR_ONE_SHIP_SUNK);
+					ShowCStrWindow(8, 48, CSTR_ONE_SHIPS_SUNK);
 					WaitClickToContinue(96, 176);
 					RemoveShip(RANDOM(gParty.shipCount), 0, 1);
 					result = 0;
@@ -631,7 +631,7 @@ ArriveAtTown()
 			if (gCurrentCity->attitude * gFame > -(int)(XbiosRandom() % 50))
 				result = 1;
 			else {
-				ShowCStrWindow(16, 16, CSTR_SNEAK_RECOGNIZED);
+				ShowCStrWindow(16, 16, CSTR_SNEAK_INTO_TOWN_RECOGNIZED);
 				(void)Duel(ANIM_ALLEY, OPP_GUARD, gCurrentCity->nation, 1);
 				result = 0;
 			}

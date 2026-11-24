@@ -18,11 +18,11 @@
 #define CHAR_CODE_MASK	0xFF	/* EventRecord.message of a key: the character */
 
 /* EventRecord.modifiers (gModifiers) */
-#define BUTTON_DOWN	0x0080
-#define CONTROL_KEY	0x0100
-#define SHIFT_KEY	0x0200
-#define CAPS_LOCK	0x0400
-#define ALTERNATE_KEY	0x0800
+#define MOD_BUTTON_DOWN	0x0080
+#define MOD_CONTROL	0x0100
+#define MOD_SHIFT	0x0200
+#define MOD_CAPS_LOCK	0x0400
+#define MOD_ALTERNATE	0x0800
 
 typedef struct {
 	int	what;		/* +0: event code */

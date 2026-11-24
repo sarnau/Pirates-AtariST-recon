@@ -219,7 +219,7 @@ short DividePlunder(void)
   char word [32];
   Handle part;
   Handle menu;
-  short choice;
+  PlunderChoice choice;
   short mood;
   short amount;
   double rootShare;
@@ -276,7 +276,7 @@ short DividePlunder(void)
     CheckCareerOver();
     menu = GetCStr(CSTR_CREW_SWAGGERS_OFF_SQUANDER);
     HandToHand(&menu);
-    if (gDifficulty < 3) {
+    if (gDifficulty < DIFFICULTY_SWASHBUCKLER) {
       pcVar2 = FormatIndString(word,CSTL_DIFFICULTY,gDifficulty + 1);
       uVar8 = (undefined2)((ulong)pcVar2 >> 0x10);
       uVar9 = SUB42(pcVar2,0);
@@ -287,11 +287,11 @@ short DividePlunder(void)
     }
     choice = ShowMenuHandle(16,64,menu);
     DisposeHandle(menu);
-    if ((choice == 1) && (sVar4 = ConfirmAction(CSTR_END_GAME), sVar4 != 0)) {
+    if ((choice == PLUNDER_RETIRE) && (sVar4 = ConfirmAction(CSTR_END_GAME), sVar4 != 0)) {
       return 0xff;
     }
-    if (choice == 2) {
-      gDifficulty = gDifficulty + 1;
+    if (choice == PLUNDER_ADVANCE) {
+      gDifficulty = gDifficulty + DIFFICULTY_JOURNEYMAN;
     }
     NewExpedition();
   }
@@ -364,9 +364,9 @@ void VisitMerchant(void)
                   (uint)gMerchantPictureVariants[lVar1 + 1]);
     GetLastPictureVariants(gMerchantPictureVariants + lVar1,gMerchantPictureVariants + lVar1 + 1);
     if ((1 < gParty.shipCount) && (gPartyLocation != LOC_IN_TOWN_ON_FOOT)) {
-      FormatIndString(message,CSTL_SHIPWRIGHT,5);
+      FormatIndString(message,CSTL_SHIPWRIGHT,SHIPWRIGHT_SOLD);
       do {
-        ppcVar2 = ShipPriceList(0,prices);
+        ppcVar2 = ShipPriceList(SHIPWRIGHT_SELL,prices);
         sVar4 = ShowMenuHandle(8,16,ppcVar2);
         DisposeHandle(ppcVar2);
         if (sVar4 == 0) break;
@@ -381,9 +381,9 @@ void VisitMerchant(void)
       }
     }
     if ((damagedShips != 0) && (gPartyLocation != LOC_IN_TOWN_ON_FOOT)) {
-      FormatIndString(message,CSTL_SHIPWRIGHT,6);
+      FormatIndString(message,CSTL_SHIPWRIGHT,SHIPWRIGHT_REPAIRED);
       do {
-        ppcVar2 = ShipPriceList(1,prices);
+        ppcVar2 = ShipPriceList(SHIPWRIGHT_REPAIR,prices);
         sVar4 = ShowMenuHandle(32,16,ppcVar2);
         DisposeHandle(ppcVar2);
         if (sVar4 == 0) break;
@@ -489,7 +489,7 @@ void VisitMerchant(void)
 
 /* Game rules, see analysis/game_rules.md */
 
-Handle ShipPriceList(short mode,ushort *prices)
+Handle ShipPriceList(ShipwrightLine mode,ushort *prices)
 
 {
   int iVar3;
@@ -513,13 +513,13 @@ Handle ShipPriceList(short mode,ushort *prices)
   FormatIndString(word,CSTL_SHIPWRIGHT,mode);
   iVar3 = strlen(word);
   PtrToHand(word,&list,(long)iVar3 + 1);
-  pcVar1 = FormatIndString(word,CSTL_SHIPWRIGHT,2);
+  pcVar1 = FormatIndString(word,CSTL_SHIPWRIGHT,SHIPWRIGHT_NO_THANKS);
   AppendCStringToHandle(list,pcVar1);
   ship = gParty.ships;
   for (i = 0; i < gParty.shipCount; i = i + 1) {
     type = ship->type;
     factor = (int)((int)(char)*ship & 0xf0U) >> 4;
-    if (mode == 0) {
+    if (mode == SHIPWRIGHT_SELL) {
       factor = 10 - factor;
     }
     price = factor * (type + 1) * 5;
@@ -528,9 +528,9 @@ Handle ShipPriceList(short mode,ushort *prices)
       damagedWord[0] = '\0';
     }
     else {
-      FormatIndString(damagedWord,CSTL_SHIP_TYPES,10);
+      FormatIndString(damagedWord,CSTL_SHIP_TYPES,SHIP_NAME_DAMAGED);
     }
-    if ((type == 5) && (gEra < 4)) {
+    if ((type == 5) && (gEra < ERA_1640)) {
       type = 8;
     }
     pcVar1 = damagedWord;
@@ -539,10 +539,10 @@ Handle ShipPriceList(short mode,ushort *prices)
     uVar4 = (undefined2)((ulong)pcVar2 >> 0x10);
     uVar5 = SUB42(pcVar2,0);
     if (price == 0) {
-      index = 4;
+      index = SHIPWRIGHT_NO_DAMAGE;
     }
     else {
-      index = 3;
+      index = SHIPWRIGHT_PRICE;
     }
     pcVar2 = FormatIndString(fmt,CSTL_SHIPWRIGHT,index);
     src = FormatCString(pcVar2,uVar4,uVar5,(int)((ulong)pcVar1 >> 0x10),(int)pcVar1,uVar6);
@@ -561,6 +561,7 @@ Handle ShipPriceList(short mode,ushort *prices)
 short TownMenu(void)
 
 {
+  TownChoice choice;
   short sVar1;
   byte again;
   short days;
@@ -582,26 +583,26 @@ short TownMenu(void)
       gVisitFlags = gVisitFlags | VF_GOVERNOR_DONE;
     }
     gDisabledChoices = gVisitFlags & (VF_NO_DIVIDE|VF_GOVERNOR_DONE);
-    sVar1 = ShowCStrMenuFormatted(112,120,CSTR_BUSTLING_ACTIVITY_WHAT_WILL,gCurrentCity->name);
-    switch(sVar1) {
-    case 0:
+    choice = ShowCStrMenuFormatted(112,120,CSTR_BUSTLING_ACTIVITY_WHAT_WILL,gCurrentCity->name);
+    switch(choice) {
+    case TOWN_GOVERNOR:
       VisitGovernor();
       break;
-    case 1:
+    case TOWN_TAVERN:
       VisitTavern();
       break;
-    case 2:
+    case TOWN_MERCHANT:
       VisitMerchant();
       break;
-    case 3:
+    case TOWN_DIVIDE:
       sVar1 = DividePlunder();
       again = (byte)sVar1;
       break;
-    case 4:
+    case TOWN_INFORMATION:
       TravelMenu();
       days = 0;
       break;
-    case 5:
+    case TOWN_LEAVE:
       again = 0;
     }
   }
@@ -628,7 +629,7 @@ short CheckEvilSpaniardInTown(void)
 {
   ulong uVar1;
   byte fleeTown;
-  short won;
+  FightResult won;
   char *pcVar2;
   Villain *villain;
   char relativeName [32];
@@ -652,7 +653,7 @@ short CheckEvilSpaniardInTown(void)
       villain->town = fleeTown;
       StopCurrentSound();
       won = Duel(ANIM_ALLEY,(uint)villain->id,NATION_NONE,0);
-      if (won == 1) {
+      if (won == FIGHT_WON) {
         villain->nationPlus1 = 0;
         PreloadResource(RT_ANIM,ANIM_SPANIARD);
         PreloadResource(RT_CSTR,CSTR_SKILLED_ABLE_SWORDSMAN_I);
@@ -664,7 +665,7 @@ short CheckEvilSpaniardInTown(void)
                   (8,8,CSTR_SKILLED_ABLE_SWORDSMAN_I,(int)((ulong)pcVar2 >> 0x10),(int)pcVar2);
         PlaySelectedSound(TUNE_GROUP_KEEP,-1);
         WaitClickToContinue(96,176);
-        AddTreasureMapPiece(1);
+        AddTreasureMapPiece(SITE_RELATIVE);
         StopCurrentSound();
       }
       found = 1;
@@ -709,6 +710,7 @@ short AttackTown(void)
   short sVar2;
   short extraout_D0w;
   ulong uVar1;
+  FightResult FVar3;
   short extraout_D0w_00;
   short crewElsewhere;
   ushort soldiers10;
@@ -752,7 +754,7 @@ short AttackTown(void)
   }
   else if (((gParty.crew <= (uint)gCurrentCity->soldiers10 * 0xf) && (gCurrentCity->forts != 0)) &&
           (9 < gCurrentCity->soldiers10)) {
-    SetupCoastalBattle(&battle.land,0);
+    SetupCoastalBattle(&battle.land,COAST_TOWN_ATTACK);
     sVar2 = LandBattle(&battle.land);
     if (sVar2 == 0) {
       AddLogEntry(LOG_ATTACK_REPULSED,gCurrentCityIndex);
@@ -779,8 +781,8 @@ short AttackTown(void)
   rec.skill = 0;
   rec.mode = MELEE_CREW;
   rec.opponent = 4;
-  sVar2 = Melee(picture,&rec);
-  if (sVar2 == 0) {
+  FVar3 = Melee(picture,&rec);
+  if (FVar3 == FIGHT_FLED) {
     gFame = gFame + -1;
     ApplyRepChange(-1);
     sVar2 = extraout_D0w_00;
@@ -805,25 +807,26 @@ short ArriveAtTown(void)
   char *pcVar2;
   Handle text;
   AnimId id;
-  short sVar4;
-  int iVar5;
+  ArriveChoice menuChoice;
+  int iVar4;
   ulong uVar3;
-  ulong uVar6;
+  ulong uVar5;
   bool coastal;
-  double dVar7;
+  double dVar6;
+  undefined2 uVar7;
   undefined2 uVar8;
   undefined2 uVar9;
   undefined2 uVar10;
-  undefined2 uVar11;
   short index;
-  undefined2 uVar12;
+  undefined2 uVar11;
+  short sVar12;
   undefined2 uVar13;
   short inPort;
   double welcome;
   char word [8];
   char fortLine [8];
   char nationAdj [48];
-  short choice;
+  ArriveChoice choice;
   byte result;
   char overland;
   Handle fleetText;
@@ -837,12 +840,12 @@ short ArriveAtTown(void)
   if (gCurrentCity->forts < 2) {
     if (gCurrentCity->forts == 1) {
       if (coastal) {
-        sVar4 = 0;
+        sVar12 = ARRIVAL_ONE_FORT;
       }
       else {
-        sVar4 = 8;
+        sVar12 = ARRIVAL_ONE_FORT_LAND;
       }
-      pcVar1 = FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,sVar4);
+      pcVar1 = FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,sVar12);
       fortText = FormatCString(pcVar1);
     }
     else {
@@ -851,47 +854,47 @@ short ArriveAtTown(void)
   }
   else {
     pcVar1 = FormatIndString(word,CSTL_NUMBER_WORDS,(uint)gCurrentCity->forts);
-    uVar8 = (undefined2)((ulong)pcVar1 >> 0x10);
-    uVar9 = SUB42(pcVar1,0);
+    uVar7 = (undefined2)((ulong)pcVar1 >> 0x10);
+    uVar8 = SUB42(pcVar1,0);
     if (coastal) {
-      sVar4 = 1;
+      sVar12 = ARRIVAL_FORTS;
     }
     else {
-      sVar4 = 9;
+      sVar12 = ARRIVAL_FORTS_LAND;
     }
-    pcVar1 = FormatIndString(fortLine,CSTL_TOWN_ARRIVAL_LINES,sVar4);
-    fortText = FormatCString(pcVar1,uVar8,uVar9);
+    pcVar1 = FormatIndString(fortLine,CSTL_TOWN_ARRIVAL_LINES,sVar12);
+    fortText = FormatCString(pcVar1,uVar7,uVar8);
   }
   if (gCurrentCityIndex == gTreasureFleetTown) {
     fleetText = NewHandle(0);
-    pcVar1 = FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,2);
+    pcVar1 = FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,ARRIVAL_FLEET);
     AppendCStringToHandle(fleetText,pcVar1);
   }
   if (gCurrentCityIndex == gSilverTrainTown) {
     if (fleetText == (Handle)0x0) {
       fleetText = NewHandle(0);
     }
-    pcVar1 = FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,3);
+    pcVar1 = FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,ARRIVAL_TRAIN);
     AppendCStringToHandle(fleetText,pcVar1);
   }
-  uVar12 = (undefined2)((ulong)fleetText >> 0x10);
+  uVar11 = (undefined2)((ulong)fleetText >> 0x10);
   uVar13 = SUB42(fleetText,0);
   pcVar1 = FormatIndString(nationAdj,CSTL_NATION_ADJ,gCityNation);
-  uVar10 = (undefined2)((ulong)pcVar1 >> 0x10);
-  uVar11 = SUB42(pcVar1,0);
-  uVar8 = (undefined2)((ulong)fortText >> 0x10);
-  uVar9 = SUB42(fortText,0);
+  uVar9 = (undefined2)((ulong)pcVar1 >> 0x10);
+  uVar10 = SUB42(pcVar1,0);
+  uVar7 = (undefined2)((ulong)fortText >> 0x10);
+  uVar8 = SUB42(fortText,0);
   pcVar1 = gCurrentCity->name;
   if (coastal) {
-    sVar4 = 7;
+    sVar12 = ARRIVAL_SEASIDE;
   }
   else {
-    sVar4 = 6;
+    sVar12 = ARRIVAL_INLAND;
   }
-  pcVar2 = FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,sVar4);
+  pcVar2 = FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,sVar12);
   text = GetCStr(CSTR_ARRIVED_LOVELY);
-  text = FormatHandle(text,pcVar2,(int)((ulong)pcVar1 >> 0x10),(int)pcVar1,uVar8,uVar9,uVar10,uVar11
-                      ,uVar12,uVar13);
+  text = FormatHandle(text,pcVar2,(int)((ulong)pcVar1 >> 0x10),(int)pcVar1,uVar7,uVar8,uVar9,uVar10,
+                      uVar11,uVar13);
   if (fortText != (Handle)0x0) {
     DisposeHandle(fortText);
   }
@@ -902,87 +905,87 @@ short ArriveAtTown(void)
     id = ANIM_TOWN2;
   }
   else {
-    id = ANIM_TOWN2|ANIM_BOARDING;
+    id = ANIM_TOWN2_B;
   }
   DrawPicture(164,64,id);
-  Setcolor(0xd,gNationFlagColors[(int)(uint)gCurrentCity->nation]);
+  Setcolor(COLOR_FLAG,gNationFlagColors[(int)(uint)gCurrentCity->nation]);
   if ((gPartyLocation & LOC_ON_FOOT) == LOC_AT_SEA) {
-    sVar4 = 4;
+    sVar12 = ARRIVAL_SAIL_IN;
   }
   else {
-    sVar4 = 5;
+    sVar12 = ARRIVAL_MARCH_IN;
   }
-  FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,sVar4);
+  FormatIndString(word,CSTL_TOWN_ARRIVAL_LINES,sVar12);
 switchD_00011558_default:
   if (result != 0xff) {
     DisposeHandle(text);
     return (short)result;
   }
   ShowTextWindowHandle(2,2,text);
-  sVar4 = ShowCStrMenuFormatted(2,72,CSTR_WHAT_WILL_DO,(int)((ulong)word >> 0x10),(int)word);
+  menuChoice = ShowCStrMenuFormatted(2,72,CSTR_WHAT_WILL_DO,(int)((ulong)word >> 0x10),(int)word);
   gVisitFlags = gVisitFlags & (VF_TAVERN_DONE|VF_GOVERNOR_DONE);
   if (gLastVisitedCity != gCurrentCityIndex) {
     gMerchantGold = 0xffff;
     gVisitFlags = VF_NONE;
   }
   gLastVisitedCity = gCurrentCityIndex;
-  switch(sVar4) {
-  case 0:
-    uVar8 = 3;
-    uVar9 = 0x1c18;
-    dVar7 = ducvt(gParty.crew);
-    dVar7 = dldiv(dVar7,(double *)CONCAT22(uVar8,uVar9));
-    uVar8 = (undefined2)((ulonglong)dVar7 >> 0x30);
-    uVar9 = (undefined2)((ulonglong)dVar7 >> 0x20);
-    uVar10 = (undefined2)((ulonglong)dVar7 >> 0x10);
-    uVar11 = SUB82(dVar7,0);
-    dVar7 = dicvt((int)gCurrentCity->attitude + (int)gReputation[(int)gCityNation]);
-    welcome = drsub(dVar7,(double)CONCAT62(CONCAT42(CONCAT22(uVar8,uVar9),uVar10),uVar11));
-    uVar8 = 3;
-    uVar9 = 0x1c20;
+  switch(menuChoice) {
+  case ARRIVE_ENTER:
+    uVar7 = 3;
+    uVar8 = 0x1c18;
+    dVar6 = ducvt(gParty.crew);
+    dVar6 = dldiv(dVar6,(double *)CONCAT22(uVar7,uVar8));
+    uVar7 = (undefined2)((ulonglong)dVar6 >> 0x30);
+    uVar8 = (undefined2)((ulonglong)dVar6 >> 0x20);
+    uVar9 = (undefined2)((ulonglong)dVar6 >> 0x10);
+    uVar10 = SUB82(dVar6,0);
+    dVar6 = dicvt((int)gCurrentCity->attitude + (int)gReputation[(int)gCityNation]);
+    welcome = drsub(dVar6,(double)CONCAT62(CONCAT42(CONCAT22(uVar7,uVar8),uVar9),uVar10));
+    uVar7 = 3;
+    uVar8 = 0x1c20;
     uVar3 = XbiosRandom();
-    dVar7 = ducvt((uint)uVar3);
-    dVar7 = dldiv(dVar7,(double *)CONCAT22(uVar8,uVar9));
-    ddrmul(&welcome,dVar7);
-    iVar5 = ilcmp(welcome,(double *)&dv_m0_5);
-    if ((0 < iVar5) || (gCurrentCity->forts == 0)) {
+    dVar6 = ducvt((uint)uVar3);
+    dVar6 = dldiv(dVar6,(double *)CONCAT22(uVar7,uVar8));
+    ddrmul(&welcome,dVar6);
+    iVar4 = ilcmp(welcome,(double *)&dv_m0_5);
+    if ((0 < iVar4) || (gCurrentCity->forts == 0)) {
 LAB_00011620:
       result = 1;
       goto switchD_00011558_default;
     }
     ClearScreen();
     ShowCStrWindow(8,16,CSTR_APPROACH_TOWN_FORT_OPENS);
-    iVar5 = ilcmp(welcome,(double *)&dv_m1);
-    if ((0 < iVar5) || (gPartyLocation != LOC_IN_PORT)) {
+    iVar4 = ilcmp(welcome,(double *)&dv_m1);
+    if ((0 < iVar4) || (gPartyLocation != LOC_IN_PORT)) {
       WaitClickToContinue(96,176);
       goto switchD_00011558_default;
     }
     ShowCStrWindow(8,48,CSTR_ONE_SHIPS_SUNK);
     WaitClickToContinue(96,176);
     inPort = 1;
-    sVar4 = 0;
+    sVar12 = 0;
     if (gParty.shipCount == 0) {
       index = 0;
     }
     else {
-      uVar6 = (ulong)gParty.shipCount;
+      uVar5 = (ulong)gParty.shipCount;
       uVar3 = XbiosRandom();
-      index = (short)((uVar3 & 0xffff) % uVar6);
+      index = (short)((uVar3 & 0xffff) % uVar5);
     }
-    RemoveShip(index,sVar4,inPort);
+    RemoveShip(index,sVar12,inPort);
     break;
-  case 1:
+  case ARRIVE_ATTACK:
     AttackTown();
     break;
-  case 2:
+  case ARRIVE_SNEAK:
     gVisitFlags = gVisitFlags | (VF_NO_DIVIDE|VF_TAVERN_DONE);
     uVar3 = XbiosRandom();
     if (-(int)((uVar3 & 0xffff) % 0x32) < (int)gFame * (int)gCurrentCity->attitude)
     goto LAB_00011620;
     ShowCStrWindow(16,16,CSTR_SNEAK_INTO_TOWN_RECOGNIZED);
-    Duel(ANIM_ALLEY,0,(uint)gCurrentCity->nation,1);
+    Duel(ANIM_ALLEY,OPP_GUARD,(uint)gCurrentCity->nation,1);
     break;
-  case 3:
+  case ARRIVE_LEAVE:
     ClearScreen();
     break;
   default:
@@ -1026,10 +1029,10 @@ void CityInformationScreen(void)
   InsetRect(&frame,5,5);
   SetOrigin(-frame.left,-frame.top);
   MoveTo(2,18);
-  FormatIndString(title,CSTL_CITY_INFO_TITLES,0);
+  FormatIndString(title,CSTL_CITY_INFO_TITLES,TITLE_CITY_INFORMATION);
   DrawCString(title);
   MoveTo(2,36);
-  FormatIndString(title,CSTL_CITY_INFO_TITLES,1);
+  FormatIndString(title,CSTL_CITY_INFO_TITLES,TITLE_SELECT_CITY);
   DrawCString(title);
   buttonRect.left = 206;
   buttonRect.right = 282;
@@ -1040,7 +1043,7 @@ void CityInformationScreen(void)
   for (i = 0; i < gTownCount; i = i + 1) {
     MoveTo(gCityListColumnX[i % 3],(i / 3) * 9 + 53);
     if ((city->flags & CITY_KNOWN) == CITY_NONE) {
-      gThePort->fgColor = 9;
+      gThePort->fgColor = COLOR_TEXT;
     }
     else {
       gThePort->fgColor = gCityListNationColors[(int)(uint)city->nation];
@@ -1049,7 +1052,7 @@ void CityInformationScreen(void)
     city = city + 1;
   }
   SetOrigin(0,0);
-  gThePort->fgColor = 0;
+  gThePort->fgColor = COLOR_BLACK;
   listRect.left = 2;
   listRect.top = 46;
   listRect.right = 308;
@@ -1073,7 +1076,7 @@ void CityInformationScreen(void)
       ShowCityInfo(gCityData.cities + sel,152,2);
       do {
         GetNextEventHotkeys(-1,&gEvent);
-      } while (gEvent.what != 2);
+      } while (gEvent.what != MOUSE_UP);
       RestoreScreenBits(&savePtr,152,2);
     }
   }
@@ -1118,7 +1121,7 @@ void ShowCityInfo(City *city,short x,short y)
   goldLine = (Handle)0x0;
   if ((city->flags & CITY_KNOWN) == CITY_NONE) {
     pcVar1 = city->name;
-    s = FormatIndString(tmpBuf,CSTL_CITY_INFO_LINES,1);
+    s = FormatIndString(tmpBuf,CSTL_CITY_INFO_LINES,INFO_UNKNOWN);
     text = FormatCString(s,(int)((ulong)pcVar1 >> 0x10),(int)pcVar1);
   }
   else {
@@ -1128,19 +1131,19 @@ void ShowCityInfo(City *city,short x,short y)
         uVar3 = 0;
       }
       else {
-        pcVar1 = FormatIndString(pluralBuf,CSTL_NUMBER_WORDS,0);
+        pcVar1 = FormatIndString(pluralBuf,CSTL_NUMBER_WORDS,NUMBER_WORDS_PLURAL);
         uVar2 = (undefined2)((ulong)pcVar1 >> 0x10);
         uVar3 = SUB42(pcVar1,0);
       }
       pcVar1 = FormatIndString(tmpBuf,CSTL_NUMBER_WORDS,(uint)city->forts);
       uVar4 = (undefined2)((ulong)pcVar1 >> 0x10);
       uVar5 = SUB42(pcVar1,0);
-      pcVar1 = FormatIndString(prosperityBuf,CSTL_CITY_INFO_LINES,2);
+      pcVar1 = FormatIndString(prosperityBuf,CSTL_CITY_INFO_LINES,INFO_FORTS);
       fortsLine = FormatCString(pcVar1,uVar4,uVar5,uVar2,uVar3);
     }
     if (city->gold1000 != 0) {
       gold1000 = (uint)city->gold1000;
-      pcVar1 = FormatIndString(tmpBuf,CSTL_CITY_INFO_LINES,3);
+      pcVar1 = FormatIndString(tmpBuf,CSTL_CITY_INFO_LINES,INFO_GOLD);
       goldLine = FormatCString(pcVar1,gold1000);
     }
     pcVar1 = FormatIndString(prosperityBuf,CSTL_PROSPERITY,(uint)(city->prosperity >> 6));
@@ -1155,7 +1158,7 @@ void ShowCityInfo(City *city,short x,short y)
     s = FormatIndString(tmpBuf,CSTL_NATION_ADJ,(uint)city->nation);
     pcVar1 = city->name;
     colour = city->nation + 0x10;
-    format = FormatIndString(buf,CSTL_CITY_INFO_LINES,0);
+    format = FormatIndString(buf,CSTL_CITY_INFO_LINES,INFO_KNOWN);
     text = FormatCString(format,colour,pcVar1,s,uVar2,uVar3,soldiers,citizens,uVar4,uVar5,uVar6,
                          uVar7);
     if (fortsLine != (Handle)0x0) {
@@ -1226,13 +1229,13 @@ short SelectCityFromList(Rect *listRect,short count)
               }
             }
             previous = hovered;
-            if (event.what != 2) break;
+            if (event.what != MOUSE_UP) break;
             if (hovered <= count) {
               InvertRect(&itemRect);
               result = hovered;
             }
           }
-        } while (event.what != 1);
+        } while (event.what != MOUSE_DOWN);
         sVar1 = PtInSingleButton(pt);
       } while (sVar1 == 0);
       sVar1 = TrackSingleButton(pt);
@@ -1364,7 +1367,7 @@ void TownConquest(void)
     }
   } while ((i == iVar3) && (gMission.type != MISSION_NONE));
   if ((gNationMatrix[(int)(uint)gCityData.cities[j].nation][(int)(uint)gCityData.cities[i].nation]
-       == 0xff) &&
+       == RELATION_WAR) &&
      ((uint)gCityData.cities[i].soldiers10 << 1 < (uint)gCityData.cities[j].soldiers10)) {
     if (gCityData.cities[j].x < gCityData.cities[i].x) {
       iVar3 = -((uint)gCityData.cities[j].x - (uint)gCityData.cities[i].x);
@@ -1419,8 +1422,8 @@ short DiplomacyEvent(void)
       iVar3 = ((int)uVar5 >> 3 & 2U) - 1;
       if ((char)gNationMatrix[(int)param][(int)uVar2] != iVar3) {
         iVar1 = iVar3 + (char)gNationMatrix[(int)param][(int)uVar2];
-        gNationMatrix[(int)uVar2][(int)param] = (byte)iVar1;
-        gNationMatrix[(int)param][(int)uVar2] = (byte)iVar1;
+        gNationMatrix[(int)uVar2][(int)param] = (Relation8)iVar1;
+        gNationMatrix[(int)param][(int)uVar2] = (Relation8)iVar1;
         if ((iVar1 != 0) || (iVar3 != -1)) {
           uVar4 = CONCAT22(iVar1 + 0x11,uVar5) & 0xffff000f;
           AddLogEntry((LogType)(uVar4 >> 0x10),(short)uVar4);
@@ -1454,9 +1457,9 @@ void NewGovernor(City *city)
   
   iVar2 = (int)((long)(city[-0x20ff].name + 4) / 0x1c);
   city->attitude = 0;
-  if ((city->daughter & 0x40) == 0) {
+  if ((city->daughter & DAUGHTER_MARRIED) == 0) {
     uVar1 = XbiosRandom();
-    city->daughter = (byte)uVar1 & 0xf;
+    city->daughter = (DaughterFlags8)uVar1 & 0xf;
   }
   gPortraitVariants[iVar2][3] = 0;
   gPortraitVariants[iVar2][2] = 0;
@@ -1834,14 +1837,14 @@ void GovernorWarNews(void)
   pcVar1 = FormatIndString(buf,CSTL_RANK_TITLES,(uint)gRank[(int)gCityNation]);
   uVar2 = (undefined2)((ulong)pcVar1 >> 0x10);
   uVar3 = SUB42(pcVar1,0);
-  pcVar1 = FormatIndString(fmt,CSTL_GOVERNOR_WAR_NEWS,0);
+  pcVar1 = FormatIndString(fmt,CSTL_GOVERNOR_WAR_NEWS,WAR_NEWS_GREETING);
   newsText = FormatCString(pcVar1,uVar2,uVar3,pcVar5);
   for (i = 0; i < 4; i = i + 1) {
-    if (gNationMatrix[(int)gCityNation][i] == 1) {
+    if (gNationMatrix[(int)gCityNation][i] == RELATION_ALLIANCE) {
       allies[allyCount] = i;
       allyCount = allyCount + 1;
     }
-    else if (gNationMatrix[(int)gCityNation][i] == 0xff) {
+    else if (gNationMatrix[(int)gCityNation][i] == RELATION_WAR) {
       enemies[enemyCount] = i;
       enemyCount = enemyCount + 1;
     }
@@ -1850,7 +1853,7 @@ void GovernorWarNews(void)
     conj[0] = '\0';
   }
   else {
-    FormatIndString(buf,CSTL_GOVERNOR_WAR_NEWS,1);
+    FormatIndString(buf,CSTL_GOVERNOR_WAR_NEWS,WAR_NEWS_ALLIED);
     lineNo = allyCount + 2;
     CVar4 = CSTL_GOVERNOR_WAR_NEWS;
     len = strlen(buf);
@@ -1874,10 +1877,10 @@ void GovernorWarNews(void)
     partText = FormatCString(buf,(int)((ulong)pcVar5 >> 0x10),(int)pcVar5,uVar2,uVar3,pcVar1);
     AppendHandleToString(newsText,partText);
     DisposeHandle(partText);
-    FormatIndString(conj,CSTL_GOVERNOR_WAR_NEWS,7);
+    FormatIndString(conj,CSTL_GOVERNOR_WAR_NEWS,WAR_NEWS_AND);
   }
   if (enemyCount != 0) {
-    FormatIndString(buf,CSTL_GOVERNOR_WAR_NEWS,2);
+    FormatIndString(buf,CSTL_GOVERNOR_WAR_NEWS,WAR_NEWS_AT_WAR);
     lineNo = enemyCount + 2;
     CVar4 = CSTL_GOVERNOR_WAR_NEWS;
     len = strlen(buf);
@@ -1903,10 +1906,10 @@ void GovernorWarNews(void)
     DisposeHandle(partText);
   }
   if ((enemyCount == 0) || (gReputation[(int)gCityNation] < '\x02')) {
-    closing = 8;
+    closing = WAR_NEWS_END;
   }
   else {
-    closing = 6;
+    closing = WAR_NEWS_DESTROY;
   }
   pcVar1 = FormatIndString(buf,CSTL_GOVERNOR_WAR_NEWS,closing);
   AppendCStringToHandle(newsText,pcVar1);
@@ -2126,7 +2129,7 @@ short OfferRansom(void)
     rnd = XbiosRandom();
     amount = (prisoner->rank + 1) * 0x32 * ((int)((rnd & 0xffff) % 3) + 1);
     iVar3 = ShowCStrMenuFormatted(32,24,CSTR_S_FAMILY_WILL_PAY,(int)(char)CVar1 & 0x7f,amount);
-    if (iVar3 == 0) {
+    if (iVar3 == RANSOM_TAKE) {
       gParty.gold10 = amount + gParty.gold10;
       prisoner = gPrisoners + (int)uVar2;
       prisoner->rank = 0;
@@ -2153,9 +2156,10 @@ short GovernorsDaughter(void)
   uint extraout_D0w;
   uint uVar3;
   short sVar4;
+  FightResult FVar5;
   ulong uVar2;
-  undefined2 uVar5;
   undefined2 uVar6;
+  undefined2 uVar7;
   Handle news;
   char buf [16];
   char fmt [240];
@@ -2165,7 +2169,7 @@ short GovernorsDaughter(void)
   short daughterClass;
   ushort daughter;
   int cls;
-  byte daughterByte;
+  DaughterFlags8 daughterByte;
   
   daughterByte = gCurrentCity->daughter;
   cls = (int)(daughterByte & 0xc) >> 2;
@@ -2181,13 +2185,13 @@ short GovernorsDaughter(void)
       DrawPictureEx(136,88,cls + ANIM_DAUGHT1,(uint)*gTownPortraitVariants,
                     (uint)gTownPortraitVariants[1]);
       GetLastPictureVariants(gTownPortraitVariants,gTownPortraitVariants + 1);
-      if (gSpecialSkill == '\x04') {
+      if (gSpecialSkill == SKILL_CHARM) {
         affection = affection << 1;
       }
       gNameListSel = gNameListSel + 2 & 3;
       opponent = (gCurrentCityIndex & 3) * 8 + gCityNation * 0x20 + cls * 2 + 1;
       sVar4 = ShowCStrMenuFormatted(4,2,CSTR_GOVERNOR_INTRODUCES_HIS_YOUNG,opponent);
-      if (sVar4 == 1) {
+      if (sVar4 == DAUGHTER_PROPOSE) {
         if (affection < 4) {
           pcVar1 = FormatIndString(buf,CSTL_DIFFICULTY,(uint)gDifficulty);
           ShowCStrWindowFormatted
@@ -2200,7 +2204,8 @@ short GovernorsDaughter(void)
           sVar4 = ShowCStrMenuFormatted
                             (8,8,CSTR_CAPTURED_MY_HEART_WOULD,(int)((ulong)buf >> 0x10),(int)buf,3,
                              0xe4fa);
-          if ((sVar4 == 0) && (sVar4 = Duel(ANIM_ALLEY,opponent,NATION_NONE,0), sVar4 == 1)) {
+          if ((sVar4 == HEART_FIGHT_DUEL) &&
+             (FVar5 = Duel(ANIM_ALLEY,opponent,NATION_NONE,0), FVar5 == FIGHT_WON)) {
             ClearScreen();
             gMarried = (char)cls + 1;
             PreloadResource(RT_ANIM,ANIM_WEDDING);
@@ -2211,7 +2216,7 @@ short GovernorsDaughter(void)
             ShowCStrWindow(16,8,CSTR_AMID_MERRIMENT_CELEBRATION_LOVELY);
             PlaySelectedSound(TUNE_GROUP_KEEP,-1);
             WaitClickToContinue(96,176);
-            gCurrentCity->daughter = gCurrentCity->daughter | 0x40;
+            gCurrentCity->daughter = gCurrentCity->daughter | DAUGHTER_MARRIED;
             gCurrentCity->attitude = gCurrentCity->attitude + 2;
           }
         }
@@ -2228,7 +2233,7 @@ short GovernorsDaughter(void)
           gVisitFlags = gVisitFlags & 0xf7;
           ShowCStrWindow(8,8,CSTR_GOVERNORS_DAUGHTER_OVERWHELMED_CHARM);
           WaitClickToContinue(96,176);
-          gCurrentCity->daughter = gCurrentCity->daughter | 0x80;
+          gCurrentCity->daughter = gCurrentCity->daughter | DAUGHTER_INFORMANT;
           gInformants = gInformants + 1;
         }
       }
@@ -2241,11 +2246,11 @@ short GovernorsDaughter(void)
     DrawPictureEx(136,88,cls + ANIM_DAUGHT1,(uint)*gTownPortraitVariants,
                   (uint)gTownPortraitVariants[1]);
     GetLastPictureVariants(gTownPortraitVariants,gTownPortraitVariants + 1);
-    pcVar1 = FormatIndString(buf,CSTL_INFORMANT_NEWS,((daughterByte & 0x40) != 0) + 1);
-    uVar5 = (undefined2)((ulong)pcVar1 >> 0x10);
-    uVar6 = SUB42(pcVar1,0);
+    pcVar1 = FormatIndString(buf,CSTL_INFORMANT_NEWS,((daughterByte & DAUGHTER_MARRIED) != 0) + 1);
+    uVar6 = (undefined2)((ulong)pcVar1 >> 0x10);
+    uVar7 = SUB42(pcVar1,0);
     pcVar1 = FormatIndString(fmt,CSTL_INFORMANT_NEWS,0);
-    informText = FormatCString(pcVar1,uVar5,uVar6);
+    informText = FormatCString(pcVar1,uVar6,uVar7);
     HLock(informText);
     gWrapWidth = 272;
     ShowTextWindow(8,8,*informText);
@@ -2271,7 +2276,7 @@ short SellLetterOfMarque(ushort price)
   short paid;
   char *pcVar2;
   CStrId msgId;
-  short choice;
+  YesNo choice;
   char nationAdj [16];
   
   if (gReputation[(int)gCityNation] < '\0') {
@@ -2320,7 +2325,7 @@ short Missions(void)
   char relation;
   short targetIndex;
   short type;
-  byte rel;
+  Relation8 rel;
   
   if (gMission.type == MISSION_NONE) {
     do {
@@ -2344,14 +2349,14 @@ short Missions(void)
           else if (((uVar3 == 3) &&
                    ((('\0' < (char)rel || (gCityData.cities[targetIndex].nation == gCityNation)) &&
                     ((target->flags & CITY_OVERLAND) == CITY_NONE)))) ||
-                  ((uVar3 != 3 && (rel == 0)))) break;
+                  ((uVar3 != 3 && (rel == RELATION_PEACE)))) break;
         }
       }
     } while (tries == 10);
     if ((((int)uVar3 <= (int)gReputation[(int)gCityNation] >> 2) && (uVar3 != 5)) &&
        (-1 < gCurrentCity->attitude)) {
       sVar2 = ShowCStrMenu(8,8,CSTR_I_URGENT_MISSION_GOVERNOR);
-      if (sVar2 == 1) {
+      if (sVar2 == MISSION_DECLINE) {
         return 1;
       }
       gMission.type = (MissionType)uVar3;
@@ -2471,7 +2476,7 @@ short TravelMenu(void)
   short i;
   char kindItem [32];
   char month [32];
-  byte kind;
+  LocationKind8 kind;
   ushort choice;
   int dayOfMonth;
   int year;
@@ -2480,24 +2485,24 @@ short TravelMenu(void)
   choice = 0xffff;
   do {
     do {
-      if (choice == 0) {
-        return 0;
+      if (choice == TRAVEL_CONTINUE) {
+        return TRAVEL_CONTINUE;
       }
       if ((gPartyLocation & LOC_IN_PORT) == LOC_AT_SEA) {
         if ((gPartyLocation & LOC_ON_FOOT) == LOC_AT_SEA) {
           if (gVoyageState.encounterParty == 0) {
-            kind = 2;
+            kind = KIND_AT_SEA;
           }
           else {
-            kind = 3;
+            kind = KIND_MET_PARTY;
           }
         }
         else {
-          kind = 0;
+          kind = KIND_ON_FOOT;
         }
       }
       else {
-        kind = 1;
+        kind = KIND_IN_PORT;
       }
       FormatIndString(kindItem,CSTL_PARTY_MENU,(uint)kind);
       ClearScreen();
@@ -2508,7 +2513,7 @@ short TravelMenu(void)
           gDisabledChoices = 0;
         }
       }
-      if ((kind == 2) && ((gOtherParties[2].shipCount != 0 || (gParty.shipCount == 1)))) {
+      if ((kind == KIND_AT_SEA) && ((gOtherParties[2].shipCount != 0 || (gParty.shipCount == 1)))) {
         gDisabledChoices = gDisabledChoices | 0x80;
       }
       pcVar3 = kindItem;
@@ -2518,7 +2523,7 @@ short TravelMenu(void)
       choice = ShowCStrMenuFormatted
                          (80,32,CSTR_FMT_DATE,pcVar1,dayOfMonth,year,(int)((ulong)pcVar3 >> 0x10),
                           (int)pcVar3);
-    } while (7 < choice);
+    } while (TRAVEL_LOCATION < choice);
     puVar2 = (undefined4 *)
              ((long)&switchD_00013c1e::switchdataD_00031c5c + (long)(int)(choice << 2));
 LAB_00013c1c:
@@ -2551,7 +2556,7 @@ LAB_00013c1c:
                        in town save game,
                        2 at sea DivideParty, 3 another party met RejoinParty (item text
                        CSt#0x21[kind]) */
-      if (3 < kind) break;
+      if (KIND_MET_PARTY < kind) break;
       puVar2 = (undefined4 *)((long)&gTravelMenuKindCases + (long)(int)((uint)kind << 2));
       goto LAB_00013c1c;
     case 0x13c94:
@@ -2628,10 +2633,10 @@ void ShowPartyStatus(void)
     if ((int)(char)captive != 0) {
       food256 = (int)(char)captive & 0x7f;
       if (gPrisoners[i].pirate == 0) {
-        kind = 1;
+        kind = STATUS_HUNTER;
       }
       else {
-        kind = 2;
+        kind = STATUS_PIRATE;
       }
       cargoText = FormatIndString(buf,CSTL_STATUS_LISTS,kind);
       text = FormatCString(cargoText,food256);
@@ -2641,14 +2646,14 @@ void ShowPartyStatus(void)
   }
   if (gMission.type == MISSION_PIRATE_CAUGHT) {
     i = (int)(char)gMission.pirate;
-    cargoText = FormatIndString(buf,CSTL_STATUS_LISTS,2);
+    cargoText = FormatIndString(buf,CSTL_STATUS_LISTS,STATUS_PIRATE);
     text = FormatCString(cargoText,i);
     AppendHandleToString(prisoners,text);
     DisposeHandle(text);
   }
   size = GetHandleSize(prisoners);
   if (size != 0) {
-    FormatIndString(buf,CSTL_STATUS_LISTS,0);
+    FormatIndString(buf,CSTL_STATUS_LISTS,STATUS_PRISONERS);
     i = strlen(buf);
     PtrToHand(buf,&text,(long)i + 1);
     AppendHandleToString(text,prisoners);
@@ -2836,7 +2841,7 @@ short SearchForTreasure(void)
       WaitClickToContinue(96,176);
       ShowCStrWindow(40,64,CSTR_MANY_YEARS_AGO_SPANISH);
       WaitClickToContinue(96,176);
-      AddTreasureMapPiece(2);
+      AddTreasureMapPiece(SITE_INCA);
       AddLogEntry(LOG_RELATIVE_FOUND,(uint)gLostRelative);
       gLostRelative = gLostRelative + 1;
       for (v = 0; v < 4; v = v + 1) {
@@ -2957,7 +2962,7 @@ void ShowMSprCentered(MSprId id)
    %s' (town).
    Waits for a click, then restores the map tiles, palette and cursor. */
 
-void ShowTreasureMap(short site)
+void ShowTreasureMap(HiddenSiteId site)
 
 {
   long lVar1;
@@ -2971,7 +2976,7 @@ void ShowTreasureMap(short site)
   char buf [96];
   HiddenSite *rec;
   
-  lVar1 = (long)site;
+  lVar1 = (long)(int)site;
   rec = gHiddenSites + lVar1;
   if (rec->pieces != 0) {
     SelectTileTable(0x3ea);
@@ -2979,7 +2984,7 @@ void ShowTreasureMap(short site)
     BuildMapView((gHiddenSites[lVar1].x - 4) * 64,(gHiddenSites[lVar1].y - 6) * 32);
     DrawScreenTiles(rec->pieces & 0x1f);
     SetCursor(gCursors + 1);
-    if (site == 1) {
+    if (site == SITE_RELATIVE) {
       ShowMSprCentered(MSPR_PERSON);
       pcVar2 = FormatIndString(title,CSTL_RELATIVES,(uint)gLostRelative);
       uVar4 = (undefined2)((ulong)pcVar2 >> 0x10);
@@ -2995,20 +3000,20 @@ void ShowTreasureMap(short site)
     }
     if ((rec->pieces & 0x10) != 0) {
       lVar1 = (long)(int)(uint)gHiddenSites[lVar1].town * 0x1c + 0x39be0;
-      pcVar2 = FormatIndString(buf,CSTL_TREASURE_MAP_TITLES,4);
+      pcVar2 = FormatIndString(buf,CSTL_TREASURE_MAP_TITLES,MAP_TITLE_NEAR_TOWN);
       nearText = FormatCString(pcVar2,(int)((ulong)lVar1 >> 0x10),(int)lVar1);
       AppendHandleToString(text,nearText);
       DisposeHandle(nearText);
     }
-    gThePort->fgColor = 0;
-    gThePort->bkColor = 0xf;
+    gThePort->fgColor = COLOR_BLACK;
+    gThePort->bkColor = COLOR_WHITE;
     ShowTextWindowHandle(0,0,text);
     DisposeHandle(text);
-    gThePort->fgColor = 9;
-    gThePort->bkColor = 6;
+    gThePort->fgColor = COLOR_TEXT;
+    gThePort->bkColor = COLOR_BACKGROUND;
     do {
       GetNextEventHotkeys(-1,&gEvent);
-    } while (gEvent.what != 2);
+    } while (gEvent.what != MOUSE_UP);
     ClearScreen();
     SelectTileTable(0x3e9);
     Setpalette((short *)gStandardPalette);
@@ -3248,7 +3253,7 @@ ushort SelectShipsToLeave(ushort mask)
   HLock(text);
   gDisabledChoices = 0;
   firstLine = DrawTextWindow(24,8,*text,&listRect,(BitMap *)0x0);
-  gThePort->mode = 1;
+  gThePort->mode = MODE_OPAQUE;
   while (row = TrackCheckListRow(firstLine,&listRect), row != 0) {
     bit = 1 << (row - 1U & 0x3f);
     newMask = bit ^ mask;
@@ -3260,7 +3265,7 @@ ushort SelectShipsToLeave(ushort mask)
     }
   }
   DisposeHandle(text);
-  gThePort->mode = 0;
+  gThePort->mode = MODE_NORMAL;
   return mask;
 }
 
@@ -3322,7 +3327,7 @@ short TrackCheckListRow(short firstLine,Rect *rect)
     }
     prevRow = row & 0xffff;
     sVar1 = GetNextEventHotkeys(-1,&gEvent);
-    if ((((sVar1 != 0) && (gEvent.what == 2)) && (-1 < iVar2)) &&
+    if ((((sVar1 != 0) && (gEvent.what == MOUSE_UP)) && (-1 < iVar2)) &&
        ((gDisabledChoices & (long)(1 << (row & 0x3f))) == 0)) {
       HideCursor();
       RecolorRect(&hilite,4,9);
@@ -3351,10 +3356,10 @@ void DrawCheckBox(short row,short firstLine,Rect *rect,short checked)
   else {
     glyph[0] = 0xcb;
   }
-  gThePort->fgColor = 1;
+  gThePort->fgColor = COLOR_BLUE;
   MoveTo(rect->left + 4,row * 8 + rect->top + firstLine * 8 + 7);
   DrawText(gThePort,(char *)glyph,1);
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   return;
 }
 
@@ -3462,7 +3467,7 @@ short LandBattle(LandBattleBlock *battle)
 
 {
   int morale;
-  short index;
+  TileEffect index;
   CStListId listId;
   Rect terrainRect;
   Rect enemyMoraleRect;
@@ -3473,8 +3478,8 @@ short LandBattle(LandBattleBlock *battle)
   
   result = -1;
   HideCursor();
-  gThePort->fgColor = 0;
-  gThePort->bkColor = 0xf;
+  gThePort->fgColor = COLOR_BLACK;
+  gThePort->bkColor = COLOR_WHITE;
   DrawLandBattlePanel(&battle->musketsXP);
   battle->cityOfs = (int)gCurrentCity + -0x7d1c;
   terrainRect.left = 72;
@@ -3489,10 +3494,10 @@ short LandBattle(LandBattleBlock *battle)
   enemyMoraleRect.bottom = 186;
   playerMoraleRect.bottom = 186;
   terrainRect.bottom = 194;
-  Setcolor(3,gLandBattleNationColors[(int)(uint)gCurrentCity->nation]);
+  Setcolor(COLOR_ENEMY_FLAG,gLandBattleNationColors[(int)(uint)gCurrentCity->nation]);
   SetSpriteClipRect(0,0,319,155);
   ResetSprites();
-  gThePort->mode = 1;
+  gThePort->mode = MODE_OPAQUE;
   for (i = 0; i < 6; i = i + 1) {
     LoadResourceNoPurge(RT_MSPR,gLandBattleSprites[i]);
   }
@@ -3503,7 +3508,7 @@ short LandBattle(LandBattleBlock *battle)
 switchD_00015436_default:
   if (result != -1) {
     StopSeaSparkles();
-    gThePort->mode = 0;
+    gThePort->mode = MODE_NORMAL;
     ShutdownSprites();
     for (i = 0; i < 6; i = i + 1) {
       ReleaseResourceById(RT_MSPR,gLandBattleSprites[i]);
@@ -3511,8 +3516,8 @@ switchD_00015436_default:
     for (i = 0x1d; i < 0x23; i = i + 1) {
       ReleaseResourceById(RT_MSPR,i);
     }
-    gThePort->fgColor = 9;
-    gThePort->bkColor = 6;
+    gThePort->fgColor = COLOR_TEXT;
+    gThePort->bkColor = COLOR_BACKGROUND;
     ShowCursor();
     return result;
   }
@@ -3594,12 +3599,12 @@ void DrawLandBattlePanel(short *musketsX)
   FillRectColor(&rect,gThePort->bkColor);
   DrawWindowFrame(&rect,0);
   MoveTo(72,168);
-  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,6);
+  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,LABEL_PIRATES);
   DrawCString(label);
   MoveTo(168,168);
-  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,7);
+  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,LABEL_DEFENDERS);
   DrawCString(label);
-  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,5);
+  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,LABEL_MEN_MUSKETS);
   MoveTo(8,176);
   DrawCString(label);
   MoveTo(168,176);
@@ -3609,15 +3614,15 @@ void DrawLandBattlePanel(short *musketsX)
   *musketsX = menWidth + 8;
   musketsX[1] = *musketsX + 0xa0;
   MoveTo(8,184);
-  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,9);
+  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,LABEL_MORALE);
   DrawCString(label);
   MoveTo(72,184);
-  FormatIndString(label,CSTL_MORALE,4);
+  FormatIndString(label,CSTL_MORALE,MORALE_STRONG);
   DrawCString(label);
   MoveTo(168,184);
   DrawCString(label);
   MoveTo(8,192);
-  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,8);
+  FormatIndString(label,CSTL_LAND_BATTLE_LABELS,LABEL_TERRAIN);
   DrawCString(label);
   return;
 }
@@ -3763,7 +3768,7 @@ void SackTown(void)
     gCurrentCity->nation = (Nation8)nationThenParam;
     gCurrentCity->attitude = 2;
     uVar2 = XbiosRandom();
-    gCurrentCity->daughter = (byte)uVar2 & 0xf;
+    gCurrentCity->daughter = (DaughterFlags8)uVar2 & 0xf;
     if (nationThenParam != gCityNation) {
       gReputation[(int)nationThenParam] = gReputation[(int)nationThenParam] + '\x03';
       ApplyRepChange(-2);
@@ -3850,20 +3855,20 @@ void LandBattleStep(LandBattleBlock *battle)
         }
       }
       if (battle->enemies_y == 0) {
-        battle->event = 2;
+        battle->event = EVENT_VICTORY;
       }
       if (battle->playerMen_firepower < 2) {
-        battle->event = 3;
+        battle->event = EVENT_DEFEAT;
       }
       if (((battle->frames & 0x3fU) == 0) &&
          (battle->aggressive = (uint)(battle->visPlayers_x / 2 < battle->enemies_y),
          999 < battle->framesSinceShot)) {
-        battle->event = 3;
+        battle->event = EVENT_DEFEAT;
       }
     }
     battle->frames = battle->frames + 1;
     battle->framesSinceShot = battle->framesSinceShot + 1;
-    GetSteeringInput(3,(short)((ulong)unaff_D3 >> 0x10));
+    GetSteeringInput(STEER_MODE_ZONE,(short)((ulong)unaff_D3 >> 0x10));
     cVar9 = IsFireButton();
     battle->fireButton_approachDy = (short)CONCAT31(extraout_var,cVar9);
     if ((battle->fireLatch == 0) && (0 < battle->fireButton_approachDy)) {
@@ -3877,7 +3882,7 @@ void LandBattleStep(LandBattleBlock *battle)
                   &battle->unit,0x10);
         if ((battle->unit).flags != LU_NONE) break;
       }
-      battle->event = 1;
+      battle->event = EVENT_PLAYER_MORALE;
       battle->fireLatch = 1;
     }
     if (0 < battle->fireLatch) {
@@ -3914,7 +3919,7 @@ void LandBattleStep(LandBattleBlock *battle)
         if ((int)(unitIdx & 4) <
             (int)((battle->fireButton_approachDy + (uint)(battle->selectedUnit_crewLeft == unitIdx))
                  - (battle->unit).targetX)) {
-          input = GetSteeringInput(3,(short)((ulong)unaff_D3 >> 0x10));
+          input = GetSteeringInput(STEER_MODE_ZONE,(short)((ulong)unaff_D3 >> 0x10));
           steer.h = input.h;
           if ((long)input < 0) {
             iVar11 = -steer.h;
@@ -3975,7 +3980,7 @@ LAB_000160f6:
               }
               if ((unitIdx & 4) == 0) {
                 if (battle->selectedUnit_crewLeft == unitIdx) {
-                  gSpriteAttr[(int)unitIdx] = gSpriteAttr[(int)unitIdx] | 8;
+                  gSpriteAttr[(int)unitIdx] = gSpriteAttr[(int)unitIdx] | ATTR_FRAME;
                 }
               }
               else if (((battle->unit).flags & LU_TYPE_MASK) == LU_FORT) {
@@ -3994,7 +3999,7 @@ LAB_000160f6:
               }
               if ((((battle->unit).morale & 0xfU) != (uVar10 & 0xf)) &&
                  (unitIdx == battle->selectedUnit_crewLeft)) {
-                battle->event = 1;
+                battle->event = EVENT_PLAYER_MORALE;
               }
             }
             BlockMove(&battle->unit,slot,0x10);
@@ -4093,7 +4098,7 @@ LAB_000160f6:
               }
               if ((((battle->unit).flags & LU_TYPE_MASK) == LU_FORT) &&
                  (iVar11 = iVar11 >> 2, battle->nearestDist < 0x20)) {
-                battle->event = 2;
+                battle->event = EVENT_VICTORY;
               }
               if ((battle->nearestDist == 0) ||
                  ((long)(iVar11 + 0x10) / (long)battle->nearestDist == 0)) {
@@ -4131,7 +4136,7 @@ LAB_000160f6:
                 *psVar1 = *psVar1 - ((battle->unit).men >> 3);
               }
               if (battle->nearestUnit == battle->selectedUnit_crewLeft) {
-                battle->event = 1;
+                battle->event = EVENT_PLAYER_MORALE;
               }
               if (((battle->unit).men == 0) && (((battle->unit).flags & LU_TYPE_MASK) != LU_FORT)) {
                 (battle->unit).flags = LU_NONE;
@@ -4261,7 +4266,7 @@ LAB_00015e94:
       uVar5 = gVblCount;
     } while (uVar5 < startVbl + 0xfU);
     if (battle->event != 0) {
-      if (1 < battle->event) {
+      if (1 < (int)battle->event) {
         uVar12 = 0;
         for (iVar11 = 1; iVar11 < 4; iVar11 = iVar11 + 1) {
           BlockMove((void *)((long)&gMoveHistory_gLandUnits[0].x + (long)(iVar11 << 4)),
@@ -4311,7 +4316,7 @@ void UpdateLandBattlePanel(LandBattleBlock *battle)
   battle->tileEffectSel =
        (int)(char)gMainTables.tileEffect[(int)(battle->tileEffect_defendersLeft & 0xf)];
   if (battle->tileEffect_defendersLeft != battle->lastTileSel_mode) {
-    battle->event = 5;
+    battle->event = EVENT_TERRAIN;
     battle->lastTileSel_mode = battle->tileEffect_defendersLeft;
   }
   battle->panelMoraleSel = (battle->unit).morale;
@@ -4322,7 +4327,7 @@ void UpdateLandBattlePanel(LandBattleBlock *battle)
   MoveTo(battle->musketsXE,176);
   DrawNumberPadded((battle->unit).muskets * (battle->unit).men >> 4,3);
   if (battle->panelMoraleEnemy >> 4 != (battle->unit).morale >> 4) {
-    battle->event = 4;
+    battle->event = EVENT_ENEMY_MORALE;
   }
   battle->panelMoraleEnemy = (battle->unit).morale;
   battle->tileEffect_defendersLeft =
@@ -4330,7 +4335,7 @@ void UpdateLandBattlePanel(LandBattleBlock *battle)
   battle->tileEffectEnemy =
        (int)(char)gMainTables.tileEffect[(int)(battle->tileEffect_defendersLeft & 0xf)];
   if (battle->tileEffect_defendersLeft != battle->lastTileEnemy) {
-    battle->event = 5;
+    battle->event = EVENT_TERRAIN;
     battle->lastTileEnemy = battle->tileEffect_defendersLeft;
   }
   return;
@@ -4366,6 +4371,8 @@ long Retire(void)
   uint extraout_D0u;
   int i;
   short sVar3;
+  YesNo record;
+  YesNo playAgain;
   long lVar2;
   double dVar4;
   MWCDouble *right;
@@ -4437,23 +4444,24 @@ long Retire(void)
   }
   points = PiratePointsAndJob(ranks,years,&job);
   if (((gGameFlags & GF_FAMOUS_EXPEDITION) == GF_NONE) && (gCareerEndInPort != 0)) {
-    if ((gDifficulty != '\x04') &&
-       ((uint)((int)((uint)gWounds + years) / (int)((gSpecialSkill == '\x05') + 3)) < 4)) {
+    if ((gDifficulty != DIFFICULTY_DUELIST) &&
+       ((uint)((int)((uint)gWounds + years) / (int)((gSpecialSkill == SKILL_MEDICINE) + 3)) < 4)) {
       ClearScreen();
       sVar3 = ShowCStrMenu(24,24,CSTR_LURE_SEA_STRONG_MAY);
-      if (sVar3 == 1) {
+      if (sVar3 == LURE_RETURN) {
         gGameFlags = gGameFlags | GF_CONTINUE_CAREER;
         StopCurrentSound();
         return (ulong)extraout_D0u << 0x10;
       }
     }
-    if ((-1 < points) && (sVar3 = ShowCStrMenu(32,88,CSTR_DO_WISH_EXPLOITS_RECORDED), sVar3 == 0)) {
+    if ((-1 < points) &&
+       (record = ShowCStrMenu(32,88,CSTR_DO_WISH_EXPLOITS_RECORDED), record == MENU_YES)) {
       HallOfFame(job,points);
     }
   }
   gCareerEndInPort = 1;
-  sVar3 = ShowCStrMenu(16,136,CSTR_DO_WISH_PLAY_ANOTHER);
-  if (sVar3 == 0) {
+  playAgain = ShowCStrMenu(16,136,CSTR_DO_WISH_PLAY_ANOTHER);
+  if (playAgain == MENU_YES) {
     StopCurrentSound();
     lVar2 = -1;
   }
@@ -4692,7 +4700,7 @@ void RetirementReport(short ranks,short years,double happiness)
       phrase[0] = '\0';
     }
     else {
-      FormatIndString(phrase,CSTL_NUMBER_WORDS,0);
+      FormatIndString(phrase,CSTL_NUMBER_WORDS,NUMBER_WORDS_PLURAL);
     }
     pcVar1 = phrase;
     pcVar3 = word;
@@ -4767,20 +4775,21 @@ short PiratePointsAndJob(short ranks,short years,short *job)
   uint rescued;
   uint wounds;
   short sVar2;
+  ColorIndex CVar3;
   char *pcVar1;
   char *format;
   Handle jobText;
   int v;
   int h;
   int index;
-  double dVar3;
+  double dVar4;
   MWCDouble *right;
-  undefined2 uVar4;
   undefined2 uVar5;
   undefined2 uVar6;
   undefined2 uVar7;
   undefined2 uVar8;
   undefined2 uVar9;
+  undefined2 uVar10;
   short narrow;
   Rect panel;
   Handle text;
@@ -4798,22 +4807,22 @@ short PiratePointsAndJob(short ranks,short years,short *job)
   married = (uint)gMarried;
   rescued = (uint)gLostRelative;
   wounds = (uint)gWounds;
-  uVar8 = 3;
-  uVar9 = 0x1cb4;
-  dVar3 = dicvt(0x19 - years);
-  uVar4 = (undefined2)((ulonglong)dVar3 >> 0x30);
-  uVar5 = (undefined2)((ulonglong)dVar3 >> 0x20);
-  uVar6 = (undefined2)((ulonglong)dVar3 >> 0x10);
-  uVar7 = SUB82(dVar3,0);
+  uVar9 = 3;
+  uVar10 = 0x1cb4;
+  dVar4 = dicvt(0x19 - years);
+  uVar5 = (undefined2)((ulonglong)dVar4 >> 0x30);
+  uVar6 = (undefined2)((ulonglong)dVar4 >> 0x20);
+  uVar7 = (undefined2)((ulonglong)dVar4 >> 0x10);
+  uVar8 = SUB82(dVar4,0);
   right = &dv_330;
-  dVar3 = dlcvt(((ulong)(rescued * 1000) +
+  dVar4 = dlcvt(((ulong)(rescued * 1000) +
                 (ulong)(married * 1000) +
                 (long)(fameThenPoints * 200) + (long)(ranks * 500) + land50 * 0x32 + gold10) -
                 (ulong)(wounds * 1000));
-  dVar3 = dldiv(dVar3,(double *)right);
-  dVar3 = drmul(dVar3,(double)CONCAT62(CONCAT42(CONCAT22(uVar4,uVar5),uVar6),uVar7));
-  dVar3 = dldiv(dVar3,(double *)CONCAT22(uVar8,uVar9));
-  fameThenPoints = idcvt(dVar3);
+  dVar4 = dldiv(dVar4,(double *)right);
+  dVar4 = drmul(dVar4,(double)CONCAT62(CONCAT42(CONCAT22(uVar5,uVar6),uVar7),uVar8));
+  dVar4 = dldiv(dVar4,(double *)CONCAT22(uVar9,uVar10));
+  fameThenPoints = idcvt(dVar4);
   if (fameThenPoints < 1) {
     jobIndex = 0x14 - fameThenPoints / 10;
     if (0x17 < jobIndex) {
@@ -4843,12 +4852,12 @@ short PiratePointsAndJob(short ranks,short years,short *job)
   v = panel.top + 11;
   for (index = 0; index < 0x18; index = index + 1) {
     if (index == jobIndex) {
-      sVar2 = 1;
+      CVar3 = COLOR_BLUE;
     }
     else {
-      sVar2 = 9;
+      CVar3 = COLOR_TEXT;
     }
-    gThePort->fgColor = sVar2;
+    gThePort->fgColor = CVar3;
     if (index == 0x17) {
       h = h + 1;
       v = v + -1;
@@ -4858,7 +4867,7 @@ short PiratePointsAndJob(short ranks,short years,short *job)
     DrawCString(buf);
     v = v + 8;
   }
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   noble = (fameThenPoints + -100) / 0x14;
   if (4 < noble) {
     noble = 4;
@@ -4868,17 +4877,17 @@ short PiratePointsAndJob(short ranks,short years,short *job)
     jobName[0] = jobName[0] + ' ';
   }
   if (noble < 0) {
-    uVar4 = 0;
     uVar5 = 0;
+    uVar6 = 0;
   }
   else {
     pcVar1 = FormatIndString(buf,CSTL_RETIRE_NOBILITY,noble + 1);
-    uVar4 = (undefined2)((ulong)pcVar1 >> 0x10);
-    uVar5 = SUB42(pcVar1,0);
+    uVar5 = (undefined2)((ulong)pcVar1 >> 0x10);
+    uVar6 = SUB42(pcVar1,0);
   }
   pcVar1 = jobName;
   format = FormatIndString(fmt,CSTL_RETIRE_NOBILITY,0);
-  jobText = FormatCString(format,(int)((ulong)pcVar1 >> 0x10),(int)pcVar1,uVar4,uVar5);
+  jobText = FormatCString(format,(int)((ulong)pcVar1 >> 0x10),(int)pcVar1,uVar5,uVar6);
   gWrapWidth = 162;
   ShowTextWindowHandle(0,0,jobText);
   DisposeHandle(jobText);
@@ -4896,7 +4905,7 @@ short PiratePointsAndJob(short ranks,short years,short *job)
   PlaySelectedSound(TUNE_GROUP_KEEP,-1);
   do {
     GetNextEventHotkeys(-1,&gEvent);
-  } while (gEvent.what != 1);
+  } while (gEvent.what != MOUSE_DOWN);
   return fameThenPoints;
 }
 
@@ -5106,7 +5115,7 @@ void InitBattleStruct(EngineBlock *battle,long specialSkill,long level)
   gMouseRef.h = -1;
   FlushEvents();
   gFirePressed = false;
-  gSteerDir = '\0';
+  gSteerDir = 0;
   center.h = 160;
   center.v = 100;
   GlobalToLocal(&center);
@@ -5131,26 +5140,26 @@ Point MouseMoveDirection(Point where,short mode)
   if ((gMouseRef.h == -1) && (gMouseRef.v == -1)) {
     dir.h = 0;
     dir.v = 0;
-    gSteerDir = '\0';
+    gSteerDir = 0;
   }
   else {
     SubPt(gMouseRef,&where);
-    gSteerDir = '\0';
+    gSteerDir = 0;
     if ((long)where < 0) {
       dir.h = -1;
-      gSteerDir = '\x01';
+      gSteerDir = STEER_LEFT;
     }
     else if (0 < where.h) {
       dir.h = 1;
-      gSteerDir = '\x02';
+      gSteerDir = STEER_RIGHT;
     }
     if (where.v < 0) {
       dir.v = -1;
-      gSteerDir = gSteerDir | 4;
+      gSteerDir = gSteerDir | STEER_UP;
     }
     else if (0 < where.v) {
       dir.v = 1;
-      gSteerDir = gSteerDir | 8;
+      gSteerDir = gSteerDir | STEER_DOWN;
     }
   }
   if (dir == (Point)0x0) {
@@ -5180,28 +5189,28 @@ Point MouseZoneDirection(Point where)
 
 {
   LocalToGlobal(&where);
-  gSteerDir = '\0';
+  gSteerDir = 0;
   if (where.h < 107) {
     where.h = -1;
-    gSteerDir = '\x01';
+    gSteerDir = STEER_LEFT;
   }
   else if (where.h < 214) {
     where.h = 0;
   }
   else {
     where.h = 1;
-    gSteerDir = '\x02';
+    gSteerDir = STEER_RIGHT;
   }
   if (where.v < 66) {
     where.v = -1;
-    gSteerDir = gSteerDir | 4;
+    gSteerDir = gSteerDir | STEER_UP;
   }
   else if (where.v < 133) {
     where = (Point)((ulong)(uint)where.h << 0x10);
   }
   else {
     where.v = 1;
-    gSteerDir = gSteerDir | 8;
+    gSteerDir = gSteerDir | STEER_DOWN;
   }
   gMouseRef = gEvent.where;
   return where;
@@ -5235,18 +5244,18 @@ LAB_00017e30:
       if ((uint)gMouseHeading == heading) {
         PVar3.h = 0;
         PVar3.v = 0;
-        gSteerDir = '\0';
+        gSteerDir = 0;
         return PVar3;
       }
       PVar2.h = -1;
       PVar2.v = 0;
-      gSteerDir = '\x01';
+      gSteerDir = STEER_LEFT;
       return PVar2;
     }
   }
   else if (((uint)gMouseHeading <= (uint)heading) && (heading - 0x80U < (uint)gMouseHeading))
   goto LAB_00017e30;
-  gSteerDir = '\x02';
+  gSteerDir = STEER_RIGHT;
   PVar1.h = 1;
   PVar1.v = 0;
   return PVar1;
@@ -5262,7 +5271,7 @@ LAB_00017e30:
    mouse there.
    Named: combined mouse/keyboard/joystick steering input for the scene modes (space = pause) */
 
-Point GetSteeringInput(short mode,short heading)
+Point GetSteeringInput(SteerMode mode,short heading)
 
 {
   SceneMode SVar1;
@@ -5274,45 +5283,45 @@ Point GetSteeringInput(short mode,short heading)
   Point up;
   
   if (gRightClickPulse != 0) {
-    if (((gRightClickPulse == 1) && (mode == 2)) &&
+    if (((gRightClickPulse == 1) && (mode == STEER_MODE_HEADING)) &&
        (SVar1 = GetSceneMode(), SVar1 == SCENE_SEA_BATTLE)) {
       gRightClickPulse = 2;
       goto LAB_00017e8c;
     }
     gRightClickPulse = 0;
-    if ((mode == 2) && (SVar1 = GetSceneMode(), SVar1 == SCENE_SEA_BATTLE)) {
+    if ((mode == STEER_MODE_HEADING) && (SVar1 = GetSceneMode(), SVar1 == SCENE_SEA_BATTLE)) {
       down.h = 0;
       down.v = 1;
-      gSteerDir = gSteerDir | 8;
+      gSteerDir = gSteerDir | STEER_DOWN;
       return down;
     }
   }
   sVar2 = GetNextEventHotkeys(-1,&gEvent);
   if (sVar2 != 0) {
     switch(gEvent.what) {
-    case 1:
+    case MOUSE_DOWN:
       gFirePressed = true;
       break;
-    case 2:
+    case MOUSE_UP:
       gFirePressed = false;
       break;
-    case 3:
+    case KEY_DOWN:
       if ((char)gEvent.message == ' ') {
         PauseGame();
         none.h = 0;
         none.v = 0;
         gFirePressed = false;
-        gSteerDir = '\0';
+        gSteerDir = 0;
         return none;
       }
       break;
-    case 0xc:
-      if ((mode == 2) && (SVar1 = GetSceneMode(), SVar1 == SCENE_SEA_BATTLE)) {
+    case RIGHT_DOWN:
+      if ((mode == STEER_MODE_HEADING) && (SVar1 = GetSceneMode(), SVar1 == SCENE_SEA_BATTLE)) {
         gRightClickPulse = 1;
 LAB_00017e8c:
         up.h = 0;
         up.v = -1;
-        gSteerDir = gSteerDir | 4;
+        gSteerDir = gSteerDir | STEER_UP;
         return up;
       }
     }
@@ -5320,20 +5329,20 @@ LAB_00017e8c:
   sVar2 = ReadSteeringKeys(&gEvent,&dir);
   if (sVar2 == 0) {
     switch(mode) {
-    case 0:
-    case 1:
+    case STEER_MODE_MOUSE_POS:
+    case STEER_MODE_MOUSE_MOVE:
       dir = MouseMoveDirection(gEvent.where,mode);
       break;
-    case 2:
+    case STEER_MODE_HEADING:
       dir = MouseHeadingTurn(gEvent.where,heading);
       break;
-    case -1:
-    case 3:
+    case STEER_MODE_ZONE_KEYS:
+    case STEER_MODE_ZONE:
       dir = MouseZoneDirection(gEvent.where);
     }
   }
   else {
-    if ((mode == 2) && ((heading + 8U & 0xfff0) == (uint)gMouseHeading)) {
+    if ((mode == STEER_MODE_HEADING) && ((heading + 8U & 0xfff0) == (uint)gMouseHeading)) {
       gMouseHeading = (char)(dir.h << 4) + gMouseHeading;
       sVar2 = CosMul((uint)gMouseHeading,-100);
       mousePos.v = sVar2 + 100;
@@ -5341,7 +5350,7 @@ LAB_00017e8c:
       mousePos.h = sVar2 + 160;
     }
     else {
-      if (mode != -1) {
+      if (mode != STEER_MODE_ZONE_KEYS) {
         return dir;
       }
       mousePos.h = 160;
@@ -5387,7 +5396,7 @@ short ReadSteeringKeys(EventRecord *ev,Point *delta)
   sVar1 = pSVar2->dy;
   delta->h = pSVar2->dx;
   delta->v = sVar1;
-  if (((gSteerDir == '\0') || (sVar1 = IsKeyInMap(&keys,0x6c), sVar1 != 0)) ||
+  if (((gSteerDir == 0) || (sVar1 = IsKeyInMap(&keys,0x6c), sVar1 != 0)) ||
      ((ev->modifiers & MOD_SHIFT) != MOD_NONE)) {
     gFirePressed = true;
   }
@@ -5506,8 +5515,8 @@ void RestoreStateAfterLoad(void)
   if (gLog[gLogCount + -1].type == LOG_SAVED) {
     gLogCount = gLogCount + -1;
   }
-  if (gEra < 4) {
-    if (gEra < 2) {
+  if (gEra < ERA_1640) {
+    if (gEra < ERA_1600) {
       id = CSTR_HIDES;
     }
     else {
@@ -5602,7 +5611,8 @@ short HealthLevel(void)
 {
   ushort level;
   
-  level = ((uint)gWounds + (gYearsInEra - (uint)gYearsElapsed)) / ((gSpecialSkill == '\x05') + 3);
+  level = ((uint)gWounds + (gYearsInEra - (uint)gYearsElapsed)) /
+          ((gSpecialSkill == SKILL_MEDICINE) + 3);
   if (3 < (int)level) {
     level = 3;
   }
@@ -5635,14 +5645,14 @@ Handle BuildShipListText(Party *party,CStrId headerCStr)
   ship = party->ships;
   for (i = 0; i < party->shipCount; i = i + 1) {
     nameIndex = ship->type;
-    if ((nameIndex == 5) && (gEra < 4)) {
+    if ((nameIndex == 5) && (gEra < ERA_1640)) {
       nameIndex = 8;
     }
     AppendCStringToHandle(text,sListIndent);
     s = FormatIndString(buf,CSTL_SHIP_TYPES,(uint)nameIndex);
     AppendCStringToHandle(text,s);
     if (ship->damage != 0) {
-      s = FormatIndString(buf,CSTL_SHIP_TYPES,10);
+      s = FormatIndString(buf,CSTL_SHIP_TYPES,SHIP_NAME_DAMAGED);
       AppendCStringToHandle(text,s);
     }
     AppendCStringToHandle(text,sListNewline);
@@ -5677,7 +5687,7 @@ void AdvanceDays(short days,short boxX,short boxY)
           ShowCStrWindow(32,32,CSTR_LIEUTENANT_CONFRONTS_QUARTERDECK_CAPTAIN);
           WaitClickToContinue(96,176);
           CrewLeaves(gParty.crew / 3);
-          Duel(ANIM_DECK,2,NATION_UNKNOWN,1);
+          Duel(ANIM_DECK,OPP_MUTINEER,NATION_UNKNOWN,1);
           gFame = gFame + -4;
         }
         else if (gParty.morale < 0) {
@@ -5760,7 +5770,7 @@ void ShowShipsLog(LogPage mode)
   do {
     if (gLogCount <= i) {
       if (shown == 0) {
-        pcVar3 = FormatIndString(word,CSTL_LOG_HEADERS,3);
+        pcVar3 = FormatIndString(word,CSTL_LOG_HEADERS,LOG_PAGE_EMPTY);
         AppendCStringToHandle(text,pcVar3);
       }
       HLock(text);
@@ -6178,7 +6188,7 @@ void CrewLeaves(ushort count)
    ShowTreasureMap(site).
    BUG (latent): site 0 already complete -> pieces |= uninitialised D6. */
 
-void AddTreasureMapPiece(short site)
+void AddTreasureMapPiece(HiddenSiteId site)
 
 {
   long lVar1;
@@ -6192,7 +6202,7 @@ void AddTreasureMapPiece(short site)
   int pointOfs;
   HiddenSite *rec;
   
-  lVar1 = (long)site;
+  lVar1 = (long)(int)site;
   rec = gHiddenSites + lVar1;
   if (rec->pieces == 0) {
     res = (HiddenSitePointsResource **)GetResource(RT_DATA,DATA_HIDDEN_SITE_POINTS);
@@ -6212,7 +6222,7 @@ void AddTreasureMapPiece(short site)
     gHiddenSites[lVar1].town = (byte)town;
   }
   have = gHiddenSites[0].pieces;
-  if (site == 0) {
+  if (site == SITE_TREASURE) {
     town = (uint)gHiddenSites[0].pieces;
                     /* BUG: all 5 pieces -> skips the loop, D6 (never set here) is ORed into pieces
                         */
@@ -6224,7 +6234,7 @@ void AddTreasureMapPiece(short site)
       } while ((piece & town) != 0);
     }
     gHiddenSites[0].pieces = unaff_D6b | have;
-    complete = gDifficulty == '\0';
+    complete = gDifficulty == DIFFICULTY_APPRENTICE;
   }
   else {
     have = rec->pieces;
@@ -6311,7 +6321,7 @@ short RemoveShip(short index,short keepCargo,short inPort)
                  (int)gCurrentCity->name);
       PlacePartyNextToTown(gCurrentCity);
     }
-    gVoyageResume = 0;
+    gVoyageResume = RESUME_NEW;
     Imprisoned();
     pcVar1 = FormatIndString(word,CSTL_DIFFICULTY_ARTICLE,(uint)gDifficulty);
     if (inPort == 0) {
@@ -6475,7 +6485,7 @@ void Imprisoned(void)
   sVar1 = HealthLevel();
   ShowCStrWindow(32,64,sVar1 + CSTR_MONTHS_PASS_QUICKLY_SEARCH);
   WaitClickToContinue(96,176);
-  gDifficulty = gDifficulty - ((gDifficulty & 3) != 0);
+  gDifficulty = gDifficulty - ((gDifficulty & DIFFICULTY_SWASHBUCKLER) != DIFFICULTY_APPRENTICE);
   return;
 }
 
@@ -6524,9 +6534,9 @@ int main(int argc,char **argv,char **envp)
   ushort crc;
   long lVar1;
   int extraout_D0w;
-  short retireResult;
+  RetireResult retireResult;
   
-  retireResult = -1;
+  retireResult = RETIRE_NEW_GAME;
   VerifyLoaderVectors_A();
                     /* Tamper check: CRC16(0x1f37a, 267 words, init 0x1234, poly 0x4321) must be
                        0xC613, else Pterm(2). */
@@ -6537,13 +6547,13 @@ int main(int argc,char **argv,char **envp)
   }
   InitSystem();
   do {
-    if (retireResult < 0) {
+    if ((int)retireResult < 0) {
       TitleMenu();
     }
     PlayCareer();
     lVar1 = Retire();
-    retireResult = (short)lVar1;
-  } while (retireResult < 1);
+    retireResult = (RetireResult)lVar1;
+  } while ((int)retireResult < 1);
   QuitToDesktop();
   return extraout_D0w;
 }
@@ -6608,9 +6618,9 @@ void DrawScreenTiles(ushort pieces)
     port.portRect.bottom = (pBVar1->bounds).bottom;
     port.portRect.left = (pBVar1->bounds).left;
     port.portRect.top = (pBVar1->bounds).top;
-    gThePort->fgColor = 0;
-    gThePort->bkColor = 0xf;
-    gThePort->mode = 0;
+    gThePort->fgColor = COLOR_BLACK;
+    gThePort->bkColor = COLOR_WHITE;
+    gThePort->mode = MODE_NORMAL;
   }
   HideCursor();
   EraseSprites();
@@ -6622,10 +6632,10 @@ void DrawScreenTiles(ushort pieces)
     tiles = tiles + 1;
   }
   if (h != (BitMap **)0x0) {
-    gThePort->fgColor = 0xf;
+    gThePort->fgColor = COLOR_WHITE;
     DrawHorizontalBorderTiles(screen);
     DrawVerticalBorderTiles(screen);
-    FormatIndString(title,CSTL_TREASURE_MAP_TITLES,3);
+    FormatIndString(title,CSTL_TREASURE_MAP_TITLES,TITLE_MISSING);
     iVar2 = strlen(title);
     titleWidth = TextWidth(title,0,iVar2);
     uVar3 = 0;
@@ -6646,7 +6656,7 @@ void DrawScreenTiles(ushort pieces)
         }
         quadRect.right = quadRect.left + 143;
         quadRect.bottom = quadRect.top + 87;
-        FillRectColor(&quadRect,0);
+        FillRectColor(&quadRect,COLOR_BLACK);
         MoveTo(((quadRect.left + quadRect.right) - titleWidth) / 2,
                (quadRect.top + quadRect.bottom + 8) / 2);
         DrawText(gThePort,title,iVar2);
@@ -7064,7 +7074,7 @@ short DrawTextWindow(short x,short y,char *text,Rect *contentRect,BitMap *saveBi
   }
   DrawWindowFrame(&box,widthThenStyle);
   gNextFrameStyle = -1;
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   DrawWrappedLines(&box,text,lineCount,firstChoice);
   if (contentRect != (Rect *)0x0) {
     InsetRect(&box,5,7);
@@ -7259,7 +7269,7 @@ void DrawWindowFrameEx(Rect *r,short colour,short narrow)
   short dh;
   short dv;
   Rect box;
-  short savedColor;
+  ColorIndex savedColor;
   
   savedColor = gThePort->fgColor;
   if (narrow == 0) {
@@ -7346,7 +7356,7 @@ void DrawWindowFrameEx(Rect *r,short colour,short narrow)
 void DrawWrappedLines(Rect *box,char *text,short lineCount,short firstChoice)
 
 {
-  int colour;
+  ColorIndex colour;
   int line;
   char *pcVar1;
   char *pcVar2;
@@ -7357,7 +7367,7 @@ void DrawWrappedLines(Rect *box,char *text,short lineCount,short firstChoice)
     pcVar1 = text;
     if ((firstChoice <= line) &&
        ((gDisabledChoices & (long)(1 << (line - firstChoice & 0x3fU))) != 0)) {
-      gThePort->fgColor = 7;
+      gThePort->fgColor = COLOR_DIM;
     }
     do {
       for (; ((*pcVar1 != '\0' && (*pcVar1 != '$')) && (*pcVar1 != '\r')); pcVar1 = pcVar1 + 1) {
@@ -7367,19 +7377,19 @@ void DrawWrappedLines(Rect *box,char *text,short lineCount,short firstChoice)
       if (((*pcVar1 == '$') && (pcVar2 = pcVar1 + 1, text = pcVar2, '/' < *pcVar2)) &&
          (*pcVar2 < ':')) {
         text = pcVar1 + 2;
-        colour = *pcVar2 + -0x30;
-        if (colour == 3) {
-          colour = 0;
+        colour = (int)*pcVar2 - 0x30;
+        if (colour == COLOR_ENEMY_FLAG) {
+          colour = COLOR_BLACK;
         }
-        else if (colour == 0) {
-          colour = 9;
+        else if (colour == COLOR_BLACK) {
+          colour = COLOR_TEXT;
         }
         gThePort->fgColor = colour;
       }
     } while ((*text != '\0') && (pcVar1 = text, *text != '\r'));
     if ((firstChoice <= line) &&
        ((gDisabledChoices & (long)(1 << (line - firstChoice & 0x3fU))) != 0)) {
-      gThePort->fgColor = 9;
+      gThePort->fgColor = COLOR_TEXT;
     }
     text = text + 1;
   }
@@ -7443,7 +7453,7 @@ short TrackMenuChoice(short firstLine,Rect *rect,short rowLines)
     }
     lastRow = row & 0xffff;
     sVar1 = GetNextEventHotkeys(-1,&gEvent);
-    if ((((sVar1 != 0) && (gEvent.what == 2)) && (-1 < iVar2)) &&
+    if ((((sVar1 != 0) && (gEvent.what == MOUSE_UP)) && (-1 < iVar2)) &&
        ((gDisabledChoices & (long)(1 << (row & 0x3f))) == 0)) {
       HideCursor();
       RecolorRect(&hilite,4,1);
@@ -7480,11 +7490,12 @@ short WaitClickToContinue(short h,short v)
   FlushEvents();
   do {
     GetNextEventHotkeys(-1,&gEvent);
-    if (gEvent.what == 1) goto LAB_0001ae62;
+    if (gEvent.what == MOUSE_DOWN) goto LAB_0001ae62;
     uVar1 = gVblCount;
   } while (uVar1 < start + 0x1a4U);
 LAB_0001ae80:
-  if ((gEvent.what == 1) || (clickText = GetCStr(CSTR_CLICK_CONTINUE), clickText == (Handle)0x0)) {
+  if ((gEvent.what == MOUSE_DOWN) ||
+     (clickText = GetCStr(CSTR_CLICK_CONTINUE), clickText == (Handle)0x0)) {
     return 0;
   }
   HLock(clickText);
@@ -7492,7 +7503,7 @@ LAB_0001ae80:
   HUnlock(clickText);
   do {
     GetNextEventHotkeys(-1,&gEvent);
-  } while (gEvent.what != 2);
+  } while (gEvent.what != MOUSE_UP);
   RestoreScreenBits(&savePtr,h,v);
   return 1;
 LAB_0001ae62:
@@ -7512,6 +7523,7 @@ void TitleMenu(void)
 
 {
   ulong uVar1;
+  TitleChoice choice;
   short sVar2;
   ushort introSetup;
   short again;
@@ -7529,19 +7541,19 @@ LAB_0001af3a:
     ClearScreen();
     if (gTitleShown == 0) {
       gTitleShown = 1;
-      OpenResFile(1);
+      OpenResFile(RES_FILE_B);
     }
     StopCurrentSound();
     return;
   }
   ClearScreen();
   gDisabledChoices = 0;
-  sVar2 = ShowCStrMenu(40,24,CSTR_WELCOME_PIRATES_RETURN_US);
-  switch(sVar2) {
-  case 0:
+  choice = ShowCStrMenu(40,24,CSTR_WELCOME_PIRATES_RETURN_US);
+  switch(choice) {
+  case TITLE_NEW_CAREER:
     ChooseEraAndStart();
     break;
-  case 1:
+  case TITLE_LOAD_GAME:
     sVar2 = LoadGameDialog();
     if (sVar2 == 0) goto LAB_0001af3a;
     ClearScreen();
@@ -7549,20 +7561,20 @@ LAB_0001af3a:
     SetCursor(gCursors);
     again = 0;
     break;
-  case 2:
+  case TITLE_EXPEDITION:
     ChooseFamousExpedition();
     break;
-  case 3:
+  case TITLE_HALL_OF_FAME:
     goto switchD_0001af74_caseD_3;
   }
   if (again != 0) {
     InitSchedules();
     AskFamilyName(gPlayerName);
     sVar2 = ShowCStrMenuFormatted(96,104,CSTR_MR_WHICH_DIFFICULTY_LEVEL,3,0xe4fa);
-    gDifficulty = (byte)sVar2;
+    gDifficulty = (Difficulty8)sVar2;
     gStartDifficulty = gDifficulty;
     sVar2 = ShowCStrMenu(56,120,CSTR_WHICH_SPECIAL_ABILITY_DO);
-    gSpecialSkill = (char)sVar2 + '\x01';
+    gSpecialSkill = (char)sVar2 + SKILL_FENCING;
     ClearScreen();
     introSetup = InitNewCareerRandomState();
     again = RunIntroScript(introSetup);
@@ -7619,7 +7631,7 @@ void ClearGameState(void)
     gHiddenSites[iVar1].pieces = 0;
     gOtherParties[iVar1].shipCount = 0;
   }
-  gVoyageResume = 0;
+  gVoyageResume = RESUME_NEW;
   return;
 }
 
@@ -7657,7 +7669,7 @@ void LoadCities(short era)
     LoadResource(theResource);
   }
   BlockMove(*theResource,&gCityData,0x4ba);
-  if (gMemSizeClass == 0) {
+  if (gMemSizeClass == MEM_SMALL) {
     ReleaseResource(theResource);
   }
   else {
@@ -7685,7 +7697,7 @@ void LoadMainTables(short era)
     LoadResource(mainRes);
   }
   BlockMove(*mainRes,&gMainTables,0x200);
-  if (gMemSizeClass == 0) {
+  if (gMemSizeClass == MEM_SMALL) {
     ReleaseResource(mainRes);
   }
   else {
@@ -7695,7 +7707,7 @@ void LoadMainTables(short era)
   for (otherEra = 0; otherEra < 7; otherEra = otherEra + 1) {
     if ((otherEra != 1) && (otherEra != era)) {
       mainRes = GetResource(RT_MAIN,otherEra);
-      if (gMemSizeClass == 0) {
+      if (gMemSizeClass == MEM_SMALL) {
         ReleaseResource(mainRes);
       }
       else {
@@ -7721,7 +7733,7 @@ void ChooseEraAndStart(void)
   short era;
   
   sVar1 = ShowCStrMenu(16,8,CSTR_DO_WISH_SELECT_SPECIAL);
-  if (sVar1 == 1) {
+  if (sVar1 == PERIOD_YES) {
     era = ShowCStrMenu(16,8,CSTR_SELECT_TIME_PERIOD);
     if (era != 0) {
       era = era + 1;
@@ -7730,7 +7742,7 @@ void ChooseEraAndStart(void)
   else {
     era = 5;
   }
-  gEra = (undefined1)era;
+  gEra = (Era8)era;
   gGameFlags = GF_NONE;
   LoadCities(era);
   LoadMainTables(era);
@@ -7766,7 +7778,7 @@ void ChooseFamousExpedition(void)
   LoadCities(sVar1);
   LoadMainTables(sVar1);
   ApplyStartingSetup(setup);
-  gEra = (undefined1)sVar1;
+  gEra = (Era8)sVar1;
   gDay = (*setup)->day;
   gDiscontent = (undefined1)(*setup)->discontent;
   ReleaseResource((Handle)setup);
@@ -7813,7 +7825,7 @@ CharSetup ** ChooseStartingSetup(short era)
   gSetupId = gSetupChoices[era][choice];
   for (i = 0; i < 4; i = i + 1) {
     if ((i != choice) && (setups[i] != (CharSetup **)0x0)) {
-      if (gMemSizeClass == 0) {
+      if (gMemSizeClass == MEM_SMALL) {
         ReleaseResource((Handle)setups[i]);
       }
       else {
@@ -7833,9 +7845,10 @@ CharSetup ** ChooseStartingSetup(short era)
 void InitSchedules(void)
 
 {
-  ulong uVar1;
+  Relation8 RVar1;
+  ulong uVar2;
   int dayStep;
-  byte bVar2;
+  byte bVar3;
   int natB;
   int n;
   LogEntry *entry;
@@ -7867,8 +7880,8 @@ void InitSchedules(void)
   else {
     gSilverTrainTown = 0xff;
   }
-  uVar1 = XbiosRandom();
-  gNameListSel = (byte)uVar1 & 3;
+  uVar2 = XbiosRandom();
+  gNameListSel = (byte)uVar2 & 3;
   n = gDay - gDay % 0x168;
   dayStep = (gDay - n) / 6;
   logDay = n + dayStep / 2;
@@ -7876,25 +7889,25 @@ void InitSchedules(void)
   for (n = 0; n < 3; n = n + 1) {
     natB = n;
     while (natB = natB + 1, natB < 4) {
-      bVar2 = gNationMatrix[n][natB];
+      RVar1 = gNationMatrix[n][natB];
       gLogCount = gLogCount + 1;
       entry->day = logDay;
-      if (bVar2 == 0) {
-        uVar1 = XbiosRandom();
-        entry->type = (char)((uVar1 & 0xffff) % 5) + LOG_INDIAN_ATTACK;
+      if (RVar1 == RELATION_PEACE) {
+        uVar2 = XbiosRandom();
+        entry->type = (char)((uVar2 & 0xffff) % 5) + LOG_INDIAN_ATTACK;
         if (gTownCount == 0) {
-          bVar2 = 0;
+          bVar3 = 0;
         }
         else {
-          uVar1 = XbiosRandom();
-          bVar2 = (byte)((uVar1 & 0xffff) % (ulong)gTownCount);
+          uVar2 = XbiosRandom();
+          bVar3 = (byte)((uVar2 & 0xffff) % (ulong)gTownCount);
         }
       }
       else {
-        entry->type = bVar2 + LOG_PEACE;
-        bVar2 = (char)natB + (char)n * '\x04';
+        entry->type = RVar1 + 0x11;
+        bVar3 = (char)natB + (char)n * '\x04';
       }
-      entry->param = bVar2;
+      entry->param = bVar3;
       logDay = dayStep + logDay;
       entry = entry + 1;
     }
@@ -7982,7 +7995,7 @@ void AskFamilyName(char *name)
             TEIdle(hTE);
             hit = GetNextEventHotkeys(-1,&ev);
           } while (hit == 0);
-          if (ev.what != 3) break;
+          if (ev.what != KEY_DOWN) break;
           key = (char)ev.message;
           if ((key == '\r') || (key == '\x03')) goto LAB_0001bb7e;
           if ((((*hTE)->teLength < 0xb) || (key < ' ')) || ((*hTE)->selStart != (*hTE)->selEnd)) {
@@ -7992,7 +8005,7 @@ void AskFamilyName(char *name)
             SysBeep();
           }
         }
-      } while (ev.what != 1);
+      } while (ev.what != MOUSE_DOWN);
       LocalToGlobal(&ev.where);
       hit = PtInSingleButton(ev.where);
       if (hit != 0) break;
@@ -8113,7 +8126,7 @@ short RunIntroScript(ushort setup)
               while( true ) {
                 if (result != 0xffff) {
                   HUnlock((Handle)res);
-                  if (gMemSizeClass == 0) {
+                  if (gMemSizeClass == MEM_SMALL) {
                     ReleaseResource((Handle)res);
                   }
                   else {
@@ -8150,7 +8163,7 @@ short RunIntroScript(ushort setup)
             PreloadResource(RT_CSTR,(int)*psVar3);
             DrawPicture(80,72,(int)op);
             if (op == '\x16') {
-              Setcolor(0xd,gNationFlagColors[(int)(uint)gParty.nation]);
+              Setcolor(COLOR_FLAG,gNationFlagColors[(int)(uint)gParty.nation]);
             }
           }
           gNextFrameStyle = 9;
@@ -8163,7 +8176,7 @@ short RunIntroScript(ushort setup)
         gSetupId = (char)sVar2 + '\x02' + gSetupId;
         LoadMapData();
         CheckQuizAnswer(&rec.menP);
-        if (gDifficulty == '\x04') {
+        if (gDifficulty == DIFFICULTY_DUELIST) {
           do {
             psVar3 = ip + 1;
             sVar1 = *ip;
@@ -8306,16 +8319,16 @@ void SailingMasterAdvice(void)
       dirEW[0] = '\0';
       dirNS[0] = '\0';
       if (dy < 0) {
-        FormatIndString(dirNS,CSTL_DIRECTIONS,0);
+        FormatIndString(dirNS,CSTL_DIRECTIONS,DIR_NORTH);
       }
       if (0 < dy) {
-        FormatIndString(dirNS,CSTL_DIRECTIONS,1);
+        FormatIndString(dirNS,CSTL_DIRECTIONS,DIR_SOUTH);
       }
       if (dx < 0) {
-        FormatIndString(dirEW,CSTL_DIRECTIONS,3);
+        FormatIndString(dirEW,CSTL_DIRECTIONS,DIR_WEST);
       }
       if (0 < dx) {
-        FormatIndString(dirEW,CSTL_DIRECTIONS,2);
+        FormatIndString(dirEW,CSTL_DIRECTIONS,DIR_EAST);
       }
       if (dx < 0) {
         dx = -dx;
@@ -8451,7 +8464,7 @@ short SelectMonthFromGrid(Rect *grid,short count)
       }
     }
     hilited = month;
-    if (((event.what == 2) && (-1 < month)) && (month < count)) {
+    if (((event.what == MOUSE_UP) && (-1 < month)) && (month < count)) {
       HideCursor();
       RecolorRect(&cellRect,4,1);
       ShowCursor();
@@ -8580,12 +8593,13 @@ void SailVoyage(void)
   do {
     CheckCrewAndHold();
     if ((char)gVoyageResume < '\x02') {
-      InitBattleStruct((EngineBlock *)&gVoyageState,2,0);
-      if (((gVoyageResume != 0) && (gVoyageState.fineX == 0)) && (gVoyageState.fineY == 0)) {
-        gVoyageResume = 0;
+      InitBattleStruct((EngineBlock *)&gVoyageState,SKILL_NAVIGATION,0);
+      if (((gVoyageResume != RESUME_NEW) && (gVoyageState.fineX == 0)) && (gVoyageState.fineY == 0))
+      {
+        gVoyageResume = RESUME_NEW;
       }
     }
-    if (gVoyageResume == 0) {
+    if (gVoyageResume == RESUME_NEW) {
       gVoyageState.speed = 0;
       gVoyageState.townCount = gTownCount;
       gVoyageState.cityOfs = (int)gCurrentCity + -0x7d1c;
@@ -8593,11 +8607,11 @@ void SailVoyage(void)
       gVoyageState.unused66 = -0x58;
     }
     else {
-      gVoyageState.initState = 1;
+      gVoyageState.initState = RESUME_SAVED;
       gMouseRef.v = -1;
       gMouseRef.h = -1;
       gFirePressed = false;
-      gSteerDir = '\0';
+      gSteerDir = 0;
       if (gVoyageState.onLand != 0) {
         mousePt.h = 160;
         mousePt.v = 100;
@@ -8605,7 +8619,7 @@ void SailVoyage(void)
         SetMousePosition(&mousePt);
       }
     }
-    gVoyageResume = 2;
+    gVoyageResume = RESUME_UNDER_WAY;
                     /* gTownAlert > 15: gNationAlertTown[gCurrentCity->nation] = gCurrentCityIndex
                         */
     if (0xf < gTownAlert) {
@@ -8668,7 +8682,7 @@ void SailVoyage(void)
    Builds the coastal battle screen around the current town (land mask of the 4
    neighbours selects the start position from gCoastStartPos). */
 
-void SetupCoastalBattle(LandBattleBlock *battle,short mode)
+void SetupCoastalBattle(LandBattleBlock *battle,CoastMode mode)
 
 {
   short *psVar1;
@@ -8691,12 +8705,12 @@ void SetupCoastalBattle(LandBattleBlock *battle,short mode)
   sVar4 = Sign((uint)gParty.x - battle->garrisonX);
   battle->explosion_approachDx = sVar4;
   sVar4 = Sign((uint)gParty.y - battle->garrisonY);
-  if ((battle->explosion_approachDx != 0) && (mode == 0)) {
+  if ((battle->explosion_approachDx != 0) && (mode == COAST_TOWN_ATTACK)) {
     sVar4 = 0;
   }
   battle->fireButton_approachDy = sVar4;
   uVar7 = 0;
-  if ((mode == 0) && (battle->explosion_approachDx == 0)) {
+  if ((mode == COAST_TOWN_ATTACK) && (battle->explosion_approachDx == 0)) {
     battle->explosion_approachDx = battle->fireButton_approachDy;
     battle->fireButton_approachDy = 0;
     if (battle->explosion_approachDx < 1) {
@@ -8723,7 +8737,7 @@ void SetupCoastalBattle(LandBattleBlock *battle,short mode)
     x = battle->garrisonX + 1;
   }
   else {
-    if (mode == 0) {
+    if (mode == COAST_TOWN_ATTACK) {
       if (battle->explosion_approachDx < 1) {
         if (battle->explosion_approachDx < 0) {
           uVar7 = 2;
@@ -8802,9 +8816,9 @@ void SetupCoastalBattle(LandBattleBlock *battle,short mode)
     battle->counter = battle->counter + 1;
   }
   DrawScreenTiles(0xffff);
-  Setcolor(5,6);
-  Setcolor(0xb,6);
-  if (mode < 1) {
+  Setcolor(COLOR_WATER_A,6);
+  Setcolor(COLOR_WATER_B,6);
+  if ((int)mode < 1) {
     battle->cx = (battle->explosion_approachDx * 8 + 20) * 32;
     battle->cy = (battle->fireButton_approachDy * 4 + 10) * 32;
     battle->selectedUnit_crewLeft = gParty.crew;
@@ -9031,8 +9045,8 @@ void InitSystem(void)
   (pGVar1->portRect).bottom = sVar3;
   (pGVar1->portRect).left = gScreenBits.bounds.left;
   (pGVar1->portRect).top = sVar2;
-  gThePort->fgColor = 0;
-  gThePort->bkColor = 0xf;
+  gThePort->fgColor = COLOR_BLACK;
+  gThePort->bkColor = COLOR_WHITE;
   InitMemoryManager();
   MoreMasters();
   MoreMasters();
@@ -9051,17 +9065,17 @@ void InitSystem(void)
   DetectDriveMode();
   ShowTitlePicture();
   gMouseKeysEnabled = 1;
-  OpenResFile(0);
+  OpenResFile(RES_FILE_A);
   FillScreenColor((*gSpriteOffscreen)->baseAddr,0xf);
-  Setcolor(0xf,0x47);
+  Setcolor(COLOR_WHITE,0x47);
   DissolveCopy((*gSpriteOffscreen)->baseAddr,gScreenBits.baseAddr,&gScreenBits.bounds);
-  Setcolor(0,0x47);
+  Setcolor(COLOR_BLACK,0x47);
   FillScreenColor(gScreenBits.baseAddr,0);
   Setpalette((short *)gStandardPalette);
   StopCurrentSound();
   MakeTune17PlayOnce();
-  gThePort->fgColor = 9;
-  gThePort->bkColor = 6;
+  gThePort->fgColor = COLOR_TEXT;
+  gThePort->bkColor = COLOR_BACKGROUND;
   ShowCursor();
   return;
 }
@@ -9086,8 +9100,8 @@ void QuitToDesktop(void)
   }
   sVar2 = IsFloppyMode();
   if (sVar2 != 0) {
-    OpenResFileWithDiskPrompt(2);
-    fd = open(gResFileNames[0],0);
+    OpenResFileWithDiskPrompt(RES_FILE_BOOT);
+    fd = open(gResFileNames[0],OPEN_READ);
     close(fd);
   }
   FreeHeapMemory();
@@ -9154,11 +9168,11 @@ void ShowTitlePicture(void)
   GrafPort *savedPort;
   GrafPort port;
   
-  iVar2 = open(s_xpirates_rez_000375d6,0);
+  iVar2 = open(s_xpirates_rez_000375d6,OPEN_READ);
   if (iVar2 != -1) {
     iVar3 = read(iVar2,(char *)&offset,4);
     if (iVar3 == 4) {
-      lseek(iVar2,offset,0);
+      lseek(iVar2,offset,SEEK_START);
       iVar3 = read(iVar2,(*gSpriteOffscreen)->baseAddr,0x76a4);
       if (iVar3 == 0x76a4) {
         close(iVar2);
@@ -9208,9 +9222,9 @@ void ShowTitlePicture(void)
         port.portRect.bottom = picture.bounds.bottom;
         port.portRect.left = picture.bounds.left;
         port.portRect.top = picture.bounds.top;
-        gThePort->fgColor = 7;
-        gThePort->bkColor = 6;
-        gThePort->mode = 0;
+        gThePort->fgColor = COLOR_DIM;
+        gThePort->bkColor = COLOR_BACKGROUND;
+        gThePort->mode = MODE_NORMAL;
         MoveTo(290,197);
         DrawCString(gTitleVersion);
         gThePort = pGVar1;
@@ -9240,7 +9254,7 @@ short ShipTypeName(short type)
   byte nameIndex;
   
   nameIndex = (byte)type & 7;
-  if ((nameIndex == 5) && (gEra < 4)) {
+  if ((nameIndex == 5) && (gEra < ERA_1640)) {
     nameIndex = 8;
   }
   return (short)nameIndex;
@@ -9260,7 +9274,7 @@ short SeaEncounter(short *level)
 
 {
   Nation8 NVar1;
-  byte bVar2;
+  Difficulty8 DVar2;
   char *pcVar3;
   Handle format;
   short menuPick;
@@ -9275,7 +9289,7 @@ short SeaEncounter(short *level)
   Handle text;
   bool missionTarget;
   
-  if (gDifficulty < 2) {
+  if (gDifficulty < DIFFICULTY_ADVENTURER) {
     if (gNearestTownDist < 0xd) {
       index = gCityNation;
     }
@@ -9295,7 +9309,7 @@ short SeaEncounter(short *level)
   if (text != (Handle)0x0) {
     DisposeHandle(text);
   }
-  if (menuPick != 1) {
+  if (menuPick != MENU_IGNORE) {
     uVar5 = (gTownAlert / 6 + gParty.crew / 0x32) - (int)gCurrentCity->attitude;
     if ((int)uVar5 < 1) {
       pick = 0;
@@ -9386,21 +9400,21 @@ short SeaEncounter(short *level)
                  ,captain);
       pick = 0;
     }
-    if (pick != 1) {
-      Setcolor(0xd,gNationFlagColors[(int)gCityNation]);
+    if (pick != MENU_SAIL_AWAY) {
+      Setcolor(COLOR_FLAG,gNationFlagColors[(int)gCityNation]);
       pcVar3 = FormatIndString(word,CSTL_NATION_ADJ,gCityNation);
       menuPick = ShowCStrMenuFormatted
                            (4,112,CSTR_SHES_FLYING_COLORS_CAPTAIN,(int)((ulong)(pcVar3 + 2) >> 0x10)
                             ,(int)(pcVar3 + 2));
-      bVar2 = gDifficulty;
+      DVar2 = gDifficulty;
       if (((menuPick != 0) && (gEncounterCaptain != 0)) &&
-         (uVar4 = XbiosRandom(), (uint)((uVar4 & 0xffff) % 3) < (uint)bVar2)) {
+         (uVar4 = XbiosRandom(), (uint)((uVar4 & 0xffff) % 3) < (uint)DVar2)) {
         ShowCStrWindow(16,16,CSTR_HES_OVERTAKING_US_CAPTAIN);
         WaitClickToContinue(96,176);
         return 1;
       }
-      if (menuPick != 2) {
-        if ((menuPick != 1) || (gReputation[(int)gCityNation] < -3)) {
+      if (menuPick != MENU_EVADE) {
+        if ((menuPick != MENU_HAIL) || (gReputation[(int)gCityNation] < -3)) {
           gCurrentCity->attitude = gCurrentCity->attitude - (gNearestTownDist < 7);
           return 1;
         }
@@ -9427,6 +9441,7 @@ void CaptureShip(short type,short damage,short guns)
   short sVar6;
   ulong uVar5;
   uint uVar7;
+  CaptainInfoChoice info;
   uint capacity;
   int i;
   uint uVar8;
@@ -9508,20 +9523,20 @@ void CaptureShip(short type,short damage,short guns)
     else {
       gCurrentCity->prosperity = gCurrentCity->prosperity - 10;
     }
-    InquireAboutVillains(3,gCurrentCityIndex);
+    InquireAboutVillains(INFORMANT_CREWMEN,gCurrentCityIndex);
   }
   if (gEncounterCaptain != 0) {
     if ((gEncounterCaptain & 0x80) == 0) {
       if ((gCityNation & NATION_HOLLAND) == NATION_SPAIN) {
-        sVar6 = ShowCStrMenuFormatted(32,32,CSTR_I_INFORMATION_WHICH_MAY,gEncounterCaptain);
-        switch(sVar6) {
-        case 0:
+        info = ShowCStrMenuFormatted(32,32,CSTR_I_INFORMATION_WHICH_MAY,gEncounterCaptain);
+        switch(info) {
+        case MENU_ASK_FLEET:
           ShowTreasureFleet();
           break;
-        case 1:
+        case MENU_ASK_TRAIN:
           ShowSilverTrain();
           break;
-        case 2:
+        case MENU_RANSOM:
           for (i = 0; i < 8; i = i + 1) {
             prisoner = gPrisoners + i;
             if (prisoner->rank == 0 &&
@@ -9629,7 +9644,7 @@ short SeaBattle(SeaBattleBlock *battle,short fort,short wind,short level)
   Point enemyPos;
   byte logType;
   byte enemyName;
-  short outcome;
+  SeaEvent outcome;
   CStrId shipOrMsg;
   short result;
   
@@ -9642,11 +9657,11 @@ short SeaBattle(SeaBattleBlock *battle,short fort,short wind,short level)
     DrawScreenTiles(0xffff);
   }
   else {
-    SetupCoastalBattle((LandBattleBlock *)battle,1);
+    SetupCoastalBattle((LandBattleBlock *)battle,COAST_FORT_BATTLE);
   }
-  gThePort->fgColor = 0;
-  gThePort->bkColor = 0xf;
-  InitBattleStruct((EngineBlock *)battle,3,(long)level);
+  gThePort->fgColor = COLOR_BLACK;
+  gThePort->bkColor = COLOR_WHITE;
+  InitBattleStruct((EngineBlock *)battle,SKILL_GUNNERY,(long)level);
   battle->windDir = gVoyageState.windDir;
   battle->windStrength = wind;
   battle->fort = fort;
@@ -9672,17 +9687,17 @@ short SeaBattle(SeaBattleBlock *battle,short fort,short wind,short level)
   SetSpriteClipRect(0,0,319,147);
   ResetSprites();
   InitSeaSparkles(0x12);
-  Setcolor(3,gNationFlagColors[(int)gCityNation]);
+  Setcolor(COLOR_ENEMY_FLAG,gNationFlagColors[(int)gCityNation]);
   DrawWindInfo(windPos.h,windPos.v,battle->windStrength,battle->windDir / 0x10);
-  outcome = 0;
-  gThePort->mode = 1;
+  outcome = SEA_NONE;
+  gThePort->mode = MODE_OPAQUE;
   gMouseKeysEnabled = 0;
-  while (outcome == 0) {
+  while (outcome == SEA_NONE) {
     SeaBattleStep(battle);
     outcome = SeaBattleStatusMessage((uint)gEngineResult.code,battle,windPos,enemyPos,msgPos);
   }
   gMouseKeysEnabled = 1;
-  gThePort->mode = 0;
+  gThePort->mode = MODE_NORMAL;
   StopSeaSparkles();
   ShutdownSprites();
   for (i = 0x16; i < 0x1a; i = i + 1) {
@@ -9697,11 +9712,11 @@ short SeaBattle(SeaBattleBlock *battle,short fort,short wind,short level)
   logType = 6;
   result = 0;
   ClearScreen();
-  gThePort->fgColor = 9;
-  gThePort->bkColor = 6;
+  gThePort->fgColor = COLOR_TEXT;
+  gThePort->bkColor = COLOR_BACKGROUND;
   ShowCursor();
   switch(outcome) {
-  case 5:
+  case SEA_CONTACT:
     if ((fort == 0) && (won = Boarding(battle), won != 0)) {
 LAB_0001e9a2:
       CaptureShip(battle->enemyType,battle->enemyDamage,battle->enemyGuns + 1U & 0xfffe);
@@ -9712,7 +9727,7 @@ LAB_0001e9a2:
       gFame = gFame + -2;
     }
     goto LAB_0001e9d0;
-  case 6:
+  case SEA_OUT_OF_RANGE:
     i = (int)gMoveHistory_gLandUnits[0].x._0_1_;
     if (i != -1) {
       FormatIndString(shipWord,CSTL_SHIP_TYPES,gParty.ships[i].type);
@@ -9737,7 +9752,7 @@ LAB_0001e9a2:
     }
     gWrapWidth = 144;
     goto LAB_0001e916;
-  case 8:
+  case SEA_SUNSET:
     if (fort == 0) {
       shipOrMsg = CSTR_AFTER_LONG_CHASE_SUN;
     }
@@ -9748,16 +9763,16 @@ LAB_0001e916:
     ShowCStrWindow(8,112,shipOrMsg);
     WaitClickToContinue(96,160);
     break;
-  case 9:
+  case SEA_STRIKES:
     DrawPicture(152,8,(shipName & 0xff) + ANIM_PINNACE2);
-    Setcolor(0xd,0x777);
+    Setcolor(COLOR_FLAG,0x777);
     ShowCStrWindow(8,136,CSTR_APPROACH_ENEMY_SHIP_WHITE);
     WaitClickToContinue(96,176);
     if (fort == 0) goto LAB_0001e9a2;
 LAB_0001e9d0:
     result = 1;
     break;
-  case -2:
+  case SEA_ENEMY_SUNK:
     DrawPicture(152,8,ANIM_SINKING);
     ShowCStrWindow(8,136,CSTR_ENEMY_SHIP_CATCHES_FIRE);
     WaitClickToContinue(96,160);
@@ -9768,7 +9783,7 @@ LAB_0001e9d0:
       gCurrentCity->prosperity = gCurrentCity->prosperity - 10;
     }
     break;
-  case -1:
+  case SEA_PLAYER_SUNK:
     DrawPicture(152,8,ANIM_SINKING);
     ShowCStrWindow(8,136,CSTR_SHIP_HOLED_DOZEN_PLACES);
     WaitClickToContinue(96,160);
@@ -9818,7 +9833,7 @@ void DrawSeaBattlePanel(Point *playerPos,Point *enemyPos,Point *msgPos,short for
   FormatIndString(str,CSTL_SHIP_TYPES,sVar2);
   MoveTo(166,168);
   DrawCString(str);
-  FormatIndString(str,CSTL_SEA_BATTLE_LABELS,10);
+  FormatIndString(str,CSTL_SEA_BATTLE_LABELS,LABEL_GUNS_MEN);
   MoveTo(14,176);
   DrawCString(str);
   MoveTo(166,176);
@@ -9830,16 +9845,16 @@ void DrawSeaBattlePanel(Point *playerPos,Point *enemyPos,Point *msgPos,short for
   sVar2 = CharWidth(0x30);
   gSeaPanelLayout.playerSpeedX = sVar2 * -2 + 130;
   gSeaPanelLayout.enemySpeedX = sVar2 * -2 + 282;
-  FormatIndString(str,CSTL_SEA_BATTLE_LABELS,6);
+  FormatIndString(str,CSTL_SEA_BATTLE_LABELS,LABEL_NO_DAMAGE);
   MoveTo(14,184);
   DrawCString(str);
   MoveTo(166,184);
   DrawCString(str);
-  FormatIndString(str,CSTL_SEA_BATTLE_LABELS,1);
+  FormatIndString(str,CSTL_SEA_BATTLE_LABELS,LABEL_GUNS_LOADED);
   MoveTo(14,192);
   DrawCString(str);
   if (fort == 0) {
-    FormatIndString(str,CSTL_SEA_BATTLE_LABELS,2);
+    FormatIndString(str,CSTL_SEA_BATTLE_LABELS,LABEL_BATTLE_SAILS);
     MoveTo(166,192);
     DrawCString(str);
   }
@@ -9855,11 +9870,11 @@ void DrawSeaBattlePanel(Point *playerPos,Point *enemyPos,Point *msgPos,short for
    Returns -1 if the player's damage level (damage / 16 - 1) is >= 4 (sunk), else -2 if the enemy's
    is, else 0 (SeaBattleStatusMessage event 7 passes it on as the outcome). */
 
-short DrawShipDamage(short playerDamage,short enemyDamage,short h1,short v1,short h2,short v2)
+SeaEvent DrawShipDamage(short playerDamage,short enemyDamage,short h1,short v1,short h2,short v2)
 
 {
   int iVar1;
-  short sVar2;
+  SeaEvent SVar2;
   int iVar3;
   Rect rect;
   char text [32];
@@ -9901,16 +9916,16 @@ short DrawShipDamage(short playerDamage,short enemyDamage,short h1,short v1,shor
       DrawCString(text);
     }
     if (iVar1 < 4) {
-      sVar2 = 0;
+      SVar2 = SEA_NONE;
     }
     else {
-      sVar2 = -2;
+      SVar2 = SEA_ENEMY_SUNK;
     }
   }
   else {
-    sVar2 = -1;
+    SVar2 = SEA_PLAYER_SUNK;
   }
-  return sVar2;
+  return SVar2;
 }
 
 
@@ -9944,12 +9959,12 @@ void DrawWindInfo(short centerX,short y,short strength,short direction)
     word[0] = word[0] + -0x20;
   }
   pcVar1 = word;
-  format = FormatIndString(fmt,CSTL_SEA_BATTLE_LABELS,8);
+  format = FormatIndString(fmt,CSTL_SEA_BATTLE_LABELS,LABEL_WINDS);
   strengthText = FormatCString(format,(int)((ulong)pcVar1 >> 0x10),(int)pcVar1);
   pcVar1 = FormatIndString(word,CSTL_COMPASS_POINTS,direction);
   uVar3 = (undefined2)((ulong)pcVar1 >> 0x10);
   uVar4 = SUB42(pcVar1,0);
-  pcVar1 = FormatIndString(fmt,CSTL_SEA_BATTLE_LABELS,9);
+  pcVar1 = FormatIndString(fmt,CSTL_SEA_BATTLE_LABELS,LABEL_FROM);
   directionText = FormatCString(pcVar1,uVar3,uVar4);
   HLock(strengthText);
   HLock(directionText);
@@ -9958,12 +9973,12 @@ void DrawWindInfo(short centerX,short y,short strength,short direction)
   iVar2 = strlen(*directionText);
   width2 = TextWidth(*directionText,0,iVar2);
   MoveTo(centerX - (width2 + width1 + 4) / 2,y);
-  gThePort->fgColor = 1;
+  gThePort->fgColor = COLOR_BLUE;
   DrawCString(*strengthText);
   DisposeHandle(strengthText);
   DrawCString(sWindSpace);
   DrawCString(*directionText);
-  gThePort->fgColor = 0;
+  gThePort->fgColor = COLOR_BLACK;
   DisposeHandle(directionText);
   DrawWindIndicator(direction);
   return;
@@ -9975,63 +9990,63 @@ void DrawWindInfo(short centerX,short y,short strength,short direction)
 /* Named: shows a CSt# 0x8a status (Reloading, Guns loaded, Battle sails, Full sails, ...) or
    damage/wind info by code */
 
-short SeaBattleStatusMessage
-                (short event,SeaBattleBlock *battle,Point windPos,Point msgPos,Point textPos)
+SeaEvent SeaBattleStatusMessage
+                   (SeaEvent event,SeaBattleBlock *battle,Point windPos,Point msgPos,Point textPos)
 
 {
   short index;
   short sVar1;
   Rect clearRect;
   char label [256];
-  short result;
+  SeaEvent result;
   
-  result = 0;
+  result = SEA_NONE;
   clearRect.left = msgPos.h;
   clearRect.right = 160;
   clearRect.top = msgPos.v + -6;
   clearRect.bottom = msgPos.v + 2;
   sVar1 = textPos.h;
   switch(event) {
-  case 1:
-    sVar1 = 0;
+  case SEA_FIRED:
+    sVar1 = LABEL_RELOADING;
     break;
-  case 2:
-    sVar1 = 1;
+  case SEA_GUNS_LOADED:
+    sVar1 = LABEL_GUNS_LOADED;
     break;
-  case 3:
+  case SEA_NOT_SHOWN:
     goto switchD_0001eff4_caseD_3;
-  case 4:
+  case SEA_WIND:
     DrawWindInfo(windPos.h,windPos.v,battle->windStrength,battle->windDir / 0x10);
     goto switchD_0001eff4_caseD_3;
   default:
     result = event;
     goto switchD_0001eff4_caseD_3;
-  case 7:
+  case SEA_NUMBERS:
     result = DrawShipDamage(battle->playerDamage,battle->enemyDamage,msgPos.h,msgPos.v,sVar1,
                             textPos.v);
     goto switchD_0001eff4_caseD_3;
-  case 10:
+  case SEA_SAILS_CHANGING:
     if (battle->playerSails == 1) {
-      sVar1 = 5;
+      sVar1 = LABEL_LOWERING_SAIL;
     }
     else {
-      sVar1 = 4;
+      sVar1 = LABEL_RAISING_SAIL;
     }
     break;
-  case 0xb:
+  case SEA_SAILS_SET:
     if (battle->playerSails == 1) {
-      sVar1 = 3;
+      sVar1 = LABEL_FULL_SAILS;
     }
     else {
-      sVar1 = 2;
+      sVar1 = LABEL_BATTLE_SAILS;
     }
     break;
-  case 0xc:
+  case SEA_ENEMY_SAILS:
     if (battle->enemySails == 1) {
-      index = 3;
+      index = LABEL_FULL_SAILS;
     }
     else {
-      index = 2;
+      index = LABEL_BATTLE_SAILS;
     }
     FormatIndString(label,CSTL_SEA_BATTLE_LABELS,index);
     MoveTo(sVar1,textPos.v);
@@ -10056,14 +10071,14 @@ switchD_0001eff4_caseD_3:
 short Boarding(SeaBattleBlock *block)
 
 {
-  short won;
+  FightResult won;
   MeleeRecord rec;
   char captainName [64];
   ushort opponent;
   
   DrawPicture(48,40,ANIM_BOARDING);
   if (gEncounterCaptain == 0) {
-    FormatIndString(captainName,CSTL_SEA_BATTLE_LABELS,7);
+    FormatIndString(captainName,CSTL_SEA_BATTLE_LABELS,LABEL_ENEMY_CAPTAIN);
   }
   else {
     FormatCaptainName(gEncounterCaptain,captainName);
@@ -10468,7 +10483,7 @@ void SupexecRestOfCaller(void)
 short InitNewCareerRandomState(void)
 
 {
-  byte bVar1;
+  Difficulty8 DVar1;
   ulong uVar2;
   int i;
   City *city;
@@ -10478,15 +10493,15 @@ short InitNewCareerRandomState(void)
     gReputation[i] = gReputation[i] + -0x10;
   }
   city = gCityData.cities;
-  for (i = 0; bVar1 = gDifficulty, i < gCityData.cityCount; i = i + 1) {
+  for (i = 0; DVar1 = gDifficulty, i < gCityData.cityCount; i = i + 1) {
     uVar2 = XbiosRandom();
-    if ((uint)bVar1 < ((uint)uVar2 & 3) + 1) {
+    if ((uint)DVar1 < ((uint)uVar2 & 3) + 1) {
       city->flags = city->flags | CITY_KNOWN;
     }
     city->attitude = 0;
     city->villainPresent = 0;
     uVar2 = XbiosRandom();
-    city->daughter = (byte)uVar2 & 0xf;
+    city->daughter = (DaughterFlags8)uVar2 & 0xf;
     city = city + 1;
   }
   uVar2 = XbiosRandom();
@@ -10545,7 +10560,7 @@ void LoadMapData(void)
   }
   SVar2 = GetHandleSize(ppcVar1);
   BlockMove(*ppcVar1,gMapBlocks,SVar2);
-  if (gMemSizeClass == 0) {
+  if (gMemSizeClass == MEM_SMALL) {
     ReleaseResource(ppcVar1);
   }
   else {
@@ -10605,7 +10620,7 @@ void CheckQuizAnswer(short *bonus)
     sVar1 = 0x10;
   }
   else {
-    gDifficulty = 4;
+    gDifficulty = DIFFICULTY_DUELIST;
     gParty.cannon = 0;
     gParty.gold10 = 8;
     gWounds = 8;
@@ -10663,7 +10678,7 @@ void TakeSunSight(void)
   latLen = strlen(latStr);
   sVar2 = TextWidth(latStr,0,latLen);
   boxHeight = 0x1c;
-  if (gDifficulty == '\0') {
+  if (gDifficulty == DIFFICULTY_APPRENTICE) {
     uVar5 = 3;
     uVar6 = 0x1e44;
     dVar4 = ducvt((uint)gParty.x);
@@ -10693,7 +10708,7 @@ void TakeSunSight(void)
   iVar3 = 0x9f - sVar2 / 2;
   MoveTo(iVar3,176);
   DrawText(gThePort,latStr,latLen);
-  if (gDifficulty == '\0') {
+  if (gDifficulty == DIFFICULTY_APPRENTICE) {
     MoveTo(159 - lonWidth / 2,184);
     DrawText(gThePort,lonText,lonLen);
     DisposeHandle(lonHandle);
@@ -10708,11 +10723,11 @@ void TakeSunSight(void)
   LoadResourceNoPurge(RT_MSPR,MSPR_CLOUD1);
   InitBattleStruct((EngineBlock *)0x0,0,0);
   ResetSprites();
-  gThePort->mode = 1;
+  gThePort->mode = MODE_OPAQUE;
   SetSceneMode(SCENE_SUNSIGHT);
   SunSightLoop(iVar3 + sVar2,176);
   SetSceneMode(SCENE_SAILING);
-  gThePort->mode = 0;
+  gThePort->mode = MODE_NORMAL;
   ShutdownSprites();
   ReleaseResourceById(RT_MSPR,MSPR_GAUGE);
   ReleaseResourceById(RT_MSPR,MSPR_POLE);
@@ -10776,7 +10791,7 @@ void SunSightLoop(short x,short y)
     gSpriteX[7] = (int)((sunRand & 0xffff) % 0x1e) + 0x8e + (frame + -0x1ff >> 3);
     sVar2 = CosMul(frame + -0x1ff >> 4,0x80);
     gSpriteY[7] = (horizonRand + 0xc6) - sVar2;
-    input = GetSteeringInput(0,(short)((ulong)unaff_D6 >> 0x10));
+    input = GetSteeringInput(STEER_MODE_MOUSE_POS,(short)((ulong)unaff_D6 >> 0x10));
     steer.h = input.h;
     gaugeX = steer.h + gaugeX;
     if (gaugeX < 110) {
@@ -11151,9 +11166,9 @@ void DrawSprites(void)
           }
           psVar2 = &(spr->dest).bottom;
           *psVar2 = *psVar2 + -1;
-          gThePort->fgColor = 0xf;
+          gThePort->fgColor = COLOR_WHITE;
           FrameRect(&spr->dest);
-          gThePort->fgColor = 0;
+          gThePort->fgColor = COLOR_BLACK;
           (spr->dest).right = savedRight;
           psVar2 = &(spr->dest).bottom;
           *psVar2 = *psVar2 + 1;
@@ -11223,7 +11238,7 @@ SceneMode GetSceneMode(void)
 void AnimateSprites(void)
 
 {
-  byte bVar1;
+  SpriteAttr8 SVar1;
   MSprId id;
   char cVar2;
   long i;
@@ -11245,15 +11260,15 @@ void AnimateSprites(void)
       gSpriteLoadedFrame[i] = id;
     }
     if ((s->flags & SPR_LOADED) != 0) {
-      bVar1 = gSpriteAttr[i];
-      if ((bVar1 & 1) == 0) {
+      SVar1 = gSpriteAttr[i];
+      if ((SVar1 & ATTR_XOR) == 0) {
         s->flags = s->flags & ~SPR_XOR;
       }
       else {
         s->flags = s->flags & ~SPR_XOR;
         s->flags = s->flags | SPR_XOR;
       }
-      if ((bVar1 & 8) == 0) {
+      if ((SVar1 & ATTR_FRAME) == 0) {
         s->flags = s->flags & ~SPR_FRAME;
       }
       else {
@@ -11261,8 +11276,8 @@ void AnimateSprites(void)
         s->flags = s->flags | SPR_FRAME;
       }
       if (gSceneMode == SCENE_SEA_BATTLE) {
-        if ((bVar1 & 0x40) == 0) {
-          if ((bVar1 & 0x80) == 0) goto LAB_00020836;
+        if ((SVar1 & ATTR_TINT1) == 0) {
+          if ((SVar1 & ATTR_TINT2) == 0) goto LAB_00020836;
           s->tint = '\x01';
           cVar2 = '\r';
           goto LAB_00020832;
@@ -11272,8 +11287,8 @@ LAB_000207f2:
         s->tintTo = '\0';
       }
       else if (gSceneMode == SCENE_MELEE) {
-        if ((bVar1 & 0x40) == 0) {
-          if ((bVar1 & 0x80) == 0) goto LAB_000207fe;
+        if ((SVar1 & ATTR_TINT1) == 0) {
+          if ((SVar1 & ATTR_TINT2) == 0) goto LAB_000207fe;
           cVar2 = '\v';
         }
         else {
@@ -11285,7 +11300,7 @@ LAB_00020832:
         s->tintTo = cVar2;
       }
       else {
-        if ((bVar1 & 0x40) != 0) goto LAB_000207f2;
+        if ((SVar1 & ATTR_TINT1) != 0) goto LAB_000207f2;
 LAB_000207fe:
         s->tint = '\0';
       }
@@ -11299,9 +11314,9 @@ LAB_00020836:
         SpriteSetPosition(s,gSpriteX[i] + -24,gSpriteY[i] + -50);
       }
       if ((gSceneMode != SCENE_SEA_BATTLE) || (i == 1)) {
-        SpriteUpdateAttachment(s,gSpriteAttr[i] & 0x30);
+        SpriteUpdateAttachment(s,gSpriteAttr[i] & ATTACH_FLAG);
       }
-      gSpriteAttr[i] = '\0';
+      gSpriteAttr[i] = 0;
     }
     i = i + 1;
     s = s + 1;
@@ -11320,7 +11335,7 @@ void ResetSprites(void)
   
   InitSprites();
   for (i = 0; i < 8; i = i + 1) {
-    gSpriteAttr[i] = '\0';
+    gSpriteAttr[i] = 0;
     gSpriteY[i] = 0;
     gSpriteX[i] = 0;
     gSpriteLoadedFrame[i] = MSPR_NONE;
@@ -11374,7 +11389,7 @@ void SetSpriteClipRect(short left,short top,short right,short bottom)
    Named: positions the attached sprite (flag/smoke/weapon, MSpr 0x100+dir) next to its owner by
    direction 0x3d5b0 */
 
-void SpriteUpdateAttachment(Sprite *owner,short kind)
+void SpriteUpdateAttachment(Sprite *owner,AttachKind kind)
 
 {
   Sprite *s;
@@ -11386,14 +11401,14 @@ void SpriteUpdateAttachment(Sprite *owner,short kind)
   uint baseV;
   
   s = owner + -8;
-  if ((kind == 0) || ((gSteerDir == '\0' && (kind != 0x30)))) {
+  if ((kind == 0) || ((gSteerDir == 0 && (kind != ATTACH_FLAG)))) {
     s->flags = s->flags & ~SPR_VISIBLE;
     return;
   }
-  if (kind == 0x20) {
-    image = gSteerDir + 0x200;
+  if (kind == ATTACH_SPLASH) {
+    image = gSteerDir + MSPR_BIG_WAKE;
   }
-  else if (kind == 0x10) {
+  else if (kind == ATTACH_WAKE) {
     image = gSteerDir + MSPR_COMPASS;
   }
   else {
@@ -11405,44 +11420,44 @@ void SpriteUpdateAttachment(Sprite *owner,short kind)
       (((*owner[-8].res)->header).bounds.right >> 1);
   baseV = ((owner->dest).top + (((*owner->res)->header).bounds.bottom >> 1)) -
           (((*owner[-8].res)->header).bounds.bottom >> 1);
-  if (kind == 0x10) {
-    if ((gSteerDir & 1) != 0) {
+  if (kind == ATTACH_WAKE) {
+    if ((gSteerDir & STEER_LEFT) != 0) {
       h = h - 16;
     }
-    if ((gSteerDir & 2) != 0) {
+    if ((gSteerDir & STEER_RIGHT) != 0) {
       h = h + 16;
     }
     v = baseV;
-    if ((gSteerDir & 4) != 0) {
+    if ((gSteerDir & STEER_UP) != 0) {
       v = baseV - 16;
     }
   }
   else {
-    if (kind != 0x20) {
+    if (kind != ATTACH_SPLASH) {
       h = gAttachOffsets[(int)(uint)(gMouseHeading >> 4)].h + h & 0xfffe;
       v = gAttachOffsets[(int)(uint)(gMouseHeading >> 4)].v + baseV | 1;
       goto LAB_00020b26;
     }
     v = baseV + 20;
     uVar1 = h - 6;
-    if ((gSteerDir & 1) != 0) {
+    if ((gSteerDir & STEER_LEFT) != 0) {
       uVar1 = h - 0x1a;
     }
     h = uVar1;
-    if ((gSteerDir & 2) != 0) {
+    if ((gSteerDir & STEER_RIGHT) != 0) {
       h = h + 26;
     }
-    if ((gSteerDir & 4) != 0) {
+    if ((gSteerDir & STEER_UP) != 0) {
       v = baseV - 24;
     }
   }
-  if ((gSteerDir & 8) != 0) {
+  if ((gSteerDir & STEER_DOWN) != 0) {
     v = v + 16;
   }
 LAB_00020b26:
   s->flags = s->flags & ~SPR_VISIBLE;
   s->flags = s->flags | SPR_VISIBLE;
-  if (((kind == 0x20) && ((gSteerDir & 1) != 0)) && (gFirePressed != false)) {
+  if (((kind == ATTACH_SPLASH) && ((gSteerDir & STEER_LEFT) != 0)) && (gFirePressed != false)) {
     xorFlag = 1;
   }
   else {
@@ -11548,9 +11563,9 @@ void InitSeaSparkles(short rows)
   sp = gSparkles;
   for (i = 0; i < gSparkleCount; i = i + 1) {
     PlaceSparkle(sp);
-    if (sp->phase != 0x14) {
+    if (sp->phase != PHASE_PLACE) {
       uVar1 = XbiosRandom();
-      sp->phase = (short)((uVar1 & 0xffff) % 0x14);
+      sp->phase = (SparklePhase)((uVar1 & 0xffff) % 0x14);
     }
     sp = sp + 1;
   }
@@ -11587,12 +11602,12 @@ void PlaceSparkle(Sparkle *sp)
   iVar2 = (int)((uVar3 & 0xffff) % 0x17) + 1;
   if (((iVar2 < gSparkleRows) && ('W' < (char)gScreenTiles[iVar2][iVar1])) &&
      ((char)gScreenTiles[iVar2][iVar1] < '^')) {
-    sp->phase = 0x13;
+    sp->phase = PHASE_START;
     sp->h = iVar1 * 8 + 1;
     sp->v = iVar2 * 8 + 5;
   }
   else {
-    sp->phase = 0x14;
+    sp->phase = PHASE_PLACE;
   }
   return;
 }
@@ -11613,7 +11628,7 @@ void DrawSeaSparkles(void)
   BitMap *offscreen;
   Ptr savedBaseAddr;
   short savedBottom;
-  short savedFgColor;
+  ColorIndex savedFgColor;
   undefined2 savedLeft;
   undefined2 savedRight;
   undefined2 savedRowBytes;
@@ -11639,7 +11654,7 @@ void DrawSeaSparkles(void)
     for (i = 0; i < gSparkleCount; i = i + 1) {
       switch(sp->phase) {
       case 0:
-        gThePort->fgColor = 1;
+        gThePort->fgColor = COLOR_BLUE;
         MoveTo(sp->h + 2,sp->v);
         Line(0,0);
         pGVar2 = gThePort;
@@ -11659,11 +11674,11 @@ void DrawSeaSparkles(void)
         (pGVar2->portBits).rowBytes = savedRowBytes;
         (pGVar2->portBits).bounds.left = savedLeft;
         (pGVar2->portBits).baseAddr = savedBaseAddr;
-        sp->phase = 0x14;
+        sp->phase = PHASE_PLACE;
         goto LAB_000211ac;
       case 1:
         MoveTo(sp->h + 1,sp->v);
-        gThePort->fgColor = 1;
+        gThePort->fgColor = COLOR_BLUE;
         Line(0,0);
         (gThePort->pnLoc).h = (gThePort->pnLoc).h + 2;
         Line(0,0);
@@ -11682,14 +11697,14 @@ void DrawSeaSparkles(void)
       default:
         goto switchD_00020e0c_caseD_2;
       case 3:
-        gThePort->fgColor = 1;
+        gThePort->fgColor = COLOR_BLUE;
         MoveTo(sp->h + 2,sp->v + -1);
         Line(0,0);
         psVar1 = &(gThePort->pnLoc).v;
         *psVar1 = *psVar1 + 1;
-        gThePort->fgColor = 9;
+        gThePort->fgColor = COLOR_TEXT;
         Line(0,0);
-        gThePort->fgColor = 1;
+        gThePort->fgColor = COLOR_BLUE;
         (gThePort->pnLoc).h = (gThePort->pnLoc).h + -2;
         Line(0,0);
         (gThePort->pnLoc).h = (gThePort->pnLoc).h + 4;
@@ -11703,30 +11718,30 @@ void DrawSeaSparkles(void)
         (pGVar2->portBits).rowBytes = offscreen->rowBytes;
         (pGVar2->portBits).bounds.left = sVar3;
         (pGVar2->portBits).baseAddr = offscreen->baseAddr;
-        gThePort->fgColor = 1;
+        gThePort->fgColor = COLOR_BLUE;
         MoveTo(sp->h + 2,sp->v + -1);
         Line(0,0);
         psVar1 = &(gThePort->pnLoc).v;
         *psVar1 = *psVar1 + 1;
-        gThePort->fgColor = 9;
+        gThePort->fgColor = COLOR_TEXT;
         Line(0,0);
-        gThePort->fgColor = 1;
+        gThePort->fgColor = COLOR_BLUE;
         (gThePort->pnLoc).h = (gThePort->pnLoc).h + -2;
         Line(0,0);
         (gThePort->pnLoc).h = (gThePort->pnLoc).h + 4;
         break;
       case 6:
-        gThePort->fgColor = 9;
+        gThePort->fgColor = COLOR_TEXT;
         sparkleH = sp->h;
         sparkleV = sp->v;
         MoveTo(sparkleH,sparkleV);
         Line(4,0);
         (gThePort->pnLoc).h = (gThePort->pnLoc).h + -2;
-        gThePort->fgColor = 1;
+        gThePort->fgColor = COLOR_BLUE;
         Line(0,0);
         psVar1 = &(gThePort->pnLoc).v;
         *psVar1 = *psVar1 + -1;
-        gThePort->fgColor = 0xf;
+        gThePort->fgColor = COLOR_WHITE;
         Line(0,0);
         pGVar2 = gThePort;
         (gThePort->portBits).bounds.bottom = (offscreen->bounds).bottom;
@@ -11737,20 +11752,20 @@ void DrawSeaSparkles(void)
         (pGVar2->portBits).rowBytes = offscreen->rowBytes;
         (pGVar2->portBits).bounds.left = sVar3;
         (pGVar2->portBits).baseAddr = offscreen->baseAddr;
-        gThePort->fgColor = 9;
+        gThePort->fgColor = COLOR_TEXT;
         sparkleH2 = sp->h;
         sparkleV2 = sp->v;
         MoveTo(sparkleH2,sparkleV2);
         Line(4,0);
         (gThePort->pnLoc).h = (gThePort->pnLoc).h + -2;
-        gThePort->fgColor = 1;
+        gThePort->fgColor = COLOR_BLUE;
         Line(0,0);
         psVar1 = &(gThePort->pnLoc).v;
         *psVar1 = *psVar1 + -1;
-        gThePort->fgColor = 0xf;
+        gThePort->fgColor = COLOR_WHITE;
         break;
       case 8:
-        gThePort->fgColor = 9;
+        gThePort->fgColor = COLOR_TEXT;
         MoveTo(sp->h + 1,sp->v);
         Line(2,0);
         pGVar2 = gThePort;
@@ -11765,7 +11780,7 @@ void DrawSeaSparkles(void)
         sVar3 = -2;
         goto LAB_00020e64;
       case 10:
-        gThePort->fgColor = 9;
+        gThePort->fgColor = COLOR_TEXT;
         MoveTo(sp->h + 2,sp->v);
         Line(0,0);
         pGVar2 = gThePort;
@@ -11778,7 +11793,7 @@ void DrawSeaSparkles(void)
         (pGVar2->portBits).bounds.left = sVar3;
         (pGVar2->portBits).baseAddr = offscreen->baseAddr;
         break;
-      case 0x14:
+      case PHASE_PLACE:
         PlaceSparkle(sp);
         goto LAB_000211ac;
       }
@@ -11793,7 +11808,7 @@ LAB_00020e64:
       (pGVar2->portBits).bounds.left = savedLeft;
       (pGVar2->portBits).baseAddr = savedBaseAddr;
 switchD_00020e0c_caseD_2:
-      sp->phase = sp->phase + -1;
+      sp->phase = sp->phase - 1;
 LAB_000211ac:
       sp = sp + 1;
     }
@@ -11822,13 +11837,13 @@ void CycleWaterColors(void)
     }
     lVar2 = (long)gWaterIndexA;
     gWaterIndexA = gWaterIndexA + 1;
-    Setcolor(5,gWaterColorsA[lVar2]);
+    Setcolor(COLOR_WATER_A,gWaterColorsA[lVar2]);
     if (5 < gWaterIndexB) {
       gWaterIndexB = 0;
     }
     lVar2 = (long)gWaterIndexB;
     gWaterIndexB = gWaterIndexB + 1;
-    Setcolor(0xb,gWaterColorsB[lVar2]);
+    Setcolor(COLOR_WATER_B,gWaterColorsB[lVar2]);
   }
   return;
 }
@@ -11842,10 +11857,10 @@ void CycleWaterColors(void)
    (ArriveAtTown) and mutiny leaders (AdvanceDays).
    Game rules, see analysis/game_rules.md */
 
-short Duel(AnimId anim,short opponent,NationW nation,short skill)
+FightResult Duel(AnimId anim,short opponent,NationW nation,short skill)
 
 {
-  short sVar1;
+  FightResult FVar1;
   MeleeRecord rec;
   
   rec.menE = 1;
@@ -11856,8 +11871,8 @@ short Duel(AnimId anim,short opponent,NationW nation,short skill)
   rec.nation = (Nation8)nation;
   rec.skill = (byte)skill;
   rec.mode = MELEE_DUEL;
-  sVar1 = Melee(anim,&rec);
-  return sVar1;
+  FVar1 = Melee(anim,&rec);
+  return FVar1;
 }
 
 
@@ -11869,7 +11884,7 @@ short Duel(AnimId anim,short opponent,NationW nation,short skill)
    Returns 1 won, 0 fled, -1 lost.
    Game rules, see analysis/game_rules.md */
 
-short Melee(AnimId anim,MeleeRecord *rec)
+FightResult Melee(AnimId anim,MeleeRecord *rec)
 
 {
   ushort crc;
@@ -11882,12 +11897,13 @@ short Melee(AnimId anim,MeleeRecord *rec)
   undefined2 uVar4;
   char *pcVar5;
   short y;
-  short result;
+  Weapon weapon_00;
+  FightResult result;
   char nationText [32];
   char opponentName [32];
   char labelFmt [64];
   Rect panel;
-  short weapon;
+  Weapon weapon;
   int menBefore;
   
   menBefore = rec->menP;
@@ -11934,7 +11950,7 @@ short Melee(AnimId anim,MeleeRecord *rec)
   pcVar5 = nationText;
   uVar3 = 3;
   uVar4 = 0xe4fa;
-  format = FormatIndString(labelFmt,CSTL_MELEE_LABELS,0);
+  format = FormatIndString(labelFmt,CSTL_MELEE_LABELS,ML_TITLE);
   h = FormatCString(format,uVar3,uVar4,(int)((ulong)pcVar5 >> 0x10),(int)pcVar5,
                     (int)((ulong)pcVar1 >> 0x10),(int)pcVar1);
   uVar3 = (undefined2)((ulong)h >> 0x10);
@@ -11946,7 +11962,7 @@ short Melee(AnimId anim,MeleeRecord *rec)
   ShowTextWindowHandle(160 - (sVar2 / 2 + 14),y,(Handle)CONCAT22(uVar3,uVar4));
   DisposeHandle(h);
   if (rec->mode != MELEE_INTRO) {
-    gThePort->fgColor = 9;
+    gThePort->fgColor = COLOR_TEXT;
     MoveTo(96,164);
     if ((rec->nation == NATION_NONE) && ((rec->opponent & 0x80) == 0)) {
       pcVar1 = strchr(opponentName,0x20);
@@ -11959,33 +11975,33 @@ short Melee(AnimId anim,MeleeRecord *rec)
     MoveTo(192,164);
     DrawCString(gPlayerName);
     MoveTo(36,172);
-    FormatIndString(nationText,CSTL_MELEE_LABELS,1);
+    FormatIndString(nationText,CSTL_MELEE_LABELS,ML_FORCE);
     DrawCString(nationText);
     MoveTo(36,180);
-    FormatIndString(nationText,CSTL_MELEE_LABELS,2);
+    FormatIndString(nationText,CSTL_MELEE_LABELS,ML_MORALE);
     DrawCString(nationText);
     MoveTo(36,188);
-    FormatIndString(nationText,CSTL_MELEE_LABELS,5);
+    FormatIndString(nationText,CSTL_MELEE_LABELS,ML_WEAPON);
     DrawCString(nationText);
   }
   gMouseKeysEnabled = 0;
   if (rec->mode == MELEE_INTRO) {
-    sVar2 = 0;
+    weapon_00 = WEAPON_RAPIER;
   }
   else {
-    sVar2 = weapon;
+    weapon_00 = weapon;
   }
-  result = MeleeSetup(rec,sVar2);
+  result = MeleeSetup(rec,weapon_00);
   do {
     sVar2 = WaitMouseUp();
   } while (sVar2 != 0);
   ClearScreen();
   gMouseKeysEnabled = 1;
   if (rec->mode != MELEE_INTRO) {
-    if ((result == 1) || (rec->mode == MELEE_CREW)) {
-      if (result == -1) {
+    if ((result == FIGHT_WON) || (rec->mode == MELEE_CREW)) {
+      if (result == FIGHT_LOST) {
         CapturedByEnemy();
-        result = 0;
+        result = FIGHT_FLED;
       }
       else if (rec->mode == MELEE_CREW) {
         gParty.crew = gParty.crew - (menBefore - rec->menP);
@@ -12026,13 +12042,13 @@ void CapturedByEnemy(void)
   DrawPicture(16,64,ANIM_PRISON);
   strcpy(buf,gCurrentCity->name);
   if (awayReg) {
-    FormatIndString(buf,CSTL_MELEE_LABELS,4);
+    FormatIndString(buf,CSTL_MELEE_LABELS,ML_THE_SHIP);
   }
   ShowCStrWindowFormatted(8,8,CSTR_MEN_FLEE_PANIC_TIDE,(int)((ulong)buf >> 0x10),(int)buf);
   WaitClickToContinue(96,176);
   if (!awayReg) {
     sVar2 = PlacePartyNextToTown(gCurrentCity);
-    gVoyageResume = (byte)sVar2;
+    gVoyageResume = (VoyageResume8)sVar2;
   }
   Imprisoned();
   gWrapWidth = 192;
@@ -12051,7 +12067,7 @@ void CapturedByEnemy(void)
    rec->menP / menE. Returns 2 - event: 1 won, 0 fled, -1 lost.
    Game rules, see analysis/game_rules.md */
 
-short MeleeSetup(MeleeRecord *rec,short weapon)
+FightResult MeleeSetup(MeleeRecord *rec,Weapon weapon)
 
 {
   long lVar1;
@@ -12061,7 +12077,7 @@ short MeleeSetup(MeleeRecord *rec,short weapon)
   char text [32];
   MeleeBlock block;
   
-  InitBattleStruct((EngineBlock *)&block,1,(ulong)rec->skill);
+  InitBattleStruct((EngineBlock *)&block,SKILL_FENCING,(ulong)rec->skill);
   block.menP = rec->menP;
   block.menE = rec->menE;
   lVar1 = lrmul((long)rec->menE,(long)rec->moraleE);
@@ -12076,17 +12092,17 @@ short MeleeSetup(MeleeRecord *rec,short weapon)
   block.mode = (short)(char)rec->mode;
   if (rec->mode == MELEE_CREW) {
     lVar1 = Random();
-    block.enemyWeapon = ((uint)lVar1 & 1) + 1;
+    block.enemyWeapon = ((uint)lVar1 & 1) + WEAPON_LONGSWORD;
     MoveTo(96,172);
-    FormatIndString(text,CSTL_MELEE_LABELS,3);
+    FormatIndString(text,CSTL_MELEE_LABELS,ML_MEN);
     DrawCString(text);
     MoveTo(192,172);
     DrawCString(text);
   }
   else {
-    block.enemyWeapon = 0;
+    block.enemyWeapon = WEAPON_RAPIER;
   }
-  Setcolor(10,gMeleeWeaponColors[block.enemyWeapon]);
+  Setcolor(COLOR_WEAPON,gMeleeWeaponColors[(int)block.enemyWeapon]);
   if (rec->mode != MELEE_INTRO) {
     MoveTo(96,188);
     FormatIndString(text,CSTL_WEAPONS,block.enemyWeapon);
@@ -12107,7 +12123,7 @@ short MeleeSetup(MeleeRecord *rec,short weapon)
   moraleRect.right = 256;
   moraleRect.top = 174;
   moraleRect.bottom = 181;
-  gThePort->mode = 1;
+  gThePort->mode = MODE_OPAQUE;
   do {
     MeleeStep(&block);
     if ((gEngineResult.code == 4) && (rec->mode != MELEE_INTRO)) {
@@ -12120,13 +12136,13 @@ short MeleeSetup(MeleeRecord *rec,short weapon)
       DrawCString(text);
     }
   } while (gEngineResult.code == 4);
-  gThePort->mode = 0;
+  gThePort->mode = MODE_NORMAL;
   ShutdownSprites();
   ClearScreen();
   InitCursor();
   rec->menP = block.menP;
   rec->menE = block.menE;
-  return 2 - (uint)gEngineResult.code;
+  return 2 - gEngineResult.code;
 }
 
 
@@ -12276,7 +12292,7 @@ short TavernRecruit(void)
     sVar5 = ShowCStrMenuFormatted
                       (48,2,CSTR_LOOK_ITS_SEA_DOG,(int)((ulong)pcVar2 >> 0x10),(int)pcVar2,uVar6,
                        uVar7,uVar8,uVar9,iVar3);
-    if (sVar5 == 0) {
+    if (sVar5 == CHOICE_SIGN_UP) {
       gParty.crew = men + gParty.crew;
     }
     sVar5 = 1;
@@ -12294,6 +12310,7 @@ short TavernInfoSeller(short town,ushort price)
 {
   long lVar1;
   City *city;
+  YesNo choice;
   short sVar2;
   
   city = gCityData.cities + town;
@@ -12304,16 +12321,16 @@ short TavernInfoSeller(short town,ushort price)
     ClearScreen();
     DrawPicture(8,8,ANIM_INFORMAN);
     lVar1 = (long)town * 0x1c + 0x39be0;
-    sVar2 = ShowCStrMenuFormatted
-                      (176,112,CSTR_TRAVELLER_FROM_OFFERS_SELL,(int)((ulong)lVar1 >> 0x10),
-                       (int)lVar1,price);
-    if (sVar2 == 0) {
+    choice = ShowCStrMenuFormatted
+                       (176,112,CSTR_TRAVELLER_FROM_OFFERS_SELL,(int)((ulong)lVar1 >> 0x10),
+                        (int)lVar1,price);
+    if (choice == MENU_YES) {
       sVar2 = PayGold(price);
       if (sVar2 != 0) {
         city->flags = city->flags | CITY_KNOWN;
         ShowCityInfo(city,176,2);
         WaitClickToContinue(96,176);
-        InquireAboutVillains(2,town);
+        InquireAboutVillains(INFORMANT_TRAVELLERS,town);
       }
     }
     sVar2 = 1;
@@ -12340,8 +12357,8 @@ short TavernMapSeller(void)
   ClearScreen();
   DrawPicture(152,88,ANIM_MAP);
   sVar2 = ShowCStrMenu(8,16,CSTR_DARK_CORNER_TAVERN_SCRUFFY);
-  if ((sVar2 == 0) && (sVar2 = PayGold(0x32), sVar2 != 0)) {
-    AddTreasureMapPiece(0);
+  if ((sVar2 == CHOICE_BUY_MAP) && (sVar2 = PayGold(0x32), sVar2 != 0)) {
+    AddTreasureMapPiece(SITE_TREASURE);
   }
   return 1;
 }
@@ -12388,7 +12405,7 @@ void VisitTavern(void)
   if (0x1e < uVar1) {
     ShowShipsLog(LOG_PAGE_TAVERN);
   }
-  InquireAboutVillains(1,gCurrentCityIndex);
+  InquireAboutVillains(INFORMANT_PATRONS,gCurrentCityIndex);
   return;
 }
 
@@ -12441,8 +12458,8 @@ void TradeScreen(TradeMode mode,ushort *amounts,short *prices)
   } while (iVar1 != -1);
   gThePort = &port;
   SetOrigin(-frame.left,-frame.top);
-  gThePort->bkColor = 6;
-  gThePort->mode = 1;
+  gThePort->bkColor = COLOR_BACKGROUND;
+  gThePort->mode = MODE_OPAQUE;
   DrawTradeScreen(mode,amounts,prices);
   TradeLoop(amounts,prices);
   SetOrigin(0,0);
@@ -12462,14 +12479,14 @@ void TradeScreen(TradeMode mode,ushort *amounts,short *prices)
 void DrawTradeArrows(short line,short arrow,short lastLine)
 
 {
-  gThePort->fgColor = 1;
+  gThePort->fgColor = COLOR_BLUE;
   MoveTo(137,line * 8 + 9);
   DrawText(gThePort,gTradeArrowGlyphs + (long)arrow * 2,2);
   if (lastLine != 0) {
     MoveTo(137,(line + 1) * 8 + 9);
     DrawText(gThePort,gTradeArrowEdge,2);
   }
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   return;
 }
 
@@ -12516,7 +12533,7 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
     DrawCString(gPlayerName);
   }
   else {
-    FormatIndString(text,CSTL_DIVIDE_DESTINATIONS,4);
+    FormatIndString(text,CSTL_DIVIDE_DESTINATIONS,DD_MAIN_PARTY);
     DrawCString(text);
     mode = TRADE_LEAVE;
   }
@@ -12526,7 +12543,7 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
   hasPrices = *prices != 0;
   if (hasPrices) {
     MoveTo(248,sVar1);
-    FormatIndString(text,CSTL_TRADE_LABELS,0);
+    FormatIndString(text,CSTL_TRADE_LABELS,TL_PRICE);
     DrawCString(text);
   }
   if (gTradeNoFreeGold == false) {
@@ -12535,7 +12552,7 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
     n = vrmul((ulong)*amounts,10);
     NumToString(n,s);
     DrawCString(text);
-    FormatIndString(text,CSTL_TRADE_LABELS,6);
+    FormatIndString(text,CSTL_TRADE_LABELS,TL_PLUNDERED);
     DrawCString(text);
     gParty.gold10 = gParty.gold10 + *amounts;
     *amounts = 0;
@@ -12547,11 +12564,11 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
     sVar1 = 0x11;
   }
   MoveTo(6,sVar1);
-  gThePort->fgColor = 5;
-  FormatIndString(text,CSTL_TRADE_LABELS,1);
+  gThePort->fgColor = COLOR_WATER_A;
+  FormatIndString(text,CSTL_TRADE_LABELS,TL_GOLD);
   DrawCString(text);
   MoveTo(96,sVar1);
-  FormatIndString(text,CSTL_TRADE_LABELS,8);
+  FormatIndString(text,CSTL_TRADE_LABELS,TL_PIECES);
   DrawCString(text);
   if ((hasPrices) || (gTradePartyMode != false)) {
     MoveTo(190,sVar1);
@@ -12559,10 +12576,10 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
   }
   gThePort->fgColor = 2;
   if (gTradePartyMode == false) {
-    sVar1 = 2;
+    sVar1 = TL_FOOD;
   }
   else {
-    sVar1 = 0xb;
+    sVar1 = TL_MEN;
   }
   FormatIndString(text,CSTL_TRADE_LABELS,sVar1);
   if (gTradeNoFreeGold == false) {
@@ -12572,8 +12589,8 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
     sVar1 = 2;
   }
   DrawTradeRowLabel(sVar1,text,(int)hasPrices,(uint)(gTradePartyMode == false));
-  gThePort->fgColor = 1;
-  FormatIndString(text,CSTL_TRADE_LABELS,3);
+  gThePort->fgColor = COLOR_BLUE;
+  FormatIndString(text,CSTL_TRADE_LABELS,TL_GOODS);
   if (gTradeNoFreeGold == false) {
     sVar1 = 4;
   }
@@ -12581,7 +12598,7 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
     sVar1 = 3;
   }
   DrawTradeRowLabel(sVar1,text,(int)hasPrices,1);
-  gThePort->fgColor = 3;
+  gThePort->fgColor = COLOR_ENEMY_FLAG;
   HLock(gCargo2Name);
   if (gTradeNoFreeGold == false) {
     sVar1 = 5;
@@ -12591,8 +12608,8 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
   }
   DrawTradeRowLabel(sVar1,*gCargo2Name,(int)hasPrices,1);
   HUnlock(gCargo2Name);
-  gThePort->fgColor = 9;
-  FormatIndString(text,CSTL_TRADE_LABELS,4);
+  gThePort->fgColor = COLOR_TEXT;
+  FormatIndString(text,CSTL_TRADE_LABELS,TL_CANNON);
   if (gTradeNoFreeGold == false) {
     sVar1 = 6;
   }
@@ -12602,10 +12619,10 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
   DrawTradeRowLabel(sVar1,text,(int)hasPrices,0);
   if (gTradePartyMode != false) {
     gThePort->fgColor = 2;
-    FormatIndString(text,CSTL_TRADE_LABELS,2);
+    FormatIndString(text,CSTL_TRADE_LABELS,TL_FOOD);
     DrawTradeRowLabel(6,text,(int)hasPrices,1);
     MoveTo(96,65);
-    FormatIndString(text,CSTL_TRADE_LABELS,10);
+    FormatIndString(text,CSTL_TRADE_LABELS,TL_DAYS);
     DrawCString(text);
     MoveTo(190,65);
     DrawCString(text);
@@ -12621,13 +12638,13 @@ void DrawTradeScreen(TradeMode mode,ushort *amounts,short *prices)
   else {
     sVar1 = 0x4c;
   }
-  gThePort->fgColor = 4;
+  gThePort->fgColor = COLOR_HILITE;
   MoveTo(6,sVar1);
-  FormatIndString(text,CSTL_TRADE_LABELS,5);
+  FormatIndString(text,CSTL_TRADE_LABELS,TL_HOLD);
   DrawCString(text);
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   MoveTo(140,sVar1);
-  FormatIndString(text,CSTL_TRADE_LABELS,9);
+  FormatIndString(text,CSTL_TRADE_LABELS,TL_TONS);
   DrawCString(text);
   if (gTradePartyMode != false) {
     MoveTo(216,sVar1);
@@ -12682,14 +12699,14 @@ void DrawTradeRowLabel(short line,char *label,short priceColumn,short units)
   DrawCString(label);
   if (units != 0) {
     MoveTo(96,line * 8 + 9);
-    FormatIndString(word,CSTL_TRADE_LABELS,9);
+    FormatIndString(word,CSTL_TRADE_LABELS,TL_TONS);
     DrawCString(word);
     MoveTo(190,line * 8 + 9);
     DrawCString(word);
   }
   if (priceColumn != 0) {
     MoveTo(256,line * 8 + 9);
-    FormatIndString(word,CSTL_TRADE_LABELS,8);
+    FormatIndString(word,CSTL_TRADE_LABELS,TL_PIECES);
     DrawCString(word);
   }
   return;
@@ -12755,10 +12772,10 @@ LAB_00022a16:
         GetNextEventHotkeys(-1,&gEvent);
         where = gEvent.where;
         LocalToGlobal(&where);
-        if (gEvent.what != 1) {
-          if (gEvent.what != 0xc) goto LAB_00022a16;
+        if (gEvent.what != MOUSE_DOWN) {
+          if (gEvent.what != RIGHT_DOWN) goto LAB_00022a16;
         }
-        if (((gEvent.what == 1) && (sVar5 = PtInSingleButton(where), sVar5 != 0)) &&
+        if (((gEvent.what == MOUSE_DOWN) && (sVar5 = PtInSingleButton(where), sVar5 != 0)) &&
            (sVar5 = TrackSingleButton(where), sVar5 != 0)) {
           if (gTradePartyMode == false) {
             uVar8 = have[1];
@@ -12808,7 +12825,7 @@ LAB_00022a16:
           return;
         }
         TradeHitTest(&row,&dir);
-        if (gEvent.what == 1) {
+        if (gEvent.what == MOUSE_DOWN) {
           while (sVar5 = WaitMouseUp(), sVar5 != 0) {
             AnimateScenes();
             if (dir != 0) {
@@ -13792,7 +13809,7 @@ short DrawPictureEx(short x,short y,AnimId id,short variantA,short variantB)
   case ANIM_TOWN2:
     variantA = 1;
     break;
-  case ANIM_TOWN2|ANIM_BOARDING:
+  case ANIM_TOWN2_B:
     id = ANIM_TOWN2;
     variantA = 2;
     break;
@@ -14052,7 +14069,7 @@ short SaveGameDialog(void)
   short fd;
   short created;
   int retry;
-  int err;
+  SaveError err;
   Point pt;
   Handle description;
   bool isCreated;
@@ -14080,21 +14097,21 @@ short SaveGameDialog(void)
     strcpy(gSaveFileName,reply.name);
     file = creat(reply.name,1);
     if (file < 0) {
-      err = -3;
+      err = ERR_CREATE;
     }
     else {
       isCreated = true;
-      err = 0;
+      err = ERR_NONE;
     }
-    if (err == 0) {
+    if (err == ERR_NONE) {
       err = WriteSaveHeader(file,*description);
     }
-    if (err == 0) {
+    if (err == ERR_NONE) {
       AddLogEntry(LOG_SAVED,0);
       err = WriteSaveGame(file);
       gLogCount = gLogCount + -1;
     }
-    if (err == 0) {
+    if (err == ERR_NONE) {
       close(file);
     }
     else {
@@ -14107,7 +14124,7 @@ short SaveGameDialog(void)
   } while (retry != 0);
   SetCursor(gCursors);
   DisposeHandle(description);
-  if (err == 0) {
+  if (err == ERR_NONE) {
     sVar1 = 1;
   }
   else {
@@ -14122,7 +14139,7 @@ LAB_00024436:
 
 /* Writes 'mPir', the word length (incl. NUL) and the description; 0, or -4 on a write error. */
 
-short WriteSaveHeader(short fd,char *description)
+SaveError WriteSaveHeader(short fd,char *description)
 
 {
   int iVar1;
@@ -14136,10 +14153,10 @@ short WriteSaveHeader(short fd,char *description)
     descLen = iVar1 + 1;
     iVar1 = write(fd,(char *)&descLen,2);
     if ((iVar1 == 2) && (iVar1 = write(fd,description,descLen), iVar1 == descLen)) {
-      return 0;
+      return ERR_NONE;
     }
   }
-  return -4;
+  return ERR_WRITE;
 }
 
 
@@ -14149,7 +14166,7 @@ short WriteSaveHeader(short fd,char *description)
    0x3D5A4 8, 0x3D758 0x18, 0x3AFA6 0x20, 0x3A484 8, count.w + 4*count at 0x3D654,
    gCityHeader 0x4BA, 0x3D5B2 0xA0, 0x3AFDE 0xA8. Preceded by a header (0x2454E). */
 
-short WriteSaveGame(short fd)
+SaveError WriteSaveGame(short fd)
 
 {
   int iVar1;
@@ -14167,9 +14184,9 @@ short WriteSaveGame(short fd)
      (((iVar1 = write(fd,(char *)&gCityData,0x4ba), iVar1 == 0x4ba &&
        (iVar1 = write(fd,(char *)&gVoyageState,0xa0), iVar1 == 0xa0)) &&
       (iVar1 = write(fd,(char *)gPortraitVariants,0xa8), iVar1 == 0xa8)))) {
-    return 0;
+    return ERR_NONE;
   }
-  return -4;
+  return ERR_WRITE;
 }
 
 
@@ -14183,7 +14200,7 @@ short LoadGameDialog(void)
   int file;
   short sVar1;
   SaveReply reply;
-  short err;
+  SaveError err;
   short retry;
   short fd;
   Point pt;
@@ -14200,22 +14217,22 @@ short LoadGameDialog(void)
     ShowCenteredMessage("Loading game...");
     SetCursor(gCursors + 4);
     strcpy(gSaveFileName,reply.name);
-    file = open(reply.name,0);
+    file = open(reply.name,OPEN_READ);
     if (file < 0) {
-      err = -1;
+      err = ERR_OPEN;
     }
     else {
       err = ReadSaveHeader(file);
-      if (err == 0) {
+      if (err == ERR_NONE) {
         err = ReadSaveGame(file);
       }
       close(file);
     }
-    if (err != 0) {
+    if (err != ERR_NONE) {
       retry = FileErrorAlert(err,reply.name);
     }
   } while (retry != 0);
-  if (err == 0) {
+  if (err == ERR_NONE) {
     sVar1 = 1;
   }
   else {
@@ -14232,7 +14249,7 @@ LAB_00024870:
    The length is not checked against the 256-byte desc (a longer one overwrites tag, descLen and the
    frame), and the tag is not compared with 'mPir'. */
 
-short ReadSaveHeader(short fd)
+SaveError ReadSaveHeader(short fd)
 
 {
   int iVar1;
@@ -14243,9 +14260,9 @@ short ReadSaveHeader(short fd)
   iVar1 = read(fd,tag,4);
   if (((iVar1 == 4) && (iVar1 = read(fd,(char *)&descLen,2), iVar1 == 2)) &&
      (iVar1 = read(fd,desc,descLen), iVar1 == descLen)) {
-    return 0;
+    return ERR_NONE;
   }
-  return -2;
+  return ERR_READ;
 }
 
 
@@ -14253,7 +14270,7 @@ short ReadSaveHeader(short fd)
 
 /* Mirror of WriteSaveGame. */
 
-short ReadSaveGame(short fd)
+SaveError ReadSaveGame(short fd)
 
 {
   int iVar1;
@@ -14272,9 +14289,9 @@ short ReadSaveGame(short fd)
          (iVar1 = read(fd,(char *)&gCityData,0x4ba), iVar1 == 0x4ba)) &&
         (iVar1 = read(fd,(char *)&gVoyageState,0xa0), iVar1 == 0xa0)) &&
        (iVar1 = read(fd,(char *)gPortraitVariants,0xa8), iVar1 == 0xa8)))))) {
-    return 0;
+    return ERR_NONE;
   }
-  return -2;
+  return ERR_READ;
 }
 
 
@@ -14315,25 +14332,25 @@ void BuildSaveDescription(Handle *out)
 
 /* Named: "Can't write/create/read/open game file" alert with Try again / Cancel */
 
-short FileErrorAlert(short err,char *fileName)
+short FileErrorAlert(SaveError err,char *fileName)
 
 {
-  short button;
+  AlertButton button;
   char *s2;
   char str [256];
   
   ClearScreen();
   switch(err) {
-  case -4:
+  case ERR_WRITE:
     s2 = "$4Can\'t write game file ";
     break;
-  case -3:
+  case ERR_CREATE:
     s2 = "$4Can\'t create game file ";
     break;
-  case -2:
+  case ERR_READ:
     s2 = "$4Can\'t read game file ";
     break;
-  case -1:
+  case ERR_OPEN:
     s2 = "$4Can\'t open game file ";
     break;
   default:
@@ -14342,7 +14359,7 @@ short FileErrorAlert(short err,char *fileName)
   strcpy(str,s2);
   strcat(str,fileName);
   button = AlertBox(30,90,str,"Try again","Cancel");
-  return (short)(button == 0);
+  return (short)(button == ALERT_LEFT);
 }
 
 
@@ -14373,7 +14390,7 @@ short ReadHallOfFame(void)
   short fd;
   
   EnsureResFileOpen();
-  fd = open("HALL_O_F.AME",2);
+  fd = open("HALL_O_F.AME",OPEN_RDWR);
   if (fd == -1) {
     fd = creat("HALL_O_F.AME",2);
   }
@@ -14452,16 +14469,16 @@ short WriteHallOfFame(short fd,short title,short score)
   box.bottom = 128;
   FillRectColor(&box,gThePort->bkColor);
   DrawWindowFrame(&box,2);
-  gThePort->fgColor = 1;
+  gThePort->fgColor = COLOR_BLUE;
   v = 32;
   iVar1 = strlen("Pirates! Hall of Fame");
   sVar2 = TextWidth("Pirates! Hall of Fame",0,iVar1);
   MoveTo(160 - sVar2 / 2,v);
   DrawCString("Pirates! Hall of Fame");
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   for (i = 0; (i < 10 && (table[i].name[0] != '\0')); i = i + 1) {
     if (i == newPos) {
-      gThePort->fgColor = 4;
+      gThePort->fgColor = COLOR_HILITE;
     }
     MoveTo(24,rowY);
     DrawCString(table[i].name);
@@ -14470,12 +14487,12 @@ short WriteHallOfFame(short fd,short title,short score)
     DrawCString(jobName);
     MoveTo(264,rowY);
     DrawNumberPadded(table[i].score,3);
-    gThePort->fgColor = 9;
+    gThePort->fgColor = COLOR_TEXT;
     rowY = rowY + 8;
   }
   sVar2 = WaitClickToContinue(120,160);
   if ((title != -99) && (sVar2 = 0, inserted)) {
-    lseek(fd,0,0);
+    lseek(fd,0,SEEK_START);
     sVar2 = write(fd,table[0].name,0xa0);
   }
   return sVar2;
@@ -14498,16 +14515,16 @@ void DrawLoadDialog(char *title,Rect *dialogRect,Rect *listRect,Rect *infoRect)
   dialogRect->top = 2;
   dialogRect->right = 304;
   dialogRect->bottom = 197;
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   FillRectColor(dialogRect,gThePort->bkColor);
   DrawWindowFrame(dialogRect,9);
   InsetRect(dialogRect,6,6);
   left = dialogRect->left;
   h = left + 4;
   MoveTo(h,14);
-  gThePort->fgColor = 1;
+  gThePort->fgColor = COLOR_BLUE;
   DrawCString(title);
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   MoveTo(h,23);
   DrawCString("The current directory is");
   MoveTo(h,31);
@@ -14546,16 +14563,16 @@ void DrawSaveDialog(char *title,Rect *dialogRect,Rect *listRect,Rect *fieldRect)
   dialogRect->top = 2;
   dialogRect->right = 284;
   dialogRect->bottom = 193;
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   FillRectColor(dialogRect,gThePort->bkColor);
   DrawWindowFrame(dialogRect,9);
   InsetRect(dialogRect,6,6);
   left = dialogRect->left;
   h = left + 4;
   MoveTo(h,14);
-  gThePort->fgColor = 1;
+  gThePort->fgColor = COLOR_BLUE;
   DrawCString(title);
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   MoveTo(h,23);
   DrawCString("The current directory is");
   MoveTo(h,31);
@@ -14577,9 +14594,9 @@ void DrawSaveDialog(char *title,Rect *dialogRect,Rect *listRect,Rect *fieldRect)
   FrameRect(fieldRect);
   fieldRect->right = fieldRect->right + -32;
   MoveTo(fieldRect->right,fieldRect->bottom + -3);
-  gThePort->fgColor = 7;
+  gThePort->fgColor = COLOR_DIM;
   DrawCString(".PIR");
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   return;
 }
 
@@ -14589,7 +14606,7 @@ void DrawSaveDialog(char *title,Rect *dialogRect,Rect *listRect,Rect *fieldRect)
 /* Titles Page Up / Page Down / Cancel / Load (mode 3) or Save, places them right of the
    list and above the dialog bottom, SetButtonList(buttons, 4), ids 0..3. */
 
-void SetupFileDialogButtons(Button *buttons,Rect *dialogRect,Rect *listRect,short mode)
+void SetupFileDialogButtons(Button *buttons,Rect *dialogRect,Rect *listRect,FileDialogMode mode)
 
 {
   undefined2 uVar1;
@@ -14599,7 +14616,7 @@ void SetupFileDialogButtons(Button *buttons,Rect *dialogRect,Rect *listRect,shor
   strcpy(buttons->title,"Page Up");
   strcpy(buttons[1].title,"Page Down");
   strcpy(buttons[2].title,"Cancel");
-  if (mode == 3) {
+  if (mode == DIALOG_LOAD) {
     uVar1 = 0x7a41;
   }
   else {
@@ -14675,7 +14692,7 @@ void DrawFileDescription(Rect *infoRect,SaveFileEntry *entry)
 {
   int h;
   Rect box;
-  short savedFg;
+  ColorIndex savedFg;
   short top;
   
   box.right = infoRect->right;
@@ -14688,7 +14705,7 @@ void DrawFileDescription(Rect *infoRect,SaveFileEntry *entry)
   top = box.top;
   if (entry != (SaveFileEntry *)0x0) {
     savedFg = gThePort->fgColor;
-    gThePort->fgColor = 4;
+    gThePort->fgColor = COLOR_HILITE;
     MoveTo(h,box.top + 7);
     DrawCString(entry->line1);
     MoveTo(h,top + 15);
@@ -14783,7 +14800,7 @@ void FileListPage(short dir,Rect *listRect,Button *buttons,SaveFileEntry **top,
 {
   int iVar1;
   int iVar2;
-  short sVar3;
+  ButtonFlags BVar3;
   
   iVar2 = count + -0xb;
   if (dir == 0) {
@@ -14794,21 +14811,21 @@ void FileListPage(short dir,Rect *listRect,Button *buttons,SaveFileEntry **top,
   }
   if (iVar1 < iVar2) {
     if (iVar1 < 2) {
-      sVar3 = 2;
+      BVar3 = BTN_DIMMED;
       iVar2 = 1;
     }
     else {
-      sVar3 = 0;
+      BVar3 = 0;
       iVar2 = iVar1;
     }
-    SetButtonHilite(buttons,sVar3);
-    sVar3 = 0;
+    SetButtonHilite(buttons,BVar3);
+    BVar3 = 0;
   }
   else {
     SetButtonHilite(buttons,0);
-    sVar3 = 2;
+    BVar3 = BTN_DIMMED;
   }
-  SetButtonHilite(buttons + 1,sVar3);
+  SetButtonHilite(buttons + 1,BVar3);
   for (; first->number != iVar2; first = first->next) {
   }
   DrawFileList(listRect,first);
@@ -14843,7 +14860,7 @@ SaveFileEntry * ReadSaveFileInfo(DTA *dta,short withInfo)
   SaveFileEntry *sfe;
   
   sfe = (SaveFileEntry *)0x0;
-  fh = open(dta->d_fname,0);
+  fh = open(dta->d_fname,OPEN_READ);
   ok = false;
   if (-1 < fh) {
     iVar1 = read(fh,(char *)&tag,4);
@@ -15034,7 +15051,7 @@ void LoadFileSelector(char *prompt,SaveReply *reply)
   Rect infoRect;
   Rect listRect;
   Rect dialogRect;
-  short fgColor;
+  ColorIndex fgColor;
   
   choice = -1;
   fgColor = gThePort->fgColor;
@@ -15042,9 +15059,9 @@ void LoadFileSelector(char *prompt,SaveReply *reply)
   if (cursorLevel < 0) {
     ShowCursor();
   }
-  if (gDriveMode < 2) {
-    PromptInsertDisk("a disk with saved games",gDriveNames[gDriveMode]);
-    lVar3 = (long)gDriveMode;
+  if ((int)gDriveMode < 2) {
+    PromptInsertDisk("a disk with saved games",gDriveNames[(int)gDriveMode]);
+    lVar3 = (long)(int)gDriveMode;
                     /* if (Dgetdrv() != gDriveMode) Dsetdrv(gDriveMode): in floppy mode the save
                        disk is drive gDriveMode
                        (A: with one floppy drive, B: with two). GEMDOS calls are shown through the
@@ -15055,7 +15072,7 @@ void LoadFileSelector(char *prompt,SaveReply *reply)
     }
   }
   DrawLoadDialog(prompt,&dialogRect,&listRect,&infoRect);
-  SetupFileDialogButtons(buttons,&dialogRect,&listRect,3);
+  SetupFileDialogButtons(buttons,&dialogRect,&listRect,DIALOG_LOAD);
   selected = ScanSaveFiles(&count,1);
   top = selected;
   first = selected;
@@ -15063,18 +15080,18 @@ void LoadFileSelector(char *prompt,SaveReply *reply)
   DrawFileDescription(&infoRect,selected);
   HiliteFileListItem(&listRect,selected,top,1);
   if (count == 0) {
-    buttons[3].flags = 2;
+    buttons[3].flags = BTN_DIMMED;
   }
   else {
-    buttons[3].flags = 1;
+    buttons[3].flags = BTN_DEFAULT;
   }
-  buttons[2].flags = (short)(count == 0);
+  buttons[2].flags = (ButtonFlags)(count == 0);
   if (count < 0xd) {
-    buttons[0].flags = 4;
-    buttons[1].flags = 4;
+    buttons[0].flags = BTN_HIDDEN;
+    buttons[1].flags = BTN_HIDDEN;
   }
   else {
-    buttons[0].flags = 2;
+    buttons[0].flags = BTN_DIMMED;
     buttons[1].flags = 0;
   }
   DrawButtonList();
@@ -15083,7 +15100,7 @@ void LoadFileSelector(char *prompt,SaveReply *reply)
     while (choice == -1) {
       sVar2 = GetNextEventHotkeys(-1,&gEvent);
       if (sVar2 != 0) {
-        if (gEvent.what == 1) {
+        if (gEvent.what == MOUSE_DOWN) {
           LocalToGlobal(&gEvent.where);
           sVar2 = PtInRect(gEvent.where,&listRect);
           if (sVar2 == 0) {
@@ -15093,8 +15110,8 @@ void LoadFileSelector(char *prompt,SaveReply *reply)
             FileListClick(gEvent.where,&listRect,&selected,top,count,&infoRect);
           }
         }
-        else if ((gEvent.what == 3) && ((gEvent.message & 0xffU) == 0xd)) {
-          if (buttons[3].flags == 1) {
+        else if ((gEvent.what == KEY_DOWN) && ((gEvent.message & 0xffU) == 0xd)) {
+          if (buttons[3].flags == BTN_DEFAULT) {
             choice = 3;
           }
           else {
@@ -15142,14 +15159,15 @@ void SaveFileSelector(char *prompt,char *defaultName,SaveReply *reply)
   long lVar1;
   int n;
   short hit;
-  long lVar2;
+  AlertButton AVar2;
+  long lVar3;
   bool hasName;
-  undefined2 uVar3;
   undefined2 uVar4;
+  undefined2 uVar5;
   char alertText [60];
   char *dot;
   TEHandle hTE;
-  short savedFg;
+  ColorIndex savedFg;
   SaveFileEntry *listPos;
   SaveFileEntry *fileList;
   uint key;
@@ -15166,52 +15184,52 @@ void SaveFileSelector(char *prompt,char *defaultName,SaveReply *reply)
   if (cursorLevel < 0) {
     ShowCursor();
   }
-  if (gDriveMode < 2) {
-    PromptInsertDisk("a formatted disk",gDriveNames[gDriveMode]);
-    lVar2 = (long)gDriveMode;
+  if ((int)gDriveMode < 2) {
+    PromptInsertDisk("a formatted disk",gDriveNames[(int)gDriveMode]);
+    lVar3 = (long)(int)gDriveMode;
                     /* if (Dgetdrv() != gDriveMode) Dsetdrv(gDriveMode): in floppy mode the save
                        disk is drive gDriveMode
                        (A: with one floppy drive, B: with two). GEMDOS calls are shown through the
                        stubs of ApplyGemdosBiosStubs.java. */
     lVar1 = Dgetdrv();
-    if (lVar1 != lVar2) {
+    if (lVar1 != lVar3) {
       Dsetdrv(gDriveMode);
     }
   }
   DrawSaveDialog(prompt,&dialogRect,&listRect,&fieldRect);
-  SetupFileDialogButtons(buttons,&dialogRect,&listRect,4);
+  SetupFileDialogButtons(buttons,&dialogRect,&listRect,DIALOG_SAVE);
   InsetRect(&fieldRect,3,3);
   hTE = TENew(&fieldRect);
   dot = strchr(defaultName,0x2e);
   if (dot != (char *)0x0) {
     *dot = '\0';
   }
-  uVar3 = (undefined2)((ulong)hTE >> 0x10);
-  uVar4 = SUB42(hTE,0);
+  uVar4 = (undefined2)((ulong)hTE >> 0x10);
+  uVar5 = SUB42(hTE,0);
   n = strlen(defaultName);
-  TESetText(defaultName,(long)n,(TEHandle)CONCAT22(uVar3,uVar4));
+  TESetText(defaultName,(long)n,(TEHandle)CONCAT22(uVar4,uVar5));
   TESetSelect(0,0x32,hTE);
   TEUpdate(&fieldRect,hTE);
   TEActivate(hTE);
   listPos = ScanSaveFiles(&fileCount,0);
-  gThePort->fgColor = 7;
+  gThePort->fgColor = COLOR_DIM;
   fileList = listPos;
   DrawFileList(&listRect,listPos);
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   hasName = (*hTE)->teLength == 0;
   if (hasName) {
-    buttons[3].flags = 2;
+    buttons[3].flags = BTN_DIMMED;
   }
   else {
-    buttons[3].flags = 1;
+    buttons[3].flags = BTN_DEFAULT;
   }
-  buttons[2].flags = (short)hasName;
+  buttons[2].flags = (ButtonFlags)hasName;
   if (fileCount < 0xd) {
-    buttons[0].flags = 4;
-    buttons[1].flags = 4;
+    buttons[0].flags = BTN_HIDDEN;
+    buttons[1].flags = BTN_HIDDEN;
   }
   else {
-    buttons[0].flags = 2;
+    buttons[0].flags = BTN_DIMMED;
     buttons[1].flags = 0;
   }
   DrawButtonList();
@@ -15221,15 +15239,15 @@ void SaveFileSelector(char *prompt,char *defaultName,SaveReply *reply)
       TEIdle(hTE);
       hasName = (*hTE)->teLength != 0;
       if (hasName) {
-        SetButtonHilite(buttons + 3,1);
+        SetButtonHilite(buttons + 3,BTN_DEFAULT);
       }
       else {
-        SetButtonHilite(buttons + 3,2);
+        SetButtonHilite(buttons + 3,BTN_DIMMED);
       }
       SetButtonHilite(buttons + 2,(uint)!hasName);
       hit = GetNextEventHotkeys(-1,&gEvent);
       if (hit != 0) {
-        if (gEvent.what == 1) {
+        if (gEvent.what == MOUSE_DOWN) {
           LocalToGlobal(&gEvent.where);
           hit = PtInRect(gEvent.where,&fieldRect);
           if (hit == 0) {
@@ -15239,10 +15257,10 @@ void SaveFileSelector(char *prompt,char *defaultName,SaveReply *reply)
             TEClick(gEvent.where,(uint)((gEvent.modifiers & MOD_SHIFT) != MOD_NONE),hTE);
           }
         }
-        else if (gEvent.what == 3) {
+        else if (gEvent.what == KEY_DOWN) {
           key = (uint)gEvent.message & 0xff;
           if (key == 0xd) {
-            if (buttons[3].flags == 1) {
+            if (buttons[3].flags == BTN_DEFAULT) {
               choice = 3;
             }
             else {
@@ -15267,9 +15285,9 @@ void SaveFileSelector(char *prompt,char *defaultName,SaveReply *reply)
     switch(choice) {
     case 0:
     case 1:
-      gThePort->fgColor = 7;
+      gThePort->fgColor = COLOR_DIM;
       FileListPage(choice,&listRect,buttons,&listPos,(SaveFileEntry *)0x0,fileCount,fileList);
-      gThePort->fgColor = 9;
+      gThePort->fgColor = COLOR_TEXT;
       choice = -1;
       break;
     case 2:
@@ -15286,8 +15304,8 @@ void SaveFileSelector(char *prompt,char *defaultName,SaveReply *reply)
         strcat(alertText,reply->name);
         strcat(alertText,"?");
         ClearButtonList();
-        hit = AlertBox(15,60,alertText,"Yes","No");
-        if (hit != 0) {
+        AVar2 = AlertBox(15,60,alertText,"Yes","No");
+        if (AVar2 != ALERT_LEFT) {
           choice = -1;
         }
         SetButtonList(buttons,4);
@@ -15362,10 +15380,10 @@ void PromptInsertDisk(char *what,char *drive)
    (Return = 1); saves/restores screen under it (callers: disk errors, "Can't open the resource
    file") */
 
-short AlertBox(short h,short v,char *text,char *button0,char *button1)
+AlertButton AlertBox(short h,short v,char *text,char *button0,char *button1)
 
 {
-  short sVar1;
+  ColorIndex CVar1;
   bool bVar2;
   short sVar3;
   uint firstChoice;
@@ -15386,7 +15404,7 @@ short AlertBox(short h,short v,char *text,char *button0,char *button1)
   
   bVar2 = gAnimsRunning;
   result = -1;
-  sVar1 = gThePort->fgColor;
+  CVar1 = gThePort->fgColor;
   sVar3 = GetCursorLevel();
   firstChoice = (uint)(sVar3 < 0);
   SetCursor(gCursors);
@@ -15427,10 +15445,10 @@ short AlertBox(short h,short v,char *text,char *button0,char *button1)
   buttons[1].rect.top = buttons[0].rect.top;
   buttons[1].rect.bottom = buttons[0].rect.bottom;
   strcpy(buttons[1].title,button1);
-  buttons[1].flags = 1;
+  buttons[1].flags = BTN_DEFAULT;
   buttons[1].id = 1;
   if (button0 == (char *)0x0) {
-    buttons[0].flags = 4;
+    buttons[0].flags = BTN_HIDDEN;
   }
   else {
     strcpy(buttons[0].title,button0);
@@ -15439,13 +15457,13 @@ short AlertBox(short h,short v,char *text,char *button0,char *button1)
   }
   sVar3 = GetButtonList(&savedList);
   SetButtonList(buttons,2);
-  gThePort->fgColor = 9;
+  gThePort->fgColor = COLOR_TEXT;
   DrawButtonList();
   FlushEvents();
   while (result == -1) {
     sVar4 = GetNextEventHotkeys(-1,&gEvent);
     if (sVar4 != 0) {
-      if (gEvent.what == 1) {
+      if (gEvent.what == MOUSE_DOWN) {
         LocalToGlobal(&gEvent.where);
         sVar4 = PtInRect(gEvent.where,&box);
         if (sVar4 == 0) {
@@ -15455,12 +15473,12 @@ short AlertBox(short h,short v,char *text,char *button0,char *button1)
           result = FindAndTrackButton(gEvent.where);
         }
       }
-      else if ((gEvent.what == 3) && ((gEvent.message & 0xffU) == 0xd)) {
+      else if ((gEvent.what == KEY_DOWN) && ((gEvent.message & 0xffU) == 0xd)) {
         result = 1;
       }
     }
   }
-  gThePort->fgColor = sVar1;
+  gThePort->fgColor = CVar1;
   ClearButtonList();
   SetButtonList(savedList,sVar3);
   RestoreScreenBits(&savePtr,box.left,box.top);
@@ -15497,10 +15515,10 @@ void DetectDriveMode(void)
     if (iVar2 != 2) {
       return;
     }
-    gDriveMode = 1;
+    gDriveMode = TWO_FLOPPIES;
   }
   else {
-    gDriveMode = 2;
+    gDriveMode = HARD_DISK;
   }
   return;
 }
@@ -15513,7 +15531,7 @@ void DetectDriveMode(void)
 short IsFloppyMode(void)
 
 {
-  return (short)(gDriveMode < 2);
+  return (short)((int)gDriveMode < 2);
 }
 
 
@@ -15551,7 +15569,7 @@ LAB_00026664:
       if (found != 0) {
         return found;
       }
-      if (gDriveMode != 2) break;
+      if (gDriveMode != HARD_DISK) break;
       strcpy(msg,"Can\'t open the resource file $1");
       strcat(msg,resName);
       strcat(msg,
@@ -15562,14 +15580,14 @@ LAB_00026664:
       QuitToDesktop();
       exit(1);
     }
-    if (gDriveMode == 1) {
+    if (gDriveMode == TWO_FLOPPIES) {
       lVar1 = Dgetdrv();
       if (lVar1 != resNo) {
         Dsetdrv(resNo);
         goto LAB_00026664;
       }
     }
-    if (gDriveMode == 0) {
+    if (gDriveMode == ONE_FLOPPY) {
       diskDrive = 0;
     }
     else {
@@ -15644,13 +15662,13 @@ long DiskErrorAlert(short err,short drive)
 void TEHideCaret(TERec *te)
 
 {
-  short sVar1;
+  ColorIndex CVar1;
   
-  sVar1 = gThePort->fgColor;
+  CVar1 = gThePort->fgColor;
   gThePort->fgColor = gThePort->bkColor;
   MoveTo((te->selRect).left,(te->viewRect).top);
   LineTo((te->selRect).left,(te->viewRect).bottom);
-  gThePort->fgColor = sVar1;
+  gThePort->fgColor = CVar1;
   te->caretState = 0;
   return;
 }
@@ -15663,13 +15681,13 @@ void TEHideCaret(TERec *te)
 void TEShowCaret(TERec *te)
 
 {
-  short sVar1;
+  ColorIndex CVar1;
   
-  sVar1 = gThePort->fgColor;
-  gThePort->fgColor = 9;
+  CVar1 = gThePort->fgColor;
+  gThePort->fgColor = COLOR_TEXT;
   MoveTo((te->selRect).left,(te->viewRect).top);
   LineTo((te->selRect).left,(te->viewRect).bottom);
-  gThePort->fgColor = sVar1;
+  gThePort->fgColor = CVar1;
   te->caretState = 1;
   return;
 }
@@ -16510,11 +16528,11 @@ short ConfirmAction(CStrId cstrId)
 
 {
   Handle ppcVar1;
-  short sVar2;
+  YesNo choice;
   
   ppcVar1 = GetCStr(cstrId);
-  sVar2 = ShowCStrMenuFormatted(80,136,CSTR_SURE_WANT,(int)((ulong)ppcVar1 >> 0x10),(int)ppcVar1);
-  return (short)(sVar2 == 0);
+  choice = ShowCStrMenuFormatted(80,136,CSTR_SURE_WANT,(int)((ulong)ppcVar1 >> 0x10),(int)ppcVar1);
+  return (short)(choice == MENU_YES);
 }
 
 
@@ -16531,7 +16549,7 @@ short GetNextEventHotkeys(short mask,EventRecord *ev)
   
   AnimateScenes();
   hasEvent = GetNextEvent(mask,ev);
-  if ((hasEvent != 0) && (ev->what == 3)) {
+  if ((hasEvent != 0) && (ev->what == KEY_DOWN)) {
     uVar1 = (uint)ev->message & 0xff;
     if (((uVar1 == L'Q') || (uVar1 == L'q')) && ((ev->modifiers & MOD_ALTERNATE) != MOD_NONE)) {
       QuitToDesktop();
@@ -16539,11 +16557,11 @@ short GetNextEventHotkeys(short mask,EventRecord *ev)
     }
     else if (((uVar1 == L'M') || (uVar1 == L'm')) && ((ev->modifiers & MOD_ALTERNATE) != MOD_NONE))
     {
-      if (gMusicOn == -1) {
-        gMusicOn = 0;
+      if (gMusicOn == MUSIC_ON) {
+        gMusicOn = MUSIC_OFF;
       }
       else {
-        gMusicOn = -1;
+        gMusicOn = MUSIC_ON;
       }
     }
   }
@@ -16672,7 +16690,7 @@ void ShowSingleButton(Rect *r,CStrId titleCStr)
   gSingleButton.rect.bottom = r->bottom;
   gSingleButton.rect.left = r->left;
   gSingleButton.rect.top = r->top;
-  gSingleButton.flags = 1;
+  gSingleButton.flags = BTN_DEFAULT;
   DrawButton(&gSingleButton);
   return;
 }
@@ -16725,14 +16743,14 @@ void MaybeDisposeSingleButton(void)
 /* If b->flags != flags: undoes the frame inset (-2 for a default button, else -1), sets flags,
    DrawButton(b). Flags: 0 normal, 1 default (double frame), 2 dimmed, 4 hidden. */
 
-void SetButtonHilite(Button *b,short flags)
+void SetButtonHilite(Button *b,ButtonFlags flags)
 
 {
   short dh;
   short dv;
   
   if (b->flags != flags) {
-    if (b->flags == 1) {
+    if (b->flags == BTN_DEFAULT) {
       dv = -2;
       dh = -2;
     }
@@ -16756,34 +16774,35 @@ void SetButtonHilite(Button *b,short flags)
 void DrawButton(Button *b)
 
 {
-  short sVar1;
+  ColorIndex CVar1;
   char *s;
+  ColorIndex CVar2;
   int byteCount;
-  short sVar2;
+  short sVar3;
   
   s = b->title;
-  if ((b->flags & 4U) == 0) {
-    sVar1 = gThePort->fgColor;
-    if ((b->flags & 2U) == 0) {
-      sVar2 = 9;
+  if ((b->flags & BTN_HIDDEN) == 0) {
+    CVar1 = gThePort->fgColor;
+    if ((b->flags & BTN_DIMMED) == 0) {
+      CVar2 = COLOR_TEXT;
     }
     else {
-      sVar2 = 7;
+      CVar2 = COLOR_DIM;
     }
-    gThePort->fgColor = sVar2;
+    gThePort->fgColor = CVar2;
     FillRectColor(&b->rect,gThePort->bkColor);
     FrameRoundRect(&b->rect);
-    if ((b->flags & 1U) != 0) {
+    if ((b->flags & BTN_DEFAULT) != 0) {
       InsetRect(&b->rect,1,1);
       FrameRect(&b->rect);
     }
     InsetRect(&b->rect,1,1);
     byteCount = strlen(s);
-    sVar2 = TextWidth(s,0,byteCount);
-    MoveTo((b->rect).left + (((b->rect).right - (b->rect).left) - sVar2 >> 1),
+    sVar3 = TextWidth(s,0,byteCount);
+    MoveTo((b->rect).left + (((b->rect).right - (b->rect).left) - sVar3 >> 1),
            (b->rect).top + (((b->rect).bottom - (b->rect).top) + -8 >> 1) + 7);
     DrawCString(s);
-    gThePort->fgColor = sVar1;
+    gThePort->fgColor = CVar1;
   }
   return;
 }
@@ -16798,7 +16817,7 @@ short ButtonHit(Button *b,Point pt)
 {
   short sVar1;
   
-  if ((((b->flags & 2U) == 0) && ((b->flags & 4U) == 0)) &&
+  if ((((b->flags & BTN_DIMMED) == 0) && ((b->flags & BTN_HIDDEN) == 0)) &&
      (sVar1 = PtInRect(pt,&b->rect), sVar1 != 0)) {
     return 1;
   }
@@ -17003,7 +17022,7 @@ short GetOSEvent(EventRecord *theEvent)
         Cnecin();
       }
     }
-    theEvent->what = 0;
+    theEvent->what = NULL_EVENT;
     (theEvent->where).h = gMousePos.h;
     (theEvent->where).v = gMousePos.v;
     theEvent->modifiers = gModifiers;
@@ -17038,7 +17057,7 @@ short GetNextEvent(short eventMask,EventRecord *theEvent)
     if (hasEvent == 0) {
       return 0;
     }
-  } while ((eventMask & 1 << (theEvent->what & 0x3fU)) == 0);
+  } while ((eventMask & 1 << (theEvent->what & 0x3f)) == 0);
   return hasEvent;
 }
 
@@ -17054,7 +17073,7 @@ short EventAvail(short eventMask,EventRecord *theEvent)
   bool bVar2;
   
   pEVar1 = gEventQHead;
-  while ((pEVar1 != gEventQTail && ((eventMask & 1 << ((pEVar1->event).what & 0x3fU)) == 0))) {
+  while ((pEVar1 != gEventQTail && ((eventMask & 1 << ((pEVar1->event).what & 0x3f)) == 0))) {
     pEVar1 = pEVar1->qLink;
   }
   bVar2 = pEVar1 != gEventQTail;
@@ -17110,7 +17129,7 @@ short StillDown(void)
   pEVar3 = gEventQHead;
   sVar2 = Button();
   if (sVar2 != 0) {
-    for (; (pEVar3 != pEVar1 && ((pEVar3->event).what != 2)); pEVar3 = pEVar3->qLink) {
+    for (; (pEVar3 != pEVar1 && ((pEVar3->event).what != MOUSE_UP)); pEVar3 = pEVar3->qLink) {
     }
     if (pEVar3 == pEVar1) {
       return 1;
@@ -17135,7 +17154,7 @@ short WaitMouseUp(void)
   pEVar1 = gEventQTail;
   pEVar3 = gEventQHead;
   sVar2 = Button();
-  for (; (pEVar3 != pEVar1 && ((pEVar3->event).what != 2)); pEVar3 = pEVar3->qLink) {
+  for (; (pEVar3 != pEVar1 && ((pEVar3->event).what != MOUSE_UP)); pEVar3 = pEVar3->qLink) {
   }
   if (pEVar3 != pEVar1) {
     gEventQHead = pEVar3->qLink;
@@ -17170,8 +17189,8 @@ void OpenPort(GrafPort *port)
   (port->portRect).left = gScreenBits.bounds.left;
   (port->portRect).top = sVar1;
   gThePort = port;
-  port->fgColor = 9;
-  gThePort->bkColor = 6;
+  port->fgColor = COLOR_TEXT;
+  gThePort->bkColor = COLOR_BACKGROUND;
   return;
 }
 
@@ -17214,19 +17233,19 @@ void SetPortBits(BitMap *bm)
 
 /* Fills r (local coordinates) with colour on gThePort: swaps fgColor around FillRectLow. */
 
-void FillRectColor(Rect *r,short colour)
+void FillRectColor(Rect *r,ColorIndex colour)
 
 {
-  short sVar1;
+  ColorIndex CVar1;
   short sVar2;
   short sVar3;
   
   sVar3 = gOriginV;
   sVar2 = gOriginH;
-  sVar1 = gThePort->fgColor;
+  CVar1 = gThePort->fgColor;
   gThePort->fgColor = colour;
   FillRectLow(gThePort,r->left - sVar2,r->top - sVar3,r->right - sVar2,r->bottom - sVar3);
-  gThePort->fgColor = sVar1;
+  gThePort->fgColor = CVar1;
   return;
 }
 
@@ -17665,7 +17684,7 @@ void ReopenResFile(ResMap *map)
   
   fileIndex = map->fileIndex & 1;
   OpenResFileWithDiskPrompt(fileIndex);
-  iVar1 = open(gResFileNames[(int)fileIndex],0);
+  iVar1 = open(gResFileNames[(int)fileIndex],OPEN_READ);
   map->fileRef = iVar1;
   return;
 }
@@ -17728,14 +17747,14 @@ ulong trampoline_to_diskcheck(void)
   ClearTraceVector();
   VerifyLoaderVectors_B();
   OpenResFileWithDiskPrompt(*(short *)(unaff_A6 + 8));
-  iVar4 = open(gResFileNames[*(int *)(unaff_A6 + 8)],0);
+  iVar4 = open(gResFileNames[*(int *)(unaff_A6 + 8)],OPEN_READ);
   uVar2 = CONCAT31((int3)(CONCAT22(extraout_D0u,iVar4) >> 8),(char)iVar4);
   if ((int)uVar2 != -1) {
     PurgeResources();
     read(iVar4,(char *)(unaff_A6 + -0x10),0x10);
     map = (ResMap *)NewPtr(*(Size *)(unaff_A6 + -4));
     if (map != (ResMap *)0x0) {
-      lseek(iVar4,*(long *)(unaff_A6 + -0xc),0);
+      lseek(iVar4,*(long *)(unaff_A6 + -0xc),SEEK_START);
       read(iVar4,(char *)map,*(int *)(unaff_A6 + -2));
       map->next = gResFileList;
       gResFileList = map;
@@ -17781,7 +17800,7 @@ void CloseResFileHandles(void)
   ResMap *pRVar1;
   
   pRVar1 = gResFileList;
-  if (gDriveMode < 2) {
+  if ((int)gDriveMode < 2) {
     for (; pRVar1 != (ResMap *)0x0; pRVar1 = pRVar1->next) {
       if (0 < pRVar1->fileRef) {
         close(pRVar1->fileRef);
@@ -17861,13 +17880,13 @@ short OpenResFile(short fileIndex)
   }
   VerifyLoaderVectors_B();
   OpenResFileWithDiskPrompt(fileIndex);
-  iVar2 = open(gResFileNames[fileIndex],0);
+  iVar2 = open(gResFileNames[fileIndex],OPEN_READ);
   if (iVar2 != -1) {
     PurgeResources();
     read(iVar2,(char *)&hdr,0x10);
     map = (ResMap *)NewPtr(hdr.mapLength);
     if (map != (ResMap *)0x0) {
-      lseek(iVar2,hdr.mapOffset,0);
+      lseek(iVar2,hdr.mapOffset,SEEK_START);
       read(iVar2,(char *)map,hdr.mapLength._2_2_);
       map->next = gResFileList;
       gResFileList = map;
@@ -17980,7 +17999,7 @@ ulong AfterDiskCheck_WipeProtection(void)
   VerifyLoaderVectors_B();
   OpenResFileWithDiskPrompt(*(short *)(unaff_A6 + 8));
                     /* SMC target: decrypted by DecryptOpenResFile (key 0x3E0F) */
-  iVar4 = open(gResFileNames[*(int *)(unaff_A6 + 8)],0);
+  iVar4 = open(gResFileNames[*(int *)(unaff_A6 + 8)],OPEN_READ);
   uVar2 = CONCAT31((int3)(CONCAT22(extraout_D0u,iVar4) >> 8),(char)iVar4);
   if ((int)uVar2 != -1) {
     PurgeResources();
@@ -17988,7 +18007,7 @@ ulong AfterDiskCheck_WipeProtection(void)
     read(iVar4,(char *)(unaff_A6 + -0x10),0x10);
     map = (ResMap *)NewPtr(*(Size *)(unaff_A6 + -4));
     if (map != (ResMap *)0x0) {
-      lseek(iVar4,*(long *)(unaff_A6 + -0xc),0);
+      lseek(iVar4,*(long *)(unaff_A6 + -0xc),SEEK_START);
                     /* SMC target: decrypted by DecryptOpenResFile (key 0x3E0F) */
       read(iVar4,(char *)map,*(int *)(unaff_A6 + -2));
       map->next = gResFileList;
@@ -18098,7 +18117,7 @@ void LoadResource(Handle theResource)
     uVar1._1_1_ = ref->dataOffset24[0];
     uVar1._2_1_ = ref->dataOffset24[1];
     uVar1._3_1_ = ref->dataOffset24[2];
-    lseek(map->fileRef,(map->header).dataOffset + (uVar1 & 0xffffff),0);
+    lseek(map->fileRef,(map->header).dataOffset + (uVar1 & 0xffffff),SEEK_START);
     read(map->fileRef,(char *)&length,4);
     ReallocHandle(ref->handle,length);
     if (*ref->handle != (Ptr)0x0) {
@@ -18159,7 +18178,7 @@ Handle LoadPreloadResource(ResRefEntry *ref,ResMap *map)
     uVar1._1_1_ = ref->dataOffset24[0];
     uVar1._2_1_ = ref->dataOffset24[1];
     uVar1._3_1_ = ref->dataOffset24[2];
-    lseek(map->fileRef,(map->header).dataOffset + (uVar1 & 0xffffff),0);
+    lseek(map->fileRef,(map->header).dataOffset + (uVar1 & 0xffffff),SEEK_START);
     read(map->fileRef,(char *)&length,4);
     h = NewHandle(length);
     ref->handle = h;
@@ -18281,7 +18300,7 @@ void EnsureResFileOpen(void)
   map = gResFileList;
   while( true ) {
     if (map == (ResMap *)0x0) {
-      OpenResFileWithDiskPrompt(1);
+      OpenResFileWithDiskPrompt(RES_FILE_B);
       return;
     }
     if ((map->fileIndex & 1U) != 0) break;
@@ -19071,14 +19090,14 @@ void InitMemoryManager(void)
   size = (long)pvVar1 - 10000U & 0xfffffe;
   if (size < 0xfa000) {
     if (size < 0x7d000) {
-      gMemSizeClass = 0;
+      gMemSizeClass = MEM_SMALL;
     }
     else {
-      gMemSizeClass = 1;
+      gMemSizeClass = MEM_MEDIUM;
     }
   }
   else {
-    gMemSizeClass = 2;
+    gMemSizeClass = MEM_LARGE;
   }
   gHeap = Malloc(size);
   *gHeap = (long)gHeap + (size - 0xc);
@@ -19175,7 +19194,7 @@ void SeaBattleStep(SeaBattleBlock *battle)
       gEngineA5Base[(int)(exprNext + iVar6)] = (byte)exprTop;
     }
     lVar3 = gVblCount;
-    PVar5 = GetSteeringInput(2,battle->playerHeading);
+    PVar5 = GetSteeringInput(STEER_MODE_HEADING,battle->playerHeading);
     exprTop = PVar5.v;
     uVar8 = PVar5.h;
     exprNext = uVar8;
@@ -19969,8 +19988,8 @@ void SeaBattleStep(SeaBattleBlock *battle)
         }
       }
     }
-    gSpriteAttr[1] = 'p';
-    gSpriteAttr[3] = 0x80;
+    gSpriteAttr[1] = ATTR_TINT1|ATTR_ATTACH;
+    gSpriteAttr[3] = ATTR_TINT2;
     AnimateSprites();
     SeaBattlePlayPendingSound(battle);
     *exprSp = battle->frames;
@@ -20383,7 +20402,7 @@ void MapVoyageEngine(VoyageState *block)
   
   savedSp = abStackY_e8 + 0x84;
   do {
-    if ((block->initState & 0xfeU) == 0) {
+    if ((block->initState & 0xfe) == RESUME_NEW) {
       block->noiseLevel = 0xfc;
       block->frames = block->frames | 0x3f;
       MapEngineInitPosition(block,(ushort *)&savedSp,gEngineA5Base);
@@ -20401,7 +20420,7 @@ void MapVoyageEngine(VoyageState *block)
       block->shipFineX = block->fineX;
       block->shipFineY = block->fineY;
       if (block->steerLockFrames == 0) {
-        PVar5 = GetSteeringInput(2,block->heading);
+        PVar5 = GetSteeringInput(STEER_MODE_HEADING,block->heading);
         exprNext = PVar5.h << 4;
         if (block->skill == 0) {
           exprNext = (int)exprNext >> 1;
@@ -20462,7 +20481,7 @@ void MapVoyageEngine(VoyageState *block)
       block->fineY = exprTop - sVar6;
     }
     else {
-      PVar5 = GetSteeringInput(3,(short)((ulong)unaff_D6 >> 0x10));
+      PVar5 = GetSteeringInput(STEER_MODE_ZONE,(short)((ulong)unaff_D6 >> 0x10));
       block->walkDx = PVar5.h;
       block->fineX = PVar5.h * 2 + block->fineX;
       block->walkDy = PVar5.v;
@@ -20592,7 +20611,7 @@ void MapVoyageEngine(VoyageState *block)
       gSpriteX[4] = exprNext;
       gSpriteY[4] = exprTop;
       gSpriteY[6] = 0;
-      gSpriteAttr[4] = gSpriteAttr[4] | 0x70;
+      gSpriteAttr[4] = gSpriteAttr[4] | (ATTR_TINT1|ATTR_ATTACH);
     }
     else {
       exprTop = block->shipFineX;
@@ -20605,8 +20624,8 @@ void MapVoyageEngine(VoyageState *block)
       MapToScreenCoords(block,&exprNext);
       gSpriteX[6] = exprNext;
       gSpriteY[6] = exprTop;
-      gSpriteAttr[6] = '\x10';
-      gSpriteAttr[4] = '@';
+      gSpriteAttr[6] = 0x10;
+      gSpriteAttr[4] = ATTR_TINT1;
     }
     block->mapX = (uint)block->fineX >> 8;
     block->mapY = (uint)block->fineY >> 7;
@@ -20646,7 +20665,7 @@ LAB_0002ba18:
         (block->mouseCenter).v = 100;
         GlobalToLocal(&block->mouseCenter);
         SetMousePosition(&block->mouseCenter);
-        gSteerDir = '\0';
+        gSteerDir = 0;
       }
       else {
         iVar18 = block->fineX - block->shipFineX;
@@ -20947,7 +20966,7 @@ LAB_0002ba18:
     gEngineA5Base[block->partyOfs + 2] = (byte)exprTop;
     if (block->viewY != 0 || block->viewX != 0) {
       if (block->onLand < 1) {
-        gSpriteAttr[4] = gSpriteAttr[4] | 0x30;
+        gSpriteAttr[4] = gSpriteAttr[4] | ATTR_ATTACH;
       }
       else {
         gSpriteAttr[6] = gSpriteAttr[6] | 0x10;
@@ -20980,7 +20999,7 @@ void MapEngineInitPosition(VoyageState *block,ushort *exprSp,byte *a5Base)
   ushort uVar3;
   int iVar4;
   
-  if (block->initState == 0) {
+  if (block->initState == RESUME_NEW) {
     block->fineX = (uint)a5Base[(long)block->partyOfs + 1] * 256 + 128;
     block->fineY = (uint)a5Base[(long)block->partyOfs + 2] * 128 + 64;
     block->heading = 0x40;
@@ -21006,7 +21025,7 @@ void MapEngineInitPosition(VoyageState *block,ushort *exprSp,byte *a5Base)
     exprSp[-2] = block->spriteFrameOfs;
     a5Base[(int)(exprSp[-2] + iVar4)] = (byte)exprSp[-1];
   }
-  block->initState = 2;
+  block->initState = RESUME_UNDER_WAY;
   block->nearestStormDist = 999;
   gSpriteX[0] = 0;
   gSpriteX[1] = 0;
@@ -21234,7 +21253,7 @@ LAB_0002c5ec:
     else {
       block->frameCounter = block->frameCounter + 1;
       block->distance = block->playerFrontX - (block->oppFrontX + 0x18);
-      PVar3 = GetSteeringInput(-1,(short)((ulong)unaff_D6 >> 0x10));
+      PVar3 = GetSteeringInput(STEER_MODE_ZONE_KEYS,(short)((ulong)unaff_D6 >> 0x10));
       block->joyX = PVar3.h;
       block->joyY = PVar3.v;
       exprTop = 0;
@@ -21293,7 +21312,7 @@ LAB_0002c5ec:
             block->queuedSound = SND_BLOW_PLAYER;
             block->guardP = FL_LOW|FL_MIDDLE|FL_HIGH;
             block->oppX = block->oppX + -4;
-            iVar5 = block->playerWeapon + 1;
+            iVar5 = block->playerWeapon + WEAPON_LONGSWORD;
             for (iVar10 = 0; iVar10 <= iVar5; iVar10 = iVar10 + 1) {
               MaybeMeleeShiftToPlayer(block,(ushort *)&savedSp);
               if ((block->attack & 8U) != 0) {
@@ -21319,7 +21338,7 @@ LAB_0002c5ec:
       block->playerPoseOfs = block->playerPose * 0x18 + block->stateBaseOfs;
       uVar9 = block->playerPose << 2;
       lVar1 = (long)(int)uVar9;
-      gSpriteAttr[5] = ' ';
+      gSpriteAttr[5] = 0x20;
       for (iVar10 = 3; iVar10 < 6; iVar10 = iVar10 + 1) {
         block->scratch = block->playerPoseOfs + iVar10 + -3;
                     /* A5[scratch] = gFencingMoves.states[playerPose].partFrame[i - 3] (scratch =
@@ -21328,8 +21347,8 @@ LAB_0002c5ec:
                     /* A5[scratch + 3] = gFencingMoves.states[playerPose].partDx[i - 3] */
         iVar5 = block->playerX - (int)(char)gEngineA5Base[(long)block->scratch + 3];
         if ((iVar10 != 4) && (block->playerFrontX = iVar5, (block->hitFlash & 1U) != 0)) {
-          gSpriteAttr[5] = '`';
-          gSpriteAttr[3] = '@';
+          gSpriteAttr[5] = 0x60;
+          gSpriteAttr[3] = ATTR_TINT1;
         }
                     /* A5[scratch + 6] = gFencingMoves.states[playerPose].partDy[i - 3] */
         iVar4 = (int)(char)gEngineA5Base[(long)block->scratch + 6] + block->playerY;
@@ -21428,7 +21447,7 @@ LAB_0002c5ec:
             block->scratch = 6;
             block->queuedSound = SND_BLOW_OPPONENT;
             block->playerX = block->playerX + 4;
-            iVar5 = block->enemyWeapon + 1;
+            iVar5 = block->enemyWeapon + WEAPON_LONGSWORD;
             for (iVar10 = 0; iVar10 <= iVar5; iVar10 = iVar10 + 1) {
               MaybeMeleeShiftToEnemy(block,(ushort *)&savedSp);
               if ((block->attack & 8U) != 0) {
@@ -21462,8 +21481,8 @@ LAB_0002c5ec:
                     /* A5[scratch + 3] = gFencingMoves.states[oppPose].partDx[i] */
         iVar5 = (int)(char)gEngineA5Base[(long)block->scratch + 3] + block->oppX;
         if ((iVar10 != 1) && (block->oppFrontX = iVar5, (block->hitFlash & 2U) != 0)) {
-          gSpriteAttr[2] = 0x80;
-          gSpriteAttr[0] = 0x80;
+          gSpriteAttr[2] = ATTR_TINT2;
+          gSpriteAttr[0] = ATTR_TINT2;
         }
                     /* A5[scratch + 6] = gFencingMoves.states[oppPose].partDy[i] */
         iVar4 = (int)(char)gEngineA5Base[(long)block->scratch + 6] + block->oppY;
@@ -22718,7 +22737,7 @@ LAB_0002cf6a:
       gSoundChannels[2].midiVelocity = 0x4000;
       gSoundChannels[2].midiNote = uVar2;
       MidiSend3((byte *)(gSoundChannels + 2));
-      if (gMusicOn == 0) goto LAB_0002cf6a;
+      if (gMusicOn == MUSIC_OFF) goto LAB_0002cf6a;
       uVar2 = gNotePeriods[(uVar2 & 0xff) - 0x18];
     }
     YMWriteReg16(4,uVar2 & 0xfff);
@@ -22814,7 +22833,7 @@ LAB_0002cf6a:
                     /* MIDI note: sent above; if gMusicOn the PSG plays it too, period
                        gNotePeriods[key - 0x18]
                        (no range check), else the PSG channel rests (volume 0). */
-      if (gMusicOn == 0) goto LAB_0002cf6a;
+      if (gMusicOn == MUSIC_OFF) goto LAB_0002cf6a;
       uVar5 = gNotePeriods[(uVar5 & 0xff) - 0x18];
     }
     YMWriteReg16(channel * 2,uVar5 & 0xfff);
@@ -23659,43 +23678,44 @@ void DrawLineLow(GrafPort *port,short h,short v)
   float fVar2;
   int iVar5;
   int iVar6;
+  ColorIndex CVar7;
   ulong uVar4;
-  uint uVar7;
+  uint uVar8;
   short right;
-  short sVar9;
-  ulong uVar8;
-  uint uVar10;
+  short sVar10;
+  ulong uVar9;
+  uint uVar11;
   short bottom;
-  short sVar12;
-  int iVar13;
-  ulong uVar11;
-  uint uVar14;
-  ulong uVar15;
-  uint uVar16;
-  int iVar17;
+  short sVar13;
+  int iVar14;
+  ulong uVar12;
+  uint uVar15;
+  ulong uVar16;
+  uint uVar17;
+  int iVar18;
   uint *extraout_A0;
-  uint *puVar18;
   uint *puVar19;
+  uint *puVar20;
   float2 fVar21;
   Rect aRStackY_430 [128];
   
-  sVar12 = v;
-  sVar9 = h;
+  sVar13 = v;
+  sVar10 = h;
                     /* D0/D1 = pen (h, v), D2/D3 = target (h, v); sorted copies for the bounding box
                         */
   iVar5 = (port->pnLoc).h;
-  iVar13 = (port->pnLoc).v;
+  iVar14 = (port->pnLoc).v;
   iVar3 = iVar5;
-  right = sVar9;
-  if (sVar9 - iVar5 < 0) {
-    iVar3 = sVar9;
+  right = sVar10;
+  if (sVar10 - iVar5 < 0) {
+    iVar3 = sVar10;
     right = iVar5;
   }
-  iVar5 = iVar13;
-  bottom = sVar12;
-  if (sVar12 - iVar13 < 0) {
-    iVar5 = sVar12;
-    bottom = iVar13;
+  iVar5 = iVar14;
+  bottom = sVar13;
+  if (sVar13 - iVar14 < 0) {
+    iVar5 = sVar13;
+    bottom = iVar14;
   }
                     /* same row: same point -> SetPixel (A5/D0/D1), otherwise FillRectLow on (D0,
                        D1, D2, D3) and pen := target */
@@ -23712,134 +23732,134 @@ void DrawLineLow(GrafPort *port,short h,short v)
                     /* ShieldCursor on the bounding box (A0 = sp) */
     ShieldCursor(aRStackY_430 + 0x81);
     iVar5 = (port->pnLoc).h;
-    iVar13 = (port->pnLoc).v;
+    iVar14 = (port->pnLoc).v;
                     /* pen := target; then swap endpoints so the line runs left to right */
-    (port->pnLoc).h = sVar9;
-    (port->pnLoc).v = sVar12;
+    (port->pnLoc).h = sVar10;
+    (port->pnLoc).v = sVar13;
     iVar3 = iVar5;
-    iVar6 = iVar13;
-    if (sVar9 - iVar5 < 0) {
-      iVar3 = sVar9;
-      sVar9 = iVar5;
-      iVar6 = sVar12;
-      sVar12 = iVar13;
+    iVar6 = iVar14;
+    if (sVar10 - iVar5 < 0) {
+      iVar3 = sVar10;
+      sVar10 = iVar5;
+      iVar6 = sVar13;
+      sVar13 = iVar14;
     }
                     /* D7 = +160 (down) or -160 (up) per row; D2 = dx, D3 = |dy| */
-    iVar17 = 0xa0;
-    iVar5 = sVar9 - iVar3;
-    iVar13 = sVar12 - iVar6;
-    if (iVar13 < 0) {
-      iVar17 = -0xa0;
-      iVar13 = -iVar13;
+    iVar18 = 0xa0;
+    iVar5 = sVar10 - iVar3;
+    iVar14 = sVar13 - iVar6;
+    if (iVar14 < 0) {
+      iVar18 = -0xa0;
+      iVar14 = -iVar14;
     }
                     /* PixelBitIndex: A0 = plane-0 word of the start chunk, D0 = bit 15 - (h & 15)
                         */
     fVar21 = (float2)PixelBitIndex(port,iVar3,iVar6);
     fVar2 = (float)fVar21;
-    if (iVar13 - iVar5 < 0) {
+    if (iVar14 - iVar5 < 0) {
                     /* flat line (|dy| < dx): D6 = dx steps, D5 = error -(dx + 1) / 2, fp-2 = |dy|,
                        fp-4 = dx */
-      iVar6 = -(iVar5 + 1 >> 1);
-      iVar3 = port->fgColor;
-      if ((port->mode & 2) != 0) {
-        iVar3 = iVar3 + 0x10;
+      iVar3 = -(iVar5 + 1 >> 1);
+      CVar7 = port->fgColor;
+      if ((port->mode & MODE_XOR) != MODE_NORMAL) {
+        CVar7 = CVar7 + 0x10;
       }
-      uRam0002e75a = *(undefined4 *)(&gLinePlotRegOps + (iVar3 << 3));
-      uRam0002e75e = *(undefined4 *)(&LAB_000302a4 + (iVar3 << 3));
-      puVar19 = extraout_A0;
-      iVar3 = iVar5;
+      uRam0002e75a = *(undefined4 *)(&gLinePlotRegOps + (int)(CVar7 << 3));
+      uRam0002e75e = *(undefined4 *)(&LAB_000302a4 + (int)(CVar7 << 3));
+      puVar20 = extraout_A0;
+      iVar6 = iVar5;
 LAB_0002e750:
       do {
                     /* load the chunk's 4 plane words into D1..D4 (written back when the row or
                        chunk changes) */
-        uVar4 = (ulong)*puVar19;
-        uVar8 = (ulong)puVar19[1];
-        uVar11 = (ulong)puVar19[2];
-        puVar18 = puVar19 + 4;
-        uVar15 = (ulong)puVar19[3];
+        uVar4 = (ulong)*puVar20;
+        uVar9 = (ulong)puVar20[1];
+        uVar12 = (ulong)puVar20[2];
+        puVar19 = puVar20 + 4;
+        uVar16 = (ulong)puVar20[3];
         do {
                     /* SMC target: per-plane pixel ops patched per colour (from table 0x302a0) */
           uVar4 = uVar4 | 1LL << ((ulong)fVar2 & 0x1f);
-          uVar8 = uVar8 | 1LL << ((ulong)fVar2 & 0x1f);
-          uVar11 = uVar11 | 1LL << ((ulong)fVar2 & 0x1f);
-          uVar15 = uVar15 | 1LL << ((ulong)fVar2 & 0x1f);
-          iVar3 = iVar3 + -1;
-          uVar7 = (uint)uVar4;
-          uVar10 = (uint)uVar8;
-          uVar14 = (uint)uVar11;
-          uVar16 = (uint)uVar15;
-          if (iVar3 < 0) {
-            *puVar19 = uVar7;
-            puVar19[1] = uVar10;
-            puVar19[2] = uVar14;
-            puVar19[3] = uVar16;
+          uVar9 = uVar9 | 1LL << ((ulong)fVar2 & 0x1f);
+          uVar12 = uVar12 | 1LL << ((ulong)fVar2 & 0x1f);
+          uVar16 = uVar16 | 1LL << ((ulong)fVar2 & 0x1f);
+          iVar6 = iVar6 + -1;
+          uVar8 = (uint)uVar4;
+          uVar11 = (uint)uVar9;
+          uVar15 = (uint)uVar12;
+          uVar17 = (uint)uVar16;
+          if (iVar6 < 0) {
+            *puVar20 = uVar8;
+            puVar20[1] = uVar11;
+            puVar20[2] = uVar15;
+            puVar20[3] = uVar17;
             goto LAB_0002e80a;
           }
-          iVar6 = iVar13 + iVar6;
-          if (-1 < iVar6) {
-            *puVar19 = uVar7;
-            puVar19[1] = uVar10;
-            puVar19[2] = uVar14;
-            puVar19[3] = uVar16;
-            iVar6 = iVar6 - iVar5;
-            puVar18 = (uint *)((long)iVar17 + (long)puVar18);
-            uVar7 = SUB42(fVar2,0) - 1;
-            fVar2 = (float)(ulong)uVar7;
-            if ((int)uVar7 < 0) goto LAB_0002e78e;
-            puVar19 = puVar18 + -4;
+          iVar3 = iVar14 + iVar3;
+          if (-1 < iVar3) {
+            *puVar20 = uVar8;
+            puVar20[1] = uVar11;
+            puVar20[2] = uVar15;
+            puVar20[3] = uVar17;
+            iVar3 = iVar3 - iVar5;
+            puVar19 = (uint *)((long)iVar18 + (long)puVar19);
+            uVar8 = SUB42(fVar2,0) - 1;
+            fVar2 = (float)(ulong)uVar8;
+            if ((int)uVar8 < 0) goto LAB_0002e78e;
+            puVar20 = puVar19 + -4;
             goto LAB_0002e750;
           }
           uVar1 = SUB42(fVar2,0) - 1;
           fVar2 = (float)(ulong)uVar1;
         } while (-1 < (int)uVar1);
-        *puVar19 = uVar7;
-        puVar19[1] = uVar10;
-        puVar19[2] = uVar14;
-        puVar19[3] = uVar16;
+        *puVar20 = uVar8;
+        puVar20[1] = uVar11;
+        puVar20[2] = uVar15;
+        puVar20[3] = uVar17;
 LAB_0002e78e:
         fVar2 = 2.10195e-44;
-        puVar19 = puVar18;
+        puVar20 = puVar19;
       } while( true );
     }
                     /* steep line (|dy| >= dx): D4 = |dy| steps, D5 = error -(|dy| + 1) / 2 */
-    iVar6 = -(iVar13 + 1 >> 1);
-    iVar3 = port->fgColor;
-    if ((port->mode & 2) != 0) {
-      iVar3 = iVar3 + 0x10;
+    iVar3 = -(iVar14 + 1 >> 1);
+    CVar7 = port->fgColor;
+    if ((port->mode & MODE_XOR) != MODE_NORMAL) {
+      CVar7 = CVar7 + 0x10;
     }
-    iVar3 = iVar3 << 4;
-    uRam0002e7de = *(undefined2 *)(&gPixelPlotOps + iVar3);
-    uRam0002e7e0 = *(undefined4 *)(&LAB_000300a2 + iVar3);
-    uRam0002e7e4 = *(undefined4 *)(&LAB_000300a6 + iVar3);
-    uRam0002e7e8 = *(undefined4 *)(&LAB_000300aa + iVar3);
+    iVar6 = CVar7 << 4;
+    uRam0002e7de = *(undefined2 *)(&gPixelPlotOps + iVar6);
+    uRam0002e7e0 = *(undefined4 *)(&LAB_000300a2 + iVar6);
+    uRam0002e7e4 = *(undefined4 *)(&LAB_000300a6 + iVar6);
+    uRam0002e7e8 = *(undefined4 *)(&LAB_000300aa + iVar6);
                     /* byte addressing: A0 + 1 while the bit is in the low byte (D0 < 8) */
-    puVar19 = extraout_A0;
-    iVar3 = iVar13;
+    puVar20 = extraout_A0;
+    iVar6 = iVar14;
     if (((ulong)fVar2 & 8) == 0) {
-      puVar19 = (uint *)((long)extraout_A0 + 1);
+      puVar20 = (uint *)((long)extraout_A0 + 1);
     }
     while( true ) {
                     /* SMC target: per-plane pixel ops patched per colour (from table 0x300a0) */
-      *(byte *)puVar19 = *(byte *)puVar19 | '\x01' << ((ulong)fVar2 & 7);
-      *(byte *)(puVar19 + 1) = *(byte *)(puVar19 + 1) | '\x01' << ((ulong)fVar2 & 7);
-      *(byte *)(puVar19 + 2) = *(byte *)(puVar19 + 2) | '\x01' << ((ulong)fVar2 & 7);
-      *(byte *)(puVar19 + 3) = *(byte *)(puVar19 + 3) | '\x01' << ((ulong)fVar2 & 7);
-      iVar3 = iVar3 + -1;
-      if (iVar3 < 0) break;
-      iVar6 = iVar5 + iVar6;
-      if (-1 < iVar6) {
-        iVar6 = iVar6 - iVar13;
-        uVar7 = SUB42(fVar2,0) - 1;
-        fVar2 = (float)(ulong)uVar7;
-        if ((int)uVar7 < 0) {
-          puVar19 = (uint *)((long)puVar19 + 7);
+      *(byte *)puVar20 = *(byte *)puVar20 | '\x01' << ((ulong)fVar2 & 7);
+      *(byte *)(puVar20 + 1) = *(byte *)(puVar20 + 1) | '\x01' << ((ulong)fVar2 & 7);
+      *(byte *)(puVar20 + 2) = *(byte *)(puVar20 + 2) | '\x01' << ((ulong)fVar2 & 7);
+      *(byte *)(puVar20 + 3) = *(byte *)(puVar20 + 3) | '\x01' << ((ulong)fVar2 & 7);
+      iVar6 = iVar6 + -1;
+      if (iVar6 < 0) break;
+      iVar3 = iVar5 + iVar3;
+      if (-1 < iVar3) {
+        iVar3 = iVar3 - iVar14;
+        uVar8 = SUB42(fVar2,0) - 1;
+        fVar2 = (float)(ulong)uVar8;
+        if ((int)uVar8 < 0) {
+          puVar20 = (uint *)((long)puVar20 + 7);
           fVar2 = 2.10195e-44;
         }
-        else if (uVar7 == 7) {
-          puVar19 = (uint *)((long)puVar19 + 1);
+        else if (uVar8 == 7) {
+          puVar20 = (uint *)((long)puVar20 + 1);
         }
       }
-      puVar19 = (uint *)((long)iVar17 + (long)puVar19);
+      puVar20 = (uint *)((long)iVar18 + (long)puVar20);
     }
 LAB_0002e80a:
                     /* UnshieldCursor */
@@ -23955,7 +23975,7 @@ void FillRectLow(GrafPort *port,short left,short top,short right,short bottom)
                        A0 */
   ShieldCursor((Rect *)&left);
                     /* A0 = gColourPlanes[fgColor]: the 4 plane words of the pen colour */
-  lVar4 = (long)(port->fgColor << 3);
+  lVar4 = (long)(int)(port->fgColor << 3);
   puVar11 = (uint *)((long)gColourPlanes[0] + lVar4);
   uVar7 = left;
   uVar9 = right;
@@ -24135,11 +24155,11 @@ void DrawText(GrafPort *port,char *text,short len)
   iVar13 = len + -1;
   if (-1 < iVar13) {
     pauVar18 = gColourPlanes;
-    lVar2 = (long)(port->fgColor << 3);
+    lVar2 = (long)(int)(port->fgColor << 3);
     puVar19 = (uint *)((long)gColourPlanes[0] + lVar2);
     uVar3 = extraout_D0u;
-    if ((port->mode & 1) != 0) {
-      pauVar18 = (ushort (*) [4])((long)gColourPlanes[0] + (long)(port->bkColor << 3));
+    if ((port->mode & MODE_OPAQUE) != MODE_NORMAL) {
+      pauVar18 = (ushort (*) [4])((long)gColourPlanes[0] + (long)(int)(port->bkColor << 3));
     }
     do {
       lVar4 = CONCAT31((int3)(((ulong)uVar3 << 0x10) >> 8),*text);
@@ -24161,7 +24181,7 @@ void DrawText(GrafPort *port,char *text,short len)
                    ((port->portBits).baseAddr +
                    (long)(int)((port->pnLoc).h >> 1 & 0xfff8) +
                    (long)*(int *)((long)gScreenRowOffset + (long)(iVar5 * 2)));
-        if ((port->mode & 1) == 0) {
+        if ((port->mode & MODE_OPAQUE) == MODE_NORMAL) {
           pauVar18 = pauVar17;
         }
         uVar6 = (port->pnLoc).h & 0xf;
@@ -24202,7 +24222,7 @@ void DrawText(GrafPort *port,char *text,short len)
                  uVar12 ^ uVar7 & (uVar12 ^ (*pauVar18)[3] ^
                                             uVar6 & ((*pauVar18)[3] ^
                                                     *(uint *)((long)gColourPlanes[0] + lVar2 + 6)));
-            if ((port->mode & 1) == 0) {
+            if ((port->mode & MODE_OPAQUE) == MODE_NORMAL) {
               pauVar18 = pauVar18 + 1;
             }
             uVar6 = (uint)lVar4;
@@ -24227,7 +24247,7 @@ void DrawText(GrafPort *port,char *text,short len)
                                                     *(uint *)((long)gColourPlanes[0] + lVar2 + 6)));
             pbVar16 = pbVar16 + 0x100;
             pauVar17 = pauVar17 + 0x14;
-            if ((port->mode & 1) == 0) {
+            if ((port->mode & MODE_OPAQUE) == MODE_NORMAL) {
               pauVar18 = pauVar18 + 0x13;
             }
             iVar9 = iVar9 + -1;
@@ -24258,7 +24278,7 @@ void DrawText(GrafPort *port,char *text,short len)
                                                    *(uint *)((long)gColourPlanes[0] + lVar2 + 6)));
             pbVar16 = pbVar16 + 0x100;
             pauVar17 = pauVar17 + 0x14;
-            if ((port->mode & 1) == 0) {
+            if ((port->mode & MODE_OPAQUE) == MODE_NORMAL) {
               pauVar18 = pauVar18 + 0x14;
             }
             iVar9 = iVar9 + -1;
@@ -24664,9 +24684,9 @@ void IkbdSysHandler(void)
                     }
                     cVar6 = pcVar8[iVar5];
                   }
-                  eventNum = 3;
+                  eventNum = KEY_DOWN;
                   if (!bVar9) {
-                    eventNum = 4;
+                    eventNum = KEY_UP;
                   }
                   PostEvent(eventNum,CONCAT31((int3)(CONCAT22((int)((uVar3 & 0xffff007f) >> 0x10),
                                                               iVar5 << 8) >> 8),cVar6));
@@ -25218,18 +25238,18 @@ void HandleMousePacket(uchar *packet)
   uVar2 = uVar4 & 3 ^ gMouseButtons;
   if (uVar2 != 0) {
     if ((uVar2 & 1) == 0) {
-      eventNum = 1;
+      eventNum = MOUSE_DOWN;
       EVar3 = gModifiers | MOD_BUTTON_DOWN;
       if ((uVar4 & 2) == 0) {
-        eventNum = 2;
+        eventNum = MOUSE_UP;
         EVar3 = gModifiers & ~MOD_BUTTON_DOWN;
       }
     }
     else {
-      eventNum = 0xc;
+      eventNum = RIGHT_DOWN;
       EVar3 = gModifiers;
       if ((uVar4 & 1) == 0) {
-        eventNum = 0xd;
+        eventNum = RIGHT_UP;
       }
     }
     gModifiers = EVar3;
@@ -26754,7 +26774,7 @@ int dup2(int fd,int fd2)
 
 /* Mark Williams C libc 3.0.9: lseek.o */
 
-long lseek(int fd,long offset,int whence)
+long lseek(int fd,long offset,SeekMode whence)
 
 {
   long lVar1;
@@ -26769,7 +26789,7 @@ long lseek(int fd,long offset,int whence)
 
 /* Mark Williams C libc 3.0.9: open.o */
 
-int open(char *name,int mode)
+int open(char *name,OpenMode mode)
 
 {
   ulong e;
@@ -28843,7 +28863,7 @@ long Fcreate(char *name,short attr)
 /* GEMDOS 0x3D: open a file (mode 0 read, 1 write, 2 both); handle or error (stub for the
    decompiler) */
 
-long Fopen(char *name,short mode)
+long Fopen(char *name,OpenMode mode)
 
 {
   long in_D0;
@@ -28908,7 +28928,7 @@ long Fdelete(char *name)
 
 /* GEMDOS 0x42: seek (mode 0 start, 1 current, 2 end); new position (stub for the decompiler) */
 
-long Fseek(long offset,short handle,short mode)
+long Fseek(long offset,short handle,SeekMode mode)
 
 {
   long in_D0;

@@ -69,7 +69,7 @@ int fileIndex;
 	for (t = 0; t <= map->numTypesMinus1; t++, type++) {
 		ref = (ResRefEntry *)((long)&map->numTypesMinus1 + type->refListOffset);
 		for (i = 0; i <= type->countMinus1; i++, ref++) {
-			if (!(ref->attributes & RES_PRELOAD))
+			if (!(ref->attributes & resPreload))
 				continue;
 			if (fileIndex == RES_FILE_A && !IsSoundPlaying()) {
 				fileIndex = -1;		/* only once */

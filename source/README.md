@@ -140,6 +140,14 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downl
 
 **Tested in Hatari (unprotected and fixed):** the game boots from a plain folder and runs through a career start (period, nation, name, difficulty, skill, the intro, the quiz and the duel) to the town menu. Fix 1.11 checked in memory: in town gDay = 140 and gMonth = 4, where the original keeps gMonth at 0. The other fixes are not yet tested in play. 1.14 needs watching: the spiral search can now place the ship in a one-square inlet, which may trap it.
 
+## Names shared with Ghidra
+
+The constants and enums of the source and the Ghidra project use the same names. Two read-only Ghidra scripts check this:
+- `extracted/analysis/ghidra_scripts/CheckSourceEnums.java` covers every `enum` in pirates.h;
+- `CheckSourceConstants.java` covers the `#define` groups that `ApplySourceConstants.java` turned into Ghidra enums and equates.
+
+Both should report that everything agrees. Ghidra keeps one name per value, so aliases in the source, such as `LOG_MISSION_ACCEPTED`, have no Ghidra counterpart. Where Ghidra's names came first in the docs (the CStr ids, the event modifiers, the resource attributes, the map border tiles), the source took them over; `dat/ghidra_renames.tsv` lists those 93 renames.
+
 ## Converting a game module (how the modules were made)
 
 1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.

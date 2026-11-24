@@ -39,6 +39,7 @@
 #define STANCE_FLEE	2		/* SeaBattleBlock.aiStance */
 
 /* SeaBattleStatusMessage outcomes (also the engine's exit codes) */
+#define SEA_NONE	0		/* no event (as Ghidra's SeaEvent) */
 #define SEA_PLAYER_SUNK	(-1)
 #define SEA_ENEMY_SUNK	(-2)
 #define SEA_CONTACT	5
@@ -48,6 +49,7 @@
 /* the engine's status events, shown by SeaBattleStatusMessage */
 #define SEA_FIRED	1		/* "Reloading" */
 #define SEA_GUNS_LOADED	2
+#define SEA_NOT_SHOWN	3		/* an event the status line does not show (as Ghidra's SeaEvent) */
 #define SEA_WIND	4		/* the wind changed */
 #define SEA_NUMBERS	7		/* redraw the damage (after a hit) */
 #define SEA_SAILS_CHANGING 10		/* the player's sails start changing */

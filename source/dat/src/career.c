@@ -34,19 +34,19 @@
 #define CSTR_HIDES		75
 #define CSTR_TOBACCO		76
 #define CSTR_SUGAR		77
-#define CSTR_LEFT_FOR		142
-#define CSTR_IS_NOW_IN		143
+#define CSTR_LEFT_FOR_MONTHS_AGO		142
+#define CSTR_NOW_IN		143
 #define CSTR_CREW_TOO_SMALL_MAN	148
 #define CSTR_MORE_CARGO_THAN_WILL 149
 #define CSTR_DO_NOT_ENOUGH_CREWMEN 164
-#define CSTR_LIEUTENANT_CONFRONTS 264
+#define CSTR_LIEUTENANT_CONFRONTS_QUARTERDECK_CAPTAIN 264
 #define CSTR_SAILING_MASTER_WARNS_MEN 265
-#define CSTR_QUITE_FAMILIAR	279
-#define CSTR_CREW_RUSHES_OFF	284
-#define CSTR_CREW_SCATTERS	285
-#define CSTR_LAST_SHIP_GONE	286
+#define CSTR_QUITE_FAMILIAR_RECENT_COMINGS	279
+#define CSTR_CREW_RUSHES_OFF_SQUANDER	284
+#define CSTR_CREW_SCATTERS_WINDS_ADVANCING	285
+#define CSTR_LAST_SHIP_GONE_WASHED	286
 #define CSTR_ONE_DAY_SMALL_SHIP	287
-#define CSTR_MONTHS_PASS	303
+#define CSTR_MONTHS_PASS_QUICKLY_SEARCH	303
 #define CSTR_SAILING_MASTER_WARNS_WEVE 336
 #define CSTR_MISSION_REACHED	330
 
@@ -212,7 +212,7 @@ int days, boxX, boxY;
 				ShowCursor();
 				if (gParty.morale <= -4) {
 					ClearScreen();
-					ShowCStrWindow(32, 32, CSTR_LIEUTENANT_CONFRONTS);
+					ShowCStrWindow(32, 32, CSTR_LIEUTENANT_CONFRONTS_QUARTERDECK_CAPTAIN);
 					WaitClickToContinue(96, 176);
 					CrewLeaves(gParty.crew / 3);
 					(void)Duel(ANIM_DECK, OPP_MUTINEER, NATION_UNKNOWN, 1);
@@ -487,7 +487,7 @@ int source, town;
 		AppendCStringToHandle(names, buf);
 		AppendCStringToHandle(names, "?\r");
 	}
-	menuText = FormatHandle(GetCStr(CSTR_QUITE_FAMILIAR),
+	menuText = FormatHandle(GetCStr(CSTR_QUITE_FAMILIAR_RECENT_COMINGS),
 	    FormatIndString(buf, CSTL_INFORMANT_GROUPS, source), gCityData.cities[town].name, names);
 	DisposeHandle(names);
 	MaybeMoveHHi(menuText);
@@ -504,10 +504,10 @@ int source, town;
 		villain->trail[slot] = town + VILLAIN_TOLD;
 		logParam = (villain - gVillains) << 6;
 		if (slot > -1) {
-			source = CSTR_LEFT_FOR;
+			source = CSTR_LEFT_FOR_MONTHS_AGO;
 			logParam += nextTown;
 		} else {
-			source = CSTR_IS_NOW_IN;
+			source = CSTR_NOW_IN;
 			logParam += town;
 		}
 		AddLogEntry(LOG_VILLAIN, logParam);
@@ -629,12 +629,12 @@ CheckCareerOver()
 {
 	gCareerEndInPort = gPartyLocation & LOC_IN_PORT;
 	if (gGameFlags & GF_FAMOUS_EXPEDITION) {
-		ShowCStrWindow(24, 104, CSTR_CREW_RUSHES_OFF);
+		ShowCStrWindow(24, 104, CSTR_CREW_RUSHES_OFF_SQUANDER);
 		WaitClickToContinue(96, 176);
 		longjmp(gCareerJmpBuf, CAREER_OVER);
 	}
 	if (HealthLevel() == HEALTH_POOR) {
-		ShowCStrWindow(24, 104, CSTR_CREW_SCATTERS);
+		ShowCStrWindow(24, 104, CSTR_CREW_SCATTERS_WINDS_ADVANCING);
 		WaitClickToContinue(96, 176);
 		longjmp(gCareerJmpBuf, CAREER_OVER);
 	}
@@ -658,16 +658,16 @@ int index, keepCargo, inPort;
 		ClearScreen();
 		if (inPort) {
 			DrawPicture(16, 64, ANIM_PRISON);
-			ShowCStrWindowFormatted(8, 8, CSTR_MEN_FLEE_PANIC, gCurrentCity->name);
+			ShowCStrWindowFormatted(8, 8, CSTR_MEN_FLEE_PANIC_TIDE, gCurrentCity->name);
 			PlacePartyNextToTown(gCurrentCity);
 		} else {
 			DrawPicture(24, 72, ANIM_CAST);
-			ShowCStrWindow(8, 8, CSTR_LAST_SHIP_GONE);
+			ShowCStrWindow(8, 8, CSTR_LAST_SHIP_GONE_WASHED);
 			PlaceCastawayOnIsland();
 		}
 		gVoyageResume = RESUME_NEW;
 		Imprisoned();
-		ShowCStrWindowFormatted(8, 120, inPort ? CSTR_FORMER_COMRADES : CSTR_ONE_DAY_SMALL_SHIP,
+		ShowCStrWindowFormatted(8, 120, inPort ? CSTR_FORMER_COMRADES_TAKE_PITY : CSTR_ONE_DAY_SMALL_SHIP,
 		    FormatIndString(word, CSTL_DIFFICULTY_ARTICLE, gDifficulty));
 		WaitClickToContinue(96, 176);
 	} else {
@@ -762,7 +762,7 @@ Imprisoned()
 	for (i = 0; i < MAX_PRISONERS; i++)
 		gPrisoners[i] = 0;
 	i = HealthLevel();
-	ShowCStrWindow(32, 64, i + CSTR_MONTHS_PASS);
+	ShowCStrWindow(32, 64, i + CSTR_MONTHS_PASS_QUICKLY_SEARCH);
 	WaitClickToContinue(96, 176);
 	gDifficulty -= (gDifficulty & 3) != 0;
 }

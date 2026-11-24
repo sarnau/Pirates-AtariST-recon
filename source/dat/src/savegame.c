@@ -8,11 +8,12 @@
  */
 #include "pirates.h"
 
-#define CSTR_SAVE_DESC	90		/* "%s in %s (%u) / %s; %u0 gold pieces." */
+#define CSTR_SAVE_DESCRIPTION	90		/* "%s in %s (%u) / %s; %u0 gold pieces." */
 #define SHOW_ONLY	(-99)		/* HallOfFame title: only show the table */
 #define HOF_ENTRIES	10
 
 /* the error codes of the save and load functions */
+#define ERR_NONE	0	/* no error (as Ghidra's SaveError) */
 #define ERR_OPEN	(-1)
 #define ERR_READ	(-2)
 #define ERR_CREATE	(-3)
@@ -284,7 +285,7 @@ Handle *out;
 	FormatIndString(difficulty, CSTL_DIFFICULTY, gDifficulty);
 	if (difficulty[0] >= 'a' && difficulty[0] <= 'z')
 		difficulty[0] -= 'a' - 'A';
-	desc = FormatHandle(GetCStr(CSTR_SAVE_DESC), gPlayerName, gCurrentCity->name,
+	desc = FormatHandle(GetCStr(CSTR_SAVE_DESCRIPTION), gPlayerName, gCurrentCity->name,
 	    gYearsInEra + 1560 + gEra * 20, difficulty, gPersonalGold10);
 	*out = desc;
 }

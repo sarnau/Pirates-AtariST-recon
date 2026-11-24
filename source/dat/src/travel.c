@@ -56,13 +56,13 @@
 #define CSTR_FMT_DATE			138
 #define CSTR_PARTY_OF			139
 #define CSTR_PERSONAL_STATUS		140
-#define CSTR_SELECT_SHIPS_TO_LEAVE	165
-#define CSTR_NOT_ENOUGH_ROOM		166
-#define CSTR_CHEST_OF_GOLD		309
-#define CSTR_RESCUED_RELATIVE		310
-#define CSTR_INCA_TREASURE		311
-#define CSTR_MANY_YEARS_AGO		314
-#define CSTR_FRUITLESS_SEARCH		315
+#define CSTR_SELECT_SHIPS_WANT_LEAVE	165
+#define CSTR_WE_DONT_ENOUGH_ROOM		166
+#define CSTR_DIGGING_UNCOVERS_CHEST_SOLID		309
+#define CSTR_RESCUED_AFTER_YEARS_SEARCHING		310
+#define CSTR_FOUND_LOST_INCA_TREASURE		311
+#define CSTR_MANY_YEARS_AGO_SPANISH		314
+#define CSTR_AFTER_THREE_DAYS_FRUITLESS		315
 
 #define MSPR_PERSON	20
 #define MSPR_CHEST	21
@@ -278,8 +278,8 @@ SearchForTreasure()
 				SelectSound(TUNE_GROUP_GOOD_NEWS, XbiosRandom() & 7);
 				DrawPicture(16, 72, ANIM_CHEST);
 				gold10 = (XbiosRandom() % 9 + 5) * 100;
-				PreloadResource(RT_CSTR, CSTR_MANY_YEARS_AGO);
-				ShowCStrWindowFormatted(24, 8, CSTR_CHEST_OF_GOLD, gold10);
+				PreloadResource(RT_CSTR, CSTR_MANY_YEARS_AGO_SPANISH);
+				ShowCStrWindowFormatted(24, 8, CSTR_DIGGING_UNCOVERS_CHEST_SOLID, gold10);
 				PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 				WaitClickToContinue(96, 176);
 				AddLogEntry(LOG_BURIED_TREASURE, 0);
@@ -290,10 +290,10 @@ SearchForTreasure()
 				DrawPictureEx(16, 72, (gLostRelative & 1) + ANIM_REUNIONF,
 					variant, variant);
 				FormatIndString(name, CSTL_RELATIVES, gLostRelative);
-				ShowCStrWindowFormatted(24, 8, CSTR_RESCUED_RELATIVE, name, name);
+				ShowCStrWindowFormatted(24, 8, CSTR_RESCUED_AFTER_YEARS_SEARCHING, name, name);
 				PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 				WaitClickToContinue(96, 176);
-				ShowCStrWindow(40, 64, CSTR_MANY_YEARS_AGO);
+				ShowCStrWindow(40, 64, CSTR_MANY_YEARS_AGO_SPANISH);
 				WaitClickToContinue(96, 176);
 				AddTreasureMapPiece(SITE_INCA);
 				AddLogEntry(LOG_RELATIVE_FOUND, gLostRelative);
@@ -314,7 +314,7 @@ SearchForTreasure()
 				SelectSound(TUNE_GROUP_GOOD_NEWS, XbiosRandom() & 7);
 				DrawPicture(16, 72, ANIM_CHEST);
 				gold10 = 10000;
-				ShowCStrWindow(24, 8, CSTR_INCA_TREASURE);
+				ShowCStrWindow(24, 8, CSTR_FOUND_LOST_INCA_TREASURE);
 				PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 				WaitClickToContinue(96, 176);
 				AddLogEntry(LOG_INCA_TREASURE, 0);
@@ -325,7 +325,7 @@ SearchForTreasure()
 			StopCurrentSound();
 		}
 	if (!found) {
-		ShowCStrWindow(32, 56, CSTR_FRUITLESS_SEARCH);
+		ShowCStrWindow(32, 56, CSTR_AFTER_THREE_DAYS_FRUITLESS);
 		WaitClickToContinue(96, 176);
 	}
 }
@@ -522,7 +522,7 @@ DivideParty()
 		TradeScreen(TRADE_PARTY, amounts, prices);
 		if (prices[6] >= 0)
 			break;
-		ShowCStrWindow(16, 64, CSTR_NOT_ENOUGH_ROOM);
+		ShowCStrWindow(16, 64, CSTR_WE_DONT_ENOUGH_ROOM);
 		WaitClickToContinue(96, 176);
 	}
 	party->goodsTons = amounts[2];
@@ -626,7 +626,7 @@ unsigned mask;
 	unsigned all;
 
 	all = (1 << gParty.shipCount) - 1;
-	text = BuildShipListText(&gParty, CSTR_SELECT_SHIPS_TO_LEAVE);
+	text = BuildShipListText(&gParty, CSTR_SELECT_SHIPS_WANT_LEAVE);
 	HLock(text);
 	gDisabledChoices = 0;
 	firstLine = DrawTextWindow(24, 8, *text, &listRect, (BitMap *)0);

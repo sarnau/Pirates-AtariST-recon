@@ -6,10 +6,10 @@
  */
 #include "pirates.h"
 
-#define CSTR_TAVERNKEEPER_LISTENS 162
+#define CSTR_TAVERNKEEPER_LISTENS_INTEREST_DESCRIBE 162
 #define CSTR_LOOK_ITS_SEA_DOG	276
-#define CSTR_TRAVELLER_OFFERS	277
-#define CSTR_SCRUFFY_PIRATE	278
+#define CSTR_TRAVELLER_FROM_OFFERS_SELL	277
+#define CSTR_DARK_CORNER_TAVERN_SCRUFFY	278
 
 #define ALL_MAP_PIECES	31
 
@@ -55,7 +55,7 @@ TavernTellExploits()
 		exploit = 0;
 	else
 		exploit = entry->type & LOG_TYPE_MASK;
-	format = FormatHandle(GetCStr(CSTR_TAVERNKEEPER_LISTENS),
+	format = FormatHandle(GetCStr(CSTR_TAVERNKEEPER_LISTENS_INTEREST_DESCRIBE),
 	    FormatIndString(buf, CSTL_TAVERN_EXPLOITS, exploit));
 	switch (exploit) {
 	case LOG_VISIT:
@@ -143,7 +143,7 @@ int town, price;
 		return 0;
 	ClearScreen();
 	DrawPicture(8, 8, ANIM_INFORMAN);
-	choice = ShowCStrMenuFormatted(176, 112, CSTR_TRAVELLER_OFFERS, city->name, price);
+	choice = ShowCStrMenuFormatted(176, 112, CSTR_TRAVELLER_FROM_OFFERS_SELL, city->name, price);
 	if (choice == MENU_YES && PayGold(price)) {
 		city->flags |= CITY_KNOWN;
 		ShowCityInfo(city, 176, 2);
@@ -163,7 +163,7 @@ TavernMapSeller()
 		return 0;
 	ClearScreen();
 	DrawPicture(152, 88, ANIM_MAP);
-	if (ShowCStrMenu(8, 16, CSTR_SCRUFFY_PIRATE) == CHOICE_BUY_MAP && PayGold(50))
+	if (ShowCStrMenu(8, 16, CSTR_DARK_CORNER_TAVERN_SCRUFFY) == CHOICE_BUY_MAP && PayGold(50))
 		AddTreasureMapPiece(SITE_TREASURE);
 	return 1;
 }

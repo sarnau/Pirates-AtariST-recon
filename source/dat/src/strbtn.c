@@ -310,10 +310,10 @@ EventRecord *theEvent;
 	AnimateScenes();
 	if ((got = GetNextEvent(eventMask, theEvent)) && theEvent->what == KEY_DOWN) {
 		key = theEvent->message & CHAR_CODE_MASK;
-		if ((key == 'Q' || key == 'q') && theEvent->modifiers & ALTERNATE_KEY) {
+		if ((key == 'Q' || key == 'q') && theEvent->modifiers & MOD_ALTERNATE) {
 			QuitToDesktop();
 			QuitGame();
-		} else if ((key == 'M' || key == 'm') && theEvent->modifiers & ALTERNATE_KEY)
+		} else if ((key == 'M' || key == 'm') && theEvent->modifiers & MOD_ALTERNATE)
 			gMusicOn = gMusicOn == MUSIC_ON ? MUSIC_OFF : MUSIC_ON;
 	}
 	return got;

@@ -8,8 +8,8 @@
 #include <osbind.h>
 #include "pirates.h"
 
-#define CSTR_WHICH_WEAPON	160
-#define CSTR_DISGRACED		301
+#define CSTR_WHICH_WEAPON_WILL_USE	160
+#define CSTR_DISGRACED_YOURSELF_PERSONAL_COMBAT		301
 
 #define ENGINE_CONTINUE	4	/* gEngineResult.code: redraw the morale labels */
 
@@ -102,7 +102,7 @@ MeleeRecord *rec;
 	InitCursor();
 	if (rec->mode != MELEE_INTRO) {
 		PreloadResource(RT_CSTL, CSTL_WEAPONS);
-		weapon = ShowCStrMenu(96, 144, CSTR_WHICH_WEAPON);
+		weapon = ShowCStrMenu(96, 144, CSTR_WHICH_WEAPON_WILL_USE);
 	}
 	HideCursor();
 	ClearScreen();
@@ -157,7 +157,7 @@ MeleeRecord *rec;
 	gMouseKeysEnabled = 1;
 	if (rec->mode != MELEE_INTRO) {
 		if (result != FIGHT_WON && rec->mode != MELEE_CREW) {
-			ShowCStrWindow(16, 16, CSTR_DISGRACED);
+			ShowCStrWindow(16, 16, CSTR_DISGRACED_YOURSELF_PERSONAL_COMBAT);
 			WaitClickToContinue(96, 176);
 			gFame = -1;
 		} else if (result == FIGHT_LOST) {
@@ -193,13 +193,13 @@ CapturedByEnemy()
 	strcpy(buf, gCurrentCity->name);
 	if (away)
 		FormatIndString(buf, CSTL_MELEE_LABELS, ML_THE_SHIP);
-	ShowCStrWindowFormatted(8, 8, CSTR_MEN_FLEE_PANIC, buf);
+	ShowCStrWindowFormatted(8, 8, CSTR_MEN_FLEE_PANIC_TIDE, buf);
 	WaitClickToContinue(96, 176);
 	if (!away)
 		gVoyageResume = PlacePartyNextToTown(gCurrentCity);
 	Imprisoned();
 	gWrapWidth = 192;
-	ShowCStrWindowFormatted(WINDOW_CENTERED, 80, CSTR_FORMER_COMRADES,
+	ShowCStrWindowFormatted(WINDOW_CENTERED, 80, CSTR_FORMER_COMRADES_TAKE_PITY,
 	    FormatIndString(buf, CSTL_DIFFICULTY_ARTICLE, gDifficulty));
 	WaitClickToContinue(96, 176);
 }

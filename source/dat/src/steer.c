@@ -413,7 +413,7 @@ Point *delta;
 				gFirePressed = 1;
 			else
 				gFirePressed = IsKeyInMap(keys, KEYPAD5_IN_MAP)
-					|| (ev->modifiers & SHIFT_KEY);
+					|| (ev->modifiers & MOD_SHIFT);
 			return 1;
 		}
 	return 0;

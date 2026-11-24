@@ -2092,6 +2092,41 @@ The same names, values and comments are `enum SoundId` and `enum TuneGroup` in `
 The decompile now reads, for example, `PlaySelectedSound(TUNE_GROUP_GOOD_NEWS, Random() & 7)` and
 `block->queuedSound = SND_NONE`.
 
+### The source's #define groups (ApplySourceConstants.java, CheckSourceConstants.java)
+
+`ApplySourceConstants.java` turns the numeric `#define` groups of `source/dat/src` into /Pirates enums with the same names and values. They are 2 bytes; a 1-byte twin `<Name>8` exists where a byte holds the value. `CheckSourceConstants.java` (read-only) compares them with the source. It reports a define whose name is in a Ghidra enum with another value, a group member that one side lacks or names differently, and a missing equate. Both scripts can be re-run; run `ApplyDecimalCoords.java` again after the apply script.
+
+**Groups synced:**
+- **pirates.h / qdraw.h / event.h / strbtn.h:** Difficulty(8), Relation(8), Era(8), Skill(8), SteerMode, SteerDir(8), PortMode (GrafPort.mode), ColorIndex, YesNo (MENU_YES / MENU_NO), FightResult, RetireResult, DriveMode, ResFileId, OpenMode, SeekMode, HiddenSiteId (SITE_), VoyageResume(8), CoastMode, DaughterFlags(8), OpponentKind, EventCode, ButtonFlags.
+- **Module-local groups:**
+  - town.c: TownChoice, ArriveChoice, PlunderChoice, ShipwrightLine, ArrivalLine.
+  - travel.c: TravelChoice, LocationKind(8) (KIND_), StatusLine, Standing, TreasureMapTitle.
+  - seabtl.c: SeaBattleLabel, SeaEvent, CaptainInfoChoice.
+  - landbtl.c: LandBattleLabel, LandEvent, TileEffect.
+  - melee.c: Weapon, MeleeLabel.
+  - Other modules: WarNewsLine, CityInfoTitle, CityInfoLine, CitySelect, TitleChoice, Direction, TradeLabel, SaveError, MemSizeClass, FileDialogMode, AlertButton, MusicSwitch, InformantGroup, SpriteAttr(8), AttachKind, SparklePhase.
+- **Added to existing enums:** ANIM_TOWN2_B 91 (AnimId), MSPR_BIG_WAKE 512 (MSprId).
+- **Already in Ghidra:** the check also covers the groups the older scripts created: NATION_, SHIP_, CITY_, MISSION_, LOC_, GF_, VF_, TRADE_, TERRAIN_, MELEE_, VOYAGE_, LU_, RT_, DATA_, CSTL_, CSTR_, ANIM_, MSPR_, TILE_, ResAttributes and EventModifiers.
+
+**Where they apply:**
+- **Fields:** GrafPort.mode, fgColor and bkColor; City.daughter; EventRecord.what; Button.flags; VoyageState.initState; LandBattleBlock.event, tileEffectSel and tileEffectEnemy; MeleeBlock.playerWeapon and enemyWeapon; Sparkle.phase; SteerKey.steerDir.
+- **Globals:** gDifficulty, gStartDifficulty, gEra, gSpecialSkill, gNationMatrix (Relation8[4][4]), gVoyageResume, gDriveMode, gMemSizeClass, gMusicOn, gSteerDir and gSpriteAttr.
+- **Parameters, return types and stack locals:** for example GetSteeringInput.mode, open / Fopen / lseek / Fseek, AddTreasureMapPiece.site, the results of Duel / Melee / MeleeSetup, SeaBattle.outcome and main.retireResult.
+
+**Menu results:** a ShowCStrMenu(Formatted) result in a register that the decompiler reuses is split out at the call as a new local of the menu's enum. These are TownMenu `choice`, ArriveAtTown `menuChoice`, TitleMenu `choice`, CaptureShip `info`, Retire `record` / `playAgain`, ConfirmAction `choice` and TavernInfoSeller `choice`. The switch then reads `case TOWN_GOVERNOR:` and the compares read `== MENU_YES`.
+
+**Equates, where no type can carry the name:**
+- the CSt# entry index of `FormatIndString(buf, CSTL_x, index)`, by list (LABEL_RELOADING, ARRIVAL_FLEET, WAR_NEWS_AND …);
+- the constant arguments of Duel (OpponentKind), InquireAboutVillains (InformantGroup), InitBattleStruct (Skill), OpenResFile(WithDiskPrompt) (ResFileId), PostEvent (EventCode) and Setcolor (ColorIndex);
+- TravelMenu's compares (TravelChoice);
+- named equates for the choices that the source names with a single define: RANSOM_TAKE, DAUGHTER_PROPOSE, HEART_FIGHT_DUEL, MISSION_DECLINE, LURE_RETURN, PERIOD_YES, CHOICE_SIGN_UP, CHOICE_BUY_MAP, MENU_IGNORE, MENU_SAIL_AWAY, MENU_HAIL, MENU_EVADE, NUMBER_WORDS_PLURAL, MORALE_STRONG, SHIP_NAME_DAMAGED and DD_MAIN_PARTY.
+
+**Rules:**
+- Each Ghidra enum keeps **one name per value**. The decompiler shows any one of several names for a value, so source aliases stay out. Examples: ARRIVE_UNDECIDED (ArriveAtTown's result, not a menu choice), FLAG_COLOR, DEFENDER_COLOR, SHIP_TYPES_DAMAGED, MSPR_SMALL_WAKE and TILE_SEA_FIRST / TILE_SEA_LAST. The check accepts them.
+- Bit flags (SteerDir, DaughterFlags, ButtonFlags, SpriteAttr) are plain enums.
+- A register that the decompiler reuses for other values is not typed. The following are left as plain numbers, because an enum type spread from them to unrelated values: SeaBattleBlock.event (the engine's expression stack), OpenResFile's fileIndex, Setcolor's colorNum (loop counters), PostEvent's event number (event 14 read as `RIGHT_DOWN|MOUSE_UP`), and TravelMenu's choice, AlertBox's result and SelectCityFromList's result (each starts at −1 or holds a city index). Their constants get equates instead.
+- An enum with negative members but no 0 shows 0 as `~X`. So SeaEvent has SEA_NONE 0, and SaveError has ERR_NONE 0. SeaEvent also has SEA_NOT_SHOWN 3, which would otherwise read `SEA_GUNS_LOADED|SEA_FIRED`. None of the three is in the source yet, and the check lists them as notes.
+
 ### World map blocks, terrain and tile characters (ApplyMapTiles.java)
 
 **`gMapBlocks`** 0x3D7AE is `byte[256][8]`, the copy of 'Data' 3 that LoadMapData makes with BlockMove. It is

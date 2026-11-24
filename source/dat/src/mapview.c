@@ -22,14 +22,14 @@
 #define TILE_CLASS_SHOAL	0x0C
 
 /* border tiles of a treasure map */
-#define TILE_CORNER_TL		0x80
-#define TILE_CORNER_TR		0x81
-#define TILE_CORNER_BL		0x82
-#define TILE_CORNER_BR		0x83
-#define TILE_EDGE_TOP		0x84	/* + 0..4 */
-#define TILE_EDGE_BOTTOM	0x89
-#define TILE_EDGE_LEFT		0x8E
-#define TILE_EDGE_RIGHT		0x93
+#define TILE_BORDER_TL		0x80
+#define TILE_BORDER_TR		0x81
+#define TILE_BORDER_BL		0x82
+#define TILE_BORDER_BR		0x83
+#define TILE_BORDER_TOP_0		0x84	/* + 0..4 */
+#define TILE_BORDER_BOTTOM_0	0x89
+#define TILE_BORDER_LEFT_0		0x8E
+#define TILE_BORDER_RIGHT_0		0x93
 
 /* the two 16-colour palettes of the map pictures */
 static int gTileTableMap[16] = {
@@ -212,13 +212,13 @@ char *screen;
 	char bottomRow[MAP_COLS];
 	register int i;
 
-	topRow[0] = TILE_CORNER_TL;
-	topRow[MAP_COLS - 1] = TILE_CORNER_TR;
-	bottomRow[0] = TILE_CORNER_BL;
-	bottomRow[MAP_COLS - 1] = TILE_CORNER_BR;
+	topRow[0] = TILE_BORDER_TL;
+	topRow[MAP_COLS - 1] = TILE_BORDER_TR;
+	bottomRow[0] = TILE_BORDER_BL;
+	bottomRow[MAP_COLS - 1] = TILE_BORDER_BR;
 	for (i = 1; i < MAP_COLS - 1; i++) {
-		topRow[i] = rand() % 5 + TILE_EDGE_TOP;
-		bottomRow[i] = rand() % 5 + TILE_EDGE_BOTTOM;
+		topRow[i] = rand() % 5 + TILE_BORDER_TOP_0;
+		bottomRow[i] = rand() % 5 + TILE_BORDER_BOTTOM_0;
 	}
 	DrawTileString(topRow, screen, 0, 0, MAP_COLS, 1);
 	DrawTileString(bottomRow, screen, 0, 192, MAP_COLS, 1);
@@ -233,9 +233,9 @@ register char *screen;
 	register char *tp = tile;
 
 	for (row = 1, y = 8; row < MAP_ROWS - 1; row++, y += 8) {
-		tile[0] = rand() % 5 + TILE_EDGE_LEFT;
+		tile[0] = rand() % 5 + TILE_BORDER_LEFT_0;
 		DrawTileString(tp, screen, 0, y, 1, 1);
-		tile[0] = rand() % 5 + TILE_EDGE_RIGHT;
+		tile[0] = rand() % 5 + TILE_BORDER_RIGHT_0;
 		DrawTileString(tp, screen, 312, y, 1, 1);
 	}
 }
@@ -256,20 +256,20 @@ register char *screen;
 	register char rowTile;
 
 	if (quadrant & 1) {
-		sideTile = TILE_EDGE_RIGHT;
+		sideTile = TILE_BORDER_RIGHT_0;
 		rowX = 176;
 		x = 168;
 	} else {
-		sideTile = TILE_EDGE_LEFT;
+		sideTile = TILE_BORDER_LEFT_0;
 		rowX = 0;
 		x = 144;
 	}
 	if (quadrant & 2) {
-		rowTile = TILE_EDGE_BOTTOM;
+		rowTile = TILE_BORDER_BOTTOM_0;
 		rowY = 104;
 		y = 112;
 	} else {
-		rowTile = TILE_EDGE_TOP;
+		rowTile = TILE_BORDER_TOP_0;
 		rowY = 88;
 		y = 0;
 	}

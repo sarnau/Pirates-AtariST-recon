@@ -702,7 +702,7 @@ SaveReply *reply;
 				case MOUSE_DOWN:
 					LocalToGlobal(&gEvent.where);
 					if (PtInRect(gEvent.where, &fieldRect))
-						TEClick(gEvent.where, (gEvent.modifiers & SHIFT_KEY) != 0, hTE);
+						TEClick(gEvent.where, (gEvent.modifiers & MOD_SHIFT) != 0, hTE);
 					else
 						choice = FindAndTrackButton(gEvent.where);
 					break;

@@ -11,19 +11,19 @@
 
 /* CStr ids */
 #define CSTR_FURTHER_ADVENTURES		194
-#define CSTR_LURE_OF_THE_SEA		192
-#define CSTR_WISH_EXPLOITS_RECORDED	193
-#define CSTR_PLAY_ANOTHER		200
+#define CSTR_LURE_SEA_STRONG_MAY		192
+#define CSTR_DO_WISH_EXPLOITS_RECORDED	193
+#define CSTR_DO_WISH_PLAY_ANOTHER		200
 #define CSTR_THANK_GOODBYE		201
-#define CSTR_MEMBER_OF_COMMUNITY	195
-#define CSTR_RETIRED_AT_AGE		196
-#define CSTR_RESCUED_FAMILY		197
+#define CSTR_MAKING_MEMBER_COMMUNITY	195
+#define CSTR_RETIRED_FROM_PRIVATEERING_AGE		196
+#define CSTR_SUCCEEDED_RESCUING_MEMBER_FAMILY		197
 #define CSTR_WERE_WOUNDED		198
 #define CSTR_PIRATE_POINTS		199
 
 #define TEXT_HILITE	1
 
-#define LURE_RETURN	1	/* CSTR_LURE_OF_THE_SEA: "return to the pirate life?" */
+#define LURE_RETURN	1	/* CSTR_LURE_SEA_STRONG_MAY: "return to the pirate life?" */
 
 #define RETIRE_JOBS	24	/* CSt#262, ANIM_ADVISOR .. */
 
@@ -65,17 +65,17 @@ Retire()
 		if (gDifficulty != DIFFICULTY_DUELIST
 		 && (years + gWounds) / ((gSpecialSkill == SKILL_MEDICINE) + 3) < 4) {
 			ClearScreen();
-			if (ShowCStrMenu(24, 24, CSTR_LURE_OF_THE_SEA) == LURE_RETURN) {
+			if (ShowCStrMenu(24, 24, CSTR_LURE_SEA_STRONG_MAY) == LURE_RETURN) {
 				gGameFlags |= GF_CONTINUE_CAREER;
 				StopCurrentSound();
 				return RETIRE_PLAY_ON;
 			}
 		}
-		if (points >= 0 && ShowCStrMenu(32, 88, CSTR_WISH_EXPLOITS_RECORDED) == MENU_YES)
+		if (points >= 0 && ShowCStrMenu(32, 88, CSTR_DO_WISH_EXPLOITS_RECORDED) == MENU_YES)
 			HallOfFame(job, points);
 	}
 	gCareerEndInPort = 1;
-	if (ShowCStrMenu(16, 136, CSTR_PLAY_ANOTHER) == MENU_YES) {
+	if (ShowCStrMenu(16, 136, CSTR_DO_WISH_PLAY_ANOTHER) == MENU_YES) {
 		StopCurrentSound();
 		return RETIRE_NEW_GAME;
 	}
@@ -149,7 +149,7 @@ double happiness;
 	level = ranks * 5 / 2 + 4;
 	if (level > 11)
 		level = 11;
-	ShowCStrWindowFormatted(8, 8, CSTR_MEMBER_OF_COMMUNITY, word, text,
+	ShowCStrWindowFormatted(8, 8, CSTR_MAKING_MEMBER_COMMUNITY, word, text,
 		FormatIndString(phrase, CSTL_RETIRE_RANK, level));
 	if (text)
 		DisposeHandle(text);
@@ -183,7 +183,7 @@ double happiness;
 	DisposeHandle(text);
 	WaitClickToContinue(96, 176);
 
-	text = FormatHandle(GetCStr(CSTR_RETIRED_AT_AGE), years + 25);
+	text = FormatHandle(GetCStr(CSTR_RETIRED_FROM_PRIVATEERING_AGE), years + 25);
 	if (!gMarried) {
 		FormatIndString(word, CSTL_RETIRE_BRIDE, 0);
 		PtrToHand(word, &part, strlen(word) + 1L);
@@ -200,7 +200,7 @@ double happiness;
 			phrase[0] = 0;
 		else
 			FormatIndString(phrase, CSTL_NUMBER_WORDS, 0);
-		part = FormatHandle(GetCStr(CSTR_RESCUED_FAMILY), word, phrase);
+		part = FormatHandle(GetCStr(CSTR_SUCCEEDED_RESCUING_MEMBER_FAMILY), word, phrase);
 		AppendHandleToString(text, part);
 		DisposeHandle(part);
 	}

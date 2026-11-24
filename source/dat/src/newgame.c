@@ -36,24 +36,24 @@ typedef struct {
 #define CHAR_JOHN_HAWKINS	17	/* the first famous expedition */
 
 /* strings (CStr) */
-#define CSTR_MORE_PRECISE	42
+#define CSTR_MORE_PRECISE_WILL_ARRIVE	42
 #define CSTR_CAREFULLY_CONSULT	41
 #define CSTR_INCOGNITO		66
 #define CSTR_A_FEW		71
 #define CSTR_MANY		72
-#define CSTR_WELCOME		128
+#define CSTR_WELCOME_PIRATES_RETURN_US		128
 #define CSTR_SELECT_EXPEDITION	129
-#define CSTR_SPECIAL_PERIOD	130
-#define CSTR_SELECT_PERIOD	131
-#define CSTR_FAMILY_NAME	133
-#define CSTR_DIFFICULTY		134
-#define CSTR_SPECIAL_ABILITY	135
-#define CSTR_SAILING_MASTER	136
-#define CSTR_CLOSEST_CITY	137
-#define CSTR_WHICH_NATIONALITY	254
-#define CSTR_GOTTEN_OFF		6
+#define CSTR_DO_WISH_SELECT_SPECIAL	130
+#define CSTR_SELECT_TIME_PERIOD	131
+#define CSTR_WHAT_FAMILY_NAME	133
+#define CSTR_MR_WHICH_DIFFICULTY_LEVEL		134
+#define CSTR_WHICH_SPECIAL_ABILITY_DO	135
+#define CSTR_SAILING_MASTER_TAKES_ASIDE	136
+#define CSTR_CLOSEST_CITY_WHICH_LIES	137
+#define CSTR_WHICH_NATIONALITY_WILL_CHOOSE	254
+#define CSTR_GOTTEN_OFF_RATHER_UNPROMISING		6
 
-#define ANIM_FLAG		22
+#define ANIM_MERCHMAN		22
 
 /* the title menu (CStr 128) */
 #define TITLE_NEW_CAREER	0
@@ -107,7 +107,7 @@ TitleMenu()
 	while (again) {
 		ClearScreen();
 		gDisabledChoices = 0;
-		switch (ShowCStrMenu(40, 24, CSTR_WELCOME)) {
+		switch (ShowCStrMenu(40, 24, CSTR_WELCOME_PIRATES_RETURN_US)) {
 		case TITLE_NEW_CAREER:
 			ChooseEraAndStart();
 			break;
@@ -130,8 +130,8 @@ TitleMenu()
 			InitSchedules();
 			AskFamilyName(gPlayerName);
 			gStartDifficulty = gDifficulty =
-			    ShowCStrMenuFormatted(96, 104, CSTR_DIFFICULTY, gPlayerName);
-			gSpecialSkill = ShowCStrMenu(56, 120, CSTR_SPECIAL_ABILITY) + 1;
+			    ShowCStrMenuFormatted(96, 104, CSTR_MR_WHICH_DIFFICULTY_LEVEL, gPlayerName);
+			gSpecialSkill = ShowCStrMenu(56, 120, CSTR_WHICH_SPECIAL_ABILITY_DO) + 1;
 			ClearScreen();
 			setup = InitNewCareerRandomState();
 			again = RunIntroScript(setup);
@@ -238,8 +238,8 @@ ChooseEraAndStart()
 	CharSetup **setup;
 	int era;
 
-	if (ShowCStrMenu(16, 8, CSTR_SPECIAL_PERIOD) == PERIOD_YES) {
-		era = ShowCStrMenu(16, 8, CSTR_SELECT_PERIOD);
+	if (ShowCStrMenu(16, 8, CSTR_DO_WISH_SELECT_SPECIAL) == PERIOD_YES) {
+		era = ShowCStrMenu(16, 8, CSTR_SELECT_TIME_PERIOD);
 		if (era)
 			era++;		/* no ERA_1580 */
 	} else
@@ -292,7 +292,7 @@ int era;
 	register char *choices;
 
 	choices = gSetupChoices[era];
-	menu = GetCStr(CSTR_WHICH_NATIONALITY);
+	menu = GetCStr(CSTR_WHICH_NATIONALITY_WILL_CHOOSE);
 	HandToHand(&menu);
 	for (i = 0; i < 4; i++)
 		if (choices[i]) {
@@ -394,7 +394,7 @@ char *name;
 	char key;
 	TEHandle hTE;
 
-	text = GetCStr(CSTR_FAMILY_NAME);
+	text = GetCStr(CSTR_WHAT_FAMILY_NAME);
 	HLock(text);
 	textWidth = WordWrapText(*text, &lineCount, &firstChoice);
 	boxWidth = textWidth + 20;
@@ -453,7 +453,7 @@ char *name;
 				if (TrackSingleButton(ev.where))
 					break;
 			} else if (PtInRect(ev.where, &fieldRect))
-				TEClick(ev.where, ev.modifiers & SHIFT_KEY ? 1 : 0, hTE);
+				TEClick(ev.where, ev.modifiers & MOD_SHIFT ? 1 : 0, hTE);
 		}
 	}
 	text = TEGetText(hTE);
@@ -546,26 +546,26 @@ int setup;
 			if (rawOp < 0)
 				ClearScreen();
 			if (op == '4')
-				op = ANIM_FLAG;
+				op = ANIM_MERCHMAN;
 			PreloadResource(RT_ANIM, op);
 			PreloadResource(RT_CSTR, *ip);
 			DrawPicture(80, 72, op);
-			if (op == ANIM_FLAG)
+			if (op == ANIM_MERCHMAN)
 				Setcolor(COLOR_FLAG, gNationFlagColors[gParty.nation]);
 		} else {
 			gNextFrameStyle = COLOR_TEXT;
 			if (op == ')')
 				gSetupId = (AskMonth() + 2) * 2;
 			else if (op == '*') {
-				gSetupId += ShowCStrMenu(96, 96, CSTR_MORE_PRECISE) + 2;
+				gSetupId += ShowCStrMenu(96, 96, CSTR_MORE_PRECISE_WILL_ARRIVE) + 2;
 				LoadMapData();
 				CheckQuizAnswer(&rec);
 				if (gDifficulty == DIFFICULTY_DUELIST)	/* the wrong answer */
 					while (*ip++)
 						;
 				ClearScreen();
-			} else if (op == CSTR_GOTTEN_OFF)
-				result = !ShowCStrMenu(90, 100, CSTR_GOTTEN_OFF);
+			} else if (op == CSTR_GOTTEN_OFF_RATHER_UNPROMISING)
+				result = !ShowCStrMenu(90, 100, CSTR_GOTTEN_OFF_RATHER_UNPROMISING);
 			else {
 				ShowCStrWindowFormatted(WINDOW_CENTERED, 2, op, fleetWord, cityName, year, playerName);
 				textCount++;
@@ -624,7 +624,7 @@ SailingMasterAdvice()
 			nearest[c->nation] = i;
 		}
 	}
-	text = FormatHandle(GetCStr(CSTR_SAILING_MASTER), gCurrentCity->name,
+	text = FormatHandle(GetCStr(CSTR_SAILING_MASTER_TAKES_ASIDE), gCurrentCity->name,
 	    FormatIndString(buf, CSTL_NATION_ADJ, gCurrentCity->nation));
 	for (i = 0; i < NUM_NATIONS; i++) {
 		if (i == gCurrentCity->nation || nearest[i] == -1)
@@ -647,7 +647,7 @@ SailingMasterAdvice()
 		if (dx > 0)
 			FormatIndString(dirEW, CSTL_DIRECTIONS, DIR_EAST);
 		distWord = GetCStr(ABS(dx) + ABS(dy) > 30 ? CSTR_MANY : CSTR_A_FEW);
-		line = FormatHandle(GetCStr(CSTR_CLOSEST_CITY),
+		line = FormatHandle(GetCStr(CSTR_CLOSEST_CITY_WHICH_LIES),
 		    FormatIndString(buf, CSTL_NATION_ADJ, i), c->name, distWord, dirNS, dirEW);
 		AppendHandleToString(text, line);
 		DisposeHandle(line);
