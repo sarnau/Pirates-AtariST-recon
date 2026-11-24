@@ -118,6 +118,11 @@ The C sources use `#if COPY_PROTECTION`, and the default build sees exactly the 
 
 **Tested in Hatari:** the unprotected PIRATES.PRG and PIRATES.DAT were run from a plain folder mounted as C:, with no disk at all. They show the title, reach the main menu, start a career (period, nation, name, difficulty, skill), get through the intro and the quiz with an arbitrary answer, and start the duel for the ship. The pictures and the sword-fight sprites come from both resource files.
 
+**Saving and loading, also without protection, from the folder (hard-disk mode):**
+- **Saving:** in St. Kitts, "Check information" → "Save game" wrote `SaveGame.PIR` (2.1 KB) into the folder. It starts with the `mPir` signature and the description "Incognito in St. Kitts (1660) / Apprentice". "Apprentice" also shows that the wrong quiz answer cost nothing.
+- **Loading:** after a fresh boot, "continue a saved game" lists `SAVEGAME.PIR` with its details ("Apprentice; 200 gold pieces"). Load returns to the St. Kitts town menu with the saved state: Jun 30, 1660; English Letter of Marque; 200 gold; "promising apprentice".
+- **Screenshots:** `extracted/analysis/images_runtime/noprot_*.png`.
+
 ## Converting a game module (how the modules were made)
 
 1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.
