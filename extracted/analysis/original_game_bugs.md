@@ -85,7 +85,9 @@ Groups:
 * **Effect:** with fewer than 8 crew per departing ship the crew wraps to about 65,000; the capacity test then moves
   "the excess" to the land party, which has about 65,536 + crew − capacity men while the parties are apart.
   RejoinParty's word add wraps the total back. Without enough food the food byte wraps to about 255 tons.
-* **FIX_BUGS:** the departing party takes at most crew − 1 men and at most the food there is (travel.c).
+* **FIX_BUGS:** DivideParty does nothing unless the crew can man every ship (8 men each), and the departing party
+  takes at most the food there is (travel.c). An earlier fix that kept crew − 1 men back was dropped after the
+  emulator test: it left the main party with 1 man, which loses its last ship on the next voyage step. [run]
 * **Where:** mwc_library.md "DivideParty and RejoinParty".
 
 ### 1.7 A fort landing costs fame — `0x1E424 SeaBattle`, 0x1E832–0x1E858 [asm]
@@ -159,8 +161,9 @@ Groups:
   `data/terrain.txt`, the map has only two sea points with land on all four sides, (81, 79) and (104, 160), each
   joined to the sea only diagonally; the fixed search reaches (81, 79) from 199 and (104, 160) from 176 of the
   25,302 sea points, and from all others it finds nothing either [L: offline replay, not played].
-* **FIX_BUGS:** the ternaries are parenthesised and x steps with j (travel.c). The new ship can then start in one of
-  those two one-point inlets; whether it can sail out diagonally is not checked.
+* **FIX_BUGS:** not fixed. A working search was tried and tested in the emulator: it moves the party to (81, 79)
+  from (79, 77), but the next voyage starts where the ship sank anyway (1.16), and when forced to start in that
+  inlet the ship cannot get out by sea under any of the 64 headings. So the original code stays. [run]
 * **Where:** found while rebuilding travel.c (`source/dat/src/travel.c`).
 
 ### 1.15 (not a bug) SearchForTreasure's "result" — `0x140E2 SearchForTreasure` [asm]
@@ -172,6 +175,17 @@ Groups:
 * **Effect:** none.
 * **FIX_BUGS:** nothing to fix: no caller uses the value (travel.c is unchanged here).
 * **Where:** mwc_library.md "ShowTreasureMap and SearchForTreasure".
+
+### 1.16 The voyage ignores later changes to the party's position — `VoyageState.initState`, `0x2ADBC MapVoyageEngine` [run]
+* **What:** the map engine takes the party's position from gParty only while `gVoyageState.initState` is 0 or 1, and
+  sets it to 2 after the first frame. Nothing sets it back: only a new game clears the block, and RESUME_NEW does
+  not touch it.
+* **Effect:** a position that the code gives the party between voyages is overwritten when the next voyage starts.
+  The voyage resumes where it was. This affects PlaceCastawayOnIsland (1.14) and PlacePartyNextToTown after a prison
+  escape (1.3, whose fix therefore only shows until the next voyage).
+* **FIX_BUGS:** not fixed: resetting initState would change where the player resumes after a sinking or an escape,
+  which is a gameplay decision rather than a clear repair.
+* **Where:** found in the FIX_BUGS emulator test.
 
 ## 2. Latent bugs
 

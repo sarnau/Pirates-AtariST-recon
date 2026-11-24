@@ -500,3 +500,340 @@ is never written. The decompiler merged D7 with the field. The call is at rt 0x1
 | 6 | Protection crack notes | verified (key 0x3E0F, return + 16, decoy, cmp NOP harmless, byte patch → desktop, no key track → prompt); precision: NOP of the call crashes via check B's RAM wipe |
 | 7 | Ship record fields | verified for all 7 fields (two captures, one with a poked record) |
 | new | Bug 1.8 title overlay | contradicted: the overlay is shown; the loop counts in D7 |
+
+---------------------------------------------------------------------------------------------------
+
+## FIX_BUGS test (the rebuilt game, `source/build/noprot_fixed` against `noprot`)
+
+Each fix of `original_game_bugs.md` was run in the emulator in the fixed build (`build/noprot_fixed`) and, where
+that shows the difference, in the unfixed build (`build/noprot`), from the same kind of state with the same pokes.
+
+Verdicts: **works** (the fix does what its `FIX_BUGS:` line says, and the game carries on normally), **works, with
+a caveat**, **broken**, **not tested** (with the reason).
+
+### Method
+
+* **Emulator:** the patched Hatari driven through `hatari_mcp` (TOS 1.04 US, ST low, turbo). Both builds were run
+  side by side, each from its own folder mounted as C: (PIRATES.PRG loader, the build's PIRATES.DAT, APIRATES.REZ,
+  XPIRATES.REZ, BPIRATES.REZ, HALL_O_F.AME). A small socket REPL (`repl_server.py` / `repl.py` in the scratch
+  folder) kept each emulator alive, so that save states (`h.save_state` / `h.restore_state`) could be reused across
+  scripts.
+* **Career:** start a new career → "No, thanks" (1660) → English → default name (Incognito) → Apprentice → fencing,
+  quiz, duel, town menu. State `town` was saved there, `menu` at the main menu. The start town is random: Port
+  Royale (index 22) in the fixed emulator, St. Kitts (index 33) in the unfixed one. gTownCount = 39 in both.
+* **Addresses:** the text base was found by searching a RAM dump for 32 relocation-free bytes of the build's text:
+  **0x13036** in both builds. Run-time address = 0x13036 + the symbol value from `pirates.unx`, e.g.:
+
+  | Symbol | fixed | unfixed |
+  |---|---|---|
+  | gParty | 0x3AB40 | 0x3A960 |
+  | gCityData | 0x3C6E2 | 0x3C502 |
+  | gVillains | 0x3DAD6 | 0x3D8F6 |
+  | gMission | 0x400D4 | 0x3FEF4 |
+  | gVoyageState | 0x400E2 | 0x3FF02 |
+  | gFame / gTownAlert | 0x40FDE / 0x3CFD0 | 0x40DFE / 0x3CDF0 |
+  | gDisabledChoices (long) | 0x402C8 | 0x400E8 |
+  | ShowPartyStatus | 0x16D6A | 0x16D04 |
+  | Munger | 0x2B03A | 0x2AEB4 |
+
+* **Reading / writing:** `savebin` of 0–0x80000 for reading; the debugger's `w` / `w w` / `w l` for writing. A `w`
+  line with 200 byte values crashed the game (the line is cut off, so half a routine was written); 40 values per
+  line work.
+* **Calling a function in place ("stub"):** to reach a function without playing to it, ShowPartyStatus (TravelMenu
+  choice 1) was overwritten in RAM with `movem.l d1-d7/a0-a6,-(sp)`; the pokes and calls (MWC convention: word /
+  long arguments pushed right to left, `jsr abs.l`, `lea n(sp),sp`, result in d0 stored with `move.w/l d0,abs.l`);
+  `movem.l (sp)+,…`; `rts`. It runs from the town menu with Check information (150, 180) → Party status
+  (130, 59), or at sea with a left click (fire) → travel menu → Party status. The called function runs with the
+  game's own code from there on (its windows, clicks and side effects), and returns to the travel menu.
+* **Patched calls:** two tests replaced one `jsr` in RAM by `moveq #v,d0; nop; nop` to force a result
+  (Duel in CheckEvilSpaniardInTown, SelectShipsToLeave in DivideParty); said so in the test.
+* Screenshots: `images_runtime/fix_*.png` (left fixed, right unfixed where there are two of the same kind).
+
+---------------------------------------------------------------------------------------------------
+
+### 1.14 PlaceCastawayOnIsland — **works, but has no effect in play; the inlet would trap the ship**
+
+Set-up: state `town`, leave town and sail south for 150 frames (at sea, `gVoyageState.initState` = 2). Fire →
+travel menu → stub: `gParty.x, y = 79, 77`, then `RemoveShip(0, 0, 0)` (the last ship lost at sea). The game shows
+"With your last ship gone, you are washed ashore on an uncharted island …", the months in prison, and "One day, a
+small ship arrives …" ([dropped_fix_1.14_castaway](images_runtime/dropped_fix_1.14_castaway.png)).
+
+| | fixed | unfixed |
+|---|---|---|
+| gParty after PlaceCastawayOnIsland | **(81, 79)** | (79, 77) (unchanged) |
+| Continue travels: voyage after 60 frames | (83, 116), fine (21428, 14870) = where the ship sank | (140, 116) = where the ship sank |
+
+* **The placement does not reach the voyage.** RemoveShip sets `gVoyageResume = RESUME_NEW`, but SailVoyage's new-voyage
+  branch never resets `gVoyageState.initState`. MapVoyageEngine runs MapEngineInitPosition (which takes the position
+  from gParty) only while initState is 0 or 1, and sets it to 2 after the first frame. initState is 0 only in a new
+  career before its first voyage (state `town`: 0; after leaving town: 2); nothing else zeroes gVoyageState
+  (newgame.c only). A castaway always happens during a voyage, so the engine always resumes at fineX / fineY and
+  writes that back into gParty. The new ship therefore starts where the old one sank, in both builds; with the fix
+  gParty holds (81, 79) only between RemoveShip and the next engine frame. The same was seen through the natural path
+  (1.6 below: CheckCrewAndHold abandons the last ship, castaway, voyage resumes at (83, 116)).
+* **If the engine did use it:** with `initState` poked to 0 before "Continue travels" (the intended new voyage), the
+  ship starts at (81, 79), fine (20879, 10176). 64 headings (0, 4, … 252; heading poked and the mouse held in that
+  direction, 80 frames each) were tried. **None leaves (81, 79) by sea:** headings 0–44 / 216–252 put the crew ashore
+  at (81, 78), 80–180 at (81, 80), 168–212 at (80, 79) (`onLand` = 1), and 48–84 stop the ship at the east edge
+  (fine x ≈ 20970, (82, 79) is land) without moving. The diagonal exits are never reached
+  ([dropped_fix_1.14_inlet](images_runtime/dropped_fix_1.14_inlet.png): the ship in the inlet, the crew ashore).
+
+**Verdict:** the function now computes the intended point (81, 79), and nothing breaks, because the voyage engine
+ignores it. If the engine is ever made to honour it (initState reset on a new voyage), the castaway is trapped in the
+inlet: the ship cannot sail out in any direction. Dropping the fix, or keeping it knowing it is inert, is the lead's
+call.
+
+### 1.7 A fort landing costs fame — **works**
+
+Set-up: state `town` (in port, gPartyLocation = 2), stub `AttackTown()` → fort sea battle (fixed: Port Royale,
+1 fort, "Fort 12 guns, 16 men"; unfixed: St. Kitts, 2 forts). The block was found in RAM by fort (+0x44) = 1,
+enemyType (+0x78) = 8, partyOfs (+0x94) = 0x2F3: 0x42590 (fixed), 0x423B0 (unfixed). No input: the sloop sails
+straight at the fort and lands.
+
+| | before | at contact (event 5) | at "Your men scale the walls of the fort" |
+|---|---|---|---|
+| fixed | fame 0, alert 0 | range 995 | **fame 0, alert 24** |
+| unfixed | fame 0, alert 0 | range 1010 | **fame −2, alert 40** |
+
+The 24 is SeaBattle's `gTownAlert += 24 − 2·gNearestTownDist` (gNearestTownDist 0), in both builds; the unfixed
+build adds the failed-boarding penalty (+16, −2 fame) on top. In the fixed build the landing follows as before:
+the weapon menu, the melee (lost, no input), "imprisoned in Port Royale", back to the travel menu; fame −1 then comes
+from the lost assault ([fix_1.7_fort_landing](images_runtime/fix_1.7_fort_landing.png)).
+
+### 1.2 Completing a mission lowers the governor's attitude — **works**
+
+Set-up: state `town`; `gMission` = {type −2 (documents, reached), fromTown = the current town, targetTown,
+nation 1 (English), 0}. Visit the governor (150, 148).
+
+| | attitude before → after | gReputation[English] | gMission.type after |
+|---|---|---|---|
+| fixed (Port Royale) | 0 → **+2** | 2 → 3 | 0 |
+| unfixed (St. Kitts) | 0 → **−2** | 2 → 3 | 0 |
+
+"I am greatly pleased that you have fulfilled the mission …", then the promotion to Ensign and the daughter follow
+normally ([fix_1.2_mission](images_runtime/fix_1.2_mission.png)).
+
+### 1.5 villainPresent follows the evil Spaniard — **works**
+
+Set-up: state `town`; gVillains[0] = {nation+1 = 1, id 3, 6, town = current, trail 40 ×4}, the current town's
+villainPresent = 1. The `jsr Duel` in CheckEvilSpaniardInTown patched to `moveq #1,d0` (won) or `moveq #−1,d0`
+(lost, he gets away). Visit the governor: "You spot the evil Spaniard Admiral de Loyola …"
+([fix_1.5_villain](images_runtime/fix_1.5_villain.png)).
+
+| | outcome | villain after | towns flagged after |
+|---|---|---|---|
+| fixed | won | nation+1 0, town 0 | **none** |
+| fixed | got away | nation+1 1, town 0 | **0 (Antigua)**; Port Royale cleared |
+| unfixed | won | nation+1 0, town 29 | St. Kitts (stale) |
+| unfixed | got away | nation+1 1, town 29 | St. Kitts (stale); 29 not flagged |
+
+Rescue part (SearchForTreasure): stub with gHiddenSites[1] = {1 piece, at the party's x, y}, villains in towns
+3 and 4, villainPresent on towns 3, 4, 10. "Your sister is rescued! …" ([fix_1.5_rescue](images_runtime/fix_1.5_rescue.png)).
+Fixed: **no town flagged** afterwards; unfixed: 3, 4, 10 still flagged. Both free the villains (town = 40).
+
+### 1.6 Dividing the party — **works, with a caveat**
+
+Set-up: state `town`, fleet poked to 3 sloops (fleetPoints 12) before leaving (so that CheckCrewAndHold does not
+interfere), sail south, fire → travel menu; then crew and food poked; the `jsr SelectShipsToLeave` patched to
+`moveq #6,d0` (ships 2 and 3 leave); "Divide party" (130, 107). Values in the TRADE_PARTY screen:
+
+| crew, food | | main party crew / gold10 / food | departing crew / gold10 / food |
+|---|---|---|---|
+| 10, 0 | fixed | **1** / 20 / 0 | **9** / 180 / 0 |
+| 10, 0 | unfixed | 96 / 1920 / 2 | **65450 (−86)** / **63816** / **254** |
+| 40, 14 | both | 24 / 120 / 13 | 16 / 80 / 1 (control: identical) |
+| 40, 0 | fixed | 24 / 120 / **0** | 16 / 80 / 0 |
+| 40, 0 | unfixed | 24 / 120 / **255** | 16 / 80 / 1 |
+
+([dropped_fix_1.6_divide_crew](images_runtime/dropped_fix_1.6_divide_crew.png), [fix_1.6_divide_food](images_runtime/fix_1.6_divide_food.png).)
+New in the unfixed run: the wrapped crew also wraps the **gold** split (the departing party gets 63,816 gold10 from
+200, and the main party ends with 1,920).
+
+**Caveat:** the fix gives the departing party up to crew − 1 men, so with 10 men the main party keeps **1** man for
+its sloop. On "Continue travels" CheckCrewAndHold says "You do not have enough crewmen to man your last ship, so
+regretfully you abandon it" (needs 8 per ship), and RemoveShip makes it a castaway: prison, months pass, a new
+small ship as apprentice ([dropped_fix_1.6_abandon](images_runtime/dropped_fix_1.6_abandon.png)). No crash and no wrap, but
+dividing with too few men now costs the last ship. Keeping 8 × (remaining ships) men in the main party (or refusing
+the division) would avoid that; the lead decides.
+
+### 1.1 Plunder gold cap — **works** (both paths)
+
+Plunder path: stub `TradeScreen(TRADE_PLUNDER, amounts {loot, 0 …}, prices {0 …})`, gold10 poked:
+
+| Run | gold10 + loot | fixed | unfixed |
+|---|---|---|---|
+| W0 | 1,000 + 1,000 | 2,000 | 2,000 |
+| W1 | 65,000 + 1,000 | **65,535** ("Gold 655350 pieces") | 464 ("4640") |
+| W2 | 65,535 + 1 | **65,535** | 0 |
+
+Selling path: stub `TradeScreen(TRADE_MERCHANT, {1000, 10 …}, {1, 5 …})`, gold10 65,530, goods 20; three clicks
+on the goods arrow (157, 37) sell 3 tons at 5: fixed 65,535 / 65,535 / 65,535; unfixed 65,535 / **4** / **9**
+([fix_1.1_plunder](images_runtime/fix_1.1_plunder.png), [fix_1.1_selling](images_runtime/fix_1.1_selling.png)).
+(At the cap, further sales pay nothing; that is the cap's design.)
+
+### 1.12 / 1.13 Crew share and fame overflow — **works**
+
+Town menu → "Divide up the plunder" → Yes (110, 171) → continue ×2 → "plan another expedition?" (100, 125) → the
+careening. gParty.gold10, crew and gFame poked first.
+
+| Run | gold10, crew, fame | | share text | fame after share | after the expedition (4 × 26 days): fame / crew |
+|---|---|---|---|---|---|
+| P2 | 65000, 1, 0 | fixed | **"327670 gold … quite happy"** | **91** | 55 / 71 |
+| | | unfixed | "327680 gold … quite angry" | 0 | 0 / 16 |
+| P1 | 30000, 1, 120 | fixed | "240000 … quite happy" | **127** | 76 / 92 |
+| | | unfixed | | −119 | −69 / **65483 (−53)** |
+| P3 | 0, 40, −128 | fixed | | −63 | −36 / **1** |
+| | | unfixed | | −63 | −36 / **65516 (−20)** |
+
+Both builds return to the town menu ([fix_1.12_share](images_runtime/fix_1.12_share.png)).
+
+### 1.3 PlacePartyNextToTown — **works** (with the same voyage note as 1.14)
+
+Stub: for each town, `gParty.x, y = 1, 1`, `PlacePartyNextToTown(&gCities[i])`, result and gParty stored.
+
+| Town (x, y) | fixed | unfixed |
+|---|---|---|
+| Cumaná (137, 172) | **(136, 172)**, 0 | not moved, 1 |
+| Gibraltar (108, 183) | **(107, 183)** | (107, 185) |
+| Martinique (149, 134) | **(148, 134)** | (148, 136) |
+| Trinidad (149, 172) | **(148, 172)** | (148, 174) |
+| Panama (71, 189) | **not moved, 1** | (70, 191) |
+| Port Royale (83, 110), Pto. Bello (70, 184) | (83, 111), (70, 183) | the same |
+| Gran Granada, Pto. Príncipe, Villa Hermosa | not moved, 1 | the same |
+
+Exactly the replay of runtime_verification.md (second campaign, 5). Panama now finds no square (it only had one
+because of the bug).
+
+Note: as in 1.14, the placement is overwritten at the next voyage. With `initState` 2 and the ship at (84, 112)
+poked, then PlacePartyNextToTown(Gibraltar) + gVoyageResume = 0: gParty (107, 183), but "Leave town" starts the
+voyage at (84, 112).
+
+### 2.4 CapturedByEnemy index gTownCount — **works**
+
+Stub: gCurrentCityIndex = 39 or 40, gCurrentCity = that record (both "Florida Channel", nation 0), gCityNation = 0,
+then `CapturedByEnemy()`.
+
+| Index | fixed | unfixed |
+|---|---|---|
+| 39 (= gTownCount) | **"imprisoned in the ship"**, party stays (83, 111) | "imprisoned in Florida Channel", party → (67, 50) |
+| 40 | "imprisoned in the ship", stays | the same |
+
+([fix_2.4_capture](images_runtime/fix_2.4_capture.png).) Prison, "former comrades" and the travel menu follow in both.
+
+### 2.1 Save-file description lengths — **works**
+
+Files made from a real save of the fixed build (`SaveGame.PIR`, description 61 bytes, "Incognito in Port Royale
+(1660)\rApprentice; 200 gold pieces."): GOOD (as saved), LONG (length 200, CR at 30), NOCR (100, no CR), NEG
+(0x9000), BIG (300), OK120 (120: 50 bytes, CR, 68 bytes), BADTAG ('xPir'). Main menu → "continue a saved game"
+(120, 82).
+
+| File | fixed | unfixed (with GOOD.PIR only besides it) |
+|---|---|---|
+| GOOD | listed, loads (Port Royale, gMonth 4) | listed |
+| NOCR (100) | listed; line 1 cut to 44 chars | listed (no crash seen) |
+| OK120 (120) | listed; lines cut to 44 / 45 chars | **crash to the desktop** |
+| LONG (200) | **rejected** | **crash to the desktop** |
+| BIG (300) | **rejected** | **crash to the desktop** |
+| NEG (0x9000) | rejected | not listed (the read fails) |
+
+ReadSaveHeader (stub: `open`, `ReadSaveHeader(fd)`, `close`): fixed GOOD 0, BADTAG **−2**, BIG **−2**; unfixed GOOD 0,
+BADTAG **0** (tag not checked), BIG **crash to the desktop**.
+([fix_2.1_load_dialog](images_runtime/fix_2.1_load_dialog.png): fixed list / unfixed desktop after LONG.PIR.)
+
+Cosmetic, both builds: a 44-character line is wider than the "Game Information" box, so it is drawn past the frame
+and wraps to the screen's left edge ([fix_2.1_long_lines](images_runtime/fix_2.1_long_lines.png)). The game's own
+descriptions are short.
+
+### 2.8 Munger after an unknown `%x` — **works**
+
+Stub: `FormatCString("ab%d cd", 1234)` and `FormatCString("x%q y%d z", 5678)`, handles stored.
+
+| | first | second |
+|---|---|---|
+| fixed | "ab1234 cd" | **"x%q y5678 z"**, returns to the travel menu |
+| unfixed | "ab1234 cd" | **never returns**: PC stays in Munger (0x2AF0C … 0x2AF5C, inside 0x2AEB4–0x2B016), A3 = 0x54E0F unchanged over 800 frames |
+
+### 1.9 DrawWrappedLines' fourth argument — **works**
+
+Stub: `gDisabledChoices = 5` (a long), `AlertBox(20, 60, <4-line text>, 0, "Continue")`, then gDisabledChoices = 0.
+Fixed: all lines black; unfixed: **lines 0 and 2 grey** ([fix_1.9_alert](images_runtime/fix_1.9_alert.png)). Both
+close normally with Continue. AskFamilyName (the other call) was passed through in every career start of the fixed
+build without a change; its stray word (3) could not grey anything in the original either, so there is no
+difference to show.
+
+### Further fixes tested
+
+* **1.11** (January start): new career, in town: gDay 140, gMonth 4 (already confirmed). **Loaded game:** GOOD.PIR
+  (gDay 140) gives gMonth **4** in the fixed build, **0** in the unfixed one. **Works.**
+* **1.4** (villains avoid a big garrison): only one Spanish candidate town T (Caracas, villainPresent cleared, all
+  other Spanish towns flagged, T moved onto the villain's town so dist = 0, gNationAlertTown[0] = T, attitude 0);
+  villain 0 in Campeche; stub `MoveVillains()`. soldiers10 50, gold1000 1: fixed **moves to Caracas** (trail
+  [3, 40 …], flags moved); unfixed **stays** in Campeche. Control soldiers10 1, gold1000 50: both move. **Works.**
+* **2.3** (NearestTown, empty list): stub `NearestTown(10, 10, 0)`: fixed **0**, unfixed **4** (stack garbage);
+  `NearestTown(83, 110, 39)` = 22 (Port Royale) in both. **Works.**
+* **2.5** (map piece with an unset register): site 0 poked complete (0x1F, at (100, 100)), gDifficulty 1, d6 = −1
+  before the stub's `AddTreasureMapPiece(0)`: fixed pieces stay **0x1F**; unfixed **0xFF**. The map is shown in both.
+  **Works.**
+
+### Not tested
+
+* **2.2** (resource lengths ≥ 32 KB): needs a crafted REZ file; only regression-checked: every picture, sound and
+  text loaded through all the runs above with the fixed ReadResLong / OpenResFile.
+* **2.7** (picture buffers): needs crafted animation / picture data; regression only (all pictures shown normally).
+* 1.10, 2.6 and the LZW / MIDI parts of 2.7 are assembly and not fixed.
+
+### Summary
+
+| Fix | Verdict | Key numbers (fixed vs unfixed) |
+|---|---|---|
+| 1.14 | (first build) works, but inert in play; inlet traps the ship. **Fix removed; re-test: original behaviour** | gParty (81, 79) vs (79, 77); voyage resumes at the sinking point in both; 0 of 64 headings leave the inlet |
+| 1.7 | works | fame 0 / alert 24 vs −2 / 40 at the landing |
+| 1.2 | works | attitude +2 vs −2 |
+| 1.5 | works | flag follows the villain / cleared on win and rescue; stale in the original |
+| 1.6 | (first build) works, caveat. **Reworked fix: works (re-test)** | crew 1 / 9 vs 96 / 65450; food 0 vs 255; with few men the main party then loses its last ship |
+| 1.1 | works | 65,535 vs 464 (plunder), 65,535 vs 4 (selling) |
+| 1.12 | works | "327670 … happy", fame 91 vs "327680 … angry", 0 |
+| 1.13 | works | fame 127 vs −119; next crew 92 vs 65483; fame −36 → crew 1 vs 65516 |
+| 1.3 | works (placement inert at the next voyage) | Cumaná (136, 172), Gibraltar (107, 183) …; Panama now none |
+| 2.4 | works | "in the ship", not moved vs "in Florida Channel", (67, 50) |
+| 2.1 | works | corrupt lengths rejected vs crash; long lines drawn past the box (cosmetic) |
+| 2.8 | works | returns vs hangs in Munger |
+| 1.9 | works | no grey lines vs lines 0 and 2 grey |
+| 1.11 | works | loaded game gMonth 4 vs 0 |
+| 1.4 | works | well-guarded town chosen vs never |
+| 2.3 | works | 0 vs 4 |
+| 2.5 | works | 0x1F vs 0xFF |
+| 2.2, 2.7 | not tested (need crafted data) | no regression seen |
+
+---------------------------------------------------------------------------------------------------
+
+### Re-test after the rebuild (noprot_fixed, 24 Nov 02:35)
+
+Changes: fix 1.14 removed (PlaceCastawayOnIsland is the original code); fix 1.6 reworked: DivideParty returns 0 at
+once, before SelectShipsToLeave, when `gParty.crew < 8 · gParty.shipCount`; the crew − 1 cap is gone, the food cap
+stays. New emulator, new career (Port Royale, English, apprentice); the text base was found again: **0x13036**
+(DivideParty +0x4866, PlaceCastawayOnIsland +0x514C). Same method as 1.6 above: fleet poked to 3 sloops before
+leaving town, sail south 150 frames, fire → travel menu, crew poked, "Divide party" (130, 107); for (b) and (c) the
+`jsr SelectShipsToLeave` is patched to `moveq #6,d0` (ships 2 and 3 leave), for (a) it is not patched.
+
+### 1.6 (reworked) — **works**
+
+| Run | crew / ships | After "Divide party" | After the trade screen (Continue) | "Continue travels", 200 frames |
+|---|---|---|---|---|
+| (a) | 10 / 3 | **nothing happens**: no ship list, no trade screen, straight back to the travel menu; gParty unchanged (crew 10, gold10 200, food 14, 3 ships, fleetPoints 12); gOtherParties[0] empty | — | the game's own CheckCrewAndHold asks "Your crew is too small to man all your ships! Which one will you abandon?" (10 < 24, the normal rule, not a castaway) |
+| (b) | 40 / 3, 2 leave | main 24 men, gold10 120, food 13, 1 sloop; departing 16, 80, 2 sloops | departing food 1 | sails on, (82, 114), crew 24, 1 ship |
+| (c) | 24 / 3, 2 leave | main **8** men, gold10 67, food 13, 1 sloop; departing 16, 133, 2 sloops | departing food 1 | sails on, (82, 114), crew 8, 1 ship; no abandon, no castaway (next event: an ordinary "Sail ho!") |
+
+(b) equals the unfixed control run above (24 / 120 / 13 and 16 / 80 / 1). Screenshot
+[fix_1_6_refuse](images_runtime/fix_1_6_refuse.png): left (a), the travel menu right after "Divide party" was
+clicked; right (c), the trade screen of the division, 8 men in the main party and 16 leaving.
+
+(Note: with the game's own rules a party at sea should not normally have fewer than 8 men per ship, since
+CheckCrewAndHold enforces it at every voyage step; (a) needed the crew poked at the travel menu.)
+
+### 1.14 (removed) — **back to the original behaviour**
+
+Same stub as above: at sea, gParty = (79, 77), RemoveShip(0, 0, 0): gParty stays **(79, 77)** after the castaway
+(as the unfixed build); "Continue travels" resumes the voyage at (83, 116), where the ship was. The 1.14 section and
+`dropped_fix_1.14_*.png` above describe the removed fix, and `dropped_fix_1.6_divide_crew.png` (left pane) / `dropped_fix_1.6_abandon.png`
+the old crew − 1 cap.

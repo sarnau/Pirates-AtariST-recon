@@ -456,6 +456,16 @@ DivideParty()
 	ClearScreen();
 	for (party = gOtherParties; party->shipCount; party++)
 		;
+#if FIX_BUGS
+	/*
+	 * fix for bug 1.6 (original_game_bugs.md): divide only when the crew can
+	 * man every ship, 8 men each. With fewer, the departing crew of 8 per ship
+	 * wrapped the main party's crew around; and a main party short of men
+	 * loses its ships on the next step anyway.
+	 */
+	if (gParty.crew < gParty.shipCount * 8)
+		return 0;
+#endif
 	if (!(mask = SelectShipsToLeave(mask)))
 		return 0;
 	ClearScreen();
@@ -478,11 +488,6 @@ DivideParty()
 	party->foodTons = 0;
 	party->goodsTons = party->cargo2Tons = party->cannon = 0;
 	party->crew = party->shipCount * 8;
-#if FIX_BUGS
-	/* fix for bug 1.6 (original_game_bugs.md): at least one man stays, the crew does not wrap */
-	if (party->crew >= gParty.crew)
-		party->crew = gParty.crew ? gParty.crew - 1 : 0;
-#endif
 	gParty.crew -= party->crew;
 
 	shipList = BuildShipListText(&gParty, 0);
@@ -727,7 +732,9 @@ int checked;
  * After the last ship is lost: looks around the party for a sea point
  * enclosed by land and puts the party there.  (The ternaries lack their
  * parentheses, and x uses i instead of j, so x and y come out negative and
- * nothing is ever found: bug 1.14, fixed with FIX_BUGS.)
+ * nothing is ever found: bug 1.14. FIX_BUGS leaves it alone: a working search
+ * only reaches two one-square inlets the ship cannot sail out of, and the
+ * next voyage starts where the ship sank anyway.)
  */
 PlaceCastawayOnIsland()
 {
@@ -743,18 +750,10 @@ PlaceCastawayOnIsland()
 	py = gParty.y;
 	for (i = 0; i < 16; i++) {
 		d = (i + 1) * 2;
-#if FIX_BUGS
-		/* fix for bug 1.14 (original_game_bugs.md): parenthesised, and x steps with j */
-		y = py + ((i & 1) ? -d : d);
-		for (j = 0; j < 16; j++) {
-			d = (j + 1) * 2;
-			x = px + ((j & 1) ? -d : d);
-#else
 		y = py + (i & 1) ? -d : d;
 		for (j = 0; j < 16; j++) {
 			d = (j + 1) * 2;
 			x = px + (i & 1) ? -d : d;
-#endif
 			if (x < 6 || x > 153)
 				continue;
 			if (y >= 6 && y <= 193 && y - x * 2 <= 64
