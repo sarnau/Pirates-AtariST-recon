@@ -14,13 +14,10 @@
 #define PHASE_START	19
 #define PHASE_PLACE	20		/* not placed: try again */
 
-#define TILE_SEA_FIRST	88		/* open sea tiles */
+#define TILE_SEA_FIRST	TILE_SEA_0	/* open sea tiles */
 #define TILE_SEA_LAST	93
 
 #define MAP_ROWS_FULL	24		/* the full map view; 12 sparkles */
-
-#define COLOR_WATER_A	5
-#define COLOR_WATER_B	11
 
 typedef struct {
 	int h, v;			/* screen position */
@@ -50,7 +47,7 @@ int rows;
 
 	gSparklesOn = 1;
 	gSparkleRows = rows;
-	gSparkleCount = rows == MAP_ROWS_FULL ? 12 : 6;
+	gSparkleCount = rows == MAP_ROWS_FULL ? MAX_SPARKLES : MAX_SPARKLES / 2;
 	for (i = 0, sp = gSparkles; i < gSparkleCount; i++, sp++) {
 		PlaceSparkle(sp);
 		if (sp->phase != PHASE_PLACE)

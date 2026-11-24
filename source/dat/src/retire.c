@@ -9,8 +9,6 @@
  */
 #include "pirates.h"
 
-#define DIFFICULTY_DUELIST	4	/* the hardest level */
-
 /* CStr ids */
 #define CSTR_FURTHER_ADVENTURES		194
 #define CSTR_LURE_OF_THE_SEA		192
@@ -25,11 +23,15 @@
 
 #define TEXT_HILITE	1
 
+#define LURE_RETURN	1	/* CSTR_LURE_OF_THE_SEA: "return to the pirate life?" */
+
+#define RETIRE_JOBS	24	/* CSt#262, ANIM_ADVISOR .. */
+
 extern double pow();
 
 /*
- * The end of the career.  Returns 0 to go on sailing, -1 for a new game,
- * 1 to quit.
+ * The end of the career.  Returns RETIRE_PLAY_ON to go on sailing,
+ * RETIRE_NEW_GAME for a new game, RETIRE_QUIT to quit.
  */
 Retire()
 {
@@ -47,7 +49,7 @@ Retire()
 	WaitClickToContinue(96, 176);
 	if (gGameFlags & GF_FAMOUS_EXPEDITION)
 		ExpeditionReport();
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < NUM_NATIONS; i++)
 		ranks += gRank[i];
 	happiness = gMarried / 8.0 + 1.0 - gWounds / 6.0 + gLostRelative / 8.0;
 	years = gYearsInEra - gYearsElapsed;
@@ -63,19 +65,19 @@ Retire()
 		if (gDifficulty != DIFFICULTY_DUELIST
 		 && (years + gWounds) / ((gSpecialSkill == SKILL_MEDICINE) + 3) < 4) {
 			ClearScreen();
-			if (ShowCStrMenu(24, 24, CSTR_LURE_OF_THE_SEA) == 1) {
+			if (ShowCStrMenu(24, 24, CSTR_LURE_OF_THE_SEA) == LURE_RETURN) {
 				gGameFlags |= GF_CONTINUE_CAREER;
 				StopCurrentSound();
-				return 0;
+				return RETIRE_PLAY_ON;
 			}
 		}
-		if (points >= 0 && ShowCStrMenu(32, 88, CSTR_WISH_EXPLOITS_RECORDED) == 0)
+		if (points >= 0 && ShowCStrMenu(32, 88, CSTR_WISH_EXPLOITS_RECORDED) == MENU_YES)
 			HallOfFame(job, points);
 	}
 	gCareerEndInPort = 1;
-	if (ShowCStrMenu(16, 136, CSTR_PLAY_ANOTHER) == 0) {
+	if (ShowCStrMenu(16, 136, CSTR_PLAY_ANOTHER) == MENU_YES) {
 		StopCurrentSound();
-		return -1;
+		return RETIRE_NEW_GAME;
 	}
 	ClearScreen();
 	ShowCStrWindow(64, 64, CSTR_THANK_GOODBYE);
@@ -83,7 +85,7 @@ Retire()
 	while (deadline > gVblCount && !Button())
 		;
 	StopCurrentSound();
-	return 1;
+	return RETIRE_QUIT;
 }
 
 /*
@@ -129,7 +131,7 @@ double happiness;
 	if (ranks == 0)
 		FormatIndString(word, CSTL_RETIRE_RANK, 0);
 	else {
-		for (nation = 0; nation < 4; nation++)
+		for (nation = 0; nation < NUM_NATIONS; nation++)
 			if (gRank[nation]) {
 				part = FormatCString(
 					FormatIndString(rankFmt, CSTL_RETIRE_RANK, text == 0 ? 2 : 3),
@@ -234,7 +236,7 @@ double happiness;
 
 /*
  * The Pirate Points: gold, land, ranks, fame, wife and family less wounds,
- * scaled by the years left; then the list of the 24 jobs with the one
+ * scaled by the years left; then the list of the RETIRE_JOBS jobs with the one
  * earned highlighted (*job), its picture and the score.  Returns the points.
  */
 PiratePointsAndJob(ranks, years, job)
@@ -268,8 +270,8 @@ int *job;
 			jobIndex = 0;
 	} else {
 		jobIndex = 20 - points / 10;
-		if (jobIndex > 23)
-			jobIndex = 23;
+		if (jobIndex > RETIRE_JOBS - 1)
+			jobIndex = RETIRE_JOBS - 1;
 	}
 	*job = jobIndex;
 
@@ -282,12 +284,12 @@ int *job;
 	DrawWindowFrameEx(&panel, RandomFrameStyle(), 1);
 	h = panel.left + 9;
 	v = panel.top + 11;
-	for (index = 0; index < 24; index++, v += 8) {
+	for (index = 0; index < RETIRE_JOBS; index++, v += 8) {
 		if (index == jobIndex)
 			gThePort->fgColor = TEXT_HILITE;
 		else
 			gThePort->fgColor = COLOR_TEXT;
-		if (index == 23) {
+		if (index == RETIRE_JOBS - 1) {
 			h++;
 			v--;
 		}
@@ -311,16 +313,16 @@ int *job;
 	jobIndex += ANIM_ADVISOR;
 	PreloadResource(RT_CSTR, CSTR_PIRATE_POINTS);
 	PreloadResource(RT_ANIM, jobIndex);
-	SelectSound(1, 0);
+	SelectSound(TUNE_GROUP_TITLE, 0);
 	if (points < 0 || points > 9)
 		h = 11;
 	else
 		h = 14;
 	ShowCStrWindowFormatted(h, 179, CSTR_PIRATE_POINTS, points);
 	DrawPicture(16, 55, jobIndex);
-	PlaySelectedSound(-1, -1);
+	PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 	do
-		GetNextEventHotkeys(-1, &gEvent);
+		GetNextEventHotkeys(-1, &gEvent);	/* every event (not EVERY_EVENT: -1 compiles differently) */
 	while (gEvent.what != MOUSE_DOWN);
 	return points;
 }

@@ -9,8 +9,6 @@
  */
 #include "pirates.h"
 
-#define MAP_GRID_WIDTH	40	/* blocks per row of gMapBlockGrid */
-
 extern unsigned char gQuizIndex;
 extern char gMapTiles[];
 
@@ -27,7 +25,7 @@ InitNewCareerRandomState()
 	register City *city;
 	int slot;
 
-	for (i = 0; i <= 3; i++)
+	for (i = 0; i <= NATION_HOLLAND; i++)
 		gReputation[i] -= 16;
 	for (i = 0, city = gCityData.cities; i < gCityData.cityCount; i++, city++) {
 		if (gDifficulty < (XbiosRandom() & 3) + 1)
@@ -123,7 +121,7 @@ MeleeRecord *rec;
 		correct += 12;
 	correct = correct % 24;
 	if (gSetupId - 6 != correct) {
-		gDifficulty = 4;
+		gDifficulty = DIFFICULTY_DUELIST;
 		gParty.cannon = 0;
 		gParty.gold10 = 8;
 		gWounds = 8;
@@ -134,7 +132,7 @@ MeleeRecord *rec;
 	} else
 #endif
 	if (!(gGameFlags & GF_LOADED_GAME)) {
-		for (i = 0; i <= 3; i++)
+		for (i = 0; i <= NATION_HOLLAND; i++)
 			gReputation[i] += 16;
 		rec->menP = 100;
 		rec->moraleP = 32;

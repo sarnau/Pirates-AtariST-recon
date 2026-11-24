@@ -14,7 +14,13 @@
 /* the argument after a printf-style format, taken from the stack */
 #define NEXTARG(ap, type)	(*(type *)(((ap) += sizeof(type)) - sizeof(type)))
 
-extern int gMusicOn;			/* -1 on, 0 off (sound.s) */
+#define CSTR_SURE_WANT	144	/* "Are you sure you want to %h?" Yes / No */
+
+/* gMusicOn */
+#define MUSIC_ON	(-1)
+#define MUSIC_OFF	0
+
+extern int gMusicOn;			/* MUSIC_ON / MUSIC_OFF (sound.s) */
 
 extern long Munger();
 extern LoadResource(), HLock(), HUnlock(), HPurge(), HNoPurge(), DisposeHandle();
@@ -89,10 +95,10 @@ FormatCaptainName(id, buf)
 int id;
 char *buf;
 {
-	if (id & 0x80)
-		FormatIndString(buf, gNameListSel + 1 & 3, (id & 0x7F) >> 3);
+	if (id & CAPTAIN_PIRATE)
+		FormatIndString(buf, gNameListSel + 1 & 3, (id & CAPTAIN_ID) >> 3);
 	else {
-		FormatIndString(buf, CSTL_RANK_TITLES, (id & 7) + 2);
+		FormatIndString(buf, CSTL_RANK_TITLES, (id & CAPTAIN_RANK) + 2);
 		strcat(buf, " ");
 		FormatIndString(buf + strlen(buf), gNameListSel, id >> 3);
 	}
@@ -284,11 +290,11 @@ int x, y, cstrId, args;
 	DisposeHandle(copy);
 }
 
-/* A yes/no menu (CStr 144) around CStr id: 1 for the first line. */
+/* A yes/no menu (CStr 144) around CStr id: 1 for "Yes". */
 ConfirmAction(id)
 int id;
 {
-	return !ShowCStrMenuFormatted(80, 136, 144, GetCStr(id));
+	return ShowCStrMenuFormatted(80, 136, CSTR_SURE_WANT, GetCStr(id)) == MENU_YES;
 }
 
 /*
@@ -303,12 +309,12 @@ EventRecord *theEvent;
 
 	AnimateScenes();
 	if ((got = GetNextEvent(eventMask, theEvent)) && theEvent->what == KEY_DOWN) {
-		key = theEvent->message & 0xFF;
+		key = theEvent->message & CHAR_CODE_MASK;
 		if ((key == 'Q' || key == 'q') && theEvent->modifiers & ALTERNATE_KEY) {
 			QuitToDesktop();
 			QuitGame();
 		} else if ((key == 'M' || key == 'm') && theEvent->modifiers & ALTERNATE_KEY)
-			gMusicOn = gMusicOn == -1 ? 0 : -1;
+			gMusicOn = gMusicOn == MUSIC_ON ? MUSIC_OFF : MUSIC_ON;
 	}
 	return got;
 }
@@ -529,7 +535,7 @@ DrawButtonList()
 		DrawButton(b++);
 }
 
-/* The id of the button clicked at pt and released inside, else -1. */
+/* The id of the button clicked at pt and released inside, else NO_BUTTON. */
 FindAndTrackButton(pt)
 Point pt;
 {
@@ -546,5 +552,5 @@ Point pt;
 		}
 		b++;
 	}
-	return -1;
+	return NO_BUTTON;
 }

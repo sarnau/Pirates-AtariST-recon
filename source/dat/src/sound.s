@@ -554,8 +554,8 @@ PlayNoiseBurst_:
 / ----------------------------------------------------------------------
 / void StartNoiseBurst(ulong level)
 /
-/ level 0 (loud) .. 255 (silent): ticks = max(5, level >> 3) (quieter bursts last longer) and the
-/ three
+/ level 0 (loud) .. 255 (silent): max(5, level >> 3) is patched into the noise period of the three
+/ records (NoisePeriod0..2, 0x2d2b6 / 0x2d2c8 / 0x2d2da; their ticks stay 0x1E), and the three
 / FFE0 volumes = gDigiVolumeTable[level], patched into gSndNoiseBurst, falls into ReplayNoiseBurst
 / (noise period 0x1F on channels 2, 1, 0).
 	.globl	StartNoiseBurst_

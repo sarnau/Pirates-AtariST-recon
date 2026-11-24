@@ -45,16 +45,43 @@
 #define SEA_OUT_OF_RANGE 6
 #define SEA_SUNSET	8
 #define SEA_STRIKES	9
+/* the engine's status events, shown by SeaBattleStatusMessage */
+#define SEA_FIRED	1		/* "Reloading" */
+#define SEA_GUNS_LOADED	2
+#define SEA_WIND	4		/* the wind changed */
+#define SEA_NUMBERS	7		/* redraw the damage (after a hit) */
+#define SEA_SAILS_CHANGING 10		/* the player's sails start changing */
+#define SEA_SAILS_SET	11
+#define SEA_ENEMY_SAILS	12		/* the enemy changed sails */
+
+/* CSt#138 labels */
+#define LABEL_RELOADING		0
+#define LABEL_GUNS_LOADED	1
+#define LABEL_BATTLE_SAILS	2
+#define LABEL_FULL_SAILS	3
+#define LABEL_RAISING_SAIL	4
+#define LABEL_LOWERING_SAIL	5
+#define LABEL_NO_DAMAGE		6
+#define LABEL_ENEMY_CAPTAIN	7
+#define LABEL_WINDS		8	/* "%s winds" */
+#define LABEL_FROM		9	/* "from the %s" */
+#define LABEL_GUNS_MEN		10	/* "   guns,   men" */
+
+#define SHIP_NAME_FORT	9		/* CSt#11 */
+
+#define INFORMANT_CREWMEN 3		/* CSt#28 */
 
 #define COLOR_ENEMY_FLAG 3
 
 #define CAPTAIN_MISSION	0x80		/* CaptainId: the mission's pirate */
 
 #define MENU_IGNORE	1		/* "sail ho" menu: ignore */
+#define MENU_SAIL_AWAY	1		/* "she looks like" menu */
 #define MENU_HAIL	1		/* action menu: hail */
 #define MENU_EVADE	2
-
-#define COLOR_FLAG	13
+#define MENU_ASK_FLEET	0		/* the captain's information menu */
+#define MENU_ASK_TRAIN	1
+#define MENU_RANSOM	2
 
 
 /* the sea battle engine's block (160 bytes) */
@@ -160,7 +187,7 @@ int type;
 	unsigned char name;
 
 	name = type & 7;
-	if (name == SHIP_FRIGATE && gEra < 4)
+	if (name == SHIP_FRIGATE && gEra < ERA_1640)
 		name = SHIP_FAST_GALLEON;
 	return name;
 }
@@ -182,7 +209,7 @@ int *level;
 	char missionTarget;
 	unsigned char *ship;
 
-	if (gDifficulty < 2)
+	if (gDifficulty < DIFFICULTY_ADVENTURER)
 		text = FormatHandle(GetCStr(CSTR_WERE_WATERS_MASTER_REMINDS),
 		    FormatIndString(word, CSTL_NATION_ADJ,
 		    gNearestTownDist > 12 ? NATION_UNKNOWN : gCityNation) + 2);
@@ -243,14 +270,14 @@ int *level;
 				text = 0;
 			else
 				text = GetCStr(CSTR_HUNTER);
-			*level = (captain & 7) / 3;
+			*level = (captain & CAPTAIN_RANK) / 3;
 		}
 		gWrapWidth = 112;
 		ShowCStrWindowFormatted(4, 16, CSTR_ARRGH_ITS_PIRATE_HES,
 		    FormatIndString(word, CSTL_FAME_WORDS, *level), text, captain);
 		pick = 0;
 	}
-	if (pick == 1)
+	if (pick == MENU_SAIL_AWAY)
 		return 0;
 	Setcolor(COLOR_FLAG, gNationFlagColors[gCityNation]);
 	pick = ShowCStrMenuFormatted(4, 112, CSTR_SHES_FLYING_COLORS_CAPTAIN,
@@ -263,7 +290,7 @@ int *level;
 	if (pick == MENU_EVADE)
 		return 0;
 	if (pick == MENU_HAIL && gReputation[gCityNation] > -4) {
-		gLastEncounterDay = gDay + gYearsInEra * 360;
+		gLastEncounterDay = gDay + gYearsInEra * DAYS_PER_YEAR;
 		ShowShipsLog(LOG_PAGE_NEWS);
 		return 0;
 	}
@@ -317,7 +344,7 @@ int type, damage, guns;
 			i = ShowMenuHandle(2, 16, text);
 			if (text)
 				DisposeHandle(text);
-			gParty.fleetPoints -= (gParty.ships[i] & 15) * 2 + 2;
+			gParty.fleetPoints -= SHIP_TYPE(gParty.ships[i]) * 2 + 2;
 			gParty.shipCount--;
 			gParty.spareShip = k;
 		}
@@ -337,7 +364,7 @@ int type, damage, guns;
 			gCurrentCity->prosperity = 0;
 		else
 			gCurrentCity->prosperity -= 10;
-		InquireAboutVillains(3, gCurrentCityIndex);
+		InquireAboutVillains(INFORMANT_CREWMEN, gCurrentCityIndex);
 	}
 	if (gEncounterCaptain) {
 		if (gEncounterCaptain & CAPTAIN_MISSION)
@@ -345,13 +372,13 @@ int type, damage, guns;
 		else if (!(gCityNation & 3)) {
 			switch (ShowCStrMenuFormatted(32, 32, CSTR_I_INFORMATION_WHICH_MAY,
 			    gEncounterCaptain)) {
-			case 0:
+			case MENU_ASK_FLEET:
 				ShowTreasureFleet();
 				break;
-			case 1:
+			case MENU_ASK_TRAIN:
 				ShowSilverTrain();
 				break;
-			case 2:
+			case MENU_RANSOM:
 				/* take him prisoner */
 				for (i = 0; i < MAX_PRISONERS; i++)
 					if (!gPrisoners[i]) {
@@ -385,7 +412,7 @@ int type, damage, guns;
 	    ? (unsigned)XbiosRandom() % ((gFame + 5) * gEncounterShip[SR_CREW] / 10) : 0;
 	k = 0;
 	for (s = 0; s < gParty.shipCount; s++)
-		k += ((gParty.ships[s] & 15) + 2) * 32;
+		k += (SHIP_TYPE(gParty.ships[s]) + 2) * 32;
 	if (i > 1 && i + gParty.crew <= k
 	    && !ShowCStrMenuFormatted(16, 128, CSTR_CAPTAIN_SAILORS_WISH_JOIN, i))
 		gParty.crew += i;
@@ -408,7 +435,7 @@ int fort, wind, level;
 	int msg;
 	int outcome;
 	unsigned char shipName;
-	unsigned char logType;
+	unsigned char logType;	/* enum LogType */
 	Point msgPos;
 	Point textPos;
 	Point windPos;
@@ -417,11 +444,11 @@ int fort, wind, level;
 	gVisitFlags = 0;
 	HideCursor();
 	if (fort)
-		SetupCoastalBattle(battle, 1);
+		SetupCoastalBattle(battle, COAST_FORT_BATTLE);
 	else {
-		for (i = 0; i < 1000; i++)
-			gScreenTiles[0][i] = 'X';
-		DrawScreenTiles(-1);
+		for (i = 0; i < MAP_ROWS * MAP_COLS; i++)
+			gScreenTiles[0][i] = TILE_SEA_0;
+		DrawScreenTiles(MAP_VIEW_NORMAL);
 	}
 	gThePort->fgColor = COLOR_BLACK;
 	gThePort->bkColor = COLOR_WHITE;
@@ -452,14 +479,14 @@ int fort, wind, level;
 	Setcolor(COLOR_ENEMY_FLAG, gNationFlagColors[gCityNation]);
 	DrawWindInfo(windPos, battle->windStrength, battle->windDir / 16);
 	outcome = 0;
-	gThePort->mode = 1;
+	gThePort->mode = MODE_OPAQUE;
 	gMouseKeysEnabled = 0;
 	while (!outcome) {
 		SeaBattleStep(battle);
 		outcome = SeaBattleStatusMessage(gEngineResult.code, battle, windPos, msgPos, textPos);
 	}
 	gMouseKeysEnabled = 1;
-	gThePort->mode = 0;
+	gThePort->mode = MODE_NORMAL;
 	StopSeaSparkles();
 	ShutdownSprites();
 	for (i = MSPR_CANNON_SHADOW; i <= MSPR_SPLASH2; i++)
@@ -473,7 +500,7 @@ int fort, wind, level;
 	result = 0;
 	ClearScreen();
 	gThePort->fgColor = COLOR_TEXT;
-	gThePort->bkColor = 6;
+	gThePort->bkColor = COLOR_BACKGROUND;
 	ShowCursor();
 	switch (outcome) {
 	case SEA_PLAYER_SUNK:
@@ -505,7 +532,7 @@ int fort, wind, level;
 	case SEA_OUT_OF_RANGE:
 		if ((msg = gMoveHistory_gLandUnits[0]) != -1) {
 			/* one of the fleet was left behind */
-			FormatIndString(word, CSTL_SHIP_TYPES, gParty.ships[msg] & 15);
+			FormatIndString(word, CSTL_SHIP_TYPES, SHIP_TYPE(gParty.ships[msg]));
 			if (word[0] >= 'A' && word[0] <= 'Z')
 				word[0] += 'a' - 'A';
 			ShowCStrWindowFormatted(8, 112, CSTR_FLEE_BATTLE_UNDAMAGED_ENEMY, word);
@@ -574,10 +601,10 @@ int fort;
 	FormatIndString(str, CSTL_SHIP_TYPES, ShipTypeName(gParty.ships[0]));
 	MoveTo(14, 168);
 	DrawCString(str);
-	FormatIndString(str, CSTL_SHIP_TYPES, fort ? 9 : ShipTypeName(gEncounterShip[SR_TYPE]));
+	FormatIndString(str, CSTL_SHIP_TYPES, fort ? SHIP_NAME_FORT : ShipTypeName(gEncounterShip[SR_TYPE]));
 	MoveTo(166, 168);
 	DrawCString(str);
-	FormatIndString(str, CSTL_SEA_BATTLE_LABELS, 10);	/* "   guns,   men" */
+	FormatIndString(str, CSTL_SEA_BATTLE_LABELS, LABEL_GUNS_MEN);
 	MoveTo(14, 176);
 	DrawCString(str);
 	MoveTo(166, 176);
@@ -586,16 +613,16 @@ int fort;
 	gSeaPanelLayout.enemyCrewX = gSeaPanelLayout.playerCrewX + 152;
 	gSeaPanelLayout.playerSpeedX = 154 - CharWidth('0') * 2 - 24;
 	gSeaPanelLayout.enemySpeedX = gSeaPanelLayout.playerSpeedX + 152;
-	FormatIndString(str, CSTL_SEA_BATTLE_LABELS, 6);
+	FormatIndString(str, CSTL_SEA_BATTLE_LABELS, LABEL_NO_DAMAGE);
 	MoveTo(14, 184);
 	DrawCString(str);
 	MoveTo(166, 184);
 	DrawCString(str);
-	FormatIndString(str, CSTL_SEA_BATTLE_LABELS, 1);
+	FormatIndString(str, CSTL_SEA_BATTLE_LABELS, LABEL_GUNS_LOADED);
 	MoveTo(14, 192);
 	DrawCString(str);
 	if (!fort) {
-		FormatIndString(str, CSTL_SEA_BATTLE_LABELS, 2);
+		FormatIndString(str, CSTL_SEA_BATTLE_LABELS, LABEL_BATTLE_SAILS);
 		MoveTo(166, 192);
 		DrawCString(str);
 	}
@@ -671,8 +698,8 @@ int strength, direction;
 	FormatIndString(word, CSTL_WIND_STRENGTH, strength);
 	if (word[0] >= 'a' && word[0] <= 'z')
 		word[0] -= 'a' - 'A';
-	strengthText = FormatCString(FormatIndString(fmt, CSTL_SEA_BATTLE_LABELS, 8), word);
-	directionText = FormatCString(FormatIndString(fmt, CSTL_SEA_BATTLE_LABELS, 9),
+	strengthText = FormatCString(FormatIndString(fmt, CSTL_SEA_BATTLE_LABELS, LABEL_WINDS), word);
+	directionText = FormatCString(FormatIndString(fmt, CSTL_SEA_BATTLE_LABELS, LABEL_FROM),
 	    FormatIndString(word, CSTL_COMPASS_POINTS, direction));
 	HLock(strengthText);
 	HLock(directionText);
@@ -710,45 +737,48 @@ Point windPos, msgPos, textPos;
 	clearRect.top = msgPos.v - 6;
 	clearRect.bottom = clearRect.top + 8;
 	switch (event) {
-	case 1:
-		FormatIndString(label, CSTL_SEA_BATTLE_LABELS, 0);
+	case SEA_FIRED:
+		FormatIndString(label, CSTL_SEA_BATTLE_LABELS, LABEL_RELOADING);
 		MoveTo(msgPos.h, msgPos.v);
 		FillRectColor(&clearRect, gThePort->bkColor);
 		DrawCString(label);
 		break;
-	case 2:
-		FormatIndString(label, CSTL_SEA_BATTLE_LABELS, 1);
+	case SEA_GUNS_LOADED:
+		FormatIndString(label, CSTL_SEA_BATTLE_LABELS, LABEL_GUNS_LOADED);
 		MoveTo(msgPos.h, msgPos.v);
 		FillRectColor(&clearRect, gThePort->bkColor);
 		DrawCString(label);
 		break;
-	case 4:
+	case SEA_WIND:
 		DrawWindInfo(windPos, battle->windStrength, battle->windDir / 16);
 		break;
-	case 7:
+	case SEA_NUMBERS:
 		result = DrawShipDamage(battle->playerDamage, battle->enemyDamage, msgPos, textPos);
 		break;
-	case 10:
-		FormatIndString(label, CSTL_SEA_BATTLE_LABELS, battle->playerSails == 1 ? 5 : 4);
+	case SEA_SAILS_CHANGING:
+		FormatIndString(label, CSTL_SEA_BATTLE_LABELS,
+		    battle->playerSails == 1 ? LABEL_LOWERING_SAIL : LABEL_RAISING_SAIL);
 		MoveTo(msgPos.h, msgPos.v);
 		FillRectColor(&clearRect, gThePort->bkColor);
 		DrawCString(label);
 		break;
-	case 11:
-		FormatIndString(label, CSTL_SEA_BATTLE_LABELS, battle->playerSails == 1 ? 3 : 2);
+	case SEA_SAILS_SET:
+		FormatIndString(label, CSTL_SEA_BATTLE_LABELS,
+		    battle->playerSails == 1 ? LABEL_FULL_SAILS : LABEL_BATTLE_SAILS);
 		MoveTo(msgPos.h, msgPos.v);
 		FillRectColor(&clearRect, gThePort->bkColor);
 		DrawCString(label);
 		break;
-	case 12:
-		FormatIndString(label, CSTL_SEA_BATTLE_LABELS, battle->enemySails == 1 ? 3 : 2);
+	case SEA_ENEMY_SAILS:
+		FormatIndString(label, CSTL_SEA_BATTLE_LABELS,
+		    battle->enemySails == 1 ? LABEL_FULL_SAILS : LABEL_BATTLE_SAILS);
 		MoveTo(textPos.h, textPos.v);
 		clearRect.left = textPos.h;
 		clearRect.right = clearRect.left + 130;
 		FillRectColor(&clearRect, gThePort->bkColor);
 		DrawCString(label);
 		break;
-	case 3:
+	case 3:			/* not shown */
 		break;
 	default:
 		result = event;
@@ -770,7 +800,7 @@ SeaBattleBlock *battle;
 	if (gEncounterCaptain)
 		FormatCaptainName(gEncounterCaptain, name);
 	else
-		FormatIndString(name, CSTL_SEA_BATTLE_LABELS, 7);
+		FormatIndString(name, CSTL_SEA_BATTLE_LABELS, LABEL_ENEMY_CAPTAIN);
 	ShowCStrWindowFormatted(24, 0, CSTR_TWO_SHIPS_CRASH_TOGETHER, name);
 	WaitClickToContinue(96, 160);
 	rec.menE = battle->enemyCrew;
@@ -784,7 +814,7 @@ SeaBattleBlock *battle;
 		rec.nation = gEncounterShip[SR_NATION];
 		rec.opponent = OPP_CAPTAIN;
 	}
-	rec.skill = gEncounterCaptain & CAPTAIN_MISSION ? 1 : (gEncounterCaptain & 7) / 3;
+	rec.skill = gEncounterCaptain & CAPTAIN_MISSION ? 1 : (gEncounterCaptain & CAPTAIN_RANK) / 3;
 	rec.mode = MELEE_CREW;
 	return Melee(ANIM_DECK, &rec);
 }

@@ -9,8 +9,8 @@
  *
  * Flags byte of a block:	0x80 handle block, 0x40 pointer block,
  *				low nibble = pad bytes after the data.
- * Flags byte of a master pointer (the high byte of *h):
- *				0x80 locked, 0x40 purgeable, 0x20 resource.
+ * Flags byte of a master pointer (the high byte of *h): MP_LOCKED,
+ *				MP_PURGEABLE, MP_RESOURCE (qdraw.h).
  */
 #include <osbind.h>
 #include "qdraw.h"
@@ -32,10 +32,9 @@ typedef struct {
 #define PTR_BLOCK	0x40
 #define MOVED_BLOCK	0x40	/* marks a block being moved by ResizeHeapBlock */
 #define PAD_MASK	0x0F
-#define LOCKED		0x80
-#define PURGEABLE	0x40
-#define RESOURCE	0x20
+#define BLOCK_KIND	0xF0	/* the flags without the pad count */
 #define MIN_SPLIT	12	/* smallest free block worth splitting off */
+#define SENTINEL	12	/* bytes of the block at gHeap->end */
 #define MASTERS		64	/* master pointers per MoreMasters block */
 #define RESERVE		10000L	/* memory left to GEMDOS */
 
@@ -44,7 +43,12 @@ typedef struct {
 #define ADVANCE(b, n)	((char *)(b) += (n))	/* b moves n bytes on */
 #define NEXTBLOCK(b)	ADVANCE(b, (b)->sizeFlags & SIZE_MASK)
 
-extern int gMemSizeClass;	/* 0 below 512 KB free, 1 below 1 MB, 2 more */
+extern int gMemSizeClass;	/* MEM_... */
+
+/* gMemSizeClass: the free memory at start-up */
+#define MEM_SMALL	0	/* below 512 KB */
+#define MEM_MEDIUM	1	/* below 1 MB */
+#define MEM_LARGE	2
 extern BlockMove();
 
 static Heap *gHeap;
@@ -177,7 +181,7 @@ Size size;
 	unsigned char oldFlags;
 
 	pad = size & 1;
-	oldFlags = FLAGS(b) & 0xF0;
+	oldFlags = FLAGS(b) & BLOCK_KIND;
 	len = b->sizeFlags & SIZE_MASK;
 	need = size + pad + sizeof(HeapBlock);
 	other = (HeapBlock *)((char *)b + len);
@@ -249,7 +253,7 @@ Size needed;
 		if (!FLAGS(b)) {
 			n = MergeFreeBlocks(b);
 			next = (HeapBlock *)((char *)b + n);
-			if (FLAGS(next) & HANDLE_BLOCK && !(HFLAGS(next->master) & LOCKED)) {
+			if (FLAGS(next) & HANDLE_BLOCK && !(HFLAGS(next->master) & MP_LOCKED)) {
 				len = next->sizeFlags & SIZE_MASK;
 				BlockMove(next, b, len);
 				flags = HFLAGS(b->master);
@@ -290,15 +294,15 @@ Size needed;
 		if (!FLAGS(b)) {
 			n = MergeFreeBlocks(b);
 			next = (HeapBlock *)((char *)b + n);
-			if (FLAGS(next) & HANDLE_BLOCK && !(HFLAGS(next->master) & LOCKED)
-			    && HFLAGS(next->master) & PURGEABLE) {
+			if (FLAGS(next) & HANDLE_BLOCK && !(HFLAGS(next->master) & MP_LOCKED)
+			    && HFLAGS(next->master) & MP_PURGEABLE) {
 				*next->master = 0;
 				FLAGS(next) = 0;
 				n = MergeFreeBlocks(b);
 			} else
 				b = next;
-		} else if (FLAGS(b) & HANDLE_BLOCK && !(HFLAGS(b->master) & LOCKED)
-		    && HFLAGS(b->master) & PURGEABLE) {
+		} else if (FLAGS(b) & HANDLE_BLOCK && !(HFLAGS(b->master) & MP_LOCKED)
+		    && HFLAGS(b->master) & MP_PURGEABLE) {
 			*b->master = 0;
 			FLAGS(b) = 0;
 			n = MergeFreeBlocks(b);
@@ -428,7 +432,7 @@ Handle h;
 	register HeapBlock *next, *b, *end;
 	char flags;
 
-	if (HFLAGS(h) & LOCKED)
+	if (HFLAGS(h) & MP_LOCKED)
 		return;
 	end = gHeap->end;
 	b = (HeapBlock *)(*h - sizeof(HeapBlock));
@@ -442,7 +446,7 @@ Handle h;
 				break;
 			n = MergeFreeBlocks(b);
 			next = (HeapBlock *)((char *)b + n);
-			if (next >= end || !(FLAGS(next) & HANDLE_BLOCK) || HFLAGS(next->master) & LOCKED)
+			if (next >= end || !(FLAGS(next) & HANDLE_BLOCK) || HFLAGS(next->master) & MP_LOCKED)
 				goto moved;
 			len = next->sizeFlags & SIZE_MASK;
 			BlockMove(next, b, len);
@@ -453,7 +457,7 @@ Handle h;
 			FLAGS(b) = 0;
 			b->sizeFlags = n;
 		}
-	} while (FLAGS(b) & HANDLE_BLOCK && !(HFLAGS(b->master) & LOCKED));
+	} while (FLAGS(b) & HANDLE_BLOCK && !(HFLAGS(b->master) & MP_LOCKED));
 moved:
 	size = GetHandleSize(h);
 	pad = size & 1;
@@ -473,7 +477,7 @@ moved:
 		}
 		BlockMove(next + 1, b + 1, len - sizeof(HeapBlock));
 		b->sizeFlags = size;
-		FLAGS(b) = FLAGS(next) & 0xF0;
+		FLAGS(b) = FLAGS(next) & BLOCK_KIND;
 		FLAGS(b) |= pad;
 		b->master = h;
 		FreeBlock(next);
@@ -486,40 +490,40 @@ HLock(h)
 register Handle h;
 {
 	if (h && *h)
-		HFLAGS(h) |= LOCKED;
+		HFLAGS(h) |= MP_LOCKED;
 }
 
 HUnlock(h)
 register Handle h;
 {
 	if (h && *h)
-		HFLAGS(h) &= ~LOCKED;
+		HFLAGS(h) &= ~MP_LOCKED;
 }
 
 HPurge(h)
 register Handle h;
 {
 	if (h && *h)
-		HFLAGS(h) |= PURGEABLE;
+		HFLAGS(h) |= MP_PURGEABLE;
 }
 
 HNoPurge(h)
 register Handle h;
 {
 	if (h && *h)
-		HFLAGS(h) &= ~PURGEABLE;
+		HFLAGS(h) &= ~MP_PURGEABLE;
 }
 
 HSetRBit(h)
 register Handle h;
 {
-	HFLAGS(h) |= RESOURCE;
+	HFLAGS(h) |= MP_RESOURCE;
 }
 
 HClrRBit(h)
 register Handle h;
 {
-	HFLAGS(h) &= ~RESOURCE;
+	HFLAGS(h) &= ~MP_RESOURCE;
 }
 
 /* A non-relocatable block of size bytes, or NULL. */
@@ -618,17 +622,17 @@ InitMemoryManager()
 	size -= RESERVE;
 	size &= 0xFFFFFEL;
 	if (size >= 1024000L)
-		gMemSizeClass = 2;
+		gMemSizeClass = MEM_LARGE;
 	else if (size >= 512000L)
-		gMemSizeClass = 1;
+		gMemSizeClass = MEM_MEDIUM;
 	else
-		gMemSizeClass = 0;
+		gMemSizeClass = MEM_SMALL;
 	gHeap = (Heap *)Malloc(size);
-	gHeap->end = (HeapBlock *)((char *)gHeap + size - 12);
+	gHeap->end = (HeapBlock *)((char *)gHeap + size - SENTINEL);
 	FLAGS(gHeap->end) = 0;
-	gHeap->end->sizeFlags = 12;
+	gHeap->end->sizeFlags = SENTINEL;
 	FLAGS(&gHeap->first) = 0;
-	gHeap->first.sizeFlags = size - 12 - ((char *)&gHeap->first - (char *)gHeap);
+	gHeap->first.sizeFlags = size - SENTINEL - ((char *)&gHeap->first - (char *)gHeap);
 	MoreMasters();
 }
 

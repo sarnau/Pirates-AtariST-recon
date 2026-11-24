@@ -58,7 +58,7 @@ TownConquest()
 	while ((i = RANDOM(gTownCount)) == gMission.fromTown && gMission.type)
 		;
 	target = &gCityData.cities[i];
-	if (gNationMatrix[attacker->nation][target->nation] == -1
+	if (gNationMatrix[attacker->nation][target->nation] == RELATION_WAR
 	    && target->soldiers10 << 1 < attacker->soldiers10
 	    && ABS(attacker->x - target->x) + ABS(attacker->y - target->y) < 150
 	    && i != gCurrentCityIndex) {
@@ -94,7 +94,7 @@ DiplomacyEvent()
 		if (relation == 0 && delta == -1)
 			return 0;
 		AddLogEntry(relation + LOG_RELATION, r & 15);
-		if (relation > 0) {
+		if (relation > RELATION_PEACE) {
 			AddLogEntry(LOG_AMNESTY, a);
 			if (gReputation[a] < -3)
 				gReputation[a] = -3;
@@ -115,7 +115,7 @@ register City *city;
 	index = city - gCityData.cities;
 	variants = gPortraitVariants[index];
 	city->attitude = 0;
-	if (!(city->daughter & 0x40))
+	if (!(city->daughter & DAUGHTER_MARRIED))
 		city->daughter = XbiosRandom() & 15;
 	variants[0] = variants[1] = variants[2] = variants[3] = 0;
 }
@@ -127,7 +127,7 @@ register City *city;
 TownEvent()
 {
 	int town;
-	unsigned char event;
+	unsigned char event;	/* enum LogType */
 	register City *city;
 
 	if ((town = XbiosRandom() & 63) < gTownCount) {
@@ -136,7 +136,7 @@ TownEvent()
 		    && gMission.type && town == gMission.fromTown)
 			;
 		AddLogEntry(event, town);
-		city->flags &= 0x7F;		/* ~CITY_KNOWN */
+		city->flags &= ~CITY_KNOWN & 0xFF;
 		switch (event) {
 		case EV_GARRISON_HALVED:
 			city->soldiers10 >>= 1;
@@ -182,7 +182,7 @@ MoveVillains()
 	register City *city, *ref;
 	register Villain *v;
 
-	for (i = 0, v = gVillains; i < 4; i++, v++) {
+	for (i = 0, v = gVillains; i < MAX_VILLAINS; i++, v++) {
 		if (!v->nationPlus1)
 			continue;
 		{
@@ -192,7 +192,7 @@ MoveVillains()
 				if (v->nationPlus1 - 1 != city->nation || city->villainPresent)
 					continue;
 				{
-					ref = &gCityData.cities[v->town & 63];
+					ref = &gCityData.cities[v->town & VILLAIN_TOWN];
 					dist = ABS(city->x - ref->x) + ABS(city->y - ref->y);
 					r = RANDOM(gDifficulty + 5);
 					if (r * r > dist) {
@@ -209,12 +209,12 @@ MoveVillains()
 					}
 				}
 			}
-			if ((v->town & 63) != bestTown) {
+			if ((v->town & VILLAIN_TOWN) != bestTown) {
 				for (t = 3; t >= 0; t--)
 					v->trail[t] = v->trail[t - 1];
 				v->town = bestTown;
-				gCityData.cities[v->trail[0] & 63].villainPresent = 0;
-				gCityData.cities[v->town & 63].villainPresent = 1;
+				gCityData.cities[v->trail[0] & VILLAIN_TOWN].villainPresent = 0;
+				gCityData.cities[v->town & VILLAIN_TOWN].villainPresent = 1;
 			}
 		}
 	}
@@ -285,7 +285,7 @@ int boxX, boxY;
 	if (gParty.gold10 > 32767)
 		gDiscontent++;
 	gFame -= gFame >> 3;
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < NUM_NATIONS; i++)
 		if (gReputation[i] > 100)
 			gReputation[i] = 100;
 		else if (gReputation[i] < -100)

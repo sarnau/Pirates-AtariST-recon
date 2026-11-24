@@ -15,6 +15,8 @@
 
 #define EVERY_EVENT	0xFFFF	/* event mask: all events */
 
+#define CHAR_CODE_MASK	0xFF	/* EventRecord.message of a key: the character */
+
 /* EventRecord.modifiers (gModifiers) */
 #define BUTTON_DOWN	0x0080
 #define CONTROL_KEY	0x0100

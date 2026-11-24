@@ -23,7 +23,7 @@ register ResMap *map;
 
 	index = map->fileIndex & 1;
 	OpenResFileWithDiskPrompt(index);
-	if ((map->fileRef = open(gResFileNames[index], 0)) == -1)
+	if ((map->fileRef = open(gResFileNames[index], OPEN_READ)) == -1)
 		return 0;
 	return 1;
 }

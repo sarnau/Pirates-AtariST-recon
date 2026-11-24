@@ -69,7 +69,7 @@ InitSystem()
 	DetectDriveMode();
 	ShowTitlePicture();
 	gMouseKeysEnabled = 1;
-	OpenResFile(0);
+	OpenResFile(RES_FILE_A);
 	FillScreenColor((*gSpriteOffscreen)->baseAddr, COLOR_WHITE);
 	Setcolor(COLOR_WHITE, 0x47);
 	DissolveCopy((*gSpriteOffscreen)->baseAddr, gScreenBits.baseAddr, &gScreenBits.bounds);
@@ -78,8 +78,8 @@ InitSystem()
 	Setpalette(gStandardPalette);
 	StopCurrentSound();
 	MakeTune17PlayOnce();
-	gThePort->fgColor = 9;
-	gThePort->bkColor = 6;
+	gThePort->fgColor = COLOR_TEXT;
+	gThePort->bkColor = COLOR_BACKGROUND;
 	ShowCursor();
 }
 
@@ -96,8 +96,8 @@ QuitToDesktop()
 	if (gHallOfFameFile > 0)
 		close(gHallOfFameFile);
 	if (IsFloppyMode()) {
-		OpenResFileWithDiskPrompt(2);
-		close(open(gResFileNames[0], 0));
+		OpenResFileWithDiskPrompt(RES_FILE_BOOT);
+		close(open(gResFileNames[RES_FILE_A], OPEN_READ));
 	}
 	FreeHeapMemory();
 	Setexc(ETV_CRITIC, gOldCriticHandler);
@@ -152,13 +152,13 @@ ShowTitlePicture()
 	long offset;
 	char *buf;
 
-	if ((fd = open("xpirates.rez", 0)) == -1)
+	if ((fd = open("xpirates.rez", OPEN_READ)) == -1)
 		return;
 	if (read(fd, &offset, 4) != 4) {
 		close(fd);
 		return;
 	}
-	lseek(fd, offset, 0);
+	lseek(fd, offset, SEEK_START);
 	if (read(fd, (*gSpriteOffscreen)->baseAddr, TITLE_LZW_SIZE) != TITLE_LZW_SIZE) {
 		close(fd);
 		return;
@@ -204,9 +204,9 @@ ShowTitlePicture()
 	OpenPort(&port);
 	SetPortBits(&picture);
 	port.portRect = picture.bounds;
-	gThePort->fgColor = 7;
+	gThePort->fgColor = 7;		/* of the title palette */
 	gThePort->bkColor = 6;
-	gThePort->mode = 0;
+	gThePort->mode = MODE_NORMAL;
 	MoveTo(290, 197);
 	DrawCString(gTitleVersion);
 	gThePort = savedPort;

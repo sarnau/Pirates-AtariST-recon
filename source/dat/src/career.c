@@ -10,13 +10,25 @@
 #include <setjmp.h>
 #include "pirates.h"
 
-#define DAYS_PER_MONTH		30
-#define DAYS_PER_YEAR		360
-#define CAREER_OVER		255	/* GameMainLoop state / longjmp value */
 
 #define LOG_SHOWN		19
 
-#define SHIP_NAME_DAMAGED	10
+#define SHIP_NAME_DAMAGED	10	/* CSt#11 " (damaged)" */
+
+#define HEALTH_POOR		3	/* CSt#8: the worst health */
+
+#define PIECES_COMPLETE		31	/* HiddenSite.pieces: all of the map */
+
+#define VILLAIN_TOLD		128	/* Villain.trail[]: the player was told of it */
+
+/* CSt#135 */
+#define FLEET_IN_SPAIN		1
+#define TRAIN_IN_PERU		2
+
+/* the CRC check of the CRC routine (CRC16_Args) */
+#define CRC_CHECK_INIT		0x110
+#define CRC_CHECK_POLY		0x1964
+#define CRC_CHECK		0xBDC8
 
 /* strings (CStr) */
 #define CSTR_HIDES		75
@@ -75,9 +87,9 @@ RestoreStateAfterLoad()
 	gDay = e->day;
 	gYearsInEra = gDay / DAYS_PER_YEAR;
 	gDay -= gYearsInEra * DAYS_PER_YEAR;
-	if (e->type == 27)
+	if (e->type == LOG_SAVED)
 		gLogCount--;
-	gCargo2Name = GetCStr(gEra >= 4 ? CSTR_SUGAR : gEra >= 2 ? CSTR_TOBACCO : CSTR_HIDES);
+	gCargo2Name = GetCStr(gEra >= ERA_1640 ? CSTR_SUGAR : gEra >= ERA_1600 ? CSTR_TOBACCO : CSTR_HIDES);
 	HNoPurge(gCargo2Name);
 	gCurrentCityIndex = gSavedCityIndex;
 	gCurrentCity = &gCityData.cities[gCurrentCityIndex];
@@ -127,15 +139,15 @@ ComputeMorale()
 
 /*
  * Health index for CSt#8 (fine, good, fair, poor):
- * (gWounds + years) / (3 + (gSpecialSkill == 5)), at most 3.
+ * (gWounds + years) / (3 + (gSpecialSkill == SKILL_MEDICINE)), at most 3.
  */
 HealthLevel()
 {
 	int level;
 
-	level = (gYearsInEra - gYearsElapsed + gWounds) / ((gSpecialSkill == 5) + 3);
-	if (level > 3)
-		level = 3;
+	level = (gYearsInEra - gYearsElapsed + gWounds) / ((gSpecialSkill == SKILL_MEDICINE) + 3);
+	if (level > HEALTH_POOR)
+		level = HEALTH_POOR;
 	return level;
 }
 
@@ -161,8 +173,8 @@ int headerCStr;
 		text = NewHandle(0L);
 	for (i = 0, ship = party->ships; i < party->shipCount; i++, ship++) {
 		nameIndex = (unsigned char)SHIP_TYPE(*ship);
-		if (nameIndex == 5 && gEra < 4)
-			nameIndex = 8;
+		if (nameIndex == SHIP_FRIGATE && gEra < ERA_1640)
+			nameIndex = SHIP_FAST_GALLEON;
 		AppendCStringToHandle(text, "  ");
 		AppendCStringToHandle(text, FormatIndString(buf, CSTL_SHIP_TYPES, nameIndex));
 		if (SHIP_DAMAGE(*ship))
@@ -199,7 +211,7 @@ int days, boxX, boxY;
 					ShowCStrWindow(32, 32, CSTR_LIEUTENANT_CONFRONTS);
 					WaitClickToContinue(96, 176);
 					CrewLeaves(gParty.crew / 3);
-					(void)Duel(ANIM_DECK, 2, NATION_UNKNOWN, 1);
+					(void)Duel(ANIM_DECK, OPP_MUTINEER, NATION_UNKNOWN, 1);
 					gFame -= 4;
 				} else if (gParty.morale < 0) {
 					ClearScreen();
@@ -230,7 +242,7 @@ int days, boxX, boxY;
  * encounter).  First checks the protection code with a CRC.
  */
 ShowShipsLog(mode)
-int mode;
+int mode;			/* enum LogPage */
 {
 	char format[32];
 	char name[32];
@@ -241,13 +253,13 @@ int mode;
 	Handle text;
 	char notNews;
 	register int i;
-	register unsigned char idx;
+	register unsigned char idx;	/* enum LogType */
 	register int shown;
 	register LogEntry *e;
 
 	shown = 0;
 #if COPY_PROTECTION
-	if (CRC16_Args(CRC16_Words, crc_code_words, 0x110, 0x1964) != 0xBDC8)
+	if (CRC16_Args(CRC16_Words, crc_code_words, CRC_CHECK_INIT, CRC_CHECK_POLY) != CRC_CHECK)
 		Pterm(2);
 #endif
 	FormatIndString(word, CSTL_LOG_HEADERS, mode);
@@ -289,7 +301,7 @@ int mode;
 			break;
 		case LOG_SHIP_CAPTURED: case LOG_SHIP_SUNK: case LOG_SHIP_ENGAGED:
 						/* ship type | nation << 4 */
-			FormatIndString(name, CSTL_SHIP_TYPES, e->param & 15);
+			FormatIndString(name, CSTL_SHIP_TYPES, SHIP_TYPE(e->param));
 			if (name[0] >= 'A' && name[0] <= 'Z')
 				name[0] += 'a' - 'A';
 			line = FormatHandle(dated,
@@ -330,7 +342,7 @@ int mode;
 			break;
 		case LOG_MISSION_PIRATE: case LOG_PIRATE_CAUGHT:	/* nation << 6 | town */
 			line = FormatHandle(dated,
-			    ((char)e->param & 0xC0) >> 3 | ((char)e->type & 0xC0) >> 1 | 0x80,
+			    ((char)e->param & 0xC0) >> 3 | ((char)e->type & 0xC0) >> 1 | CAPTAIN_PIRATE,
 			    gCityData.cities[e->param & 63].name);
 			break;
 		default:
@@ -354,13 +366,14 @@ int mode;
 
 /* Appends an entry to the log; a full log drops its oldest 32 entries. */
 AddLogEntry(type, param)
-int type, param;
+int type;			/* enum LogType */
+int param;
 {
 	register LogEntry *e;
 
 	if (gLogCount >= MAX_LOG) {
-		BlockMove(&gLog[32], gLog, 128L);
-		gLogCount -= 32;
+		BlockMove(&gLog[MAX_LOG / 2], gLog, 128L);
+		gLogCount -= MAX_LOG / 2;
 	}
 	e = &gLog[gLogCount];
 	e->day = gYearsInEra * DAYS_PER_YEAR + gDay;
@@ -378,8 +391,8 @@ ShowTreasureFleet()
 	char *place;
 
 	FormatIndString(fmt, CSTL_TREASURE_LOCATION, 0);
-	place = gTreasureFleetTown == 255
-	    ? FormatIndString(endName, CSTL_TREASURE_LOCATION, 1)
+	place = gTreasureFleetTown == ROUTE_AWAY
+	    ? FormatIndString(endName, CSTL_TREASURE_LOCATION, FLEET_IN_SPAIN)
 	    : gCityData.cities[gTreasureFleetTown].name;
 	h = FormatCString(fmt, GetCStr(CSTR_TREASURE_FLEET), place);
 	HLock(h);
@@ -397,8 +410,8 @@ ShowSilverTrain()
 	char *place;
 
 	FormatIndString(fmt, CSTL_TREASURE_LOCATION, 0);
-	place = gSilverTrainTown == 255
-	    ? FormatIndString(endName, CSTL_TREASURE_LOCATION, 2)
+	place = gSilverTrainTown == ROUTE_AWAY
+	    ? FormatIndString(endName, CSTL_TREASURE_LOCATION, TRAIN_IN_PERU)
 	    : gCityData.cities[gSilverTrainTown].name;
 	h = FormatCString(fmt, GetCStr(CSTR_SILVER_TRAIN), place);
 	HLock(h);
@@ -418,7 +431,7 @@ int delta;
 	register int n, rep;
 
 	gReputation[gCityNation] += delta;
-	for (n = 0; n < 4; n++) {
+	for (n = 0; n < NUM_NATIONS; n++) {
 		if (n == gCityNation)
 			continue;
 		rep = delta * gNationMatrix[gCityNation][n] + gReputation[n];
@@ -451,10 +464,10 @@ int source, town;
 
 	gNameListSel = gNameListSel + 3 & 3;
 	count = 0;
-	for (v = 0; v < 4; v++)
+	for (v = 0; v < MAX_VILLAINS; v++)
 		if (gVillains[v].nationPlus1) {
 			for (slot = -1; slot < 4; slot++)
-				if ((gVillains[v].trail[slot] & 63) == town)
+				if ((gVillains[v].trail[slot] & VILLAIN_TOWN) == town)
 					break;
 			if (slot < 4)
 				matches[count++] = v;
@@ -480,11 +493,11 @@ int source, town;
 			break;
 		villain = &gVillains[matches[choice]];
 		for (v = 3; v >= -1; v--)
-			if ((villain->trail[v] & 63) == town) {
-				nextTown = villain->trail[v - 1] & 63;
+			if ((villain->trail[v] & VILLAIN_TOWN) == town) {
+				nextTown = villain->trail[v - 1] & VILLAIN_TOWN;
 				slot = v;
 			}
-		villain->trail[slot] = town + 128;
+		villain->trail[slot] = town + VILLAIN_TOLD;
 		logParam = (villain - gVillains) << 6;
 		if (slot > -1) {
 			source = CSTR_LEFT_FOR;
@@ -551,7 +564,7 @@ int count;
  * BUG (original): a complete site 0 ors in an uninitialised piece.
  */
 AddTreasureMapPiece(site)
-int site;
+int site;			/* SITE_... */
 {
 	char **res;
 	register int n, piece;
@@ -567,19 +580,19 @@ int site;
 			rec->x = (*res)[n];
 			rec->y = (*res)[n + 1];
 			n = NearestTown(rec->x, rec->y, gTownCount);
-		} while (gCurrentCityIndex == n || gHiddenSites[0].town == n
-		    || gHiddenSites[1].town == n || gHiddenSites[2].town == n);
+		} while (gCurrentCityIndex == n || gHiddenSites[SITE_TREASURE].town == n
+		    || gHiddenSites[SITE_RELATIVE].town == n || gHiddenSites[SITE_INCA].town == n);
 		rec->town = n;
 	}
-	if (!site) {
+	if (!site) {			/* SITE_TREASURE */
 		n = rec->pieces;
-		if ((n & 31) != 31)
+		if ((n & PIECES_COMPLETE) != PIECES_COMPLETE)
 			do
 				piece = 16 >> (unsigned)Random() % 5;
 			while (n & piece);
 		rec->pieces = n | piece;
 		if (!gDifficulty)
-			rec->pieces = 31;
+			rec->pieces = PIECES_COMPLETE;
 	} else {
 		n = rec->pieces;
 		if ((n & 15) != 15) {
@@ -589,7 +602,7 @@ int site;
 			rec->pieces = n | piece;
 		}
 		if ((rec->pieces & 15) == 15)
-			rec->pieces = 31;
+			rec->pieces = PIECES_COMPLETE;
 	}
 	ShowTreasureMap(site);
 }
@@ -606,7 +619,7 @@ CheckCareerOver()
 		WaitClickToContinue(96, 176);
 		longjmp(gCareerJmpBuf, CAREER_OVER);
 	}
-	if (HealthLevel() == 3) {
+	if (HealthLevel() == HEALTH_POOR) {
 		ShowCStrWindow(24, 104, CSTR_CREW_SCATTERS);
 		WaitClickToContinue(96, 176);
 		longjmp(gCareerJmpBuf, CAREER_OVER);
@@ -638,7 +651,7 @@ int index, keepCargo, inPort;
 			ShowCStrWindow(8, 8, CSTR_LAST_SHIP_GONE);
 			PlaceCastawayOnIsland();
 		}
-		gVoyageResume = 0;
+		gVoyageResume = RESUME_NEW;
 		Imprisoned();
 		ShowCStrWindowFormatted(8, 120, inPort ? CSTR_FORMER_COMRADES : CSTR_ONE_DAY_SMALL_SHIP,
 		    FormatIndString(word, CSTL_DIFFICULTY_ARTICLE, gDifficulty));
@@ -647,7 +660,7 @@ int index, keepCargo, inPort;
 		shipPoints = SHIP_TYPE(gParty.ships[index]) * 2 + 2;
 		share = (double)shipPoints / (double)gParty.fleetPoints;
 		gParty.fleetPoints -= shipPoints;
-		for (i = index; i < 8; i++)
+		for (i = index; i < MAX_SHIPS; i++)
 			gParty.ships[i] = gParty.ships[i + 1];
 		gParty.shipCount--;
 		if (!keepCargo) {
@@ -731,8 +744,8 @@ Imprisoned()
 		AdvanceDays(27, 176, 80);
 	}
 	ResetParty(0);
-	gMission.type = 0;
-	for (i = 0; i < 8; i++)
+	gMission.type = MISSION_NONE;
+	for (i = 0; i < MAX_PRISONERS; i++)
 		gPrisoners[i] = 0;
 	i = HealthLevel();
 	ShowCStrWindow(32, 64, i + CSTR_MONTHS_PASS);

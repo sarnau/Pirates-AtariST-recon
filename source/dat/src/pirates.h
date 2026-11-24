@@ -232,30 +232,48 @@ extern ResMap *gResFileList;	/* resprot.s: the open files, newest first */
 #define MSPR_EXPLODE0	29	/* .. 32 */
 #define MSPR_FORT	36
 
-/* sound ids (PlaySound) */
-#define SND_CANNON_ENEMY	0
-#define SND_CANNON		1
-#define SND_SHIP_HIT		2
-#define SND_SHOT_MISS		3
-#define SND_SWING		4
-#define SND_BLOW_PLAYER		5
-#define SND_BLOW_OPPONENT	6
-#define SND_PARRY		7
-#define SND_NOISE_BURST		8
-#define SND_STOP_ALL		9
-#define SND_OFF			10
-#define SND_ON			11
-#define SND_TUNE_TITLE		12
-#define SND_TUNE_FANFARE	17
-#define SND_VOLLEY_DEFENDERS	22
-#define SND_VOLLEY_PIRATES	23
+/*
+ * Sound ids: the PlaySound command numbers (the entries of gSoundStartTable in
+ * sound.s). Same names, values and comments as Ghidra's SoundId / SoundId8
+ * (ApplySoundEnums.java). The enum only names the values: variables,
+ * parameters and fields holding a sound id stay int or unsigned char.
+ */
+enum SoundId {
+	SND_CANNON_ENEMY = 0,	/* sample gSampleCannon at 7314 Hz: enemy broadside */
+	SND_CANNON = 1,		/* sample gSampleCannon at 9600 Hz: player broadside, title picture */
+	SND_SHIP_HIT = 2,	/* sample gSampleShipHit: a broadside hits */
+	SND_SHOT_MISS = 3,	/* PSG gSndShotMiss: a shot misses */
+	SND_SWING = 4,		/* PSG gSndSwing: melee swing */
+	SND_BLOW_PLAYER = 5,	/* sample: the player's blow lands */
+	SND_BLOW_OPPONENT = 6,	/* sample: the opponent's blow lands */
+	SND_PARRY = 7,		/* PSG gSndParry: melee parry */
+	SND_NOISE_BURST = 8,	/* replays the gSndNoiseBurst records (sea noise) */
+	SND_STOP_ALL = 9,	/* StopAllSounds: reset the driver */
+	SND_OFF = 10,		/* SoundOff: mute */
+	SND_ON = 11,		/* SoundOn: unmute */
+	SND_TUNE_TITLE = 12,	/* tune 12: title / retirement (group 1) */
+	SND_TUNE_13 = 13,	/* tune 13: good news (group 2) */
+	SND_TUNE_14 = 14,	/* tune 14 (two channels): treasure / relative found (group 3) */
+	SND_TUNE_15 = 15,	/* tune 15: wedding (group 4) */
+	SND_TUNE_16 = 16,	/* tune 16: good news (group 2) */
+	SND_TUNE_FANFARE = 17,	/* tune 17: promotion fanfare, wedding, loops while loading (group 4) */
+	SND_TUNE_18 = 18,	/* tune 18: good news / treasure (groups 2, 3) */
+	SND_TUNE_19 = 19,	/* tune 19: good news (group 2) */
+	SND_TUNE_20 = 20,	/* tune 20: treasure / good news (group 3) */
+	SND_TUNE_21 = 21,	/* tune 21: treasure / good news (group 3) */
+	SND_VOLLEY_DEFENDERS = 22,	/* PSG gSndVolleyDefenders: land battle, defenders fire */
+	SND_VOLLEY_PIRATES = 23,	/* PSG gSndVolleyPirates: land battle, your men fire */
+	SND_NONE = 0xFF		/* no sound queued (battle blocks); PlaySound ignores ids above 23 */
+};
 
-/* tune groups (PlaySelectedSound) */
-#define TUNE_GROUP_TITLE	1
-#define TUNE_GROUP_GOOD_NEWS	2
-#define TUNE_GROUP_TREASURE	3
-#define TUNE_GROUP_HONOURS	4
-#define TUNE_KEEP		-1	/* keep the tune playing */
+/* tune groups (SelectSound, PlaySelectedSound): rows of soundsel.c's tune table; = Ghidra's TuneGroup */
+enum TuneGroup {
+	TUNE_GROUP_KEEP = -1,		/* PlaySelectedSound: keep the tune selected earlier */
+	TUNE_GROUP_TITLE = 1,		/* tunes 12 12 12 12 */
+	TUNE_GROUP_GOOD_NEWS = 2,	/* tunes 13 16 18 19; index 4..7 runs on into group 3 */
+	TUNE_GROUP_TREASURE = 3,	/* tunes 14 18 20 21 (SearchForTreasure by gLostRelative) */
+	TUNE_GROUP_HONOURS = 4		/* tunes 15 17 15 17 (promotion, wedding) */
+};
 
 /* Scene modes of the sprite library (SetSceneMode, GetSceneMode): they choose
  * the sprite tint colours and the cursor while the game is paused; 2 is never
@@ -415,63 +433,71 @@ typedef struct {
 	char	pirate;		/* +4: MISSION_PIRATE: the pirate's CaptainId */
 } Mission;			/* 5 bytes */
 
-/* the kinds of a log entry (AddLogEntry), bits 0-5 of LogEntry.type */
-/* Ship's log entry types (LogEntry.type bits 0-5), = the CSt#128 text of the entry.
- * The comment gives the text and what LogEntry.param holds. */
-#define LOG_VISIT		1	/* "Visited %s."  town */
-#define LOG_PROMOTED		2	/* "Titled as %s %s."  nation << 6 | rank */
-#define LOG_PLUNDERED		3	/* "Plundered %s."  town */
-#define LOG_SHIP_CAPTURED	4	/* "Captured %s %s."  ship type | nation << 4 */
-#define LOG_SHIP_SUNK		5	/* "Sank %s %s."  ship type | nation << 4 */
-#define LOG_SHIP_ENGAGED	6	/* "Engaged %s %s."  ship type | nation << 4 */
-#define LOG_INCA_TREASURE	7	/* "Found the lost Inca treasure!" */
-#define LOG_BURIED_TREASURE	8	/* "Found buried treasure!" */
-#define LOG_VILLAIN		9	/* "%s in %s."  villain << 6 | town */
-#define LOG_AMNESTY		10	/* "%s offers pirate amnesty!"  nation */
-/* 10..19 are news: shown in the tavern and the ship's news, not in the ship's log */
-#define LOG_INDIAN_ATTACK	11	/* "Indians attack %s."  town (TownEvent: garrison halved) */
-#define LOG_GOLD_MINE		12	/* "New gold mine at %s."  town (prosperity up) */
-#define LOG_MALARIA		13	/* "Malaria strikes %s."  town (epidemic) */
-#define LOG_NEW_GOVERNOR	14	/* "New governor in %s."  town */
-#define LOG_PIRATES_PLUNDER	15	/* "Pirates plunder %s."  town (treasury lost) */
-#define LOG_WAR			16	/* "%s at war with %s."  nation a | nation b << 2 */
-#define LOG_PEACE		17	/* "%s and %s make peace."  as LOG_WAR */
-#define LOG_ALLIANCE		18	/* "%s allies with %s."  as LOG_WAR */
-#define LOG_RELATION		LOG_PEACE	/* + the new relation (-1 war, 0 peace, 1 alliance) */
-#define LOG_TOWN_CONQUERED	19	/* "%s captures %s."  nation | town << 2 */
-#define LOG_TREASURE_FLEET	20	/* "Treasure fleet in %s."  town */
-#define LOG_SILVER_TRAIN	21	/* "Silver train in %s."  town */
-#define LOG_TOWN_CAPTURED	22	/* "Captured %s for %s."  town << 2 | nation */
-#define LOG_ATTACK_REPULSED	23	/* "Failed to capture %s."  town */
-#define LOG_FLEET_CAPTURED	24	/* "Captured the treasure fleet!" */
-#define LOG_TRAIN_CAPTURED	25	/* "Captured the silver train!" */
-#define LOG_RELATIVE_FOUND	26	/* "Rescued my %s."  relative (CSt#33) */
-#define LOG_SAVED		27	/* no text: the game was saved */
-#define LOG_MISSION_ACCEPTED	27	/* + mission type 1-4: */
-#define LOG_ACCEPT_LETTER	28	/*   "Accepted letter for %s."  town */
-#define LOG_ACCEPT_PAPERS	29	/*   "Accepted papers for %s."  town */
-#define LOG_MISSION_PIRATE	30	/*   "Pirate %n off %s."  nation << 6 | town (type bits 6-7 too) */
-#define LOG_ACCEPT_RESCUE	31	/*   "Accepted rescue mission to %s."  town */
-#define LOG_MISSION_DONE	31	/* + mission type 1-4: */
-#define LOG_DELIVER_LETTER	32	/*   "Delivered letter to %s."  town */
-#define LOG_DELIVER_PAPERS	33	/*   "Delivered papers to %s."  town */
-#define LOG_PIRATE_CAUGHT	34	/*   "Captured the pirate %n."  nation << 6 | town */
-#define LOG_PRISONER_RESCUED	35	/*   "Rescued prisoner from %s."  town */
-#define LOG_MISSION_FAILED	36	/* "Governor displeased by failure." */
+/*
+ * Ship's log entry types (AddLogEntry): bits 0-5 of LogEntry.type, the number
+ * of the entry's CSt#128 text. The comment gives that text and what
+ * LogEntry.param holds. The enum only names the values: MWC 3.0.5 stores an
+ * enum type in the smallest type that holds it, while LogEntry.type is a byte
+ * with bits 6-7 in use, and variables holding a type are int (see idioms.md).
+ * 10..19 are news: shown in the tavern and the ship's news, not in the log.
+ */
+enum LogType {
+	LOG_VISIT = 1,		/* "Visited %s."  town */
+	LOG_PROMOTED = 2,	/* "Titled as %s %s."  nation << 6 | rank */
+	LOG_PLUNDERED = 3,	/* "Plundered %s."  town */
+	LOG_SHIP_CAPTURED = 4,	/* "Captured %s %s."  ship type | nation << 4 */
+	LOG_SHIP_SUNK = 5,	/* "Sank %s %s."  ship type | nation << 4 */
+	LOG_SHIP_ENGAGED = 6,	/* "Engaged %s %s."  ship type | nation << 4 */
+	LOG_INCA_TREASURE = 7,	/* "Found the lost Inca treasure!" */
+	LOG_BURIED_TREASURE = 8,	/* "Found buried treasure!" */
+	LOG_VILLAIN = 9,	/* "%s in %s."  villain << 6 | town */
+	LOG_AMNESTY = 10,	/* "%s offers pirate amnesty!"  nation */
+	LOG_INDIAN_ATTACK = 11,	/* "Indians attack %s."  town (TownEvent: garrison halved) */
+	LOG_GOLD_MINE = 12,	/* "New gold mine at %s."  town (prosperity up) */
+	LOG_MALARIA = 13,	/* "Malaria strikes %s."  town (epidemic) */
+	LOG_NEW_GOVERNOR = 14,	/* "New governor in %s."  town */
+	LOG_PIRATES_PLUNDER = 15,	/* "Pirates plunder %s."  town (treasury lost) */
+	LOG_WAR = 16,		/* "%s at war with %s."  nation a | nation b << 2 */
+	LOG_PEACE = 17,		/* "%s and %s make peace."  as LOG_WAR */
+	LOG_ALLIANCE = 18,	/* "%s allies with %s."  as LOG_WAR */
+	LOG_RELATION = LOG_PEACE,	/* + the new relation (-1 war, 0 peace, 1 alliance) */
+	LOG_TOWN_CONQUERED = 19,	/* "%s captures %s."  nation | town << 2 */
+	LOG_TREASURE_FLEET = 20,	/* "Treasure fleet in %s."  town */
+	LOG_SILVER_TRAIN = 21,	/* "Silver train in %s."  town */
+	LOG_TOWN_CAPTURED = 22,	/* "Captured %s for %s."  town << 2 | nation */
+	LOG_ATTACK_REPULSED = 23,	/* "Failed to capture %s."  town */
+	LOG_FLEET_CAPTURED = 24,	/* "Captured the treasure fleet!" */
+	LOG_TRAIN_CAPTURED = 25,	/* "Captured the silver train!" */
+	LOG_RELATIVE_FOUND = 26,	/* "Rescued my %s."  relative (CSt#33) */
+	LOG_SAVED = 27,		/* no text: the game was saved */
+	LOG_MISSION_ACCEPTED = 27,	/* + mission type 1-4: */
+	LOG_ACCEPT_LETTER = 28,	/*   "Accepted letter for %s."  town */
+	LOG_ACCEPT_PAPERS = 29,	/*   "Accepted papers for %s."  town */
+	LOG_MISSION_PIRATE = 30,	/*   "Pirate %n off %s."  nation << 6 | town (type bits 6-7 too) */
+	LOG_ACCEPT_RESCUE = 31,	/*   "Accepted rescue mission to %s."  town */
+	LOG_MISSION_DONE = 31,	/* + mission type 1-4: */
+	LOG_DELIVER_LETTER = 32,	/*   "Delivered letter to %s."  town */
+	LOG_DELIVER_PAPERS = 33,	/*   "Delivered papers to %s."  town */
+	LOG_PIRATE_CAUGHT = 34,	/*   "Captured the pirate %n."  nation << 6 | town */
+	LOG_PRISONER_RESCUED = 35,	/*   "Rescued prisoner from %s."  town */
+	LOG_MISSION_FAILED = 36	/* "Governor displeased by failure." */
+};
 #define LOG_TYPE_MASK		63	/* LogEntry.type bits 6-7 carry extra bits (LOG_MISSION_PIRATE) */
 
-/* ShowShipsLog pages (CSt#30 headers) */
-#define LOG_PAGE_LOG		0	/* "Ship's log:" (the travel menu) */
-#define LOG_PAGE_TAVERN		1	/* "Tavern news:" */
-#define LOG_PAGE_NEWS		2	/* "Ship's news:" (sea battle) */
-#define LOG_PAGE_EMPTY		3	/* "  (no entries)" */
+/* ShowShipsLog pages: the CSt#30 headers */
+enum LogPage {
+	LOG_PAGE_LOG = 0,	/* "Ship's log:" (the travel menu) */
+	LOG_PAGE_TAVERN = 1,	/* "Tavern news:" */
+	LOG_PAGE_NEWS = 2,	/* "Ship's news:" (sea battle) */
+	LOG_PAGE_EMPTY = 3	/* "  (no entries)" */
+};
 
 #define MAX_LOG		64
 
 /* an entry of the ship's log (gLog) */
 typedef struct {
 	int		day;	/* +0: gDay + 360 * gYearsInEra */
-	unsigned char	type;	/* +2: bits 0-5: LOG_... (CSt#128 entry) */
+	unsigned char	type;	/* +2: bits 0-5: enum LogType; bits 6-7 extra (LOG_MISSION_PIRATE) */
 	unsigned char	param;	/* +3: town, rank, ship ... by kind */
 } LogEntry;			/* 4 bytes */
 
@@ -741,6 +767,156 @@ typedef struct {
 } SaveReply;			/* 18 bytes */
 
 #define SAVE_TAG	0x6D506972L	/* 'mPir': the header of a saved game */
+
+/* --- constants added by group X --- */
+
+/* what Retire returns: what main() does next */
+#define RETIRE_NEW_GAME		(-1)	/* the title menu and a new career */
+#define RETIRE_PLAY_ON		0	/* "return to the pirate life" */
+#define RETIRE_QUIT		1	/* back to the desktop */
+
+/* the career loop's state (GameMainLoop): TownMenu / DividePlunder end the game */
+#define CAREER_OVER		255
+
+/* gDifficulty (CSt#7) */
+#define DIFFICULTY_APPRENTICE	0
+#define DIFFICULTY_JOURNEYMAN	1
+#define DIFFICULTY_ADVENTURER	2
+#define DIFFICULTY_SWASHBUCKLER	3
+#define DIFFICULTY_DUELIST	4	/* the hardest level */
+
+/* gRank (CSt#4 titles: Mr., Ensign .. Duke) */
+#define RANK_DUKE		9	/* the highest */
+
+/* gNationMatrix: the relation of two nations */
+#define RELATION_WAR		(-1)
+#define RELATION_PEACE		0
+#define RELATION_ALLIANCE	1
+
+#define NUM_NATIONS		4	/* Spain .. Holland (gNationMatrix, gRank) */
+#define MAX_VILLAINS		4	/* gVillains */
+#define MAX_RELATIVES		4	/* gLostRelative: CSt#13, the relatives rescued so far */
+#define MAX_SITES		3	/* gHiddenSites: SITE_... */
+
+/* City.daughter */
+#define DAUGHTER_CLASS		0x0C	/* bits 2-3: her picture, ANIM_DAUGHT1 + class */
+#define DAUGHTER_MARRIED	0x40	/* she married the player */
+#define DAUGHTER_INFORMANT	0x80	/* she became the player's informant */
+
+/* Villain.town and Villain.trail[] */
+#define VILLAIN_TOWN		63	/* bits 0-5: the town */
+
+/* a CaptainId (gPrisoners, Mission.pirate, Villain.id) */
+#define CAPTAIN_RANK		0x07	/* bits 0-2: CSt#4[rank + 2]; not a gRank */
+#define CAPTAIN_ID		0x7F	/* the id without the pirate bit */
+#define CAPTAIN_PIRATE		0x80	/* a pirate; else a pirate hunter */
+
+
+/* GetSteeringInput modes */
+#define STEER_MODE_ZONE_KEYS	(-1)	/* as STEER_MODE_ZONE; a steering key re-centres the mouse */
+#define STEER_MODE_MOUSE_POS	0	/* mouse movement; returns the re-centred position */
+#define STEER_MODE_MOUSE_MOVE	1	/* mouse movement; returns its signs */
+#define STEER_MODE_HEADING	2	/* a turn towards the mouse's heading from the centre */
+#define STEER_MODE_ZONE		3	/* the screen third the mouse is in */
+
+#define COLOR_BACKGROUND	6	/* the default bkColor (qdraw.c's BACK_COLOR) */
+
+/* the choices of a "Yes / No" CStr menu (ShowCStrMenu) */
+#define MENU_YES		0
+#define MENU_NO			1
+
+/* what Duel and Melee return */
+#define FIGHT_LOST		(-1)
+#define FIGHT_FLED		0
+#define FIGHT_WON		1
+
+/* --- constants added by group Z --- */
+
+#define PLAYER_STATE_SIZE	260	/* bytes of gPlayerState (saved as one block) */
+
+/* gCursors (SetCursor) */
+#define CURSOR_ARROW		0	/* the cutlass (InitCursor) */
+#define CURSOR_MAP		1	/* the blue cutlass of the treasure maps */
+#define CURSOR_HOURGLASS	2	/* 2 / 3: an hourglass, animated */
+#define CURSOR_BUSY		4	/* 4 / 5: the other hourglass, animated */
+
+/* gDriveMode (filesel.c): where the game runs from */
+#define ONE_FLOPPY	0
+#define TWO_FLOPPIES	1
+#define HARD_DISK	2
+
+/* the resource files (gResFileNames, ResMap.fileIndex, OpenResFile) */
+#define RES_FILE_A	0	/* APIRATES.REZ, disk A */
+#define RES_FILE_B	1	/* BPIRATES.REZ, disk B */
+#define RES_FILE_BOOT	2	/* OpenResFileWithDiskPrompt: file A, on the boot disk */
+
+/* open() modes and the lseek() origin (MWC 3.0.5 has no fcntl.h) */
+#define OPEN_READ	0
+#define OPEN_WRITE	1
+#define OPEN_RDWR	2
+#define SEEK_START	0
+
+/* --- constants added by group Y --- */
+
+/* gEra: the 'City' / 'Main' resource of a period, year = 1560 + 20 * era (CStr 131) */
+#define ERA_1560		0	/* "The Silver Empire" */
+#define ERA_1580		1	/* no starting setups */
+#define ERA_1600		2	/* "Merchants and Smugglers": tobacco from here on */
+#define ERA_1620		3	/* "The New Colonists" */
+#define ERA_1640		4	/* "War for Profit": sugar, and the frigate's name */
+#define ERA_1660		5	/* "The Buccaneer Heroes": the default */
+#define ERA_1680		6	/* "Pirates' Sunset" */
+
+/* gHiddenSites (AddTreasureMapPiece, ShowTreasureMap; the CSt#140 titles) */
+#define SITE_TREASURE		0	/* a pirate treasure: 5 pieces */
+#define SITE_RELATIVE		1	/* a lost relative */
+#define SITE_INCA		2	/* the lost Inca treasure: 4 pieces */
+
+/* gTreasureFleetTown / gSilverTrainTown: not in the Caribbean (CSt#135: Spain / Peru) */
+#define ROUTE_AWAY		0xFF
+
+/* gVoyageResume and VoyageState.initState */
+#define RESUME_NEW		0	/* a new voyage */
+#define RESUME_SAVED		1	/* resume the voyage state (a loaded game) */
+#define RESUME_UNDER_WAY	2	/* the engine block is set up */
+
+/* gScreenTiles: the tile characters of the map view */
+#define MAP_ROWS		25
+#define MAP_COLS		40
+#define MAP_GRID_WIDTH		40	/* gMapBlockGrid: blocks per row (4 map points each) */
+#define MAP_VIEW_NORMAL		(-1)	/* DrawScreenTiles: the map, not a treasure map */
+
+/* tile characters of gScreenTiles (Ghidra enum MapTile): 4 variants of each terrain */
+#define TILE_TOWN_0		'P'
+#define TILE_LAND_0		'T'
+#define TILE_LAND_2		'V'	/* woods */
+#define TILE_SEA_0		'X'	/* sea and shoals from here */
+
+/* SetupCoastalBattle modes */
+#define COAST_TOWN_ATTACK	0	/* the land battle of a town attack */
+#define COAST_FORT_BATTLE	1	/* the sea battle against a town's fort */
+
+/* the water colours of the map palette, cycled by sparkle.c */
+#define COLOR_WATER_A		5
+#define COLOR_WATER_B		11
+
+/* the colour a picture's flag is drawn in: set to gNationFlagColors[nation] */
+#define COLOR_FLAG		13
+
+/* the x of a text window (DrawTextWindow, ShowTextWindow ...): centred on the screen */
+#define WINDOW_CENTERED		(-1)
+
+/* the calendar: gDay counts 360-day years of 30-day months */
+#define DAYS_PER_MONTH		30
+#define DAYS_PER_YEAR		360
+
+/* gSteerDir bits: the steering directions (steer.c, sprite.c) */
+#define STEER_LEFT	1
+#define STEER_RIGHT	2
+#define STEER_UP	4
+#define STEER_DOWN	8
+
+#define MSPR_NONE	0xFF	/* gSpriteFrame: no sprite */
 
 /* -------------------------------------------------------------- globals */
 

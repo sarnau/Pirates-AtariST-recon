@@ -15,6 +15,10 @@
 #define SCREEN_RIGHT	319
 #define SCREEN_BOTTOM	199
 #define MAX_TEXT_WIDTH	190	/* wider text is wrapped */
+#define MAX_LINES	24	/* lines WordWrapText measures */
+#define WRAP_WIDTH_DEFAULT 270	/* gWrapWidth after each window */
+
+#define FRAME_RANDOM	(-1)	/* gNextFrameStyle: a random frame colour */
 
 #define CLICK_COLOUR	1	/* the choice clicked */
 
@@ -141,7 +145,7 @@ BitMap *saveBits;
 	width = WordWrapText(text, &lineCount, &firstChoice);
 	w = width + 20;
 	h = lineCount * 8 + 14;
-	if (x == -1)
+	if (x == WINDOW_CENTERED)
 		x = 159 - (w >> 1);
 	box.left = x;
 	box.top = y;
@@ -167,8 +171,8 @@ BitMap *saveBits;
 	StopAnimsInRect(&box);
 	FillRectColor(&box, gThePort->bkColor);
 	DrawWindowFrame(&box,
-	    gNextFrameStyle == -1 ? RandomFrameStyle() : gNextFrameStyle);
-	gNextFrameStyle = -1;
+	    gNextFrameStyle == FRAME_RANDOM ? RandomFrameStyle() : gNextFrameStyle);
+	gNextFrameStyle = FRAME_RANDOM;
 	gThePort->fgColor = COLOR_TEXT;
 	DrawWrappedLines(&box, text, lineCount, firstChoice);
 	if (contentRect) {
@@ -220,7 +224,7 @@ WordWrapText(text, lineCount, firstChoice)
 char *text;
 int *lineCount, *firstChoice;
 {
-	int lineWidths[24];
+	int lineWidths[MAX_LINES];
 	int maxWidth;
 	int choiceLine;
 	int wrapWidth;
@@ -294,7 +298,7 @@ int *lineCount, *firstChoice;
 	}
 	*lineCount = lines;
 	*firstChoice = choiceLine > lines ? -1 : choiceLine;
-	gWrapWidth = 270;
+	gWrapWidth = WRAP_WIDTH_DEFAULT;
 	return maxWidth;
 }
 

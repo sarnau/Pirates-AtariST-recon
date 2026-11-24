@@ -6,7 +6,7 @@
  */
 #include "pirates.h"
 
-extern int gDriveMode;		/* filesel.c: 0 or 1 floppies, 2 hard disk */
+extern int gDriveMode;		/* filesel.c: ONE_FLOPPY, TWO_FLOPPIES, HARD_DISK */
 extern close();
 
 /*
@@ -23,7 +23,7 @@ CloseResFileHandles()
 	register ResMap *map;
 
 	map = gResFileList;
-	if (gDriveMode <= 1)
+	if (gDriveMode <= TWO_FLOPPIES)
 		for (; map; map = map->next)
 			if (map->fileRef >= 1) {
 				close(map->fileRef);

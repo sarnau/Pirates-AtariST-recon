@@ -351,7 +351,8 @@ VblAnimMove:		/ 0x2f3b6
 /
 / Arrow keys (gKeyMap scan codes 0x48 up, 0x4B left, 0x4D right, 0x50 down) add to gMouseDelta: 3
 / px horizontally / 2 px vertically per VBL, 1 px with Shift.
-/ Named: moves the mouse position 0x381e2/e4 with the cursor keys (slower with modifier bit 2)
+/ Named: moves the mouse with the cursor keys by adding to gMouseDelta (0x381e2/e4); slower while
+/ Shift is held (gModifiers 0x0200: bit 1 of its high byte)
 	.globl	MoveCursorByKeys_
 MoveCursorByKeys_:
 	lea	gKeyMap_+9, a0
@@ -1356,7 +1357,7 @@ gCursor_:
 	.blkb	4	/ current cursor (SetCursor / InitCursor)
 / gMouseDelta: mouse motion accumulated by the IKBD packet handler (h = dx, v = dy) (was gMouseDelta.h / gMouseDelta.v) - FixMergedGlobals.java
 gMouseDelta_:
-	.blkb	4	/ mouse x movement since the last VBL (IKBD packets + arrow-key emulation), applied and cleared at 0x2f2d8
+	.blkb	4	/ mouse movement since the last VBL, h then v (IKBD packets + arrow-key emulation), applied and cleared at 0x2f2d8
 / gMousePos: mouse position in screen pixels (h = x 0..319, v = y 0..199) (was gMousePos.h / gMousePos.v) - FixMergedGlobals.java
 	.globl	gMousePos_
 gMousePos_:

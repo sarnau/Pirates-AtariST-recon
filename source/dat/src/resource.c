@@ -72,7 +72,7 @@ Handle theResource;
 	if (ref && !*ref->handle) {
 		if (map->fileRef == -1)
 			ReopenResFile(map);
-		lseek(map->fileRef, RES_DATAOFS(ref) + map->header.dataOffset, 0);
+		lseek(map->fileRef, RES_DATAOFS(ref) + map->header.dataOffset, SEEK_START);
 		read(map->fileRef, &length, 4);
 		ReallocHandle(ref->handle, length);
 		if (*ref->handle) {
@@ -121,7 +121,7 @@ register ResMap *map;
 	if (!ref->handle) {
 		if (map->fileRef == -1)
 			ReopenResFile(map);
-		lseek(map->fileRef, RES_DATAOFS(ref) + map->header.dataOffset, 0);
+		lseek(map->fileRef, RES_DATAOFS(ref) + map->header.dataOffset, SEEK_START);
 		read(map->fileRef, &length, 4);
 		if (ref->handle = NewHandle(length)) {
 			/*
@@ -195,8 +195,8 @@ PurgeResources()
 		for (t = 0, type = map->types; t <= map->numTypesMinus1; t++, type++)
 			for (i = 0, ref = REFLIST(map, type); i <= type->countMinus1; i++, ref++)
 				if (ref->handle && *ref->handle
-				    && !(*(unsigned char *)ref->handle & 0x80)
-				    && *(unsigned char *)ref->handle & 0x40)
+				    && !(*(unsigned char *)ref->handle & MP_LOCKED)
+				    && *(unsigned char *)ref->handle & MP_PURGEABLE)
 					EmptyHandle(ref->handle);
 }
 
@@ -219,7 +219,7 @@ EnsureResFileOpen()
 			}
 			map = map->next;
 		} else {
-			OpenResFileWithDiskPrompt(1);
+			OpenResFileWithDiskPrompt(RES_FILE_B);
 			return;
 		}
 	}

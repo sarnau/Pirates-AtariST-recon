@@ -19,11 +19,6 @@
 #define MSPR_MEN46	46
 #define MSPR_MEN47	47
 
-#define TILE_TOWN_0	'P'
-#define TILE_LAND_0	'T'
-#define TILE_LAND_2	'V'		/* woods */
-#define TILE_SEA_0	'X'		/* sea and shoals from here */
-
 #define MAX_FOOD_DAYS	20
 
 /*
@@ -35,7 +30,7 @@
 #define fortsLeft	speed
 #define approachDx	explosion	/* sign(party - town) */
 #define approachDy	fireButton
-#define setupMode	lastTileSel	/* 0 town attack, 1 fort battle */
+#define setupMode	lastTileSel	/* COAST_TOWN_ATTACK / COAST_FORT_BATTLE */
 
 /*
  * Handles the map engine's exit code: sail ho (an encounter, or the town's
@@ -87,7 +82,7 @@ int event;
 			RemoveShip(gMoveHistory_gLandUnits[0], 0, 0);
 			capacity = 0;
 			for (i = 0; i < gParty.shipCount; i++)
-				capacity += ((gParty.ships[i] & 15) + 2) * 32;
+				capacity += (SHIP_TYPE(gParty.ships[i]) + 2) * 32;
 			if (gParty.crew > capacity)
 				gParty.crew = capacity;
 			break;
@@ -120,13 +115,13 @@ SailVoyage()
 	HideCursor();
 	do {
 		CheckCrewAndHold();
-		if (gVoyageResume < 2) {
+		if (gVoyageResume < RESUME_UNDER_WAY) {
 			InitBattleStruct(&gVoyageState, (long)SKILL_NAVIGATION, 0L);
 			if (gVoyageResume && !gVoyageState.fineX && !gVoyageState.fineY)
-				gVoyageResume = 0;
+				gVoyageResume = RESUME_NEW;
 		}
 		if (gVoyageResume) {
-			gVoyageState.initState = 1;
+			gVoyageState.initState = RESUME_SAVED;
 			gMouseRef.h = gMouseRef.v = -1;
 			gFirePressed = 0;
 			gSteerDir = 0;
@@ -143,7 +138,7 @@ SailVoyage()
 			gVoyageState.unused64 = -44;
 			gVoyageState.unused66 = -88;
 		}
-		gVoyageResume = 2;
+		gVoyageResume = RESUME_UNDER_WAY;
 		if (gTownAlert > 15)
 			gNationAlertTown[gCurrentCity->nation] = gCurrentCityIndex;
 		gVoyageState.townAlert = gTownAlert;
@@ -192,7 +187,7 @@ SailVoyage()
  */
 SetupCoastalBattle(battle, mode)
 register LandBattleBlock *battle;
-int mode;
+int mode;		/* COAST_... */
 {
 	register int i;
 	register int j;
@@ -254,7 +249,7 @@ int mode;
 	viewX = (battle->unit.x + battle->approachDx * 4 - 5) * 64;
 	viewY = (battle->unit.y + battle->approachDy * 4 - 5) * 32;
 	BuildMapView(viewX, viewY);
-	for (i = 0; i < 1000; i++)
+	for (i = 0; i < MAP_ROWS * MAP_COLS; i++)
 		if (gScreenTiles[0][i] < TILE_SEA_0)
 			gScreenTiles[0][i] = TILE_LAND_0;
 	count = (XbiosRandom() & 15) + 8;
@@ -263,7 +258,7 @@ int mode;
 		battle->tileBase = TILE_LAND_2;
 		if (!((unsigned)XbiosRandom() % 3))
 			battle->tileBase = TILE_LAND_0;
-		battle->cx = (unsigned)XbiosRandom() % 40;
+		battle->cx = (unsigned)XbiosRandom() % MAP_COLS;
 		battle->cy = (unsigned)XbiosRandom() % 18 + 3;
 		for (battle->counter = 0; battle->counter <= 20; battle->counter++)
 			PlaceRandomTerrainTile(battle);
@@ -278,9 +273,9 @@ int mode;
 	count = battle->spread * battle->spread >> 1;
 	for (battle->counter = 0; battle->counter <= count; battle->counter++)
 		PlaceRandomTerrainTile(battle);
-	DrawScreenTiles(-1);
-	Setcolor(5, 6);
-	Setcolor(11, 6);
+	DrawScreenTiles(MAP_VIEW_NORMAL);
+	Setcolor(COLOR_WATER_A, 0x006);	/* plain blue water */
+	Setcolor(COLOR_WATER_B, 0x006);
 	if (mode <= 0) {
 		battle->cx = (battle->approachDx * 8 + 20) * 32;
 		battle->cy = (battle->approachDy * 4 + 10) * 32;
@@ -369,15 +364,15 @@ register LandBattleBlock *battle;
 	x = battle->cx + (int)RANDOM(battle->spread) - (battle->spread >> 1);
 	if (x < 0)
 		x = 0;
-	if (x > 39)
-		x = 39;
+	if (x > MAP_COLS - 1)
+		x = MAP_COLS - 1;
 	y = battle->cy + (((int)RANDOM(battle->spread) - (battle->spread >> 1)) >> 1);
 	if (y < 0)
 		y = 0;
 	if (21 - battle->setupMode < y)
 		y = 21 - battle->setupMode;
-	if (gScreenTiles[0][y * 40 + x] < TILE_SEA_0)
-		gScreenTiles[0][y * 40 + x] = battle->tileBase + (battle->counter & 1);
+	if (gScreenTiles[0][y * MAP_COLS + x] < TILE_SEA_0)
+		gScreenTiles[0][y * MAP_COLS + x] = battle->tileBase + (battle->counter & 1);
 }
 
 /*
@@ -389,7 +384,7 @@ register LandBattleBlock *battle;
 {
 	register int tile;
 
-	tile = gScreenTiles[0][(battle->unit.x >> 5) + (battle->unit.y >> 5) * 40];
+	tile = gScreenTiles[0][(battle->unit.x >> 5) + (battle->unit.y >> 5) * MAP_COLS];
 	battle->moved = gMainTables.tileEffect[tile & 15];
 }
 

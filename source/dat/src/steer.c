@@ -37,20 +37,21 @@ typedef struct {
 	Point delta;
 } SteerKey;
 
-/* gSteerDir bits */
-#define STEER_LEFT	1
-#define STEER_RIGHT	2
-#define STEER_UP	4
-#define STEER_DOWN	8
-
 #define SCREEN_CX	160
 #define SCREEN_CY	100
+
+#define NSTEERKEYS	13
+
+/* IsKeyInMap wants a scan code with its low 3 bits flipped: this is keypad 5 (0x6B) */
+#define KEYPAD5_IN_MAP	0x6C
+
+#define KEY_DOWN_MASK	(1 << KEY_DOWN)	/* event mask: key presses only */
 
 /* 1: the sea battle's right click is in progress (2 = the second half) */
 static int gRightClickPulse = 0;
 
 /* scan code, gSteerDir, dx, dy */
-static SteerKey gSteerKeys[13] = {
+static SteerKey gSteerKeys[NSTEERKEYS] = {
 	0x6A, STEER_LEFT, -1, 0,		/* keypad 4 */
 	0x6C, STEER_RIGHT, 1, 0,		/* keypad 6 */
 	0x68, STEER_UP, 0, -1,			/* keypad 8 */
@@ -143,7 +144,7 @@ int dx, dy;
  */
 InitBattleStruct(battle, specialSkill, level)
 EngineBlock *battle;
-long specialSkill, level;
+long specialSkill, level;	/* specialSkill: SKILL_... */
 {
 	register long i;
 	register long *p;
@@ -181,14 +182,14 @@ long specialSkill, level;
 }
 
 /*
- * Modes 0 / 1: the signs of the mouse movement since gMouseRef (-1 / 0 / +1
+ * Modes STEER_MODE_MOUSE_POS / STEER_MODE_MOUSE_MOVE: the signs of the mouse movement since gMouseRef (-1 / 0 / +1
  * per axis, gSteerDir set).  Without movement the mouse is re-centred.
- * Mode 0 returns the (re-centred) position instead of the signs.
+ * STEER_MODE_MOUSE_POS returns the (re-centred) position instead of the signs.
  */
 long
 MouseMoveDirection(where, mode)
 Point where;
-int mode;
+int mode;		/* STEER_MODE_MOUSE_POS / STEER_MODE_MOUSE_MOVE */
 {
 	Point dir;
 
@@ -225,7 +226,7 @@ int mode;
 }
 
 /*
- * Modes -1 / 3: the direction from the screen third the mouse is in
+ * Modes STEER_MODE_ZONE_KEYS / STEER_MODE_ZONE: the direction from the screen third the mouse is in
  * (x < 107 / < 214, y < 66 / <= 132), gSteerDir set.
  */
 long
@@ -255,7 +256,7 @@ Point where;
 }
 
 /*
- * Mode 2: gMouseHeading = the heading from the screen centre to the mouse
+ * Mode STEER_MODE_HEADING: gMouseHeading = the heading from the screen centre to the mouse
  * (a multiple of 16); returns (turn, 0), the turn -1 / 0 / +1 from heading
  * towards it (gSteerDir left / none / right).
  */
@@ -292,22 +293,23 @@ done:
 }
 
 /*
- * The steering input of the scene modes: -1 / 3 screen zone, 0 / 1 mouse
- * movement, 2 heading.  MOUSE_DOWN / MOUSE_UP set gFirePressed, Space pauses,
- * a right click in mode 2 during the sea battle gives (0, -1) and on the
+ * The steering input of the scene modes (STEER_MODE_...): -1 / 3 screen zone,
+ * 0 / 1 mouse movement, 2 heading.  MOUSE_DOWN / MOUSE_UP set gFirePressed,
+ * Space pauses, a right click in mode 2 during the sea battle gives (0, -1) and on the
  * next call (0, +1).  The steering keys win over the mouse; in mode 2 a key
  * turns gMouseHeading by 16 and moves the mouse there.
  */
 long
 GetSteeringInput(mode, heading)
-int mode, heading;
+int mode, heading;	/* mode: STEER_MODE_... */
 {
 	Point dir;
 	Point pt;
 	char key;
 
 	if (gRightClickPulse) {
-		if (gRightClickPulse == 1 && mode == 2 && GetSceneMode() == SCENE_SEA_BATTLE) {
+		if (gRightClickPulse == 1 && mode == STEER_MODE_HEADING
+		    && GetSceneMode() == SCENE_SEA_BATTLE) {
 			gRightClickPulse = 2;
 			pt.h = 0;
 			pt.v = -1;
@@ -315,7 +317,7 @@ int mode, heading;
 			return PTLONG(pt);
 		} else {	/* this else (after a return) is what places the block */
 			gRightClickPulse = 0;
-			if (mode == 2 && GetSceneMode() == SCENE_SEA_BATTLE) {
+			if (mode == STEER_MODE_HEADING && GetSceneMode() == SCENE_SEA_BATTLE) {
 				pt.h = 0;
 				pt.v = 1;
 				gSteerDir |= STEER_DOWN;
@@ -332,7 +334,7 @@ int mode, heading;
 			gFirePressed = 0;
 			break;
 		case RIGHT_DOWN:
-			if (mode == 2 && GetSceneMode() == SCENE_SEA_BATTLE) {
+			if (mode == STEER_MODE_HEADING && GetSceneMode() == SCENE_SEA_BATTLE) {
 				gRightClickPulse = 1;
 				pt.h = 0;
 				pt.v = -1;
@@ -352,13 +354,13 @@ int mode, heading;
 		}
 	}
 	if (ReadSteeringKeys(&gEvent, &dir)) {
-		if (mode == 2 && (heading + 8 & 0xFFF0) == gMouseHeading) {
+		if (mode == STEER_MODE_HEADING && (heading + 8 & 0xFFF0) == gMouseHeading) {
 			gMouseHeading += dir.h << 4;
 			pt.v = CosMul(gMouseHeading, -100) + SCREEN_CY;
 			pt.h = SinMulThunk(gMouseHeading, 100) + SCREEN_CX;
 			GlobalToLocal(&pt);
 			SetMousePosition(&pt);
-		} else if (mode == -1) {
+		} else if (mode == STEER_MODE_ZONE_KEYS) {
 			pt.v = SCREEN_CY;
 			pt.h = SCREEN_CX;
 			GlobalToLocal(&pt);
@@ -366,15 +368,15 @@ int mode, heading;
 		}
 	} else {
 		switch (mode) {
-		case 0:
-		case 1:
+		case STEER_MODE_MOUSE_POS:
+		case STEER_MODE_MOUSE_MOVE:
 			PTLONG(dir) = MouseMoveDirection(gEvent.where, mode);
 			break;
-		case -1:
-		case 3:
+		case STEER_MODE_ZONE_KEYS:
+		case STEER_MODE_ZONE:
 			PTLONG(dir) = MouseZoneDirection(gEvent.where);
 			break;
-		case 2:
+		case STEER_MODE_HEADING:
 			PTLONG(dir) = MouseHeadingTurn(gEvent.where, heading);
 			break;
 		}
@@ -386,7 +388,7 @@ int mode, heading;
  * Looks for the first held key of gSteerKeys (IsKeyInMap wants the scan
  * code with its low 3 bits flipped): sets gSteerDir and *delta and returns 1;
  * none held returns 0.  gFirePressed is set when that key has no direction
- * (keypad 5), when key 0x6C is down, or when Shift is.
+ * (keypad 5), when keypad 5 is down, or when Shift is.
  */
 ReadSteeringKeys(ev, delta)
 EventRecord *ev;
@@ -397,7 +399,7 @@ Point *delta;
 	register SteerKey *k;
 	char keys[16];
 
-	n = 13;
+	n = NSTEERKEYS;
 	GetKeys(keys);
 	for (i = 0, k = gSteerKeys; i < n; i++, k++)
 		if (IsKeyInMap(keys, k->scanCode & 0xF8 | -((k->scanCode & 7) - 7))) {
@@ -406,7 +408,7 @@ Point *delta;
 			if (gSteerDir == 0)
 				gFirePressed = 1;
 			else
-				gFirePressed = IsKeyInMap(keys, 0x6C)
+				gFirePressed = IsKeyInMap(keys, KEYPAD5_IN_MAP)
 					|| (ev->modifiers & SHIFT_KEY);
 			return 1;
 		}
@@ -434,10 +436,11 @@ PauseGame()
 	centre.h = SCREEN_CX;
 	centre.v = SCREEN_CY;
 	SetMousePosition(&centre);
-	SetCursor(mode == SCENE_MELEE || mode == SCENE_SUNSIGHT ? &gCursors[4] : &gCursors[2]);
+	SetCursor(mode == SCENE_MELEE || mode == SCENE_SUNSIGHT
+	    ? &gCursors[CURSOR_BUSY] : &gCursors[CURSOR_HOURGLASS]);
 	ShowCursor();
 	do {
-		while (!GetNextEventHotkeys(8, &ev))
+		while (!GetNextEventHotkeys(KEY_DOWN_MASK, &ev))
 			;
 		key = ev.message & 0xFF;
 	} while (key != ' ');

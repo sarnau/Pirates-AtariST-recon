@@ -41,7 +41,7 @@ int fileIndex;
 	int fd;
 
 	OpenResFileWithDiskPrompt(fileIndex);
-	if ((fd = open(gResFileNames[fileIndex], 0)) == -1)
+	if ((fd = open(gResFileNames[fileIndex], OPEN_READ)) == -1)
 		return 0;
 	PurgeResources();
 	read(fd, &hdr, sizeof(hdr));
@@ -49,7 +49,7 @@ int fileIndex;
 		close(fd);
 		return 0;
 	}
-	lseek(fd, hdr.mapOffset, 0);
+	lseek(fd, hdr.mapOffset, SEEK_START);
 	/* as in the original, only the low word of the map length reaches read() */
 	read(fd, map, (int)hdr.mapLength);
 	map->next = gResFileList;
@@ -63,7 +63,7 @@ int fileIndex;
 		for (i = 0; i <= type->countMinus1; i++, ref++) {
 			if (!(ref->attributes & RES_PRELOAD))
 				continue;
-			if (fileIndex == 0 && !IsSoundPlaying()) {
+			if (fileIndex == RES_FILE_A && !IsSoundPlaying()) {
 				fileIndex = -1;		/* only once */
 				PlaySelectedSound(TUNE_GROUP_HONOURS, 1);
 			}

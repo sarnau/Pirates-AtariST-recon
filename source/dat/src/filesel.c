@@ -16,19 +16,25 @@
 
 #define LIST_ROWS	12		/* file names a list shows */
 #define PAGE_ROWS	11		/* lines Page Up / Page Down move */
-#define MAX_NAME	8		/* characters of a file name */
+#define MAX_FILE_NAME	8		/* characters of a save file's name (8.3) */
 #define WRITE_PROTECT	(-13)		/* GEMDOS error code */
-
-/* gDriveMode */
-#define ONE_FLOPPY	0
-#define TWO_FLOPPIES	1
-#define HARD_DISK	2
 
 /* the buttons of a file selector */
 #define BTN_PAGE_UP	0
 #define BTN_PAGE_DOWN	1
 #define BTN_CANCEL	2
 #define BTN_OK		3
+#define NUM_BUTTONS	4
+
+/* SetupFileDialogButtons modes */
+#define DIALOG_LOAD	3
+#define DIALOG_SAVE	4
+
+/* AlertBox's buttons */
+#define ALERT_LEFT	0	/* button0 */
+#define ALERT_RIGHT	1	/* button1: the default */
+
+#define CRITIC_RETRY	0x10000L	/* etv_critic: retry */
 
 #define TITLE_COLOR	1
 
@@ -87,7 +93,7 @@ Rect *dialogRect, *listRect, *infoRect;
 	dialogRect->bottom = 197;
 	gThePort->fgColor = COLOR_TEXT;
 	FillRectColor(dialogRect, gThePort->bkColor);
-	DrawWindowFrame(dialogRect, 9);
+	DrawWindowFrame(dialogRect, COLOR_TEXT);
 	InsetRect(dialogRect, 6, 6);
 	h = dialogRect->left + 4;
 	MoveTo(h, 14);
@@ -132,7 +138,7 @@ Rect *dialogRect, *listRect, *fieldRect;
 	dialogRect->bottom = 193;
 	gThePort->fgColor = COLOR_TEXT;
 	FillRectColor(dialogRect, gThePort->bkColor);
-	DrawWindowFrame(dialogRect, 9);
+	DrawWindowFrame(dialogRect, COLOR_TEXT);
 	InsetRect(dialogRect, 6, 6);
 	h = dialogRect->left + 4;
 	MoveTo(h, 14);
@@ -166,8 +172,8 @@ Rect *dialogRect, *listRect, *fieldRect;
 }
 
 /*
- * Page Up and Page Down right of the list, Cancel and Load (mode 3) or
- * Save at the bottom; makes them the button list with ids 0..3.
+ * Page Up and Page Down right of the list, Cancel and Load (DIALOG_LOAD)
+ * or Save at the bottom; makes them the button list with ids BTN_....
  */
 SetupFileDialogButtons(b, dialogRect, listRect, mode)
 register Button *b;
@@ -179,22 +185,24 @@ int mode;
 	strcpy(b[BTN_PAGE_UP].title, "Page Up");
 	strcpy(b[BTN_PAGE_DOWN].title, "Page Down");
 	strcpy(b[BTN_CANCEL].title, "Cancel");
-	if (mode == 3)
+	if (mode == DIALOG_LOAD)
 		strcpy(b[BTN_OK].title, "Load");
 	else
 		strcpy(b[BTN_OK].title, "Save");
-	b[0].rect.left = b[1].rect.left = b[3].rect.left = listRect->right + 6;
-	b[0].rect.right = b[1].rect.right = b[3].rect.right = listRect->right + 84;
-	b[2].rect.right = b[3].rect.left - 6;
-	b[2].rect.left = b[2].rect.right - 78;
-	b[2].rect.bottom = b[3].rect.bottom = dialogRect->bottom - 1;
-	b[2].rect.top = b[3].rect.top = b[2].rect.bottom - 16;
-	b[1].rect.bottom = listRect->bottom;
-	b[1].rect.top = listRect->bottom - 16;
-	b[0].rect.top = listRect->top;
-	b[0].rect.bottom = listRect->top + 16;
-	SetButtonList(b, 4);
-	for (id = 0; id < 4; id++, b++)
+	b[BTN_PAGE_UP].rect.left = b[BTN_PAGE_DOWN].rect.left = b[BTN_OK].rect.left
+	    = listRect->right + 6;
+	b[BTN_PAGE_UP].rect.right = b[BTN_PAGE_DOWN].rect.right = b[BTN_OK].rect.right
+	    = listRect->right + 84;
+	b[BTN_CANCEL].rect.right = b[BTN_OK].rect.left - 6;
+	b[BTN_CANCEL].rect.left = b[BTN_CANCEL].rect.right - 78;
+	b[BTN_CANCEL].rect.bottom = b[BTN_OK].rect.bottom = dialogRect->bottom - 1;
+	b[BTN_CANCEL].rect.top = b[BTN_OK].rect.top = b[BTN_CANCEL].rect.bottom - 16;
+	b[BTN_PAGE_DOWN].rect.bottom = listRect->bottom;
+	b[BTN_PAGE_DOWN].rect.top = listRect->bottom - 16;
+	b[BTN_PAGE_UP].rect.top = listRect->top;
+	b[BTN_PAGE_UP].rect.bottom = listRect->top + 16;
+	SetButtonList(b, NUM_BUTTONS);
+	for (id = 0; id < NUM_BUTTONS; id++, b++)
 		b->id = id;
 }
 
@@ -357,7 +365,7 @@ int withInfo;
 	register char *src, *dst;
 
 	sfe = 0;
-	ok = (fh = open(dta->d_fname, 0)) >= 0;
+	ok = (fh = open(dta->d_fname, OPEN_READ)) >= 0;
 	if (ok)
 		ok = read(fh, &tag, 4) == 4 && tag == SAVE_TAG;
 	if (ok) {
@@ -500,14 +508,14 @@ char *prompt;
 SaveReply *reply;
 {
 	Rect dialogRect, listRect, infoRect;
-	Button buttons[4];
+	Button buttons[NUM_BUTTONS];
 	int choice;
 	int count;
 	SaveFileEntry *first, *top, *selected;
 	int savedFg;
 	int wasHidden;
 
-	choice = -1;
+	choice = NO_BUTTON;
 	savedFg = gThePort->fgColor;
 	wasHidden = GetCursorLevel() < 0;
 	if (wasHidden)
@@ -518,7 +526,7 @@ SaveReply *reply;
 			Dsetdrv(gDriveMode);
 	}
 	DrawLoadDialog(prompt, &dialogRect, &listRect, &infoRect);
-	SetupFileDialogButtons(buttons, &dialogRect, &listRect, 3);
+	SetupFileDialogButtons(buttons, &dialogRect, &listRect, DIALOG_LOAD);
 	first = top = selected = ScanSaveFiles(&count, 1);
 	DrawFileList(&listRect, top);
 	DrawFileDescription(&infoRect, selected);
@@ -535,11 +543,11 @@ SaveReply *reply;
 	DrawButtonList();
 	FlushEvents(EVERY_EVENT, 0);
 	while (choice < BTN_CANCEL) {
-		while (choice == -1) {
+		while (choice == NO_BUTTON) {
 			if (GetNextEventHotkeys(EVERY_EVENT, &gEvent)) {
 				switch (gEvent.what) {
 				case KEY_DOWN:
-					if ((gEvent.message & 0xFF) == '\r') {
+					if ((gEvent.message & CHAR_CODE_MASK) == '\r') {
 						if (buttons[BTN_OK].flags == BTN_DEFAULT)
 							choice = BTN_OK;
 						else
@@ -561,7 +569,7 @@ SaveReply *reply;
 		case BTN_PAGE_UP:
 		case BTN_PAGE_DOWN:
 			FileListPage(choice, &listRect, buttons, &top, selected, count, first);
-			choice = -1;
+			choice = NO_BUTTON;
 			break;
 		case BTN_CANCEL:
 			reply->good = 0;
@@ -590,7 +598,7 @@ char *prompt, *defaultName;
 SaveReply *reply;
 {
 	Rect dialogRect, listRect, fieldRect;
-	Button buttons[4];
+	Button buttons[NUM_BUTTONS];
 	int choice;
 	int fileCount;
 	int key;
@@ -601,7 +609,7 @@ SaveReply *reply;
 	char alertText[60];
 	int wasHidden;
 
-	choice = -1;
+	choice = NO_BUTTON;
 	savedFg = gThePort->fgColor;
 	wasHidden = GetCursorLevel() < 0;
 	if (wasHidden)
@@ -612,7 +620,7 @@ SaveReply *reply;
 			Dsetdrv(gDriveMode);
 	}
 	DrawSaveDialog(prompt, &dialogRect, &listRect, &fieldRect);
-	SetupFileDialogButtons(buttons, &dialogRect, &listRect, 4);
+	SetupFileDialogButtons(buttons, &dialogRect, &listRect, DIALOG_SAVE);
 	InsetRect(&fieldRect, 3, 3);
 	hTE = TENew(&fieldRect);
 	dot = strchr(defaultName, '.');
@@ -638,7 +646,7 @@ SaveReply *reply;
 	DrawButtonList();
 	FlushEvents(EVERY_EVENT, 0);
 	while (choice < BTN_CANCEL) {
-		while (choice == -1) {
+		while (choice == NO_BUTTON) {
 			TEIdle(hTE);
 			if ((*hTE)->teLength == 0) {
 				SetButtonHilite(&buttons[BTN_OK], BTN_DIMMED);
@@ -650,12 +658,12 @@ SaveReply *reply;
 			if (GetNextEventHotkeys(EVERY_EVENT, &gEvent)) {
 				switch (gEvent.what) {
 				case KEY_DOWN:
-					if ((key = gEvent.message & 0xFF) == '\r') {
+					if ((key = gEvent.message & CHAR_CODE_MASK) == '\r') {
 						if (buttons[BTN_OK].flags == BTN_DEFAULT)
 							choice = BTN_OK;
 						else
 							choice = BTN_CANCEL;
-					} else if ((*hTE)->teLength >= MAX_NAME && key >= ' '
+					} else if ((*hTE)->teLength >= MAX_FILE_NAME && key >= ' '
 					    && (*hTE)->selStart == (*hTE)->selEnd)
 						SysBeep(5);
 					else if (key != ' ') {
@@ -681,7 +689,7 @@ SaveReply *reply;
 			FileListPage(choice, &listRect, buttons, &listPos, (SaveFileEntry *)0, fileCount,
 			    fileList);
 			gThePort->fgColor = COLOR_TEXT;
-			choice = -1;
+			choice = NO_BUTTON;
 			break;
 		case BTN_CANCEL:
 			reply->good = 0;
@@ -696,9 +704,9 @@ SaveReply *reply;
 				strcat(alertText, reply->name);
 				strcat(alertText, "?");
 				ClearButtonList();
-				if (AlertBox(15, 60, alertText, "Yes", "No"))
-					choice = -1;
-				SetButtonList(buttons, 4);
+				if (AlertBox(15, 60, alertText, "Yes", "No"))	/* ALERT_RIGHT: No */
+					choice = NO_BUTTON;
+				SetButtonList(buttons, NUM_BUTTONS);
 			}
 			break;
 		}
@@ -768,11 +776,11 @@ char *text, *button0, *button1;
 	char animsWas;
 	int wasHidden;
 
-	result = -1;
+	result = NO_BUTTON;
 	savedColor = gThePort->fgColor;
 	animsWas = gAnimsRunning;
 	wasHidden = GetCursorLevel() < 0;
-	SetCursor(&gCursors[0]);
+	SetCursor(&gCursors[CURSOR_ARROW]);
 	if (wasHidden)
 		ShowCursor();
 	gAnimsRunning = 0;
@@ -793,34 +801,35 @@ char *text, *button0, *button1;
 	savePtr = &save;
 	SaveScreenBits(&savePtr, box.left, box.top);
 	FillRectColor(&box, gThePort->bkColor);
-	DrawWindowFrame(&box, 9);
+	DrawWindowFrame(&box, COLOR_TEXT);
 	DrawWrappedLines(&box, text, lineCount);
-	buttons[0].rect.bottom = buttons[1].rect.bottom = box.bottom - 8;
-	buttons[0].rect.top = buttons[1].rect.top = buttons[0].rect.bottom - 16;
-	buttons[0].rect.left = box.left + 10;
-	buttons[0].rect.right = buttons[0].rect.left + 78;
-	buttons[1].rect.right = box.right - 10;
-	buttons[1].rect.left = buttons[1].rect.right - 78;
-	strcpy(buttons[1].title, button1);
-	buttons[1].flags = BTN_DEFAULT;
-	buttons[1].id = 1;
+	buttons[ALERT_LEFT].rect.bottom = buttons[ALERT_RIGHT].rect.bottom = box.bottom - 8;
+	buttons[ALERT_LEFT].rect.top = buttons[ALERT_RIGHT].rect.top
+	    = buttons[ALERT_LEFT].rect.bottom - 16;
+	buttons[ALERT_LEFT].rect.left = box.left + 10;
+	buttons[ALERT_LEFT].rect.right = buttons[ALERT_LEFT].rect.left + 78;
+	buttons[ALERT_RIGHT].rect.right = box.right - 10;
+	buttons[ALERT_RIGHT].rect.left = buttons[ALERT_RIGHT].rect.right - 78;
+	strcpy(buttons[ALERT_RIGHT].title, button1);
+	buttons[ALERT_RIGHT].flags = BTN_DEFAULT;
+	buttons[ALERT_RIGHT].id = ALERT_RIGHT;
 	if (button0) {
-		strcpy(buttons[0].title, button0);
-		buttons[0].id = 0;
-		buttons[0].flags = 0;
+		strcpy(buttons[ALERT_LEFT].title, button0);
+		buttons[ALERT_LEFT].id = ALERT_LEFT;
+		buttons[ALERT_LEFT].flags = 0;
 	} else
-		buttons[0].flags = BTN_HIDDEN;
+		buttons[ALERT_LEFT].flags = BTN_HIDDEN;
 	savedCount = GetButtonList(&savedList);
 	SetButtonList(buttons, 2);
 	gThePort->fgColor = COLOR_TEXT;
 	DrawButtonList();
 	FlushEvents(EVERY_EVENT, 0);
-	while (result == -1) {
+	while (result == NO_BUTTON) {
 		if (GetNextEventHotkeys(EVERY_EVENT, &gEvent)) {
 			switch (gEvent.what) {
 			case KEY_DOWN:
-				if ((gEvent.message & 0xFF) == '\r')
-					result = 1;
+				if ((gEvent.message & CHAR_CODE_MASK) == '\r')
+					result = ALERT_RIGHT;
 				break;
 			case MOUSE_DOWN:
 				LocalToGlobal(&gEvent.where);
@@ -861,8 +870,9 @@ IsFloppyMode()
 }
 
 /*
- * Waits until the resource file fileIndex exists (2: file 0 on the boot
- * disk), asking for the disk, or on a hard disk explaining and quitting.
+ * Waits until the resource file fileIndex exists (RES_FILE_BOOT: file A on
+ * the boot disk), asking for the disk, or on a hard disk explaining and
+ * quitting.
  */
 OpenResFileWithDiskPrompt(fileIndex)
 int fileIndex;
@@ -872,7 +882,7 @@ int fileIndex;
 	char *resName;
 	char msg[256];
 
-	resNo = fileIndex == 2 ? 0 : fileIndex;
+	resNo = fileIndex == RES_FILE_BOOT ? RES_FILE_A : fileIndex;
 	resName = gResFileNames[resNo];
 	for (;;) {
 		if (FileExists(resName))
@@ -931,5 +941,5 @@ int err, drive;
 	gGemdosKeyPoll = 0;
 	AlertBox(10, 50, text, (char *)0, "Continue");
 	gGemdosKeyPoll = 1;
-	return 0x10000L;		/* retry */
+	return CRITIC_RETRY;
 }

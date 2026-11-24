@@ -29,6 +29,51 @@
 #define CSTR_MEN_SCALE_WALLS		318
 #define CSTR_MEN_ENTER_TOWN		337
 
+/* the town menu (CSTR_BUSTLING_ACTIVITY) */
+#define TOWN_GOVERNOR		0
+#define TOWN_TAVERN		1
+#define TOWN_MERCHANT		2
+#define TOWN_DIVIDE		3
+#define TOWN_INFORMATION	4	/* the travel menu */
+#define TOWN_LEAVE		5
+
+/* the arrival menu (CSTR_WHAT_WILL_DO) */
+#define ARRIVE_ENTER		0	/* sail into the harbor / march into town */
+#define ARRIVE_ATTACK		1
+#define ARRIVE_SNEAK		2
+#define ARRIVE_LEAVE		3
+#define ARRIVE_UNDECIDED	255	/* ArriveAtTown's result while the menu is shown */
+
+/* after dividing the plunder (CSTR_CREW_SWAGGERS_OFF, + CSTR_ADVANCE_LEVEL) */
+#define PLUNDER_EXPEDITION	0	/* plan another expedition */
+#define PLUNDER_RETIRE		1
+#define PLUNDER_ADVANCE		2	/* advance to the next difficulty level */
+
+/* CSt#136 (CSTL_SHIPWRIGHT); the first two are ShipPriceList's modes */
+#define SHIPWRIGHT_SELL		0	/* "Would you care to sell any ships?" */
+#define SHIPWRIGHT_REPAIR	1	/* "Would you like any ships repaired?" */
+#define SHIPWRIGHT_NO_THANKS	2
+#define SHIPWRIGHT_PRICE	3	/* "%s%s: %u0 gold pieces" */
+#define SHIPWRIGHT_NO_DAMAGE	4	/* "%s (no damage)" */
+#define SHIPWRIGHT_SOLD		5
+#define SHIPWRIGHT_REPAIRED	6
+
+#define SHIP_TYPES_DAMAGED	10	/* CSt#11: " (damaged)" */
+
+/* CSt#137 (CSTL_TOWN_ARRIVAL_LINES) */
+#define ARRIVAL_ONE_FORT	0	/* "One fort guards the harbor entrance." */
+#define ARRIVAL_FORTS		1	/* "%s forts guard the harbor entrance." */
+#define ARRIVAL_FLEET		2	/* "The treasure fleet is in the harbor!" */
+#define ARRIVAL_TRAIN		3	/* "The silver train is in town!" */
+#define ARRIVAL_SAIL_IN		4	/* "Sail into the harbor" */
+#define ARRIVAL_MARCH_IN	5	/* "March into town" */
+#define ARRIVAL_INLAND		6	/* "inland village" */
+#define ARRIVAL_SEASIDE		7	/* "seaside town" */
+#define ARRIVAL_ONE_FORT_LAND	8	/* "One fort guards the approach to the town." */
+#define ARRIVAL_FORTS_LAND	9	/* "%s forts guard the approach to the town." */
+
+#define FLAG_COLOR	13	/* the palette entry of the flag in ANIM_TOWN2 */
+
 /* the fields of the 160-byte battle block that are read back here */
 typedef struct {
 	int unused00[32];
@@ -85,8 +130,8 @@ LeaveTown()
 		WaitClickToContinue(96, 176);
 	}
 	n = XbiosRandom() & 7;
-	if (gPrisoners[n] & 0x7F && gPartyLocation & LOC_IN_PORT) {
-		ShowCStrWindowFormatted(48, 128, CSTR_JUMPS_OVERBOARD, gPrisoners[n] & 0x7F);
+	if (gPrisoners[n] & CAPTAIN_ID && gPartyLocation & LOC_IN_PORT) {
+		ShowCStrWindowFormatted(48, 128, CSTR_JUMPS_OVERBOARD, gPrisoners[n] & CAPTAIN_ID);
 		WaitClickToContinue(96, 176);
 		gPrisoners[n] = 0;
 	}
@@ -97,7 +142,7 @@ LeaveTown()
  * Divides the plunder: each man's share is gold10 / crew * 0.8 + 0.5,
  * the crew's mood and your fame follow its square root, your own share
  * is gold10 * (difficulty + 1) / 20. Then retire, raise the difficulty
- * or start a new expedition. Returns 255 to end the game, else 1.
+ * or start a new expedition. Returns CAREER_OVER to end the game, else 1.
  */
 DividePlunder()
 {
@@ -132,7 +177,7 @@ DividePlunder()
 		CheckCareerOver();
 		menu = GetCStr(CSTR_CREW_SWAGGERS_OFF);
 		HandToHand(&menu);
-		if (gDifficulty < 3) {
+		if (gDifficulty < DIFFICULTY_SWASHBUCKLER) {
 			part = FormatHandle(GetCStr(CSTR_ADVANCE_LEVEL),
 			    FormatIndString(word, CSTL_DIFFICULTY, gDifficulty + 1));
 			AppendHandleToString(menu, part);
@@ -140,9 +185,9 @@ DividePlunder()
 		}
 		choice = ShowMenuHandle(16, 64, menu);
 		DisposeHandle(menu);
-		if (choice == 1 && ConfirmAction(CSTR_END_GAME))
-			return 255;
-		if (choice == 2)
+		if (choice == PLUNDER_RETIRE && ConfirmAction(CSTR_END_GAME))
+			return CAREER_OVER;
+		if (choice == PLUNDER_ADVANCE)
 			gDifficulty++;
 		NewExpedition();
 	}
@@ -193,9 +238,9 @@ VisitMerchant()
 		DrawPictureEx(88, 80, ANIM_MERCH, variants[0], variants[1]);
 		GetLastPictureVariants(variants, &variants[1]);
 		if (gParty.shipCount > 1 && gPartyLocation != LOC_IN_TOWN_ON_FOOT) {
-			FormatIndString(message, CSTL_SHIPWRIGHT, 5);
+			FormatIndString(message, CSTL_SHIPWRIGHT, SHIPWRIGHT_SOLD);
 			do {
-				menu = ShipPriceList(0, prices);
+				menu = ShipPriceList(SHIPWRIGHT_SELL, prices);
 				choice = ShowMenuHandle(8, 16, menu);
 				DisposeHandle(menu);
 				if (choice) {
@@ -209,9 +254,9 @@ VisitMerchant()
 			if (SHIP_DAMAGE(gParty.ships[i]))
 				damaged++;
 		if (damaged && gPartyLocation != LOC_IN_TOWN_ON_FOOT) {
-			FormatIndString(message, CSTL_SHIPWRIGHT, 6);
+			FormatIndString(message, CSTL_SHIPWRIGHT, SHIPWRIGHT_REPAIRED);
 			do {
-				menu = ShipPriceList(1, prices);
+				menu = ShipPriceList(SHIPWRIGHT_REPAIR, prices);
 				choice = ShowMenuHandle(32, 16, menu);
 				DisposeHandle(menu);
 				if (choice) {
@@ -252,8 +297,8 @@ VisitMerchant()
 }
 
 /*
- * The shipwright's menu: mode 0 sells ships ((10 - damage) * (type + 1) * 5
- * each), mode 1 repairs them (damage * (type + 1) * 5). The prices go to
+ * The shipwright's menu: mode SHIPWRIGHT_SELL sells ships ((10 - damage) *
+ * (type + 1) * 5 each), SHIPWRIGHT_REPAIR repairs them (damage * (type + 1) * 5). The prices go to
  * prices[]; returns the menu text.
  */
 Handle
@@ -273,21 +318,22 @@ unsigned *prices;
 
 	FormatIndString(word, CSTL_SHIPWRIGHT, mode);
 	PtrToHand(word, &list, (long)strlen(word) + 1);
-	AppendCStringToHandle(list, FormatIndString(word, CSTL_SHIPWRIGHT, 2));
+	AppendCStringToHandle(list, FormatIndString(word, CSTL_SHIPWRIGHT, SHIPWRIGHT_NO_THANKS));
 	for (i = 0, ship = gParty.ships; i < gParty.shipCount; i++, ship++) {
 		type = (unsigned char)SHIP_TYPE(*ship);
 		price = SHIP_DAMAGE(*ship);
-		if (mode == 0)
+		if (mode == SHIPWRIGHT_SELL)
 			price = 10 - price;
 		price *= ((int)type + 1) * 5;
 		prices[i] = price;
 		if (SHIP_DAMAGE(*ship))
-			FormatIndString(damagedWord, CSTL_SHIP_TYPES, 10);
+			FormatIndString(damagedWord, CSTL_SHIP_TYPES, SHIP_TYPES_DAMAGED);
 		else
 			damagedWord[0] = 0;
-		if (type == 5 && gEra < 4)
-			type = 8;
-		src = FormatCString(FormatIndString(fmt, CSTL_SHIPWRIGHT, price ? 3 : 4),
+		if (type == SHIP_FRIGATE && gEra < ERA_1640)
+			type = SHIP_FAST_GALLEON;
+		src = FormatCString(FormatIndString(fmt, CSTL_SHIPWRIGHT,
+		    price ? SHIPWRIGHT_PRICE : SHIPWRIGHT_NO_DAMAGE),
 		    FormatIndString(word, CSTL_SHIP_TYPES, type), damagedWord, price);
 		AppendHandleToString(list, src);
 		DisposeHandle(src);
@@ -298,7 +344,7 @@ unsigned *prices;
 /*
  * The town menu: governor, tavern, merchant, divide the plunder, travel,
  * leave. Three days pass for each choice except travelling. Returns 0 when
- * leaving, 255 to end the game.
+ * leaving, CAREER_OVER to end the game.
  */
 TownMenu()
 {
@@ -319,23 +365,23 @@ TownMenu()
 			gVisitFlags |= VF_GOVERNOR_DONE;
 		gDisabledChoices = gVisitFlags & (VF_NO_DIVIDE | VF_GOVERNOR_DONE);
 		switch (ShowCStrMenuFormatted(112, 120, CSTR_BUSTLING_ACTIVITY, gCurrentCity->name)) {
-		case 0:
+		case TOWN_GOVERNOR:
 			VisitGovernor();
 			break;
-		case 1:
+		case TOWN_TAVERN:
 			VisitTavern();
 			break;
-		case 2:
+		case TOWN_MERCHANT:
 			VisitMerchant();
 			break;
-		case 3:
+		case TOWN_DIVIDE:
 			again = DividePlunder();
 			break;
-		case 4:
+		case TOWN_INFORMATION:
 			TravelMenu();
 			days = 0;
 			break;
-		case 5:
+		case TOWN_LEAVE:
 			again = 0;
 			break;
 		}
@@ -358,13 +404,13 @@ CheckEvilSpaniardInTown()
 
 	found = 0;
 	gNameListSel = gNameListSel + 3 & 3;
-	for (i = 0, v = gVillains; i < 4; i++, v++) {
-		if (v->nationPlus1 && (v->town & 63) == gCurrentCityIndex) {
+	for (i = 0, v = gVillains; i < MAX_VILLAINS; i++, v++) {
+		if (v->nationPlus1 && (v->town & VILLAIN_TOWN) == gCurrentCityIndex) {
 			ShowCStrWindowFormatted(32, 64, CSTR_SPOT_EVIL_SPANIARD, v->id);
 			WaitClickToContinue(96, 176);
 			v->town = RANDOM(gTownCount);
 			StopCurrentSound();
-			if (Duel(ANIM_ALLEY, v->id, -1, 0) == 1) {
+			if (Duel(ANIM_ALLEY, v->id, -1, 0) == FIGHT_WON) {	/* -1: NATION_NONE */
 				v->nationPlus1 = 0;
 				PreloadResource(RT_ANIM, ANIM_SPANIARD);
 				PreloadResource(RT_CSTR, CSTR_SKILLED_SWORDSMAN);
@@ -372,9 +418,9 @@ CheckEvilSpaniardInTown()
 				DrawPicture(136, 88, ANIM_SPANIARD);
 				ShowCStrWindowFormatted(8, 8, CSTR_SKILLED_SWORDSMAN,
 				    FormatIndString(relativeName, CSTL_RELATIVES, gLostRelative));
-				PlaySelectedSound(TUNE_KEEP, -1);
+				PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 				WaitClickToContinue(96, 176);
-				AddTreasureMapPiece(1);
+				AddTreasureMapPiece(SITE_RELATIVE);
 				StopCurrentSound();
 			}
 			found = 1;
@@ -426,7 +472,7 @@ AttackTown()
 	if (gPartyLocation != LOC_IN_PORT) {
 		if (gParty.crew <= gCurrentCity->soldiers10 * 15 && gCurrentCity->forts
 		    && gCurrentCity->soldiers10 >= 10) {
-			SetupCoastalBattle(&battle, 0);
+			SetupCoastalBattle(&battle, COAST_TOWN_ATTACK);
 			if (!LandBattle(&battle)) {
 				AddLogEntry(LOG_ATTACK_REPULSED, gCurrentCityIndex);
 				if (gParty.crew <= 1)
@@ -461,7 +507,7 @@ AttackTown()
 	rec.nation = (unsigned char)gCityNation;
 	rec.skill = 0;
 	rec.mode = MELEE_CREW;
-	rec.opponent = 4;
+	rec.opponent = OPP_CAPTAIN;
 	if (!Melee(picture, &rec)) {
 		gFame--;
 		ApplyRepChange(-1);
@@ -492,35 +538,39 @@ ArriveAtTown()
 
 	fleetText = 0;
 	overland = (gCurrentCity->flags & CITY_OVERLAND) != 0;
-	result = 255;
+	result = ARRIVE_UNDECIDED;
 	ClearScreen();
 	if (gCurrentCity->forts > 1)
-		fortText = FormatCString(FormatIndString(fortLine, CSTL_TOWN_ARRIVAL_LINES, overland ? 9 : 1),
+		fortText = FormatCString(FormatIndString(fortLine, CSTL_TOWN_ARRIVAL_LINES,
+		    overland ? ARRIVAL_FORTS_LAND : ARRIVAL_FORTS),
 		    FormatIndString(word, CSTL_NUMBER_WORDS, gCurrentCity->forts));
 	else if (gCurrentCity->forts == 1)
-		fortText = FormatCString(FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, overland ? 8 : 0));
+		fortText = FormatCString(FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES,
+		    overland ? ARRIVAL_ONE_FORT_LAND : ARRIVAL_ONE_FORT));
 	else
 		fortText = 0;
 	if (gCurrentCityIndex == gTreasureFleetTown) {
 		fleetText = NewHandle(0L);
-		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, 2));
+		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, ARRIVAL_FLEET));
 	}
 	if (gCurrentCityIndex == gSilverTrainTown) {
 		if (!fleetText)
 			fleetText = NewHandle(0L);
-		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, 3));
+		AppendCStringToHandle(fleetText, FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, ARRIVAL_TRAIN));
 	}
 	text = FormatHandle(GetCStr(CSTR_ARRIVED),
-	    FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, overland ? 6 : 7), gCurrentCity->name,
+	    FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, overland ? ARRIVAL_INLAND : ARRIVAL_SEASIDE),
+	    gCurrentCity->name,
 	    fortText, FormatIndString(nationAdj, CSTL_NATION_ADJ, gCityNation), fleetText);
 	if (fortText)
 		DisposeHandle(fortText);
 	if (fleetText)
 		DisposeHandle(fleetText);
 	DrawPicture(164, 64, overland ? ANIM_TOWN2_B : ANIM_TOWN2);
-	Setcolor(13, gNationFlagColors[gCurrentCity->nation]);
-	FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES, gPartyLocation & LOC_ON_FOOT ? 5 : 4);
-	while (result == 255) {
+	Setcolor(FLAG_COLOR, gNationFlagColors[gCurrentCity->nation]);
+	FormatIndString(word, CSTL_TOWN_ARRIVAL_LINES,
+	    gPartyLocation & LOC_ON_FOOT ? ARRIVAL_MARCH_IN : ARRIVAL_SAIL_IN);
+	while (result == ARRIVE_UNDECIDED) {
 		ShowTextWindowHandle(2, 2, text);
 		choice = ShowCStrMenuFormatted(2, 72, CSTR_WHAT_WILL_DO, word);
 		gVisitFlags &= VF_GOVERNOR_DONE | VF_TAVERN_DONE;
@@ -530,7 +580,7 @@ ArriveAtTown()
 		}
 		gLastVisitedCity = gCurrentCityIndex;
 		switch (choice) {
-		case 0:
+		case ARRIVE_ENTER:
 			welcome = gReputation[gCityNation] + gCurrentCity->attitude - gParty.crew / 100.0;
 			welcome *= XbiosRandom() / 65536.0;
 			if (welcome > -0.5 || !gCurrentCity->forts)
@@ -547,21 +597,21 @@ ArriveAtTown()
 					WaitClickToContinue(96, 176);
 			}
 			break;
-		case 1:
+		case ARRIVE_ATTACK:
 			AttackTown();
 			result = 0;
 			break;
-		case 2:
+		case ARRIVE_SNEAK:
 			gVisitFlags |= VF_NO_DIVIDE | VF_TAVERN_DONE;
 			if (gCurrentCity->attitude * gFame > -(int)(XbiosRandom() % 50))
 				result = 1;
 			else {
 				ShowCStrWindow(16, 16, CSTR_SNEAK_RECOGNIZED);
-				(void)Duel(ANIM_ALLEY, 0, gCurrentCity->nation, 1);
+				(void)Duel(ANIM_ALLEY, OPP_GUARD, gCurrentCity->nation, 1);
 				result = 0;
 			}
 			break;
-		case 3:
+		case ARRIVE_LEAVE:
 			ClearScreen();
 			result = 0;
 			break;

@@ -97,11 +97,11 @@ TakeSunSight()
 	LoadResourceNoPurge(RT_MSPR, MSPR_CLOUD1);
 	InitBattleStruct(0L, 0L, 0L);
 	ResetSprites();
-	gThePort->mode = 1;
+	gThePort->mode = MODE_OPAQUE;
 	SetSceneMode(SCENE_SUNSIGHT);
 	SunSightLoop(sightX, sightY);
 	SetSceneMode(SCENE_SAILING);
-	gThePort->mode = 0;
+	gThePort->mode = MODE_NORMAL;
 	ShutdownSprites();
 	ReleaseResourceById(RT_MSPR, MSPR_GAUGE);
 	ReleaseResourceById(RT_MSPR, MSPR_POLE);

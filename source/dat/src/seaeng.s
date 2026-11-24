@@ -1620,7 +1620,7 @@ SoundDone:		/ 0x2a930
 / bsr helper of SeaBattleStep: block in A3, soft stack in A4 (exprSp), engine base in A5 (a5Base),
 / none on the stack.
 / Named: a ship left the view: either re-centres all coordinates on 16000 or (when distance large)
-/ ends the battle (state 6) writing back party position/result
+/ ends the battle (state 6), writing back the event, crew, cannon, flagship and gMoveHistory (WriteBack)
 	.globl	SeaBattleRecenterOrEscape_
 SeaBattleRecenterOrEscape_:
 	move	68(a3), d0

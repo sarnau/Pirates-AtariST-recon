@@ -10,13 +10,16 @@
 #include <osbind.h>
 #include "pirates.h"
 
-#define MAP_ROWS		25
-#define MAP_COLS		40
-
 #define PIC_TREASURE_MAP	1002	/* picture id that uses the treasure palette */
-#define ALL_PIECES		-1
+#define TITLE_MISSING		3	/* CSt#140: "(missing)" */
 
 #define COAST_EDGE_IF_WATER	8	/* tile-base bit set for sea and shoals */
+
+/* the first tile of a terrain, from TILE_TOWN_0 (Ghidra enum TileClass) */
+#define TILE_CLASS_TOWN		0x00
+#define TILE_CLASS_LAND		0x04
+#define TILE_CLASS_SEA		0x08
+#define TILE_CLASS_SHOAL	0x0C
 
 /* border tiles of a treasure map */
 #define TILE_CORNER_TL		0x80
@@ -40,7 +43,9 @@ static int gTileTableTreasure[16] = {
 static int *gTileTable = gTileTableMap;
 
 /* first tile per terrain (town, shoals, land, sea); bit 3 = water */
-static char gTerrainTileBase[4] = { 0x00, 0x0C, 0x04, 0x08 };
+static char gTerrainTileBase[4] = {
+	TILE_CLASS_TOWN, TILE_CLASS_SHOAL, TILE_CLASS_LAND, TILE_CLASS_SEA
+};
 
 static char gCoastAbove[16];	/* water bit of the point above, per x & 15 */
 static int gCoastLeft;		/* water bit of the point to the left */
@@ -73,7 +78,7 @@ int pieces;
 	register char *screen;
 
 	gAnimsRunning = 0;
-	if (pieces != ALL_PIECES)
+	if (pieces != MAP_VIEW_NORMAL)
 		h = gSpriteOffscreen;
 	if (h) {
 		HLock(h);
@@ -81,9 +86,9 @@ int pieces;
 		OpenPort(&port);
 		SetPortBits(*h);
 		port.portRect = (*h)->bounds;
-		gThePort->fgColor = 0;
-		gThePort->bkColor = 15;
-		gThePort->mode = 0;
+		gThePort->fgColor = COLOR_BLACK;
+		gThePort->bkColor = COLOR_WHITE;
+		gThePort->mode = MODE_NORMAL;
 	}
 	HideCursor();
 	EraseSprites();
@@ -92,10 +97,10 @@ int pieces;
 	for (i = 0; i < MAP_ROWS; i++, y += 8, tiles++)
 		DrawTileString(tiles, screen, 0, y, MAP_COLS, 0);
 	if (h) {
-		gThePort->fgColor = 15;
+		gThePort->fgColor = COLOR_WHITE;
 		DrawHorizontalBorderTiles(screen);
 		DrawVerticalBorderTiles(screen);
-		FormatIndString(title, CSTL_TREASURE_MAP_TITLES, 3);
+		FormatIndString(title, CSTL_TREASURE_MAP_TITLES, TITLE_MISSING);
 		len = strlen(title);
 		titleWidth = TextWidth(title, 0, len);
 		for (i = 0; i < 4; i++) {
@@ -105,7 +110,7 @@ int pieces;
 				quadRect.top = i & 2 ? 112 : 0;
 				quadRect.right = quadRect.left + 143;
 				quadRect.bottom = quadRect.top + 87;
-				FillRectColor(&quadRect, 0);
+				FillRectColor(&quadRect, COLOR_BLACK);
 				MoveTo((quadRect.right + quadRect.left - titleWidth) / 2,
 				    (quadRect.bottom + quadRect.top + 8) / 2);
 				DrawText(gThePort, title, len);
@@ -193,7 +198,7 @@ unsigned x, y;
 {
 	unsigned char blk, bits;
 
-	blk = gMapBlockGrid[(y >> 3) * 40 + (x >> 2)];
+	blk = gMapBlockGrid[(y >> 3) * MAP_GRID_WIDTH + (x >> 2)];
 	bits = gMapBlocks[blk * 8 + (y & 7)];
 	bits >>= 6 - (x & 3) * 2;
 	return bits & 3;
@@ -208,10 +213,10 @@ char *screen;
 	register int i;
 
 	topRow[0] = TILE_CORNER_TL;
-	topRow[39] = TILE_CORNER_TR;
+	topRow[MAP_COLS - 1] = TILE_CORNER_TR;
 	bottomRow[0] = TILE_CORNER_BL;
-	bottomRow[39] = TILE_CORNER_BR;
-	for (i = 1; i < 39; i++) {
+	bottomRow[MAP_COLS - 1] = TILE_CORNER_BR;
+	for (i = 1; i < MAP_COLS - 1; i++) {
 		topRow[i] = rand() % 5 + TILE_EDGE_TOP;
 		bottomRow[i] = rand() % 5 + TILE_EDGE_BOTTOM;
 	}
@@ -227,7 +232,7 @@ register char *screen;
 	register int row, y;
 	register char *tp = tile;
 
-	for (row = 1, y = 8; row < 24; row++, y += 8) {
+	for (row = 1, y = 8; row < MAP_ROWS - 1; row++, y += 8) {
 		tile[0] = rand() % 5 + TILE_EDGE_LEFT;
 		DrawTileString(tp, screen, 0, y, 1, 1);
 		tile[0] = rand() % 5 + TILE_EDGE_RIGHT;

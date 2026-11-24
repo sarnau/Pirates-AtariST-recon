@@ -985,8 +985,9 @@ StoreResult:		/ 0x2c68a
 / void MaybeMeleeShiftToPlayer(MeleeBlock *block,ushort *exprSp)
 /
 / bsr helper of MeleeStep: block in A3, soft stack in A4 (exprSp), neither on the stack.
-/ Named: fencing/melee: moves one point from the enemy (+0x72) to the player (+0xa), enemy at 0 ->
-/ result 1
+/ Named: fencing/melee: moves one point from the enemy (+0x72) to the player (+0xa). Sets event 4
+/ (+0x34) when the player's points reach a multiple of 8, and exhaustedSide (+0x36) = 1 when the
+/ enemy's points drop below 1 (the enemy is exhausted).
 / (Ghidra name MaybeMeleeShiftToPlayer, renamed: 16-character symbol limit)
 	.globl	ShiftToPlayer_
 ShiftToPlayer_:
@@ -1017,8 +1018,9 @@ ToPlayerDone:		/ 0x2c6da
 / void MaybeMeleeShiftToEnemy(MeleeBlock *block,ushort *exprSp)
 /
 / bsr helper of MeleeStep: block in A3, soft stack in A4 (exprSp), neither on the stack.
-/ Named: inverse: moves one point from the player (+0xa) to the enemy (+0x72), player at 0 ->
-/ result 3
+/ Named: inverse: moves one point from the player (+0xa) to the enemy (+0x72). Sets event 4 (+0x34)
+/ when the enemy's points reach a multiple of 8, and exhaustedSide (+0x36) when the player's points
+/ drop below 1, with the value 3 (the player is exhausted).
 / (Ghidra name MaybeMeleeShiftToEnemy, renamed: 16-character symbol limit)
 	.globl	ShiftToEnemy_
 ShiftToEnemy_:

@@ -10,6 +10,13 @@
 #include "pirates.h"
 
 #define NSPRITES	16
+#define NENGINE_SPRITES	8	/* gSpriteX/Y/Frame/Attr: slots 8-15 */
+#define WIND_SPRITE	7	/* the slot of the wind indicator */
+
+/* 'MSpr' resources */
+#define MSPR_COMPASS	256	/* the flag attachment */
+#define MSPR_SMALL_WAKE	256	/* + steering bits: sm_w .. sm_se */
+#define MSPR_BIG_WAKE	512	/* + steering bits: big_w .. big_se (the splash) */
 #define MSPR_WIND	1100	/* the wind indicator arrow */
 
 /* gSpriteAttr bits */
@@ -45,7 +52,7 @@ typedef struct {
 /* commons owned by the sprite library */
 /* defined in commons.s (the uninitialised globals) */
 extern Sprite gSprites[NSPRITES];
-extern int gSpriteLoadedFrame[8];
+extern int gSpriteLoadedFrame[NENGINE_SPRITES];
 
 extern int gSpriteFullCopy;
 
@@ -118,7 +125,7 @@ InitSprites()
 		gSpritesAllocated = 1;
 		gSpriteOffscreen = NewBitmap(320, 200);
 		HLock(gSpriteOffscreen);
-		for (i = 0, spr = gSprites; i < 8; i++, spr++)
+		for (i = 0, spr = gSprites; i < NENGINE_SPRITES; i++, spr++)
 			spr->save.baseAddr = NewPtr(72L);
 		for (; i < NSPRITES; i++, spr++)
 			spr->save.baseAddr = NewPtr(512L);
@@ -324,7 +331,7 @@ AnimateSprites()
 	register Sprite *spr;
 
 	EraseSprites();
-	for (i = 0, spr = &gSprites[8]; i < 8; i++, spr++) {
+	for (i = 0, spr = &gSprites[NENGINE_SPRITES]; i < NENGINE_SPRITES; i++, spr++) {
 		frame = gSpriteFrame[i];
 		if (gSpriteLoadedFrame[i] != frame) {
 			SpriteRelease(spr);
@@ -384,15 +391,15 @@ AnimateSprites()
 	DrawSprites();
 }
 
-/* Empties the engine sprite tables (frame 255 = none). */
+/* Empties the engine sprite tables. */
 ResetSprites()
 {
 	register int i;
 
 	InitSprites();
-	for (i = 0; i < 8; i++) {
+	for (i = 0; i < NENGINE_SPRITES; i++) {
 		gSpriteX[i] = gSpriteY[i] = gSpriteAttr[i] = 0;
-		gSpriteFrame[i] = gSpriteLoadedFrame[i] = 255;
+		gSpriteFrame[i] = gSpriteLoadedFrame[i] = MSPR_NONE;
 	}
 }
 
@@ -430,17 +437,17 @@ int kind;
 	register int x, y;
 	register BitMap **res;
 
-	attached = spr - 8;
+	attached = spr - NENGINE_SPRITES;
 	if (!kind || !gSteerDir && kind != ATTACH_FLAG) {
 		attached->visible = 0;
 		return;
 	}
 	if (kind == ATTACH_SPLASH)
-		n = gSteerDir + 512;
+		n = gSteerDir + MSPR_BIG_WAKE;
 	else if (kind == ATTACH_WAKE)
-		n = gSteerDir + 256;
+		n = gSteerDir + MSPR_SMALL_WAKE;
 	else
-		n = 256;
+		n = MSPR_COMPASS;
 	SpriteRelease(attached);
 	SpriteSetImage(attached, n);
 	/* centre the attachment on the sprite */
@@ -451,24 +458,24 @@ int kind;
 	x -= (*res)->bounds.right >> 1;
 	y -= (*res)->bounds.bottom >> 1;
 	if (kind == ATTACH_WAKE) {
-		if (gSteerDir & 1)
+		if (gSteerDir & STEER_LEFT)
 			x -= 16;
-		if (gSteerDir & 2)
+		if (gSteerDir & STEER_RIGHT)
 			x += 16;
-		if (gSteerDir & 4)
+		if (gSteerDir & STEER_UP)
 			y -= 16;
-		if (gSteerDir & 8)
+		if (gSteerDir & STEER_DOWN)
 			y += 16;
 	} else if (kind == ATTACH_SPLASH) {
 		x -= 6;
 		y += 20;
-		if (gSteerDir & 1)
+		if (gSteerDir & STEER_LEFT)
 			x -= 20;
-		if (gSteerDir & 2)
+		if (gSteerDir & STEER_RIGHT)
 			x += 26;
-		if (gSteerDir & 4)
+		if (gSteerDir & STEER_UP)
 			y -= 44;
-		if (gSteerDir & 8)
+		if (gSteerDir & STEER_DOWN)
 			y += 16;
 	} else {
 		n = (gMouseHeading & 0xFF) >> 4;
@@ -478,18 +485,18 @@ int kind;
 		y |= 1;
 	}
 	attached->visible = 1;
-	attached->xorMode = kind == ATTACH_SPLASH && gSteerDir & 1 && gFirePressed;
+	attached->xorMode = kind == ATTACH_SPLASH && gSteerDir & STEER_LEFT && gFirePressed;
 	SpriteSetPosition(attached, x, y);
 }
 
-/* The wind arrow (sprite 7) at the position for direction dir. */
+/* The wind arrow (sprite WIND_SPRITE) at the position for direction dir. */
 DrawWindIndicator(dir)
 int dir;
 {
 	register Sprite *spr;
 	register Point *pos;
 
-	spr = &gSprites[7];
+	spr = &gSprites[WIND_SPRITE];
 	pos = &gWindIndicatorPos[dir];
 	EraseSprites();
 	SpriteRelease(spr);

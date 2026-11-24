@@ -27,7 +27,7 @@ static EventQElem gEventQueue[NUM_EVENTS];
 
 static EventQElem *gEventQHead = gEventQueue;
 static EventQElem *gEventQTail = gEventQueue;
-static int gSysEvtMask = 0xFFEF;	/* every event but keyUp */
+static int gSysEvtMask = EVERY_EVENT & ~(1 << KEY_UP);	/* every event but keyUp */
 int gGemdosKeyPoll = 1;			/* drain the GEMDOS key buffer while idle */
 
 /* Links the 20 queue elements into a ring. */
@@ -79,7 +79,7 @@ register EventRecord *theEvent;
 	if (gEventQHead == gEventQTail) {
 		if (gGemdosKeyPoll && Cconis())
 			Cnecin();
-		theEvent->what = 0;
+		theEvent->what = NULL_EVENT;
 		theEvent->where.h = gMousePos.h;
 		theEvent->where.v = gMousePos.v;
 		theEvent->modifiers = gModifiers;

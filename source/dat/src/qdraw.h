@@ -12,6 +12,11 @@
 typedef char *Ptr;
 typedef char **Handle;
 
+/* the flags in the high byte of a master pointer (*h) */
+#define MP_LOCKED	0x80	/* HLock */
+#define MP_PURGEABLE	0x40	/* HPurge */
+#define MP_RESOURCE	0x20	/* HSetRBit */
+
 typedef struct {
 	int	h;		/* +0: x */
 	int	v;		/* +2: y */
@@ -35,9 +40,14 @@ typedef struct {
 	Point	pnLoc;		/* +14: the pen, relative to the origin (SetOrigin) */
 	int	fgColor;	/* +18: pen / text colour (COLOR_TEXT = normal text) */
 	int	bkColor;	/* +20: background colour (fills, opaque text) */
-	unsigned mode;		/* +22: bit 0 opaque text, bit 1 XOR lines */
+	unsigned mode;		/* +22: MODE_... */
 	Rect	portRect;	/* +24 */
 } GrafPort;			/* 32 bytes, not the Mac layout */
+
+/* GrafPort.mode bits */
+#define MODE_NORMAL	0
+#define MODE_OPAQUE	1	/* text drawn on bkColor */
+#define MODE_XOR	2	/* lines XORed */
 
 /* the mouse pointer: 16 x 20 pixels */
 typedef struct {

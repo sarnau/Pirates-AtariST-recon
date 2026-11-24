@@ -32,7 +32,7 @@ typedef struct {
 } CharSetup;
 
 #define NUM_ERAS		7
-#define ERA_DEFAULT		5
+#define ERA_DEFAULT		ERA_1660
 #define CHAR_JOHN_HAWKINS	17	/* the first famous expedition */
 
 /* strings (CStr) */
@@ -55,7 +55,25 @@ typedef struct {
 
 #define ANIM_FLAG		22
 
-#define MAX_NAME		11
+/* the title menu (CStr 128) */
+#define TITLE_NEW_CAREER	0
+#define TITLE_LOAD_GAME		1
+#define TITLE_EXPEDITION	2
+#define TITLE_HALL_OF_FAME	3
+
+#define PERIOD_YES		1	/* CStr 130: "Yes" */
+
+/* the intro set-up (InitNewCareerRandomState) */
+#define INTRO_TOWN		63	/* bits 0-5: the town of the quiz */
+#define INTRO_SILVER_TRAIN	64	/* the silver train's schedule, else the fleet's */
+
+/* CSt#27 */
+#define DIR_NORTH		0
+#define DIR_SOUTH		1
+#define DIR_EAST		2
+#define DIR_WEST		3
+
+#define MAX_FAMILY_NAME	11	/* characters of the family name */
 
 extern unsigned char gStartDifficulty;
 
@@ -90,10 +108,10 @@ TitleMenu()
 		ClearScreen();
 		gDisabledChoices = 0;
 		switch (ShowCStrMenu(40, 24, CSTR_WELCOME)) {
-		case 0:
+		case TITLE_NEW_CAREER:
 			ChooseEraAndStart();
 			break;
-		case 1:
+		case TITLE_LOAD_GAME:
 			if (!LoadGameDialog())
 				continue;
 			ClearScreen();
@@ -101,11 +119,11 @@ TitleMenu()
 			SetCursor(gCursors);
 			again = 0;
 			break;
-		case 2:
+		case TITLE_EXPEDITION:
 			ChooseFamousExpedition();
 			break;
-		case 3:
-			HallOfFame(-99, -99);
+		case TITLE_HALL_OF_FAME:
+			HallOfFame(-99, -99);	/* only show it */
 			continue;
 		}
 		if (again) {
@@ -124,7 +142,7 @@ TitleMenu()
 	ClearScreen();
 	if (!gTitleShown) {
 		gTitleShown = 1;
-		OpenResFile(1);
+		OpenResFile(RES_FILE_B);
 	}
 	StopCurrentSound();
 }
@@ -138,22 +156,22 @@ ClearGameState()
 	register int i;
 	register char *p;
 
-	for (i = 0, p = (char *)&gVoyageState; i < 160; i++)
+	for (i = 0, p = (char *)&gVoyageState; i < sizeof(VoyageState); i++)
 		*p++ = 0;
-	for (i = 0, p = gPrisoners; i < 8; i++)
+	for (i = 0, p = gPrisoners; i < MAX_PRISONERS; i++)
 		*p++ = 0;
-	for (i = 0, p = gPlayerState; i < 260; i++)
+	for (i = 0, p = gPlayerState; i < PLAYER_STATE_SIZE; i++)
 		*p++ = 0;
-	for (i = 0, p = (char *)&gParty; i < 28; i++)
+	for (i = 0, p = (char *)&gParty; i < sizeof(Party); i++)
 		*p++ = 0;
-	gMission.type = 0;
-	for (i = 0; i < 4; i++)
+	gMission.type = MISSION_NONE;
+	for (i = 0; i < MAX_VILLAINS; i++)
 		gVillains[i].nationPlus1 = 0;
 	for (i = 0; i < 3; i++) {
 		gHiddenSites[i].pieces = 0;
 		gOtherParties[i].shipCount = 0;
 	}
-	gVoyageResume = 0;
+	gVoyageResume = RESUME_NEW;
 }
 
 /* After loading a game: town count, the era's tables, the current city, the map. */
@@ -177,7 +195,7 @@ int era;
 	res = GetResource(RT_CITY, era);
 	if (!*res)
 		LoadResource(res);
-	BlockMove(*res, &gCityData, 0x4BAL);
+	BlockMove(*res, &gCityData, (long)sizeof(CityResource));
 	if (gMemSizeClass) {
 		HUnlock(res);
 		HPurge(res);
@@ -196,14 +214,14 @@ int era;
 	res = GetResource(RT_MAIN, era);
 	if (!*res)
 		LoadResource(res);
-	BlockMove(*res, &gMainTables, 512L);
+	BlockMove(*res, &gMainTables, (long)sizeof(MainTables));
 	if (gMemSizeClass) {
 		HUnlock(res);
 		HPurge(res);
 	} else
 		ReleaseResource(res);
-	for (other = 0; other <= 6; other++) {
-		if (other == 1 || other == era)
+	for (other = 0; other <= ERA_1680; other++) {
+		if (other == ERA_1580 || other == era)
 			continue;
 		res = GetResource(RT_MAIN, other);
 		if (gMemSizeClass) {
@@ -220,10 +238,10 @@ ChooseEraAndStart()
 	CharSetup **setup;
 	int era;
 
-	if (ShowCStrMenu(16, 8, CSTR_SPECIAL_PERIOD) == 1) {
+	if (ShowCStrMenu(16, 8, CSTR_SPECIAL_PERIOD) == PERIOD_YES) {
 		era = ShowCStrMenu(16, 8, CSTR_SELECT_PERIOD);
 		if (era)
-			era++;
+			era++;		/* no ERA_1580 */
 	} else
 		era = ERA_DEFAULT;
 	gEra = era;
@@ -319,12 +337,13 @@ InitSchedules()
 	register LogEntry *e = gLog;
 
 	gWounds = 0;
-	dayOfYear = gDay % 360;
-	gYearsElapsed = gDay / 360;
+	dayOfYear = gDay % DAYS_PER_YEAR;
+	gYearsElapsed = gDay / DAYS_PER_YEAR;
 	v = dayOfYear / 15 - 18 + (gEra & 1) * 2;
 	if (v < 0)
 		v += 24;
 	gTreasureFleetRoutePos = v;
+	/* -1: ROUTE_AWAY (an int -1 compiles differently from 0xFF) */
 	gTreasureFleetTown = v >= 15 ? -1 : gCityData.treasureFleetRoute[v];
 	v = dayOfYear / 15 - 6 + (gEra & 1) * 2;
 	if (v < 0)
@@ -332,20 +351,20 @@ InitSchedules()
 	gSilverTrainRoutePos = v;
 	gSilverTrainTown = v >= 15 ? -1 : gCityData.silverTrainRoute[v];
 	gNameListSel = XbiosRandom() & 3;
-	yearStart = gDay - gDay % 360;
+	yearStart = gDay - gDay % DAYS_PER_YEAR;
 	dayStep = (gDay - yearStart) / 6;
 	logDay = yearStart + dayStep / 2;
 	gLogCount = 0;
-	for (i = 0; i <= 2; i++)
-		for (j = i + 1; j <= 3; j++) {
+	for (i = 0; i <= NATION_FRANCE; i++)
+		for (j = i + 1; j <= NATION_HOLLAND; j++) {
 			v = gNationMatrix[i][j];
 			n = gLogCount++;
 			e->day = logDay;
 			if (v) {
-				e->type = (unsigned char)(v + 17);
+				e->type = (unsigned char)(v + LOG_RELATION);
 				e->param = i * 4 + j;
 			} else {
-				e->type = (unsigned char)(XbiosRandom() % 5) + 11;
+				e->type = (unsigned char)(XbiosRandom() % 5) + LOG_INDIAN_ATTACK;
 				e->param = gTownCount ? XbiosRandom() % gTownCount : 0;
 			}
 			logDay += dayStep;
@@ -385,7 +404,7 @@ char *name;
 	box.right = boxWidth + 40;
 	box.bottom = boxHeight + 80;
 	FillRectColor(&box, gThePort->bkColor);
-	DrawWindowFrame(&box, 9);
+	DrawWindowFrame(&box, COLOR_TEXT);
 	DrawWrappedLines(&box, *text, lineCount);
 	HUnlock(text);
 	HPurge(text);
@@ -409,7 +428,7 @@ char *name;
 	TESetSelect(0, 50, hTE);
 	TEUpdate(&fieldRect, hTE);
 	TEActivate(hTE);
-	FlushEvents(10, 0);
+	FlushEvents(1 << MOUSE_DOWN | 1 << KEY_DOWN, 0);
 	for (;;) {
 		TEIdle(hTE);
 		if (!GetNextEventHotkeys(EVERY_EVENT, &ev))
@@ -418,7 +437,7 @@ char *name;
 			key = ev.message & 0xFF;
 			if (key == '\r' || key == 3)
 				break;
-			if ((*hTE)->teLength >= MAX_NAME && key >= ' '
+			if ((*hTE)->teLength >= MAX_FAMILY_NAME && key >= ' '
 			    && (*hTE)->selStart == (*hTE)->selEnd)
 				SysBeep(5);
 			else
@@ -454,7 +473,7 @@ CharSetup **setup;
 	BlockMove(&sp->crew, &gParty.crew, (long)sp->ships - (long)&sp->crew);
 	BlockMove(sp->ships, gParty.ships, 8L);
 	BlockMove(sp->reputation, gReputation, 5L);
-	gReputation[4] = -1;
+	gReputation[NATION_PIRATES] = -1;
 	gPersonalGold10 = 20;
 	BlockMove(sp->rank, gRank, 5L);
 	BlockMove(sp->nationMatrix, gNationMatrix, 16L);
@@ -492,10 +511,10 @@ int setup;
 	register unsigned i;
 	register char *ip;
 
-	city = &gCityData.cities[setup & 63];
+	city = &gCityData.cities[setup & INTRO_TOWN];
 	result = -1;
 	textCount = 0;
-	fleetWord = GetCStr(setup & 64 ? CSTR_SILVER_TRAIN : CSTR_TREASURE_FLEET);
+	fleetWord = GetCStr(setup & INTRO_SILVER_TRAIN ? CSTR_SILVER_TRAIN : CSTR_TREASURE_FLEET);
 	HNoPurge(fleetWord);
 	cityName = city->name;
 	year = gEra * 20 + 1560;
@@ -527,23 +546,23 @@ int setup;
 			PreloadResource(RT_CSTR, *ip);
 			DrawPicture(80, 72, op);
 			if (op == ANIM_FLAG)
-				Setcolor(13, gNationFlagColors[gParty.nation]);
+				Setcolor(COLOR_FLAG, gNationFlagColors[gParty.nation]);
 		} else {
-			gNextFrameStyle = 9;
+			gNextFrameStyle = COLOR_TEXT;
 			if (op == ')')
 				gSetupId = (AskMonth() + 2) * 2;
 			else if (op == '*') {
 				gSetupId += ShowCStrMenu(96, 96, CSTR_MORE_PRECISE) + 2;
 				LoadMapData();
 				CheckQuizAnswer(&rec);
-				if (gDifficulty == 4)
+				if (gDifficulty == DIFFICULTY_DUELIST)	/* the wrong answer */
 					while (*ip++)
 						;
 				ClearScreen();
 			} else if (op == CSTR_GOTTEN_OFF)
 				result = !ShowCStrMenu(90, 100, CSTR_GOTTEN_OFF);
 			else {
-				ShowCStrWindowFormatted(-1, 2, op, fleetWord, cityName, year, playerName);
+				ShowCStrWindowFormatted(WINDOW_CENTERED, 2, op, fleetWord, cityName, year, playerName);
 				textCount++;
 				if (textCount == 1)
 					PlaySelectedSound(TUNE_GROUP_GOOD_NEWS, 1);
@@ -585,7 +604,7 @@ SailingMasterAdvice()
 	register City *c;
 
 	ClearScreen();
-	for (i = 0; i < 4; i++) {
+	for (i = 0; i < NUM_NATIONS; i++) {
 		nearest[i] = -1;
 		bestDist[i] = 32767;
 	}
@@ -602,7 +621,7 @@ SailingMasterAdvice()
 	}
 	text = FormatHandle(GetCStr(CSTR_SAILING_MASTER), gCurrentCity->name,
 	    FormatIndString(buf, CSTL_NATION_ADJ, gCurrentCity->nation));
-	for (i = 0; i < 4; i++) {
+	for (i = 0; i < NUM_NATIONS; i++) {
 		if (i == gCurrentCity->nation || nearest[i] == -1)
 			continue;
 		c = &gCityData.cities[nearest[i]];
@@ -615,13 +634,13 @@ SailingMasterAdvice()
 		dirEW[0] = 0;
 		dirNS[0] = 0;
 		if (dy < 0)
-			FormatIndString(dirNS, CSTL_DIRECTIONS, 0);
+			FormatIndString(dirNS, CSTL_DIRECTIONS, DIR_NORTH);
 		if (dy > 0)
-			FormatIndString(dirNS, CSTL_DIRECTIONS, 1);
+			FormatIndString(dirNS, CSTL_DIRECTIONS, DIR_SOUTH);
 		if (dx < 0)
-			FormatIndString(dirEW, CSTL_DIRECTIONS, 3);
+			FormatIndString(dirEW, CSTL_DIRECTIONS, DIR_WEST);
 		if (dx > 0)
-			FormatIndString(dirEW, CSTL_DIRECTIONS, 2);
+			FormatIndString(dirEW, CSTL_DIRECTIONS, DIR_EAST);
 		distWord = GetCStr(ABS(dx) + ABS(dy) > 30 ? CSTR_MANY : CSTR_A_FEW);
 		line = FormatHandle(GetCStr(CSTR_CLOSEST_CITY),
 		    FormatIndString(buf, CSTL_NATION_ADJ, i), c->name, distWord, dirNS, dirEW);
@@ -632,7 +651,7 @@ SailingMasterAdvice()
 	PtrAndHand("\323\r", text, 3L);
 	HLock(text);
 	gNextFrameStyle = 4;
-	ShowTextWindow(-1, 24, *text);
+	ShowTextWindow(WINDOW_CENTERED, 24, *text);
 	WaitClickToContinue(96, 176);
 	DisposeHandle(text);
 }
@@ -657,7 +676,7 @@ AskMonth()
 	box.bottom = 165;
 	StopAnimsInRect(&box);
 	FillRectColor(&box, gThePort->bkColor);
-	DrawWindowFrame(&box, 9);
+	DrawWindowFrame(&box, COLOR_TEXT);
 	text = GetCStr(CSTR_CAREFULLY_CONSULT);
 	HLock(text);
 	(void)WordWrapText(*text, &lineCount, &firstChoice);
@@ -703,13 +722,13 @@ int count;
 			if (hilited >= 0 && hilited < count) {
 				GetMonthCellRect(&cellRect, hilited);
 				HideCursor();
-				RecolorRect(&cellRect, 4, 9);
+				RecolorRect(&cellRect, COLOR_HILITE, COLOR_TEXT);
 				ShowCursor();
 			}
 			if (month >= 0 && month < count) {
 				GetMonthCellRect(&cellRect, month);
 				HideCursor();
-				RecolorRect(&cellRect, 9, 4);
+				RecolorRect(&cellRect, COLOR_TEXT, COLOR_HILITE);
 				ShowCursor();
 			}
 		}
@@ -717,7 +736,7 @@ int count;
 		if (event.what == MOUSE_UP && month >= 0 && month < count) {
 			result = month;
 			HideCursor();
-			RecolorRect(&cellRect, 4, 1);
+			RecolorRect(&cellRect, COLOR_HILITE, COLOR_BLUE);
 			ShowCursor();
 		}
 	}

@@ -7,14 +7,41 @@
  * cannon, with arrows to move one unit (or, on a click, as much as
  * possible) from one side to the other.
  *
- * amounts[] is the other side's stock (amounts[0] its gold, amounts[6] in
- * party mode the free hold), prices[] the price per unit in gold / 10
- * (prices[0] == 0 means free gold to take).
+ * amounts[] is the other side's stock by ROW_ (amounts[ROW_GOLD] its gold,
+ * amounts[ROW_HOLD] in party mode the free hold), prices[] the price per unit
+ * in gold / 10 (prices[ROW_GOLD] == 0 means free gold to take).
  */
 #include "pirates.h"
 
 #define MAXGOLD10	65535L
 #define CAP255(x)	((x) > 255 ? 255 : (x))
+
+/* the rows of amounts[], prices[] and have[] */
+#define ROW_GOLD	0
+#define ROW_FOOD	1	/* party mode: the men */
+#define ROW_MEN		1
+#define ROW_GOODS	2
+#define ROW_CARGO2	3
+#define ROW_CANNON	4	/* in pairs */
+#define ROW_PARTY_FOOD	5	/* party mode only */
+#define ROW_HOLD	6	/* party mode: the other party's free hold */
+
+/* CSt#18 (CSTL_TRADE_LABELS) */
+#define TL_PRICE	0
+#define TL_GOLD		1
+#define TL_FOOD		2
+#define TL_GOODS	3
+#define TL_CANNON	4
+#define TL_HOLD		5	/* "Space in hold: " */
+#define TL_PLUNDERED	6	/* " gold pieces plundered!" */
+#define TL_PIECES	8
+#define TL_TONS		9
+#define TL_DAYS		10
+#define TL_MEN		11
+
+#define DD_MAIN_PARTY	4	/* CSt#29 (by trade mode): "Main party" */
+
+#define BLANK_DIGIT	0xCA	/* the font's blank digit */
 
 extern char gTradePartyMode;
 
@@ -47,15 +74,15 @@ int *prices;
 	else if (*prices != 0 || *amounts == 0)
 		frame.bottom -= 6;
 	FillRectColor(&frame, gThePort->bkColor);
-	DrawWindowFrame(&frame, 9);
+	DrawWindowFrame(&frame, COLOR_TEXT);
 	StopAnimsInRect(&frame);
 	InsetRect(&frame, 5, 7);
 	savedPort = gThePort;
 	port = *savedPort;
 	gThePort = &port;
 	SetOrigin(-frame.left, -frame.top);
-	gThePort->bkColor = 6;
-	gThePort->mode = 1;
+	gThePort->bkColor = COLOR_BACKGROUND;
+	gThePort->mode = MODE_OPAQUE;
 	DrawTradeScreen(mode, amounts, prices);
 	TradeLoop(amounts, prices);
 	SetOrigin(0, 0);
@@ -73,7 +100,7 @@ int line, arrow, lastLine;
 		MoveTo(137, (line + 1) * 8 + 9);
 		DrawText(gThePort, gTradeArrowEdge, 2);
 	}
-	gThePort->fgColor = 9;
+	gThePort->fgColor = COLOR_TEXT;
 }
 
 /*
@@ -97,7 +124,7 @@ int *prices;
 	y = gTradeNoFreeGold ? 9 : 17;
 	MoveTo(64, y);
 	if (gTradePartyMode) {
-		FormatIndString(text, CSTL_DIVIDE_DESTINATIONS, 4);
+		FormatIndString(text, CSTL_DIVIDE_DESTINATIONS, DD_MAIN_PARTY);
 		DrawCString(text);
 		mode = TRADE_LEAVE;
 	} else
@@ -108,14 +135,14 @@ int *prices;
 	if (*prices) {
 		hasPrices = 1;
 		MoveTo(248, y);
-		FormatIndString(text, CSTL_TRADE_LABELS, 0);
+		FormatIndString(text, CSTL_TRADE_LABELS, TL_PRICE);
 		DrawCString(text);
 	}
 	if (!gTradeNoFreeGold) {
 		MoveTo(6, 9);
 		NumToString(*amounts * 10L, text);
 		DrawCString(text);
-		FormatIndString(text, CSTL_TRADE_LABELS, 6);
+		FormatIndString(text, CSTL_TRADE_LABELS, TL_PLUNDERED);
 		DrawCString(text);
 		gold = gParty.gold10 + *amounts;
 		if (gold > MAXGOLD10)
@@ -126,34 +153,34 @@ int *prices;
 	y = gTradeNoFreeGold ? 17 : 25;
 	MoveTo(6, y);
 	gThePort->fgColor = 5;
-	FormatIndString(text, CSTL_TRADE_LABELS, 1);
+	FormatIndString(text, CSTL_TRADE_LABELS, TL_GOLD);
 	DrawCString(text);
 	MoveTo(96, y);
-	FormatIndString(text, CSTL_TRADE_LABELS, 8);
+	FormatIndString(text, CSTL_TRADE_LABELS, TL_PIECES);
 	DrawCString(text);
 	if (hasPrices || gTradePartyMode) {
 		MoveTo(190, y);
 		DrawCString(text);
 	}
 	gThePort->fgColor = 2;
-	FormatIndString(text, CSTL_TRADE_LABELS, gTradePartyMode ? 11 : 2);
+	FormatIndString(text, CSTL_TRADE_LABELS, gTradePartyMode ? TL_MEN : TL_FOOD);
 	DrawTradeRowLabel(gTradeNoFreeGold ? 2 : 3, text, hasPrices, !gTradePartyMode);
 	gThePort->fgColor = 1;
-	FormatIndString(text, CSTL_TRADE_LABELS, 3);
+	FormatIndString(text, CSTL_TRADE_LABELS, TL_GOODS);
 	DrawTradeRowLabel(gTradeNoFreeGold ? 3 : 4, text, hasPrices, 1);
 	gThePort->fgColor = 3;
 	HLock(gCargo2Name);
 	DrawTradeRowLabel(gTradeNoFreeGold ? 4 : 5, *gCargo2Name, hasPrices, 1);
 	HUnlock(gCargo2Name);
-	gThePort->fgColor = 9;
-	FormatIndString(text, CSTL_TRADE_LABELS, 4);
+	gThePort->fgColor = COLOR_TEXT;
+	FormatIndString(text, CSTL_TRADE_LABELS, TL_CANNON);
 	DrawTradeRowLabel(gTradeNoFreeGold ? 5 : 6, text, hasPrices, 0);
 	if (gTradePartyMode) {
 		gThePort->fgColor = 2;
-		FormatIndString(text, CSTL_TRADE_LABELS, 2);
+		FormatIndString(text, CSTL_TRADE_LABELS, TL_FOOD);
 		DrawTradeRowLabel(6, text, hasPrices, 1);
 		MoveTo(96, 65);
-		FormatIndString(text, CSTL_TRADE_LABELS, 10);
+		FormatIndString(text, CSTL_TRADE_LABELS, TL_DAYS);
 		DrawCString(text);
 		MoveTo(190, 65);
 		DrawCString(text);
@@ -161,11 +188,11 @@ int *prices;
 	y = gTradePartyMode ? 76 : gTradeNoFreeGold ? 64 : 72;
 	gThePort->fgColor = 4;
 	MoveTo(6, y);
-	FormatIndString(text, CSTL_TRADE_LABELS, 5);
+	FormatIndString(text, CSTL_TRADE_LABELS, TL_HOLD);
 	DrawCString(text);
-	gThePort->fgColor = 9;
+	gThePort->fgColor = COLOR_TEXT;
 	MoveTo(140, y);
-	FormatIndString(text, CSTL_TRADE_LABELS, 9);
+	FormatIndString(text, CSTL_TRADE_LABELS, TL_TONS);
 	DrawCString(text);
 	if (gTradePartyMode) {
 		MoveTo(216, y);
@@ -193,14 +220,14 @@ int priceColumn, units;
 	DrawCString(label);
 	if (units) {
 		MoveTo(96, line * 8 + 9);
-		FormatIndString(word, CSTL_TRADE_LABELS, 9);
+		FormatIndString(word, CSTL_TRADE_LABELS, TL_TONS);
 		DrawCString(word);
 		MoveTo(190, line * 8 + 9);
 		DrawCString(word);
 	}
 	if (priceColumn) {
 		MoveTo(256, line * 8 + 9);
-		FormatIndString(word, CSTL_TRADE_LABELS, 8);
+		FormatIndString(word, CSTL_TRADE_LABELS, TL_PIECES);
 		DrawCString(word);
 	}
 }
@@ -229,17 +256,17 @@ int *prices;
 	int m;
 	int k;
 
-	otherGold = amounts[0];
-	startFood = amounts[5];
+	otherGold = amounts[ROW_GOLD];
+	startFood = amounts[ROW_PARTY_FOOD];
 	holdFree = gParty.fleetPoints * 10;
-	holdFree -= have[2] = gParty.goodsTons;
-	holdFree -= have[3] = gParty.cargo2Tons;
-	holdFree -= have[4] = gParty.cannon >> 1;
+	holdFree -= have[ROW_GOODS] = gParty.goodsTons;
+	holdFree -= have[ROW_CARGO2] = gParty.cargo2Tons;
+	holdFree -= have[ROW_CANNON] = gParty.cannon >> 1;
 	if (gTradePartyMode) {
-		have[1] = gParty.crew;
-		holdFree -= have[5] = gParty.foodTons;
+		have[ROW_MEN] = gParty.crew;
+		holdFree -= have[ROW_PARTY_FOOD] = gParty.foodTons;
 	} else
-		holdFree -= have[1] = gParty.foodTons;
+		holdFree -= have[ROW_FOOD] = gParty.foodTons;
 	for (;;) {
 		DrawTradeGold(gParty.gold10, otherGold);
 		do {
@@ -262,19 +289,19 @@ int *prices;
 							changed = 0;
 							if (dir < 0 && gParty.gold10 >= prices[row]
 							    && amounts[row] && holdFree > 0
-							    && (row != 5 || amounts[5] > startFood)) {
+							    && (row != ROW_PARTY_FOOD || amounts[ROW_PARTY_FOOD] > startFood)) {
 								have[row]++;
 								amounts[row]--;
 								gParty.gold10 -= prices[row];
 								otherGold += prices[row];
 								holdFree--;
 								if (gTradePartyMode)
-									amounts[6]++;
+									amounts[ROW_HOLD]++;
 								changed = 1;
 							}
 							if (dir > 0 && have[row] > 0
 							    && otherGold >= prices[row]
-							    && (!gTradePartyMode || amounts[6])) {
+							    && (!gTradePartyMode || amounts[ROW_HOLD])) {
 								have[row]--;
 								amounts[row]++;
 								if (prices[row]) {
@@ -286,7 +313,7 @@ int *prices;
 								otherGold -= prices[row];
 								holdFree++;
 								if (gTradePartyMode)
-									amounts[6]--;
+									amounts[ROW_HOLD]--;
 								changed = 1;
 							}
 							if (changed) {
@@ -306,7 +333,7 @@ int *prices;
 			}
 			/* a click: move as much as possible */
 			if (dir < 0 && gParty.gold10 >= prices[row] && amounts[row]
-			    && holdFree > 0 && (row != 5 || amounts[5] > startFood)) {
+			    && holdFree > 0 && (row != ROW_PARTY_FOOD || amounts[ROW_PARTY_FOOD] > startFood)) {
 				n = MIN(holdFree, amounts[row]);
 				m = prices[row] ? gParty.gold10 / prices[row] : n;
 				k = MIN(m, n);
@@ -316,11 +343,11 @@ int *prices;
 				otherGold += prices[row] * k;
 				holdFree -= k;
 				if (gTradePartyMode)
-					amounts[6] += k;
+					amounts[ROW_HOLD] += k;
 			}
 			if (dir > 0 && have[row] > 0 && otherGold >= prices[row]
-			    && (!gTradePartyMode || amounts[6])) {
-				n = !gTradePartyMode ? have[row] : MIN(have[row], amounts[6]);
+			    && (!gTradePartyMode || amounts[ROW_HOLD])) {
+				n = !gTradePartyMode ? have[row] : MIN(have[row], amounts[ROW_HOLD]);
 				m = prices[row] ? otherGold / prices[row] : n;
 				k = MIN(m, n);
 				have[row] -= k;
@@ -334,17 +361,17 @@ int *prices;
 				otherGold -= prices[row] * k;
 				holdFree += k;
 				if (gTradePartyMode)
-					amounts[6] -= k;
+					amounts[ROW_HOLD] -= k;
 			}
 		} while (gTradePartyMode);
 	}
 done:
-	gParty.foodTons = CAP255(gTradePartyMode ? have[5] : have[1]);
-	gParty.goodsTons = CAP255(have[2]);
-	gParty.cargo2Tons = CAP255(have[3]);
-	gParty.cannon = CAP255(have[4] * 2);
+	gParty.foodTons = CAP255(gTradePartyMode ? have[ROW_PARTY_FOOD] : have[ROW_FOOD]);
+	gParty.goodsTons = CAP255(have[ROW_GOODS]);
+	gParty.cargo2Tons = CAP255(have[ROW_CARGO2]);
+	gParty.cannon = CAP255(have[ROW_CANNON] * 2);
 	if (gTradePartyMode)
-		prices[6] = holdFree;
+		prices[ROW_HOLD] = holdFree;
 	else
 		*amounts = otherGold;
 	MaybeDisposeSingleButton();
@@ -409,7 +436,7 @@ unsigned *prices;
 	FormatSigned4(other, text);
 	MoveTo(156, (line + 2) * 8 + 9);
 	DrawText(gThePort, text, 4);
-	if (prices && prices[0]) {
+	if (prices && prices[ROW_GOLD]) {
 		FormatSigned4(prices[line + 1] * 10, text);
 		MoveTo(222, (line + 2) * 8 + 9);
 		DrawText(gThePort, text, 4);
@@ -429,21 +456,21 @@ int holdFree;
 	register int i;
 
 	n = gTradePartyMode ? 6 : 5;
-	have[4] <<= 1;
-	amounts[4] <<= 1;
+	have[ROW_CANNON] <<= 1;
+	amounts[ROW_CANNON] <<= 1;
 	for (i = 1; i < n; i++)
 		DrawTradeRowValues(gTradeNoFreeGold ? i - 1 : i, have[i], amounts[i], prices);
 	if (gTradePartyMode)
-		DrawTradeRowValues(5, (have[5] << 8) / gParty.crew,
-		    (amounts[5] << 8) / amounts[1], 0L);
-	have[4] >>= 1;
-	amounts[4] >>= 1;
+		DrawTradeRowValues(5, (have[ROW_PARTY_FOOD] << 8) / gParty.crew,
+		    (amounts[ROW_PARTY_FOOD] << 8) / amounts[ROW_MEN], 0L);
+	have[ROW_CANNON] >>= 1;
+	amounts[ROW_CANNON] >>= 1;
 	FormatSigned4(holdFree, text);
 	n = gTradePartyMode ? 76 : gTradeNoFreeGold ? 64 : 72;
 	MoveTo(104, n);
 	DrawText(gThePort, text, 4);
 	if (gTradePartyMode) {
-		FormatSigned4(amounts[6], text);
+		FormatSigned4(amounts[ROW_HOLD], text);
 		MoveTo(180, n);
 		DrawText(gThePort, text, 4);
 	}
@@ -463,7 +490,7 @@ char *buf;
 		n /= 10;
 	}
 	while (p >= buf)
-		*p-- = 0xCA;		/* the font's blank digit */
+		*p-- = BLANK_DIGIT;
 }
 
 /* n (clamped to -999..9999) right-aligned in 4 characters. */
@@ -487,5 +514,5 @@ char *buf;
 	if (n < 0)
 		*p-- = '-';
 	while (p >= buf)
-		*p-- = 0xCA;
+		*p-- = BLANK_DIGIT;
 }

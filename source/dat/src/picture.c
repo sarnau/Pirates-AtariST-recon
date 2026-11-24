@@ -20,6 +20,10 @@
 #define AH_MAX_FRAMES	21
 #define AH_GROUPS	22
 #define AH_WORDS	23
+#define AH_SIZE		46	/* bytes: AH_WORDS words */
+
+#define AGH_SIZE	12	/* bytes of an AnimGroupHeader */
+#define VARIANTS	5	/* colour variants of a 'PalC' table entry */
 
 /* the 12-byte header of a group in the Anim resource */
 typedef struct {
@@ -71,7 +75,7 @@ Rect *frame;
 	gScenePosH = frame->left + 5;
 	gScenePosV = frame->top + 5;
 	gAnimsRunning = 1;
-	BlockMove(data, hdr, 46L);
+	BlockMove(data, hdr, (long)AH_SIZE);
 	gSceneWidth = hdr[AH_WIDTH];
 	gSceneHeight = hdr[AH_HEIGHT];
 	for (i = 0; i < 16; i++)
@@ -79,7 +83,7 @@ Rect *frame;
 	LoadPalC(id, variantA, variantB);
 	gAnimMaxGroupFrames = hdr[AH_MAX_FRAMES];
 	gAnimGroupCount = hdr[AH_GROUPS];
-	BlockMove(data + 46, groupOffsets, (long)gAnimGroupCount * 2);
+	BlockMove(data + AH_SIZE, groupOffsets, (long)gAnimGroupCount * 2);
 	if ((gAnimFrames[0] = DecodePackBitsPlanarBitmap(data + hdr[AH_BACKGROUND],
 	    gSceneWidth, gSceneHeight)) == 0)
 		return 0;
@@ -96,7 +100,7 @@ Rect *frame;
 	}
 	gAnimFrameCount = n;
 	FillRectColor(frame, gThePort->bkColor);
-	DrawWindowFrame(frame, 9);
+	DrawWindowFrame(frame, COLOR_TEXT);
 	CopyBits(gAnimFrames[0], 0, 0, gThePort, gScenePosH, gScenePosV,
 	    gSceneWidth, gSceneHeight);
 	if (twoPanels)
@@ -172,8 +176,8 @@ unsigned *frameOffsets;
 	AnimGroupHeader hdr;
 	unsigned char len;
 
-	BlockMove(src, &hdr, 12L);
-	src += 12;
+	BlockMove(src, &hdr, (long)AGH_SIZE);
+	src += AGH_SIZE;
 	group->width = hdr.width;
 	group->height = hdr.height;
 	group->x = hdr.x;
@@ -354,7 +358,7 @@ int id, variantA, variantB;
 		pal = (int *)*h;
 		count = *pal;
 		gLastVariantA = ApplyPalCVariant(pal, variantA);
-		pal += count * 6 + 1;
+		pal += count * (VARIANTS + 1) + 1;
 		gLastVariantB = ApplyPalCVariant(pal, variantB);
 		HUnlock(h);
 	}
@@ -371,11 +375,11 @@ register int variant;
 	register int count;
 
 	if (variant == 0)
-		variant = RANDOM(5) + 1;
+		variant = RANDOM(VARIANTS) + 1;
 	count = *pal++;
 	while (count--) {
 		Setcolor(pal[0], pal[variant]);
-		pal += 6;
+		pal += VARIANTS + 1;
 	}
 	return (unsigned char)variant;
 }

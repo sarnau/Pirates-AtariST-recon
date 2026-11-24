@@ -42,14 +42,14 @@ extern QuitToDesktop();
 /*
  * Checks the loader's vectors and the CRC of the protection code
  * (CRC16 of 0x1F37A, protect_code_words - 8 words, must be 0xC613), then
- * runs careers: the title menu first and whenever Retire() returns < 0,
- * until Retire() returns >= 1. Then back to the desktop.
+ * runs careers: the title menu first and whenever Retire() returns
+ * RETIRE_NEW_GAME, until it returns RETIRE_QUIT. Then back to the desktop.
  */
 main()
 {
-	int retireResult;
+	int retireResult;	/* RETIRE_... */
 
-	retireResult = -1;
+	retireResult = RETIRE_NEW_GAME;
 #if COPY_PROTECTION
 	VerifyLoaderVectors_A();
 	if (CRC16_Args(DiskProtectionCheck, protect_code_words - 8,
@@ -58,12 +58,12 @@ main()
 #endif
 	InitSystem();
 	do {
-		if (retireResult < 0) {
+		if (retireResult < RETIRE_PLAY_ON) {
 			TitleMenu();
-			retireResult = 0;
+			retireResult = RETIRE_PLAY_ON;
 		}
 		PlayCareer();
 		retireResult = Retire();
-	} while (retireResult < 1);
+	} while (retireResult < RETIRE_QUIT);
 	QuitToDesktop();
 }

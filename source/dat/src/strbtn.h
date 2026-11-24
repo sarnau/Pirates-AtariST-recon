@@ -12,6 +12,8 @@
 #define BTN_DIMMED	2
 #define BTN_HIDDEN	4
 
+#define NO_BUTTON	(-1)	/* FindAndTrackButton: no button chosen */
+
 typedef struct {
 	Rect	rect;		/* +0 */
 	int	id;		/* +8: FindAndTrackButton's result */

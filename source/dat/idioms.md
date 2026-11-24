@@ -98,3 +98,13 @@ Established while matching the game modules, each by compiling with the real com
   - runs of zero words collapse to `...`;
   - abs.w and abs.l look the same.
 - **dis2mwc.py** (`source/tools/`) converts a range of the listing to MWC-as source. With `--refine` it assembles under Hatari and turns every instruction that does not reproduce into `.word`.
+
+## Named constants [const]
+- **Identical redefinitions are accepted:** cpp takes a second `#define` of a name silently when the tokens are the same (whitespace and comments do not count), so a module's local `#define CAREER_OVER 255` can stay next to the same define in pirates.h. A different value is an error (`"FOO" redefined`, no object), and `(-1)` vs `-1` are different tokens. [X]
+- **Clearing a flag bit with its name:** `uchar &= ~CITY_KNOWN & 0xFF` compiles exactly like `&= 0x7F`; `(unsigned char)~CITY_KNOWN` does not. The same form works on int and long targets (`~LU_VISIBLE & 0xFF`, `gVisitFlags &= ~VF_NO_DIVIDE & 0xFF` for `0xF7`). [X]
+- **Folded forms that compile the same:** `1 << TRAVEL_MAPS` for `0x10`, `&gCursors[CURSOR_ARROW]` for `gCursors`, `RETIRE_JOBS - 1` for `23`, `NATION_SPAIN + 1` for `1`. [X]
+- **`sizeof` is a signed int constant:** `i < sizeof(VoyageState)` compiles like `i < 160` (signed compare), and `(long)sizeof(CityResource)` like `0x4BAL` (still a `pea`). [Y]
+- **`-1` stored into a byte is not `0xFF`:** in `gTreasureFleetTown = v >= 15 ? -1 : route[v]` the ternary is computed as an int, so `0xFF` (ROUTE_AWAY) gives different code; keep `-1` there with a comment. A compare `uchar == 255` takes `ROUTE_AWAY` (`0xFF`) fine. [Y]
+- **Tests against a 0 choice:** `f() == MENU_YES` (0) compiles like `!f()`, in an `if` and in a `return` (TavernRecruit, TavernMapSeller, ConfirmAction). But `if (AlertBox(...))` must not become `== ALERT_RIGHT` (1). [Z]
+- **Folded constant expressions** also work in a static initializer (`gSysEvtMask = EVERY_EVENT & ~(1 << KEY_UP)` for `0xFFEF`) and in sizes: `(long)AH_SIZE` for `46L`, `count * (VARIANTS + 1) + 1`, `(long)SKILL_FENCING` for `1L`. `n = sizeof(gParty)` into an int is `n = 28`. [Z]
+- **Shared names from group Z:** qdraw.h `MODE_NORMAL/MODE_OPAQUE/MODE_XOR` (GrafPort.mode, for `gThePort->mode = 1 / 0`) and `MP_LOCKED/MP_PURGEABLE/MP_RESOURCE` (master pointer flags); event.h `CHAR_CODE_MASK` (`message & 0xFF`); strbtn.h `NO_BUTTON` (-1); pirates.h `CURSOR_*`, `ONE_FLOPPY/TWO_FLOPPIES/HARD_DISK`, `RES_FILE_A/B/BOOT`, `OPEN_READ/WRITE/RDWR`, `SEEK_START`, `PLAYER_STATE_SIZE`. A frame "style" of DrawWindowFrame is a colour: `DrawWindowFrame(r, 9)` is `COLOR_TEXT`. [Z]

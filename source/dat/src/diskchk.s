@@ -327,7 +327,7 @@ crc_code_words_:
 protect_code_words_:
 	.word	275	/ words CRCed from DiskProtectionCheck_ (0x1F37A-0x1F59F)
 	.word	0x00FF, 0xFF00
-saved_trace_vector_:	/ vector 0x24 copied here: high word = CRC init, low word = CRC poly
+saved_trace_vector_:	/ vector 0x24 copied here, high word: the CRC init (the low word, TraceVectorLo, is the poly)
 	.word	0x0000
 TraceVectorLo:		/ 0x1f5a6
 	.word	0x0000

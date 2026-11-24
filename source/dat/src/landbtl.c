@@ -22,8 +22,24 @@
 #define EFFECT_COVER	1
 #define EFFECT_WATER	3
 
-#define MSPR_MEN	26	/* + frame, + 20 pirates, + 7 cavalry */
 #define MSPR_BOAT	16
+#define MSPR_MEN	26	/* + frame, + 20 pirates, + 7 cavalry */
+#define MSPR_CAVALRY1	34	/* the cavalry's second frame (MSPR_MEN + 7 + frame) */
+
+/* gSpriteAttr bits (sprite.c's ATTR_FRAME, ATTACH_WAKE) */
+#define SPRITE_FRAMED	0x08	/* the selected unit */
+#define SPRITE_ARROW	0x10	/* the small direction arrow: the unit steered */
+
+/* CSt#141 (CSTL_LAND_BATTLE_LABELS): the terrain effects 0.. first */
+#define LABEL_MEN_MUSKETS	5	/* "men, muskets" (up to the comma) */
+#define LABEL_PIRATES		6
+#define LABEL_DEFENDERS		7
+#define LABEL_TERRAIN		8
+#define LABEL_MORALE		9
+
+#define MORALE_STRONG	4	/* CSt#25 (CSTL_MORALE): "Strong", the label at the start */
+
+#define DEFENDER_COLOR	3	/* the palette entry set to the defenders' nation colour */
 
 #define CSTR_MEN_SCATTERED	317
 #define CSTR_ONCE_PROUD_TOWN	319
@@ -40,7 +56,9 @@
 extern char CheckEvilSpaniardInTown();
 
 /* the sprites of the battle */
-static int gLandBattleSprites[6] = { 16, 26, 27, 46, 47, 36 };
+static int gLandBattleSprites[6] = {
+	MSPR_BOAT, MSPR_MEN, MSPR_MEN + 1, MSPR_MEN + 20, MSPR_MEN + 21, MSPR_FORT
+};
 
 /* the defenders' colour by nation */
 static int gLandBattleNationColors[4] = { 0x067, 0x400, 0x004, 0x030 };
@@ -61,8 +79,8 @@ LandBattleBlock *battle;
 
 	result = -1;
 	HideCursor();
-	gThePort->fgColor = 0;
-	gThePort->bkColor = 15;
+	gThePort->fgColor = COLOR_BLACK;
+	gThePort->bkColor = COLOR_WHITE;
 	DrawLandBattlePanel(&battle->musketsXP);
 	battle->cityOfs = A5OFS(gCurrentCity);
 	playerRect.left = terrainRect.left = 72;
@@ -72,13 +90,13 @@ LandBattleBlock *battle;
 	playerRect.top = enemyRect.top = 178;
 	playerRect.bottom = enemyRect.bottom = terrainRect.top = 186;
 	terrainRect.bottom = 194;
-	Setcolor(3, gLandBattleNationColors[gCurrentCity->nation]);
+	Setcolor(DEFENDER_COLOR, gLandBattleNationColors[gCurrentCity->nation]);
 	SetSpriteClipRect(0, 0, 319, 155);
 	ResetSprites();
-	gThePort->mode = 1;
+	gThePort->mode = MODE_OPAQUE;
 	for (i = 0; i < 6; i++)
 		LoadResourceNoPurge(RT_MSPR, gLandBattleSprites[i]);
-	for (i = 29; i <= 34; i++)
+	for (i = MSPR_EXPLODE0; i <= MSPR_CAVALRY1; i++)
 		LoadResourceNoPurge(RT_MSPR, i);
 	InitSeaSparkles(18);
 
@@ -129,14 +147,14 @@ LandBattleBlock *battle;
 	}
 
 	StopSeaSparkles();
-	gThePort->mode = 0;
+	gThePort->mode = MODE_NORMAL;
 	ShutdownSprites();
 	for (i = 0; i < 6; i++)
 		ReleaseResourceById(RT_MSPR, gLandBattleSprites[i]);
-	for (i = 29; i <= 34; i++)
+	for (i = MSPR_EXPLODE0; i <= MSPR_CAVALRY1; i++)
 		ReleaseResourceById(RT_MSPR, i);
 	gThePort->fgColor = COLOR_TEXT;
-	gThePort->bkColor = 6;
+	gThePort->bkColor = COLOR_BACKGROUND;
 	ShowCursor();
 	return result;
 }
@@ -158,12 +176,12 @@ int *musketsX;
 	FillRectColor(&rect, gThePort->bkColor);
 	DrawWindowFrame(&rect, 0);
 	MoveTo(72, 168);
-	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 6);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, LABEL_PIRATES);
 	DrawCString(label);
 	MoveTo(168, 168);
-	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 7);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, LABEL_DEFENDERS);
 	DrawCString(label);
-	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 5);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, LABEL_MEN_MUSKETS);
 	MoveTo(8, 176);
 	DrawCString(label);
 	MoveTo(168, 176);
@@ -171,15 +189,15 @@ int *musketsX;
 	*musketsX = TextWidth(label, 0, strchr(label, ',') - label + 2) + 8;
 	musketsX[1] = *musketsX + 160;
 	MoveTo(8, 184);
-	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 9);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, LABEL_MORALE);
 	DrawCString(label);
 	MoveTo(72, 184);
-	FormatIndString(label, CSTL_MORALE, 4);
+	FormatIndString(label, CSTL_MORALE, MORALE_STRONG);
 	DrawCString(label);
 	MoveTo(168, 184);
 	DrawCString(label);
 	MoveTo(8, 192);
-	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, 8);
+	FormatIndString(label, CSTL_LAND_BATTLE_LABELS, LABEL_TERRAIN);
 	DrawCString(label);
 }
 
@@ -201,14 +219,14 @@ SackTown()
 		gCurrentCity->prosperity -= 20;
 	else
 		gCurrentCity->prosperity = 0;
-	gCurrentCity->flags |= 0x80;
+	gCurrentCity->flags |= CITY_KNOWN;
 	PreloadResource(RT_ANIM, ANIM_HAPPY);
 	PreloadResource(RT_CSTR, CSTR_ONCE_PROUD_TOWN);
 	PreloadResource(RT_CSTR, CSTR_WARNING_PARTYS);
-	SelectSound(2, XbiosRandom() & 7);
+	SelectSound(TUNE_GROUP_GOOD_NEWS, XbiosRandom() & 7);
 	DrawPicture(88, 80, ANIM_HAPPY);
 	ShowCStrWindowFormatted(16, 8, CSTR_ONCE_PROUD_TOWN, gCurrentCity->name);
-	PlaySelectedSound(-1, -1);
+	PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 	WaitClickToContinue(80, 160);
 	if (gMission.type == MISSION_RESCUE_SON && gMission.targetTown == gCurrentCityIndex)
 		MissionReached();
@@ -229,7 +247,7 @@ SackTown()
 	loot[0] = (unsigned long)gCurrentCity->gold1000 * 1500 / (gTownAlert + 15);
 	prices[0] = 0;
 	if (gCurrentCityIndex == gTreasureFleetTown) {
-		gTreasureFleetTown = 0xFF;
+		gTreasureFleetTown = ROUTE_AWAY;
 		AddLogEntry(LOG_FLEET_CAPTURED, 0);
 		gWrapWidth = 144;
 		ShowCStrWindow(40, 80, CSTR_CAPTURED_TREASURE_FLEET);
@@ -238,7 +256,7 @@ SackTown()
 		gTreasureFleetRoutePos = 16;
 	}
 	if (gCurrentCityIndex == gSilverTrainTown) {
-		gSilverTrainTown = 0xFF;
+		gSilverTrainTown = ROUTE_AWAY;
 		AddLogEntry(LOG_TRAIN_CAPTURED, 0);
 		gWrapWidth = 240;
 		ShowCStrWindow(32, 80, CSTR_CAPTURED_SILVER_TRAIN);
@@ -305,7 +323,7 @@ register LandBattleBlock *battle;
 	do {
 		deadline = gVblCount + 15;
 		battle->event = 0;
-		battle->queuedSound = 0xFF;
+		battle->queuedSound = SND_NONE;
 		if (!battle->frames)
 			LandBattleInitSelection(battle);
 		if (!(battle->frames & 15)) {
@@ -332,7 +350,7 @@ register LandBattleBlock *battle;
 		}
 		battle->frames++;
 		battle->framesSinceShot++;
-		PTLONG(steer) = GetSteeringInput(3);
+		PTLONG(steer) = GetSteeringInput(STEER_MODE_ZONE);
 		battle->fireButton = IsFireButton();
 		if (!battle->fireLatch && battle->fireButton > 0) {
 			for (k = 7; k > 0; k--) {
@@ -374,12 +392,12 @@ register LandBattleBlock *battle;
 				if ((battle->selectedUnit == i) + battle->fireButton
 				    - battle->unit.targetX - (i & 4) > 0) {
 					/* the selected unit, steered by the player */
-					PTLONG(steer) = GetSteeringInput(3);
+					PTLONG(steer) = GetSteeringInput(STEER_MODE_ZONE);
 					battle->moved = ABS(steer.h);
 					battle->unit.x += battle->speed * steer.h / 2;
 					battle->moved += ABS(steer.v);
 					battle->unit.y += battle->speed * steer.v / 2;
-					gSpriteAttr[i] |= 0x10;
+					gSpriteAttr[i] |= SPRITE_ARROW;
 				} else if (battle->unit.targetX > 0) {
 					/* on its way to its target */
 					t = Atan2(battle->unit.targetX - battle->unit.x,
@@ -436,14 +454,14 @@ register LandBattleBlock *battle;
 						if ((battle->unit.flags & LU_TYPE_MASK) == LU_FORT)
 							t = MSPR_FORT;
 					} else if (battle->selectedUnit == i)
-						gSpriteAttr[i] |= 8;
+						gSpriteAttr[i] |= SPRITE_FRAMED;
 					gSpriteFrame[i] = t;
 				} else
 					gSpriteX[i] = 0;
 
 				/* every 32 frames: hidden again, morale recovers */
 				if ((battle->frames & 31) == i) {
-					battle->unit.flags &= 0x7F;
+					battle->unit.flags &= ~LU_VISIBLE & 0xFF;
 					t = battle->unit.morale;
 					battle->unit.morale += 3;
 					if (battle->unit.morale > 79)

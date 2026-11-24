@@ -13,6 +13,17 @@
 
 #define ALL_MAP_PIECES	31
 
+/* the menus' first choices */
+#define CHOICE_SIGN_UP	0	/* CStr 276: "sign them up?" */
+#define CHOICE_BUY_MAP	0	/* CStr 278: "Buy the map" */
+
+#define NO_OFFER	5	/* TavernInfoSeller's price: no traveller */
+
+/* InquireAboutVillains' informants (CSt#28) */
+#define INFORMANT_PATRONS	1
+#define INFORMANT_TRAVELLERS	2
+
+
 /* picture variants of each town's tavernkeeper, kept between visits */
 static unsigned char gTavernPictureVariants[MAX_CITIES][2];
 
@@ -26,7 +37,7 @@ TavernTellExploits()
 	char buf[32];
 	char **text;
 	char **format;
-	int exploit;
+	int exploit;		/* enum LogType */
 	unsigned char *variants;
 	register LogEntry *entry;
 
@@ -60,9 +71,8 @@ TavernTellExploits()
 	case LOG_SHIP_CAPTURED:
 	case LOG_SHIP_SUNK:
 	case LOG_SHIP_ENGAGED:
-		FormatIndString(word, CSTL_SHIP_TYPES, entry->param & 15);
-		if (word[0] >= 'A' && word[0] <= 'Z')
-			word[0] += 32;
+		FormatIndString(word, CSTL_SHIP_TYPES, SHIP_TYPE(entry->param));
+		LOWER_FIRST(word);
 		text = FormatHandle(format,
 		    FormatIndString(buf, CSTL_NATION_ADJ_ARTICLE, entry->param >> 4),
 		    word);
@@ -111,15 +121,15 @@ TavernRecruit()
 		return 0;
 	ClearScreen();
 	DrawPicture(8, 88, ANIM_CREW);
-	if (!ShowCStrMenuFormatted(48, 2, CSTR_LOOK_ITS_SEA_DOG, FameWord(fame),
+	if (ShowCStrMenuFormatted(48, 2, CSTR_LOOK_ITS_SEA_DOG, FameWord(fame),
 	    FormatIndString(rankTitle, CSTL_RANK_TITLES, gRank[gCityNation]),
-	    gPlayerName, men))
+	    gPlayerName, men) == CHOICE_SIGN_UP)
 		gParty.crew += men;
 	return 1;
 }
 
 /*
- * A traveller offers news of town for price gold (price 5 means no
+ * A traveller offers news of town for price gold (NO_OFFER means no
  * offer). Returns 1 if the offer was made.
  */
 TavernInfoSeller(town, price)
@@ -129,16 +139,16 @@ int town, price;
 	register City *city;
 
 	city = &gCities[town];
-	if (price == 5)
+	if (price == NO_OFFER)
 		return 0;
 	ClearScreen();
 	DrawPicture(8, 8, ANIM_INFORMAN);
 	choice = ShowCStrMenuFormatted(176, 112, CSTR_TRAVELLER_OFFERS, city->name, price);
-	if (choice == 0 && PayGold(price)) {
+	if (choice == MENU_YES && PayGold(price)) {
 		city->flags |= CITY_KNOWN;
 		ShowCityInfo(city, 176, 2);
 		WaitClickToContinue(96, 176);
-		InquireAboutVillains(2, town);
+		InquireAboutVillains(INFORMANT_TRAVELLERS, town);
 	}
 	return 1;
 }
@@ -149,12 +159,12 @@ int town, price;
  */
 TavernMapSeller()
 {
-	if (gHiddenSites[0].pieces == ALL_MAP_PIECES || RANDOM(5))
+	if (gHiddenSites[SITE_TREASURE].pieces == ALL_MAP_PIECES || RANDOM(5))
 		return 0;
 	ClearScreen();
 	DrawPicture(152, 88, ANIM_MAP);
-	if (!ShowCStrMenu(8, 16, CSTR_SCRUFFY_PIRATE) && PayGold(50))
-		AddTreasureMapPiece(0);
+	if (ShowCStrMenu(8, 16, CSTR_SCRUFFY_PIRATE) == CHOICE_BUY_MAP && PayGold(50))
+		AddTreasureMapPiece(SITE_TREASURE);
 	return 1;
 }
 
@@ -174,17 +184,17 @@ VisitTavern()
 	do {
 		gVisitFlags |= VF_TAVERN_DONE;
 		CheckEvilSpaniardInTown();
-		price = RANDOM(10) + 5;
+		price = RANDOM(10) + 5;	/* 5 .. 14; NO_OFFER: none */
 		town = RANDOM(gTownCount);
-	} while (gCities[town].flags & CITY_KNOWN && price != 5);
+	} while (gCities[town].flags & CITY_KNOWN && price != NO_OFFER);
 	TavernInfoSeller(town, price);
 	if ((gMission.type == MISSION_LETTER || gMission.type == MISSION_DOCUMENTS)
 	    && gMission.targetTown == gCurrentCityIndex)
 		MissionReached();
 	TavernMapSeller();
 	lastDay = gLastEncounterDay;
-	gLastEncounterDay = gYearsInEra * 360 + gDay;
-	if (gLastEncounterDay - lastDay > 30)
+	gLastEncounterDay = gYearsInEra * DAYS_PER_YEAR + gDay;
+	if (gLastEncounterDay - lastDay > DAYS_PER_MONTH)
 		ShowShipsLog(LOG_PAGE_TAVERN);
-	InquireAboutVillains(1, gCurrentCityIndex);
+	InquireAboutVillains(INFORMANT_PATRONS, gCurrentCityIndex);
 }

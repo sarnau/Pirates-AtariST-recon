@@ -13,6 +13,22 @@
 
 #define ENGINE_CONTINUE	4	/* gEngineResult.code: redraw the morale labels */
 
+/* CSt#32 / CStr 160: the weapons */
+#define WEAPON_RAPIER		0
+#define WEAPON_LONGSWORD	1
+#define WEAPON_CUTLASS		2
+#define NUM_WEAPONS		3
+
+/* CSt#139 (CSTL_MELEE_LABELS) */
+#define ML_TITLE	0	/* "%s vs. %s%s" */
+#define ML_FORCE	1	/* "Force:" */
+#define ML_MORALE	2	/* "Morale:" */
+#define ML_MEN		3	/* "     men" */
+#define ML_THE_SHIP	4	/* "the ship" */
+#define ML_WEAPON	5	/* "Weapon:" */
+
+#define COLOR_WEAPON	10	/* the palette colour of the opponent's weapon */
+
 /* the 0xA0-byte engine block of MeleeStep (land_and_melee.md A.1) */
 typedef struct {
 	int unused00;		/* +0x00 */
@@ -36,12 +52,12 @@ typedef struct {
 	int unused9E;		/* +0x9E */
 } MeleeBlock;
 
-/* palette colour 10 for the opponent's weapon: rapier, longsword, cutlass */
-static int gMeleeWeaponColors[3] = { 0x373, 0x537, 0x773 };
+/* COLOR_WEAPON for the opponent's weapon: rapier, longsword, cutlass */
+static int gMeleeWeaponColors[NUM_WEAPONS] = { 0x373, 0x537, 0x773 };
 
 /*
  * One-to-one sword fight against opponent (a captain or a kind of opponent)
- * of nation, with the given skill. Returns Melee(): 1 won, 0 fled, -1 lost.
+ * of nation, with the given skill. Returns Melee(): FIGHT_WON, FIGHT_FLED or FIGHT_LOST.
  */
 Duel(anim, opponent, nation, skill)
 int anim, opponent, nation, skill;
@@ -59,8 +75,8 @@ int anim, opponent, nation, skill;
 
 /*
  * The fight scene: picture anim, title, weapon menu (not in the intro
- * fight), panel, MeleeSetup(), then the outcome. Returns 1 won, 0 fled,
- * -1 lost.
+ * fight), panel, MeleeSetup(), then the outcome. Returns FIGHT_WON,
+ * FIGHT_FLED or FIGHT_LOST.
  */
 Melee(anim, rec)
 int anim;
@@ -111,42 +127,42 @@ MeleeRecord *rec;
 		FormatCaptainName(rec->opponent, opponentName);
 	else
 		FormatIndString(opponentName, CSTL_OPPONENT_KINDS, rec->opponent);
-	h = FormatCString(FormatIndString(labelFmt, CSTL_MELEE_LABELS, 0),
+	h = FormatCString(FormatIndString(labelFmt, CSTL_MELEE_LABELS, ML_TITLE),
 	    gPlayerName, nationText, opponentName);
 	HLock(h);
 	ShowTextWindowHandle(160 - (TextWidthNoCodes(*h, 0, strlen(*h)) / 2 + 14), 1, h);
 	DisposeHandle(h);
 	if (rec->mode != MELEE_INTRO) {
-		gThePort->fgColor = 9;
+		gThePort->fgColor = COLOR_TEXT;
 		MoveTo(96, 164);
-		DrawCString(rec->nation == NATION_NONE && !(rec->opponent & 0x80)
+		DrawCString(rec->nation == NATION_NONE && !(rec->opponent & CAPTAIN_PIRATE)
 		    ? strchr(opponentName, ' ') + 1 : opponentName);
 		MoveTo(192, 164);
 		DrawCString(gPlayerName);
 		MoveTo(36, 172);
-		FormatIndString(nationText, CSTL_MELEE_LABELS, 1);
+		FormatIndString(nationText, CSTL_MELEE_LABELS, ML_FORCE);
 		DrawCString(nationText);
 		MoveTo(36, 180);
-		FormatIndString(nationText, CSTL_MELEE_LABELS, 2);
+		FormatIndString(nationText, CSTL_MELEE_LABELS, ML_MORALE);
 		DrawCString(nationText);
 		MoveTo(36, 188);
-		FormatIndString(nationText, CSTL_MELEE_LABELS, 5);
+		FormatIndString(nationText, CSTL_MELEE_LABELS, ML_WEAPON);
 		DrawCString(nationText);
 	}
 	gMouseKeysEnabled = 0;
-	result = MeleeSetup(rec, rec->mode == MELEE_INTRO ? 0 : weapon);
+	result = MeleeSetup(rec, rec->mode == MELEE_INTRO ? WEAPON_RAPIER : weapon);
 	while (WaitMouseUp())
 		;
 	ClearScreen();
 	gMouseKeysEnabled = 1;
 	if (rec->mode != MELEE_INTRO) {
-		if (result != 1 && rec->mode != MELEE_CREW) {
+		if (result != FIGHT_WON && rec->mode != MELEE_CREW) {
 			ShowCStrWindow(16, 16, CSTR_DISGRACED);
 			WaitClickToContinue(96, 176);
 			gFame = -1;
-		} else if (result == -1) {
+		} else if (result == FIGHT_LOST) {
 			CapturedByEnemy();
-			result = 0;
+			result = FIGHT_FLED;
 		} else if (rec->mode == MELEE_CREW)
 			gParty.crew -= menBefore - rec->menP;
 	}
@@ -170,14 +186,14 @@ CapturedByEnemy()
 	DrawPicture(16, 64, ANIM_PRISON);
 	strcpy(buf, gCurrentCity->name);
 	if (away)
-		FormatIndString(buf, CSTL_MELEE_LABELS, 4);
+		FormatIndString(buf, CSTL_MELEE_LABELS, ML_THE_SHIP);
 	ShowCStrWindowFormatted(8, 8, CSTR_MEN_FLEE_PANIC, buf);
 	WaitClickToContinue(96, 176);
 	if (!away)
 		gVoyageResume = PlacePartyNextToTown(gCurrentCity);
 	Imprisoned();
 	gWrapWidth = 192;
-	ShowCStrWindowFormatted(-1, 80, CSTR_FORMER_COMRADES,
+	ShowCStrWindowFormatted(WINDOW_CENTERED, 80, CSTR_FORMER_COMRADES,
 	    FormatIndString(buf, CSTL_DIFFICULTY_ARTICLE, gDifficulty));
 	WaitClickToContinue(96, 176);
 }
@@ -185,7 +201,7 @@ CapturedByEnemy()
 /*
  * Builds the engine block from rec (weapon 0 rapier, 1 longsword,
  * 2 cutlass) and runs MeleeStep until the fight ends. Writes the surviving
- * men back. Returns 1 won, 0 fled, -1 lost.
+ * men back. Returns FIGHT_WON, FIGHT_FLED or FIGHT_LOST.
  */
 MeleeSetup(rec, weapon)
 MeleeRecord *rec;
@@ -196,7 +212,7 @@ int weapon;
 	Rect moraleRect;
 	register int i;
 
-	InitBattleStruct(&block, 1L, (long)rec->skill);
+	InitBattleStruct(&block, (long)SKILL_FENCING, (long)rec->skill);
 	block.menP = rec->menP;
 	block.menE = rec->menE;
 	block.playerPoints = rec->menP * ((long)rec->moraleP * 31)
@@ -205,15 +221,15 @@ int weapon;
 	block.playerWeapon = weapon;
 	block.mode = rec->mode;
 	if (rec->mode == MELEE_CREW) {
-		block.enemyWeapon = ((int)Random() & 1) + 1;
+		block.enemyWeapon = ((int)Random() & 1) + WEAPON_LONGSWORD;	/* or the cutlass */
 		MoveTo(96, 172);
-		FormatIndString(text, CSTL_MELEE_LABELS, 3);
+		FormatIndString(text, CSTL_MELEE_LABELS, ML_MEN);
 		DrawCString(text);
 		MoveTo(192, 172);
 		DrawCString(text);
 	} else
-		block.enemyWeapon = 0;
-	Setcolor(10, gMeleeWeaponColors[block.enemyWeapon]);
+		block.enemyWeapon = WEAPON_RAPIER;
+	Setcolor(COLOR_WEAPON, gMeleeWeaponColors[block.enemyWeapon]);
 	if (rec->mode != MELEE_INTRO) {
 		MoveTo(96, 188);
 		FormatIndString(text, CSTL_WEAPONS, block.enemyWeapon);
@@ -233,7 +249,7 @@ int weapon;
 	moraleRect.right = moraleRect.left + 160;
 	moraleRect.top = 174;
 	moraleRect.bottom = moraleRect.top + 7;
-	gThePort->mode = 1;
+	gThePort->mode = MODE_OPAQUE;
 	do {
 		MeleeStep(&block);
 		if (gEngineResult.code == ENGINE_CONTINUE && rec->mode != MELEE_INTRO) {
@@ -246,7 +262,7 @@ int weapon;
 			DrawCString(text);
 		}
 	} while (gEngineResult.code == ENGINE_CONTINUE);
-	gThePort->mode = 0;
+	gThePort->mode = MODE_NORMAL;
 	ShutdownSprites();
 	ClearScreen();
 	InitCursor();

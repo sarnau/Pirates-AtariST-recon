@@ -18,8 +18,9 @@
 #define ERR_CREATE	(-3)
 #define ERR_WRITE	(-4)
 
-#define CURSOR_ARROW	0
-#define CURSOR_BUSY	4
+#define SAVE_DESC_MAX	256	/* the description buffer of ReadSaveHeader */
+#define HOF_TITLE_COLOR	1
+#define HOF_NEW_COLOR	4	/* the new entry of the Hall of Fame */
 
 typedef struct {
 	char	name[12];
@@ -116,40 +117,40 @@ int fd;
 {
 	int n;
 
-	n = 260;
+	n = PLAYER_STATE_SIZE;
 	if (write(fd, gPlayerState, n) != n)
 		return ERR_WRITE;
-	n = 28;
+	n = sizeof(gParty);
 	if (write(fd, &gParty, n) != n)
 		return ERR_WRITE;
-	n = 84;
+	n = sizeof(gOtherParties);
 	if (write(fd, gOtherParties, n) != n)
 		return ERR_WRITE;
-	n = 24;
+	n = sizeof(gHiddenSites);
 	if (write(fd, gHiddenSites, n) != n)
 		return ERR_WRITE;
-	n = 8;
+	n = 8;			/* more than the 5-byte Mission */
 	if (write(fd, &gMission, n) != n)
 		return ERR_WRITE;
 	n = 24;
 	if (write(fd, gSaveBlock3D758, n) != n)
 		return ERR_WRITE;
-	n = 32;
+	n = sizeof(gVillains);
 	if (write(fd, gVillains, n) != n)
 		return ERR_WRITE;
-	n = 8;
+	n = sizeof(gPrisoners);
 	if (write(fd, gPrisoners, n) != n)
 		return ERR_WRITE;
-	n = gLogCount * 4 + 2;
+	n = gLogCount * 4 + 2;	/* the count and the entries */
 	if (write(fd, &gLogCount, n) != n)
 		return ERR_WRITE;
-	n = 1210;
+	n = sizeof(gCityData);
 	if (write(fd, &gCityData, n) != n)
 		return ERR_WRITE;
-	n = 160;
+	n = sizeof(gVoyageState);
 	if (write(fd, &gVoyageState, n) != n)
 		return ERR_WRITE;
-	n = 168;
+	n = sizeof(gPortraitVariants);
 	if (write(fd, gPortraitVariants, n) != n)
 		return ERR_WRITE;
 	return 0;
@@ -179,7 +180,7 @@ LoadGameDialog()
 		ShowCenteredMessage("Loading game...");
 		SetCursor(&gCursors[CURSOR_BUSY]);
 		strcpy(gSaveFileName, reply.name);
-		if ((fd = open(reply.name, 0)) >= 0) {
+		if ((fd = open(reply.name, OPEN_READ)) >= 0) {
 			err = ReadSaveHeader(fd);
 			if (!err)
 				err = ReadSaveGame(fd);
@@ -201,7 +202,7 @@ int fd;
 {
 	int descLen;
 	long tag;
-	char desc[256];
+	char desc[SAVE_DESC_MAX];
 
 	if (read(fd, &tag, 4) != 4)
 		return ERR_READ;
@@ -218,43 +219,43 @@ int fd;
 {
 	int n;
 
-	n = 260;
+	n = PLAYER_STATE_SIZE;
 	if (read(fd, gPlayerState, n) != n)
 		return ERR_READ;
-	n = 28;
+	n = sizeof(gParty);
 	if (read(fd, &gParty, n) != n)
 		return ERR_READ;
-	n = 84;
+	n = sizeof(gOtherParties);
 	if (read(fd, gOtherParties, n) != n)
 		return ERR_READ;
-	n = 24;
+	n = sizeof(gHiddenSites);
 	if (read(fd, gHiddenSites, n) != n)
 		return ERR_READ;
-	n = 8;
+	n = 8;			/* more than the 5-byte Mission */
 	if (read(fd, &gMission, n) != n)
 		return ERR_READ;
 	n = 24;
 	if (read(fd, gSaveBlock3D758, n) != n)
 		return ERR_READ;
-	n = 32;
+	n = sizeof(gVillains);
 	if (read(fd, gVillains, n) != n)
 		return ERR_READ;
-	n = 8;
+	n = sizeof(gPrisoners);
 	if (read(fd, gPrisoners, n) != n)
 		return ERR_READ;
-	n = 2;
+	n = sizeof(gLogCount);
 	if (read(fd, &gLogCount, n) != n)
 		return ERR_READ;
 	n = gLogCount * 4;
 	if (read(fd, gLog, n) != n)
 		return ERR_READ;
-	n = 1210;
+	n = sizeof(gCityData);
 	if (read(fd, &gCityData, n) != n)
 		return ERR_READ;
-	n = 160;
+	n = sizeof(gVoyageState);
 	if (read(fd, &gVoyageState, n) != n)
 		return ERR_READ;
-	n = 168;
+	n = sizeof(gPortraitVariants);
 	if (read(fd, gPortraitVariants, n) != n)
 		return ERR_READ;
 	return 0;
@@ -328,7 +329,7 @@ ReadHallOfFame()
 	int fd;
 
 	EnsureResFileOpen();
-	fd = open(hofFile, 2);
+	fd = open(hofFile, OPEN_RDWR);
 	if (fd == -1)
 		fd = creat(hofFile, 2);
 	return fd;
@@ -336,7 +337,7 @@ ReadHallOfFame()
 
 /*
  * Reads the table (empty if the file is short), enters the player before the
- * first lower score, shows the table with the new entry in colour 4, waits
+ * first lower score, shows the table with the new entry in HOF_NEW_COLOR, waits
  * for a click and writes the table back if it changed.
  */
 WriteHallOfFame(fd, title, score)
@@ -381,13 +382,13 @@ int fd, title, score;
 	box.bottom = 128;
 	FillRectColor(&box, gThePort->bkColor);
 	DrawWindowFrame(&box, 2);
-	gThePort->fgColor = 1;
+	gThePort->fgColor = HOF_TITLE_COLOR;
 	MoveTo(160 - TextWidth(hofTitle, 0, strlen(hofTitle)) / 2, 32);
 	DrawCString(hofTitle);
-	gThePort->fgColor = 9;
+	gThePort->fgColor = COLOR_TEXT;
 	for (i = 0; i < HOF_ENTRIES && table[i].name[0]; i++) {
 		if (i == newPos)
-			gThePort->fgColor = 4;
+			gThePort->fgColor = HOF_NEW_COLOR;
 		MoveTo(24, rowY);
 		DrawCString(table[i].name);
 		MoveTo(138, rowY);
@@ -395,12 +396,12 @@ int fd, title, score;
 		DrawCString(jobName);
 		MoveTo(264, rowY);
 		DrawNumberPadded(table[i].score, 3);
-		gThePort->fgColor = 9;
+		gThePort->fgColor = COLOR_TEXT;
 		rowY += 8;
 	}
 	WaitClickToContinue(120, 160);
 	if (title != SHOW_ONLY && inserted) {
-		seekPos = lseek(fd, 0L, 0);
+		seekPos = lseek(fd, 0L, SEEK_START);
 		n = sizeof(table);
 		write(fd, table, n);
 	}

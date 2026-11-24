@@ -26,6 +26,21 @@
 #define CSTR_PIRATE_ROAMING_SEAS	329
 #define CSTR_I_AM_GREATLY_PLEASED	335
 
+/* CSt#133 (CSTL_GOVERNOR_WAR_NEWS) */
+#define WAR_NEWS_GREETING	0	/* "My dear %s %s" */
+#define WAR_NEWS_ALLIED		1	/* ", we are allied with the " */
+#define WAR_NEWS_AT_WAR		2	/* ", %swe are at war with the " */
+#define WAR_NEWS_NATIONS	3	/* .. 5: one, two or three nation names */
+#define WAR_NEWS_DESTROY	6	/* ". I charge you to seek out and destroy ..." */
+#define WAR_NEWS_AND		7	/* "and " */
+#define WAR_NEWS_END		8	/* ".\"" */
+
+/* menu choices */
+#define RANSOM_TAKE		0	/* CSTR_FAMILY_WILL_PAY: "Take the gold" */
+#define DAUGHTER_PROPOSE	1	/* CSTR_GOVERNOR_INTRODUCES: "propose marriage?" */
+#define HEART_FIGHT_DUEL	0	/* CSTR_CAPTURED_MY_HEART: "Fight the duel" */
+#define MISSION_DECLINE		1	/* CSTR_URGENT_MISSION: "decline the mission?" */
+
 extern unsigned char gInformants;
 
 /* the portrait variants of the town being visited: governor [2], [3]; daughter [0], [1] */
@@ -53,26 +68,26 @@ GovernorWarNews()
 
 	enemyCount = 0;
 	allyCount = 0;
-	text = FormatCString(FormatIndString(fmt, CSTL_GOVERNOR_WAR_NEWS, 0),
+	text = FormatCString(FormatIndString(fmt, CSTL_GOVERNOR_WAR_NEWS, WAR_NEWS_GREETING),
 	    FormatIndString(buf, CSTL_RANK_TITLES, gRank[gCityNation]), gPlayerName);
-	for (i = 0; i < 4; i++)
-		if (gNationMatrix[gCityNation][i] == 1)
+	for (i = 0; i < NUM_NATIONS; i++)
+		if (gNationMatrix[gCityNation][i] == RELATION_ALLIANCE)
 			allies[allyCount++] = i;
-		else if (gNationMatrix[gCityNation][i] == -1)
+		else if (gNationMatrix[gCityNation][i] == RELATION_WAR)
 			enemies[enemyCount++] = i;
 	if (allyCount) {
-		FormatIndString(buf, CSTL_GOVERNOR_WAR_NEWS, 1);
+		FormatIndString(buf, CSTL_GOVERNOR_WAR_NEWS, WAR_NEWS_ALLIED);
 		FormatIndString(buf + strlen(buf), CSTL_GOVERNOR_WAR_NEWS, allyCount + 2);
 		part = FormatCString(buf, FormatIndString(adj1, CSTL_NATION_ADJ, allies[0]),
 		    allyCount >= 2 ? FormatIndString(adj2, CSTL_NATION_ADJ, allies[1]) : (char *)0,
 		    allyCount == 3 ? FormatIndString(adj3, CSTL_NATION_ADJ, allies[2]) : (char *)0);
 		AppendHandleToString(text, part);
 		DisposeHandle(part);
-		FormatIndString(conj, CSTL_GOVERNOR_WAR_NEWS, 7);
+		FormatIndString(conj, CSTL_GOVERNOR_WAR_NEWS, WAR_NEWS_AND);
 	} else
 		conj[0] = 0;
 	if (enemyCount) {
-		FormatIndString(buf, CSTL_GOVERNOR_WAR_NEWS, 2);
+		FormatIndString(buf, CSTL_GOVERNOR_WAR_NEWS, WAR_NEWS_AT_WAR);
 		FormatIndString(buf + strlen(buf), CSTL_GOVERNOR_WAR_NEWS, enemyCount + 2);
 		part = FormatCString(buf, conj, FormatIndString(adj1, CSTL_NATION_ADJ, enemies[0]),
 		    enemyCount >= 2 ? FormatIndString(adj2, CSTL_NATION_ADJ, enemies[1]) : (char *)0,
@@ -80,7 +95,7 @@ GovernorWarNews()
 		AppendHandleToString(text, part);
 		DisposeHandle(part);
 	}
-	i = enemyCount && gReputation[gCityNation] >= 2 ? 6 : 8;
+	i = enemyCount && gReputation[gCityNation] >= 2 ? WAR_NEWS_DESTROY : WAR_NEWS_END;
 	AppendCStringToHandle(text, FormatIndString(buf, CSTL_GOVERNOR_WAR_NEWS, i));
 	if (enemyCount + allyCount) {
 		HLock(text);
@@ -109,11 +124,11 @@ LostRelativeNews()
 	register Villain *villain;
 
 	freeCount = 0;
-	if (!gVillains[3].nationPlus1) {
+	if (!gVillains[MAX_VILLAINS - 1].nationPlus1) {
 		gNameListSel = gNameListSel + 3 & 3;
 		for (i = 0; i < 4; i++)
 			freeGroups[i] = 1;
-		for (i = 0, villain = gVillains; i < 4; i++, villain++)
+		for (i = 0, villain = gVillains; i < MAX_VILLAINS; i++, villain++)
 			if (villain->nationPlus1)
 				freeGroups[villain->id >> 3] = 0;
 		for (i = 0; i < 4; i++)
@@ -124,7 +139,7 @@ LostRelativeNews()
 		do
 			v = RANDOM(gTownCount);
 		while (gCityData.cities[v].nation != NATION_SPAIN);
-		villain->nationPlus1 = 1;
+		villain->nationPlus1 = NATION_SPAIN + 1;
 		villain->town = v;
 		for (i = 0; i < 4; i++)
 			villain->trail[i] = gTownCount + 1;
@@ -150,13 +165,13 @@ DeliverPirates()
 {
 	register int i, c;
 
-	for (i = 0; i < 8; i++) {
+	for (i = 0; i < MAX_PRISONERS; i++) {
 		c = gPrisoners[i];
-		if (c & 0x80 && (c & 0x7F) >> 5 == gCityNation) {
+		if (c & CAPTAIN_PIRATE && (c & CAPTAIN_ID) >> 5 == gCityNation) {
 			gPrisoners[i] = 0;
-			gReputation[gCityNation] += (c & 7) / 2 + 1;
+			gReputation[gCityNation] += (c & CAPTAIN_RANK) / 2 + 1;
 			gWrapWidth = 112;
-			ShowCStrWindowFormatted(8, 96, CSTR_SO_BROUGHT_ME_DESPICABLE, c & 0x7F);
+			ShowCStrWindowFormatted(8, 96, CSTR_SO_BROUGHT_ME_DESPICABLE, c & CAPTAIN_ID);
 			WaitClickToContinue(64, 176);
 		}
 	}
@@ -175,7 +190,7 @@ Promote()
 
 	rank = gRank[gCityNation] + 1;
 	surplus = gReputation[gCityNation] - (rank * rank + 2);
-	if (surplus < 0 || rank > 9)
+	if (surplus < 0 || rank > RANK_DUKE)
 		return 0;
 	gRank[gCityNation] = rank;
 	gReputation[gCityNation] -= surplus;
@@ -190,7 +205,7 @@ Promote()
 	ShowCStrWindowFormatted(8, 8, CSTR_GOVERNOR_PRESENTS,
 	    FormatIndString(nationAdj, CSTL_NATION_ADJ, gCityNation),
 	    FormatIndString(title, CSTL_RANK_TITLES, rank));
-	PlaySelectedSound(TUNE_KEEP, -1);
+	PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 	WaitClickToContinue(64, 176);
 	surplus += gCurrentCity->attitude;
 	if (surplus > 0) {
@@ -199,7 +214,7 @@ Promote()
 		ShowCStrWindowFormatted(8, 80, CSTR_I_SHALL_ALSO_GRANT, surplus * 50);
 		WaitClickToContinue(64, 176);
 	}
-	if (gLostRelative < 4 && !(gGameFlags & GF_FAMOUS_EXPEDITION))
+	if (gLostRelative < MAX_RELATIVES && !(gGameFlags & GF_FAMOUS_EXPEDITION))
 		LostRelativeNews();
 }
 
@@ -211,10 +226,10 @@ OfferRansom()
 	int amount;
 
 	slot = XbiosRandom() & 7;
-	id = gPrisoners[slot] & 0x7F;
+	id = gPrisoners[slot] & CAPTAIN_ID;
 	if (id) {
-		amount = ((id & 7) + 1) * 50 * (XbiosRandom() % 3 + 1);
-		if (ShowCStrMenuFormatted(32, 24, CSTR_FAMILY_WILL_PAY, id, amount) == 0) {
+		amount = ((id & CAPTAIN_RANK) + 1) * 50 * (XbiosRandom() % 3 + 1);
+		if (ShowCStrMenuFormatted(32, 24, CSTR_FAMILY_WILL_PAY, id, amount) == RANSOM_TAKE) {
 			gParty.gold10 += amount;
 			gPrisoners[slot] = 0;
 		}
@@ -240,14 +255,14 @@ GovernorsDaughter()
 	Handle informText;
 
 	daughter = gCurrentCity->daughter;
-	cls = (daughter & 12) >> 2;
-	if (daughter & 0xE0) {
+	cls = (daughter & DAUGHTER_CLASS) >> 2;
+	if (daughter & 0xE0) {		/* DAUGHTER_MARRIED, DAUGHTER_INFORMANT and bit 5 */
 		ClearScreen();
 		DrawPictureEx(136, 88, cls + ANIM_DAUGHT1, gTownPortraitVariants[0],
 		    gTownPortraitVariants[1]);
 		GetLastPictureVariants(gTownPortraitVariants, &gTownPortraitVariants[1]);
 		informText = FormatCString(FormatIndString(fmt, CSTL_INFORMANT_NEWS, 0),
-		    FormatIndString(buf, CSTL_INFORMANT_NEWS, ((daughter & 0x40) != 0) + 1));
+		    FormatIndString(buf, CSTL_INFORMANT_NEWS, ((daughter & DAUGHTER_MARRIED) != 0) + 1));
 		HLock(informText);
 		gWrapWidth = 272;
 		ShowTextWindow(8, 8, *informText);
@@ -269,15 +284,15 @@ GovernorsDaughter()
 		gNameListSel = gNameListSel + 2 & 3;
 		opponent = cls * 2 + gCityNation * 32 + (gCurrentCityIndex & 3) * 8 + 1;
 		choice = ShowCStrMenuFormatted(4, 2, CSTR_GOVERNOR_INTRODUCES, opponent);
-		if (choice == 1) {
+		if (choice == DAUGHTER_PROPOSE) {
 			if (affection < 4) {
 				ShowCStrWindowFormatted(8, 8, affection / 2 + CSTR_WELL_WHAT_CHEEK,
 				    FormatIndString(buf, CSTL_DIFFICULTY, gDifficulty));
 				WaitClickToContinue(96, 176);
 			} else {
 				FormatIndString(buf, CSTL_RANK_TITLES, gRank[gCityNation]);
-				if (ShowCStrMenuFormatted(8, 8, CSTR_CAPTURED_MY_HEART, buf, gPlayerName) == 0
-				    && Duel(ANIM_ALLEY, opponent, -1, 0) == 1) {
+				if (ShowCStrMenuFormatted(8, 8, CSTR_CAPTURED_MY_HEART, buf, gPlayerName) == HEART_FIGHT_DUEL
+				    && Duel(ANIM_ALLEY, opponent, -1, 0) == FIGHT_WON) {
 					ClearScreen();
 					gMarried = cls + 1;
 					PreloadResource(RT_ANIM, ANIM_WEDDING);
@@ -285,17 +300,17 @@ GovernorsDaughter()
 					SelectSound(TUNE_GROUP_HONOURS, XbiosRandom() & 1);
 					DrawPicture(32, 88, ANIM_WEDDING);
 					ShowCStrWindow(16, 8, CSTR_AMID_MERRIMENT);
-					PlaySelectedSound(TUNE_KEEP, -1);
+					PlaySelectedSound(TUNE_GROUP_KEEP, -1);
 					WaitClickToContinue(96, 176);
-					gCurrentCity->daughter |= 0x40;
+					gCurrentCity->daughter |= DAUGHTER_MARRIED;
 					gCurrentCity->attitude += 2;
 				}
 			}
 		} else if (RANDOM(affection) > 2) {
-			gVisitFlags &= 0xF7;	/* ~VF_NO_DIVIDE, but clears the high bits too */
+			gVisitFlags &= ~VF_NO_DIVIDE & 0xFF;	/* clears the high bits too */
 			ShowCStrWindow(8, 8, CSTR_DAUGHTER_OVERWHELMED);
 			WaitClickToContinue(96, 176);
-			gCurrentCity->daughter |= 0x80;
+			gCurrentCity->daughter |= DAUGHTER_INFORMANT;
 			gInformants++;
 		}
 		gNameListSel = gNameListSel + 2 & 3;
@@ -321,7 +336,7 @@ int price;
 		FormatIndString(nationAdj, CSTL_NATION_ADJ, gCityNation);
 	}
 	choice = ShowCStrMenuFormatted(4, 40, msg, nationAdj, price);
-	if (choice == 0 && PayGold(price)) {
+	if (choice == MENU_YES && PayGold(price)) {
 		gCurrentCity->attitude = 0;
 		if ((gReputation[gCityNation] += 2) > 2)
 			gReputation[gCityNation] = 2;
@@ -336,7 +351,7 @@ int price;
  */
 Missions()
 {
-	int type;
+	int type;		/* MISSION_... */
 	int targetIndex;
 	char rel;
 	City *target;
@@ -360,7 +375,7 @@ Missions()
 				gCityData.cities[gMission.fromTown].attitude += gMission.type;
 			}
 			WaitClickToContinue(64, 176);
-			gMission.type = 0;
+			gMission.type = MISSION_NONE;
 		}
 		return 0;
 	}
@@ -382,7 +397,7 @@ Missions()
 		}
 	} while (tries == 10);
 	if (gReputation[gCityNation] >> 2 >= type && type != 5 && gCurrentCity->attitude >= 0) {
-		if (ShowCStrMenu(8, 8, CSTR_URGENT_MISSION) == 1)
+		if (ShowCStrMenu(8, 8, CSTR_URGENT_MISSION) == MISSION_DECLINE)
 			return 1;
 		gMission.type = type;
 		gMission.fromTown = gCurrentCityIndex;
@@ -391,7 +406,7 @@ Missions()
 		gWrapWidth = 208;
 		if (type == MISSION_PIRATE) {
 			tries = XbiosRandom() & 3;
-			gMission.pirate = (gCityNation << 2 | tries) << 3 | 0x80;
+			gMission.pirate = (gCityNation << 2 | tries) << 3 | CAPTAIN_PIRATE;
 			gWrapWidth = 112;
 			ShowCStrWindowFormatted(8, 48, CSTR_PIRATE_ROAMING_SEAS, gMission.pirate,
 			    target->name);
