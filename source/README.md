@@ -192,6 +192,12 @@ The output goes to `build/noprot_ccode/` (`noprot_ccode_fixed/`). The loader is 
   voyages, 5 fights), the YM register writes of all 24 sounds per Timer A tick, the MIDI bytes, screenshots. All
   identical, except where timing decides (how many random numbers the slower build draws while a screen waits, where a
   sample is cut off by the next one).
+- **Why a C_CODE career drifts from the same seed:** every XBIOS Random() call was logged with its caller from the
+  start of the game to the first town, in the assembly and the full C build, with the TOS seed set at InitSystem.
+  The two sequences are the same call for call (RandomMod's 128 calls in the intro duel are MeleeRandom in the C
+  engine), except one RunAnimScript call fewer in the C build: AnimateScenes steps the town picture every 6th VBL of
+  real time, so the slower build gets one animation step fewer before the scripted click, and every later random
+  number moves by one. The original does the same when a player looks at the picture longer. Timing, not logic.
 - **The check build** (`--c-check`, `C_CHECK 1`, a test build): `dat/src/ccheck.c` and `ccheckv.s` link each
   assembly module together with its C version. Every call the game's C code makes to one of 21 functions (the three
   engines, the leaf routines of the utilities, LZW, drawing and blits) runs the assembly, puts the memory back, runs
