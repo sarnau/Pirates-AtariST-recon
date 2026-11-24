@@ -61,7 +61,7 @@ Same 12-byte layout is used for all `Melee(103, …)` fights (see §7). Confiden
 
 ## 2. `Data 1` (1024 bytes at 0x3A078 `gMapData1`): the fencing move table
 
-Loaded by `BlockMove` at 0x1831a/0x1f71a (`pea 0x3a078`). The only other reference is
+Loaded by `BlockMove` at 0x1F71A (`LoadMapData`, `pea 0x3a078`). The only other reference is
 `MeleeSetup` (the duel/fencing screen) at 0x219d0:
 `movel #0x3a078,d0; subil #0x37d1c,d0` → A5 offset **0x235C** stored in the engine block +0x9C.
 The fencing engine `MeleeStep` (init `MeleeInitPositions`: `+0x0C = [+0x9C] + 16`) then reads it A5-relative.

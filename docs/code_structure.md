@@ -608,7 +608,7 @@ text window and return the line clicked.
 
 APIRATES.REZ and BPIRATES.REZ are laid out like a Macintosh resource fork: a 16-byte header (data offset, map
 offset, data length, map length), the data (each resource a 4-byte length plus its bytes), then the map: a type
-list and, for each type, a list of 12-byte references (id, name offset −1, attributes, 24-bit data offset,
+list and, for each type, a list of 12-byte references (id, name offset or −1; Anim, MSpr, PalC and Font have names, which the game never reads; attributes, 24-bit data offset,
 handle). All values are big-endian, text is Mac Roman.
 
 | Type | A / B | Content |

@@ -143,7 +143,7 @@ typedef struct ResMap {
 
 typedef struct {
 	int		id;		/* +0 */
-	int		nameOffset;	/* +2: -1, the files have no names */
+	int		nameOffset;	/* +2: into the name list, -1 if none; the game never reads the names */
 	unsigned char	attributes;	/* +4: RES_... */
 	unsigned char	dataOffset24[3]; /* +5: from header.dataOffset: a long length, then the data */
 	Handle		handle;		/* +8: NULL until the resource is loaded */
@@ -503,7 +503,7 @@ enum LogType {
 	LOG_ATTACK_REPULSED = 23,	/* "Failed to capture %s."  town */
 	LOG_FLEET_CAPTURED = 24,	/* "Captured the treasure fleet!" */
 	LOG_TRAIN_CAPTURED = 25,	/* "Captured the silver train!" */
-	LOG_RELATIVE_FOUND = 26,	/* "Rescued my %s."  relative (CSt#33) */
+	LOG_RELATIVE_FOUND = 26,	/* "Rescued my %s."  relative (CSt#13, CSTL_RELATIVES) */
 	LOG_SAVED = 27,		/* no text: the game was saved */
 	LOG_MISSION_ACCEPTED = 27,	/* + mission type 1-4: */
 	LOG_ACCEPT_LETTER = 28,	/*   "Accepted letter for %s."  town */
