@@ -52,7 +52,7 @@ The 12-byte fight setup it writes:
 | | right answer | wrong answer |
 |---|---|---|
 | words +0..+6 (player men, player factor, enemy men, enemy factor) | 100, 32, 20, 16 (easy win) | 10, 16, 200, 32 (hopeless) |
-| other effects | reputation +16 with all four nations (unless `gGameFlags & GF_LOADED_GAME`) | `gDifficulty = 4` (flag), `gCannon = 0`, `gGold10 = 8`, `gWounds = 8` |
+| other effects | reputation +16 with all four nations (unless `gGameFlags & GF_LOADED_GAME`), which only undoes the −16 of `InitNewCareerRandomState`: a right answer leaves the reputation as it was, a wrong one 16 lower | `gDifficulty = 4` (flag), `gCannon = 0`, `gGold10 = 8`, `gWounds = 8` |
 | bytes +8..+11 | 3, 5, 0, 0xFF | same |
 
 Same 12-byte layout is used for all `Melee(103, …)` fights (see §7). Confidence: **confirmed**.
@@ -111,7 +111,7 @@ show, which the code doesn't settle.
 | 0x0F9 | 1 | **Spanish trade embargo threshold**: in a Spanish town (`gCityNation == 0`), if `Main[0xF9] + 25·gRank[Spain] < prosperity` the merchant refuses ("We do not trade with pirates!", CStr 147). 105/150/135/110/115/145 | no | `VisitMerchant` (trade) | confirmed |
 | 0x0FA | 6 | zero | – | – | unused |
 | 0x100 | 4 × 5 × 7 | `gNationShipTable`: ships each nation sails (Spain, England, France, Holland) | no | `SeaEncounter` | confirmed |
-| 0x18C | 7 | **treasure-fleet galleon** (e.g. 1560: Galleon, Spain, 72 crew, 26 guns, class 5, gold 255, cargo 90); used when `gCurrentCityIndex == gTreasureFleetTown` (fleet's current port) | no | `SeaEncounter` | confirmed |
+| 0x18C | 7 | **treasure-fleet galleon** (e.g. 1560: Galleon, Spain, crew byte 72 (crew / 4: InitBattleShips sets (72 + t) × 4 men), 26 guns, class 5, gold 255, cargo 90); used when `gCurrentCityIndex == gTreasureFleetTown` (fleet's current port) | no | `SeaEncounter` | confirmed |
 | 0x193 | 7 | **scratch record for a town fort** (filled at runtime: type 8, nation, soldiers/2, 12·forts guns); file content is garbage | – | town attack `AttackTown` (0x110d6) | confirmed |
 | 0x19A | 16 | `gTileEffect` (by tile char & 15) | yes | 0x15ec8 etc. | known |
 | 0x1AA | 32 | `gCoastStartPos` 16 × (x, y) | yes | 0x1ce0a | known |
@@ -183,7 +183,7 @@ from the main menu (case 3 of `TitleMenu`) with `-99, -99` = view only.
 | +14 | word score (shown with 3 digits) |
 
 Table is kept sorted by descending score. `PiratePointsAndJob` computes
-`points = 1000·gLostRelative (relatives rescued) + 1000·married + 200·gFame + 500·Σranks +
+`points = 1000·gLostRelative (relatives rescued) + 1000·gMarried (the bride's class + 1, so 1000–4000) + 200·gFame + 500·Σranks +
 50·gLand50Acres + gPersonalGold10 − 1000·gWounds`, scaled by `(25 − years)` and constants; then
 title = `19 − score/5` (score > 0, min 0) or `20 − score/10` (max 23). So the sample file reads
 "Sidbeard, Fleet admiral, 83". Confidence: **confirmed**.

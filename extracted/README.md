@@ -2,6 +2,9 @@
 
 Everything extracted from the two Pasti disk images (`../pirates!_microprose_software_(usa)/*.stx`).
 
+The readable documentation built on this material (code structure, graphics, sound, music, the game, a strategy
+guide) is in [`../docs/`](../docs/README.md).
+
 ## Folder map
 
 | Folder | Contents |
@@ -81,7 +84,6 @@ Both `PIRATES.PRG` and `PIRATES.DAT` were built with **Mark Williams C 3.0.x**.
 |---|---|
 | **Battle-engine helpers.** The three engine loops (`SeaBattleStep`, `MapVoyageEngine`, `MeleeStep`) call them with `bsr`. | No stack frame. They share A3 (the engine block), A4 (a soft expression stack at fp−4) and A5 (the fixed base 0x37D1C) without saving them. In Ghidra they take `block @A3`, `exprSp @A4` and `a5Base @A5` as register parameters. |
 | **Sound driver.** YM2149 register helpers, the Timer A digitised-sample interrupt, and the MIDI transmit ring. | Arguments in D0–D3, code run at IPL 7, interrupt handlers. Ghidra needs custom prototype models for them (a compiler-spec extension). |
-| **Animation command handlers** behind `gAnimCmdTable` (0x2365C–0x2388A). | Reached through a jump table; read in the listing. |
 | **MWC floating-point helpers** (`ddiv`, `vdiv`, `vmul`, …). These are the compiler's own runtime library. | Called by `lea return,A0; bra helper` and return with `jmp (A0)`. Ghidra needs CALL / RETURN flow overrides for them. `ddiv` keeps its working values on the stack without a frame. |
 | **Copy protection, keyboard handler, low-level graphics.** | Direct system traps, encrypted and self-modifying code, vector patching (`disk_protection.md`, `self_modifying_code.md`). |
 

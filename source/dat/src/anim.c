@@ -39,7 +39,7 @@ AnimateScenes()
  *   (	 pick one of the '|'-separated alternatives at random; ":N" gives
  *	 an alternative the weight N
  *   | ) end of the alternative (repeats the group while its count runs)
- *   > < scroll the frame left / right, _ ^ up / down
+ *   > < scroll the image right / left, _ ^ down / up (one pixel, wrapping)
  *   NUL start again
  */
 RunAnimScript(group)

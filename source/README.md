@@ -2,6 +2,9 @@
 
 C and assembly source that the original compiler turns back into the shipped binaries, **byte for byte**.
 
+The documentation of the program, its graphics, sound and music, the game rules and a strategy guide is in
+[`../docs/`](../docs/README.md).
+
 | Program | Status | Source |
 |---|---|---|
 | `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/linea.s`, `prg/vectors.s` |

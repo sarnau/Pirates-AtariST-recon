@@ -661,7 +661,7 @@ pre-comments.
   - the picture's BitMap header (0,0..319,199, rowBytes 160) and pixels, copied to the sprite offscreen bitmap
   - an overlay BitMap header (144,123..319,199, rowBytes 88) and its rows, copied right-aligned into the picture
 
-  Sequence: sound 1, palette, DissolveCopy of the picture to the screen, 45 ticks, VerifyLoaderVectors_A, overlay,
+  Sequence: tune 12 (`PlaySelectedSound(TUNE_GROUP_TITLE, 0)`), palette, DissolveCopy of the picture to the screen, 45 ticks, VerifyLoaderVectors_A, overlay,
   then `gTitleVersion` 0x375CA ("732.02" in the small-digit glyphs 0xB0–0xB5) at (290, 197) in colour 7, then a
   DissolveCopy of the overlay rect.
 - **Not a bug (corrected):** the decompile shows the overlay loop counting with `overlay.bounds.top` itself, but the
@@ -882,7 +882,8 @@ Received MIDI bytes are read and discarded.
 - `short IsSoundPlaying(void)` returns D0.
 - `PlayNoiseBurst(ushort level)` 0x2CE88 is called directly, not via Supexec; MapVoyageEngine uses it.
   - It calls `StartNoiseBurst(ulong level /D0/)` 0x2CE9C (formerly `PlayChordSound` / `StartChordSound`).
-  - That sets ticks = max(5, level >> 3) and patches the three FFE0 volumes in `gSndNoiseBurst` 0x2D2AC/BE/D0
+  - That sets the noise period of the three records (their FFBF arguments; the ticks stay 0x1E) to
+    max(5, level >> 3) and patches the three FFE0 volumes in `gSndNoiseBurst` 0x2D2AC/BE/D0
     with `gDigiVolumeTable[level]`.
   - It then falls into `ReplayNoiseBurst`, which starts them on channels 2, 1, 0 (noise period 0x1F).
 
@@ -1019,7 +1020,7 @@ Group 2's index of 0–7 goes past its 4 entries into group 3. So random good ne
   - `gMusicOn` 0x321BC is toggled by Alt+M in `GetNextEventHotkeys`.
   - `gSoundInstalled` 0x321BE is used by `SoundInit` and `SoundShutdown`.
 - **What the tunes use:** all of the tune data uses status 0x90 (note on, MIDI channel 1) with keys 0x24–0x65
-  (C2–F5), well inside the table.
+  (C2–F7), well inside the table.
 
 ### gDigiVolumeTable and its users (ApplyDigiVolumeTable.java)
 
@@ -1032,12 +1033,12 @@ Group 2's index of 0–7 goes past its 4 entries into group 3. So random good ne
   - `DigiSampleInterrupt` 0x2E53C..0x2E570: each sample byte b selects `table[b]`. For samples the ordering just
     flips the waveform's polarity.
   - `StartNoiseBurst` 0x2CEBE..0x2CEE0: `table[level]` becomes the FFE0 volumes of the three `gSndNoiseBurst`
-    records, so a low level is loud. Ticks = max(5, level >> 3), so quieter bursts last longer (up to 31 ticks).
+    records, so a low level is loud. The noise period becomes max(5, level >> 3) (up to 31), so quieter bursts are also lower; the length stays 0x1E ticks.
 - **Sea noise:** `MapVoyageEngine` calls `PlayNoiseBurst(block->noiseLevel)` every frame. That field is the new
   VoyageState +0x5A `noiseLevel`, also added to ApplyVoyageState.java.
   - It starts at 0xFC (silent).
   - Each frame it moves at most 6 towards `nearestStormDist >> 2`, clamped to 0..0xFC.
-  - After the engine's exit code is set, it rises towards 0xF8.
+  - While the party is ashore (`onLand`), it rises by 4 per frame towards 0xF8.
   - The result is a continuous noise-channel rumble while sailing.
 
 ### Storms on the voyage map (ApplyVoyageState.java)
@@ -2564,8 +2565,8 @@ For example, TAV's first group has 5 frames of 29 × 24 at (102, 6), speed 250, 
 ### AnimGroup fields (ApplyAnimGroupFields.java)
 
 All 15 fields of `AnimGroup` (0x13C bytes, `gAnimGroups[30]`) were checked against every user: ParseAnimGroupHeader,
-AnimateScenes, RunAnimScript, DrawAnimFrame, StopAnimsInRect, and the command handlers. The handlers are assembly
-behind `gAnimCmdTable` (0x2365C..0x2388B), which Ghidra cannot follow, so I read them in the listing.
+AnimateScenes, RunAnimScript, DrawAnimFrame, StopAnimsInRect, and the command handlers. The handlers are the cases
+of a compiled switch (anim.c) whose table `gAnimCmdTable` (0x2365C..0x2388B) Ghidra cannot follow, so I read them in the listing.
 
 | Offset | Field | Behaviour |
 |---|---|---|

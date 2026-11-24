@@ -1480,8 +1480,8 @@ void TownConquest(void)
 // ===== DiplomacyEvent @ 00012074
 
 /* Moves the relation of two random nations one step towards war or
-   alliance. A new war lowers your reputation with the first nation to at
-   most -3.
+   alliance. A new alliance (above peace) brings an amnesty: your reputation
+   with the first nation rises to at least -3.
    [source: monthly.c]
    ---- analysis note:
    Game rules, see analysis/game_rules.md */
@@ -9779,11 +9779,11 @@ void ClearScreen(void)
    Title screen at start-up (InitSystem): opens XPIRATES.REZ, seeks to the long at its start, reads
    30,372 bytes of LZW data into the sprite offscreen bitmap and decompresses them into a
    39,000-byte NewPtr block: palette[16], the picture's BitMap header + pixels (copied to the
-   offscreen bitmap), then an overlay BitMap header + rows. Flushes events, plays sound 1,
-   Setpalette (XBIOS 6), dissolves the picture onto the screen, waits 45 ticks,
-   VerifyLoaderVectors_A, copies the overlay rows right-aligned into the picture (from
-   overlay.bounds.top to row 199), draws gTitleVersion at (290, 197) in colour 7 and dissolves the
-   overlay rect onto the screen. Any failure returns quietly. */
+   offscreen bitmap), then an overlay BitMap header + rows. Flushes events, plays tune 12
+   (PlaySelectedSound(TUNE_GROUP_TITLE, 0)), Setpalette (XBIOS 6), dissolves the picture onto the
+   screen, waits 45 ticks, VerifyLoaderVectors_A, copies the overlay rows right-aligned into the
+   picture (from overlay.bounds.top to row 199), draws gTitleVersion at (290, 197) in colour 7 and
+   dissolves the overlay rect onto the screen. Any failure returns quietly. */
 
 void ShowTitlePicture(void)
 
@@ -14100,7 +14100,7 @@ void AnimateScenes(void)
      (  pick one of the '|'-separated alternatives at random; ":N" gives
      an alternative the weight N
      | ) end of the alternative (repeats the group while its count runs)
-     > < scroll the frame left / right, _ ^ up / down
+     > < scroll the image right / left, _ ^ down / up (one pixel, wrapping)
      NUL start again
    [source: anim.c]
    ---- analysis note:
@@ -24602,8 +24602,8 @@ void PlayNoiseBurst(ushort level)
 
 // ===== StartNoiseBurst @ 0002ce9c
 
-/* level 0 (loud) .. 255 (silent): ticks = max(5, level >> 3) (quieter bursts last longer) and the
-   three
+/* level 0 (loud) .. 255 (silent): the noise period of the three records = max(5, level >> 3) (their
+   ticks stay 0x1E) and the three
    FFE0 volumes = gDigiVolumeTable[level], patched into gSndNoiseBurst; falls into ReplayNoiseBurst
    (noise period 0x1F on channels 2, 1, 0).
    ---- C version (sound.c, C_CODE):
@@ -25289,10 +25289,10 @@ void PlayShipHitSample(void)
 // ===== PlayCannonSample @ 0002e5c0
 
 /* PlaySound(1) via Supexec: gDigiTimerA = 0x140, gSampleCannon at 9600 Hz (TADR 64): the player's
-   broadside; also played by ShowTitlePicture.
+   broadside.
    Jumps into PlayCannonSampleLow's lea A0/A1 tail.
    ---- C version (mididigi.c, C_CODE):
-   sound 1: gSampleCannon at 9600 Hz: the player's broadside (and the title). */
+   sound 1: gSampleCannon at 9600 Hz: the player's broadside. */
 
 void PlayCannonSample(void)
 

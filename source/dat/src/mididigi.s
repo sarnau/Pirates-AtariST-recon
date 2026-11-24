@@ -212,7 +212,7 @@ PlayShipHitSample_:
 / void PlayCannonSample(void)
 /
 / PlaySound(1) via Supexec: gDigiTimerA = 0x140, gSampleCannon at 9600 Hz (TADR 64): the player's
-/ broadside, also played by ShowTitlePicture.
+/ broadside.
 / Jumps into PlayCannonSampleLow's lea A0/A1 tail.
 	.globl	PlayCannonSample_
 PlayCannonSample_:

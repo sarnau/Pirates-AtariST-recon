@@ -275,7 +275,7 @@ extern ResMap *gResFileList;	/* resprot.s: the open files, newest first */
  */
 enum SoundId {
 	SND_CANNON_ENEMY = 0,	/* sample gSampleCannon at 7314 Hz: enemy broadside */
-	SND_CANNON = 1,		/* sample gSampleCannon at 9600 Hz: player broadside, title picture */
+	SND_CANNON = 1,		/* sample gSampleCannon at 9600 Hz: the player's broadside */
 	SND_SHIP_HIT = 2,	/* sample gSampleShipHit: a broadside hits */
 	SND_SHOT_MISS = 3,	/* PSG gSndShotMiss: a shot misses */
 	SND_SWING = 4,		/* PSG gSndSwing: melee swing */
@@ -623,8 +623,8 @@ typedef union {
 #define VOYAGE_NONE	5
 
 /*
- * The engine blocks (160 bytes).  Each assembly engine (mapeng.s, seaeng.s,
- * the land battle, meleeeng.s) runs on one; InitBattleStruct (steer.c)
+ * The engine blocks (160 bytes).  Each engine (the assembly mapeng.s,
+ * seaeng.s and meleeeng.s, and the land battle in landbtl.c) runs on one; InitBattleStruct (steer.c)
  * fills the shared tail at +128 with the A5 offsets of the tables.
  */
 

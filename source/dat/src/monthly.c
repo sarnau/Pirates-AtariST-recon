@@ -70,8 +70,8 @@ TownConquest()
 
 /*
  * Moves the relation of two random nations one step towards war or
- * alliance. A new war lowers your reputation with the first nation to at
- * most -3.
+ * alliance. A new alliance (above peace) brings an amnesty: your reputation
+ * with the first nation rises to at least -3.
  */
 DiplomacyEvent()
 {

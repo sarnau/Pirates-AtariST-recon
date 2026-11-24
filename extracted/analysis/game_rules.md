@@ -281,7 +281,7 @@ shown as CSt#25 [balance/8] (Panic … Wild) for each side
 result (Melee): 1 won, 0 fled, −1 lost
 crew battle (mode 0): lost → captured / imprisoned (CStr 302, `0x216E0 CapturedByEnemy`, gWounds += 1, months pass),
                       result becomes 0, crew not reduced; won or fled → gCrew -= menP_start − menP_left
-duel (mode 1): fled or lost → CStr 301 "disgraced", gFame = −1 ("cowardly"); won → nothing else
+duel (mode 1): fled or lost → CStr 301 "disgraced", gFame = −1 (it still reads "promising": FameWord shows gFame / 4 + 1, truncated, so "cowardly" needs gFame ≤ −4); won → nothing else
 ```
 Inputs: **boarding** (`0x1F118 Boarding`) menP = gCrew − crewElsewhere (the flagship's men), moraleP = 7 − p.damage/16,
 menE = enemy crew, moraleE = quality − e.damage/16, skill = (captain & 7)/3 unless the captain is a pirate

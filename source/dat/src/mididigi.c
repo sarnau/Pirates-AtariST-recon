@@ -1305,7 +1305,7 @@ PlayShipHitSample()
 	PlayDigiSample(gSampleShipHit, gSampleCannon + 8612);
 }
 
-/* 0x2E5C0, sound 1: gSampleCannon at 9600 Hz: the player's broadside (and the title). */
+/* 0x2E5C0, sound 1: gSampleCannon at 9600 Hz: the player's broadside. */
 PlayCannonSample()
 {
 	gDigiTimerA = 0x140;
