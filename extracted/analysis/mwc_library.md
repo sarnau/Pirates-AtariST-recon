@@ -1806,7 +1806,7 @@ SHORT_ or FUN_ names at all, and all 653 functions in the program (the trap stub
 |---|---|---|
 | `M68kVectors` (`gVectors`, 0) | 1 KB | 68000 vector names (trace, lineA, trap0..15, …) plus Atari ST MFP names from 0x100 (mfp_timerA 0x134, …) |
 | `ShipRecord` | 7 bytes | type, nation (4 = pirate), crew, guns, quality, gold, cargo |
-| `LogEntry` | 4 bytes | short day (gDay + 360·gYearsInEra), byte type, byte param |
+| `LogEntry` | 4 bytes | short day (gDay + 360·gYearsInEra), `LogType8` type (bits 0–5; bits 6–7 extra for LOG_MISSION_PIRATE / LOG_PIRATE_CAUGHT), byte param. The enums `LogType` / `LogType8` / `LogPage` (`ApplyLogEnums.java`) have the same names as `source/dat/src/pirates.h` |
 | `Mission` | 5 bytes | type, fromTown, targetTown, nation, CaptainId pirate |
 | `ConsoleLine` | 84 bytes | the Cconrs buffer: maxLen 0x51, len, text |
 | `FormatCase` | 6 bytes | short conv, void *handler |

@@ -138,7 +138,7 @@ void ShowTownArrival(void)
   CVar1 = gCurrentCity->flags;
   VerifyLoaderVectors_B();
   if ((gGameFlags & GF_LOADED_GAME) == GF_NONE) {
-    AddLogEntry(1,gCurrentCityIndex);
+    AddLogEntry(LOG_VISIT,gCurrentCityIndex);
     ClearScreen();
     gCurrentCity->flags = gCurrentCity->flags | CITY_KNOWN;
   }
@@ -755,7 +755,7 @@ short AttackTown(void)
     SetupCoastalBattle(&battle.land,0);
     sVar2 = LandBattle(&battle.land);
     if (sVar2 == 0) {
-      AddLogEntry(0x17,gCurrentCityIndex);
+      AddLogEntry(LOG_ATTACK_REPULSED,gCurrentCityIndex);
       if (gParty.crew < 2) {
         CapturedByEnemy();
         return extraout_D0w;
@@ -1381,7 +1381,7 @@ void TownConquest(void)
     if (((uint)(iVar3 + iVar2) < 0x96) && (i != gCurrentCityIndex)) {
       gCityData.cities[i].nation = gCityData.cities[j].nation;
       NewGovernor(gCityData.cities + i);
-      AddLogEntry(0x13,(uint)gCityData.cities[j].nation + i * 4);
+      AddLogEntry(LOG_TOWN_CONQUERED,(uint)gCityData.cities[j].nation + i * 4);
     }
   }
   return;
@@ -1423,11 +1423,11 @@ short DiplomacyEvent(void)
         gNationMatrix[(int)param][(int)uVar2] = (byte)iVar1;
         if ((iVar1 != 0) || (iVar3 != -1)) {
           uVar4 = CONCAT22(iVar1 + 0x11,uVar5) & 0xffff000f;
-          AddLogEntry((short)(uVar4 >> 0x10),(short)uVar4);
+          AddLogEntry((LogType)(uVar4 >> 0x10),(short)uVar4);
           if (iVar1 < 1) {
             return iVar1;
           }
-          AddLogEntry(10,param);
+          AddLogEntry(LOG_AMNESTY,param);
           if (gReputation[(int)param] < -3) {
             gReputation[(int)param] = -3;
             return -3;
@@ -1492,7 +1492,7 @@ void TownEvent(void)
       if ((iVar2 != 0xe) || (gMission.type == MISSION_NONE)) break;
     } while (uVar3 == (int)(char)gMission.fromTown);
     uVar4 = CONCAT22(iVar2,(uint)uVar4) & 0xffff003f;
-    AddLogEntry((short)(uVar4 >> 0x10),(short)uVar4);
+    AddLogEntry((LogType)(uVar4 >> 0x10),(short)uVar4);
     city->flags = city->flags &
                   (CITY_OVERLAND|CITY_FOOD_DEAR|CITY_GOODS_DEAR|CITY_CARGO2_DEAR|CITY_FOOD_CHEAP|
                    CITY_GOODS_CHEAP|CITY_CARGO2_CHEAP);
@@ -2004,7 +2004,7 @@ short LostRelativeNews(void)
     ShowCStrWindowFormatted
               (8,80,CSTR_HE_WAS_LAST_SEEN,(long)(int)(uint)villain->town * 0x1c + 0x39be0);
     WaitClickToContinue(64,176);
-    AddLogEntry(9,(uint)villain->town | (int)((long)&villain[-0x75f5].unused2 / 8) << 6);
+    AddLogEntry(LOG_VILLAIN,(uint)villain->town | (int)((long)&villain[-0x75f5].unused2 / 8) << 6);
     uVar2 = gNameListSel + 1 & 3;
     gNameListSel = (byte)uVar2;
   }
@@ -2076,7 +2076,7 @@ short Promote(void)
     PreloadResource(RT_CSTR,CSTR_I_SHALL_ALSO_GRANT);
     SelectSound(TUNE_GROUP_HONOURS,1);
     DrawPictureEx(136,72,ANIM_AWARD,(uint)gTownPortraitVariants[2],(uint)gTownPortraitVariants[3]);
-    AddLogEntry(2,uVar2 + gCityNation * 0x40);
+    AddLogEntry(LOG_PROMOTED,uVar2 + gCityNation * 0x40);
     gWrapWidth = 256;
     pcVar1 = FormatIndString(title,CSTL_RANK_TITLES,uVar2);
     uVar3 = (undefined2)((ulong)pcVar1 >> 0x10);
@@ -2312,8 +2312,8 @@ short Missions(void)
   ulong uVar1;
   int typeIndex;
   short sVar2;
-  uint param;
   uint uVar3;
+  LogType type_00;
   int tries;
   sbyte *psVar4;
   City *target;
@@ -2366,16 +2366,16 @@ short Missions(void)
         gWrapWidth = 112;
         ShowCStrWindowFormatted
                   (8,48,CSTR_PIRATE_AGAIN_ROAMING_SEAS,(int)(char)gMission.pirate,target->name);
-        param = (int)(char)gMission.targetTown & 0x3fU | uVar3 << 6;
-        uVar3 = gCityNation << 6 | 0x1e;
+        uVar3 = (int)(char)gMission.targetTown & 0x3fU | uVar3 << 6;
+        type_00 = gCityNation << 6 | LOG_MISSION_PIRATE;
       }
       else {
         gWrapWidth = 112;
         ShowCStrWindowFormatted(8,48,typeIndex + CSTR_MUST_DELIVER_LETTER_MY,target->name);
-        param = (uint)(char)gMission.targetTown;
-        uVar3 = typeIndex + 0x1c;
+        uVar3 = (uint)(char)gMission.targetTown;
+        type_00 = typeIndex + LOG_ACCEPT_LETTER;
       }
-      AddLogEntry(uVar3,param);
+      AddLogEntry(type_00,uVar3);
       sVar2 = WaitClickToContinue(64,176);
       return sVar2;
     }
@@ -2397,7 +2397,7 @@ short Missions(void)
       ShowCStrWindow(8,8,CSTR_I_AM_DISAPPOINTED_FAILED);
       gReputation[(int)gCityNation] = gReputation[(int)gCityNation] + -1;
       gCurrentCity->attitude = gCurrentCity->attitude + -1;
-      AddLogEntry(0x24,0);
+      AddLogEntry(LOG_MISSION_FAILED,0);
     }
     WaitClickToContinue(64,176);
     gMission.type = MISSION_NONE;
@@ -2533,7 +2533,7 @@ LAB_00013c1c:
       ShowPersonalStatus();
       break;
     case 0x13c38:
-      ShowShipsLog(0);
+      ShowShipsLog(LOG_PAGE_LOG);
       break;
     case 0x13c46:
       for (i = 0; i < 3; i = i + 1) {
@@ -2782,7 +2782,7 @@ short SearchForTreasure(void)
 
 {
   ulong uVar1;
-  short logType;
+  LogType logType;
   char relativeName [32];
   short variant;
   int site;
@@ -2817,7 +2817,7 @@ short SearchForTreasure(void)
       ShowCStrWindowFormatted(24,8,CSTR_DIGGING_UNCOVERS_CHEST_SOLID,gold10);
       PlaySelectedSound(TUNE_GROUP_KEEP,-1);
       WaitClickToContinue(96,176);
-      logType = 8;
+      logType = LOG_BURIED_TREASURE;
       goto LAB_00014416;
     case 1:
       SelectSound(TUNE_GROUP_TREASURE,(uint)gLostRelative);
@@ -2837,7 +2837,7 @@ short SearchForTreasure(void)
       ShowCStrWindow(40,64,CSTR_MANY_YEARS_AGO_SPANISH);
       WaitClickToContinue(96,176);
       AddTreasureMapPiece(2);
-      AddLogEntry(0x1a,(uint)gLostRelative);
+      AddLogEntry(LOG_RELATIVE_FOUND,(uint)gLostRelative);
       gLostRelative = gLostRelative + 1;
       for (v = 0; v < 4; v = v + 1) {
         gVillains[v].nationPlus1 = 0;
@@ -2855,7 +2855,7 @@ short SearchForTreasure(void)
       ShowCStrWindow(24,8,CSTR_FOUND_LOST_INCA_TREASURE);
       PlaySelectedSound(TUNE_GROUP_KEEP,-1);
       WaitClickToContinue(96,176);
-      logType = 7;
+      logType = LOG_INCA_TREASURE;
 LAB_00014416:
       AddLogEntry(logType,0);
     }
@@ -3646,7 +3646,7 @@ void SackTown(void)
   ushort uVar5;
   uint garrison;
   NationW nationThenParam;
-  short type;
+  LogType type;
   int iVar6;
   ushort defenders;
   ushort loot [5];
@@ -3712,7 +3712,7 @@ void SackTown(void)
   prices[0] = 0;
   if (gCurrentCityIndex == gTreasureFleetTown) {
     gTreasureFleetTown = 0xff;
-    AddLogEntry(0x18,0);
+    AddLogEntry(LOG_FLEET_CAPTURED,0);
     gWrapWidth = 144;
     ShowCStrWindow(40,80,CSTR_CAPTURED_ROYAL_SPANISH_TREASURE);
     WaitClickToContinue(80,160);
@@ -3721,7 +3721,7 @@ void SackTown(void)
   }
   if (gCurrentCityIndex == gSilverTrainTown) {
     gSilverTrainTown = 0xff;
-    AddLogEntry(0x19,0);
+    AddLogEntry(LOG_TRAIN_CAPTURED,0);
     gWrapWidth = 240;
     ShowCStrWindow(32,80,CSTR_CAPTURED_SILVER_TRAIN_BEARING);
     WaitClickToContinue(80,160);
@@ -3755,7 +3755,7 @@ void SackTown(void)
     iVar4 = (int)((uVar2 & 0xffff) % (ulong)garrison);
   }
   if (gParty.crew < iVar4 + garrison) {
-    type = 3;
+    type = LOG_PLUNDERED;
     nationThenParam = gCurrentCityIndex;
   }
   else {
@@ -3769,7 +3769,7 @@ void SackTown(void)
       ApplyRepChange(-2);
       gCityNation = nationThenParam;
     }
-    type = 0x16;
+    type = LOG_TOWN_CAPTURED;
     nationThenParam = nationThenParam | gCurrentCityIndex << 2;
   }
   AddLogEntry(type,nationThenParam);
@@ -5500,7 +5500,7 @@ void RestoreStateAfterLoad(void)
   gTownCount = gCityData.cityCount + -2;
   gYearsInEra = gLog[gLogCount + -1].day / 0x168;
   gDay = gLog[gLogCount + -1].day % 0x168;
-  if (gLog[gLogCount + -1].type == 0x1b) {
+  if (gLog[gLogCount + -1].type == LOG_SAVED) {
     gLogCount = gLogCount + -1;
   }
   if (gEra < 4) {
@@ -5712,14 +5712,15 @@ void AdvanceDays(short days,short boxX,short boxY)
 /* Named: CSt# 0x1e "Ship's log / Tavern news / Ship's news" + up to 19 log entries formatted with
    CSt# 0x80 (mode 0 = log) */
 
-void ShowShipsLog(short mode)
+void ShowShipsLog(LogPage mode)
 
 {
   byte bVar1;
+  LogType8 LVar2;
   ushort crc;
   int i;
-  char *pcVar2;
   char *pcVar3;
+  char *pcVar4;
   uint idx;
   CStListId list;
   int shown;
@@ -5756,8 +5757,8 @@ void ShowShipsLog(short mode)
   do {
     if (gLogCount <= i) {
       if (shown == 0) {
-        pcVar2 = FormatIndString(word,CSTL_LOG_HEADERS,3);
-        AppendCStringToHandle(text,pcVar2);
+        pcVar3 = FormatIndString(word,CSTL_LOG_HEADERS,3);
+        AppendCStringToHandle(text,pcVar3);
       }
       HLock(text);
       gWrapWidth = 296;
@@ -5766,13 +5767,13 @@ void ShowShipsLog(short mode)
       WaitClickToContinue(96,176);
       return;
     }
-    bVar1 = e->type & 0x3f;
-    idx = (uint)bVar1;
-    if (mode != 0) {
-      if (bVar1 == 0x16) {
+    LVar2 = e->type & LOG_TYPE_MASK;
+    idx = (uint)LVar2;
+    if (mode != LOG_PAGE_LOG) {
+      if (LVar2 == LOG_TOWN_CAPTURED) {
         idx = 0x13;
       }
-      else if (bVar1 == 3) {
+      else if (LVar2 == LOG_PLUNDERED) {
         idx = 0xf;
       }
     }
@@ -5782,12 +5783,12 @@ void ShowShipsLog(short mode)
     else {
       notNews = false;
     }
-    if (((notNews) && (mode != 0)) || ((!notNews && ((uint)gLastEncounterDay < (uint)e->day))))
-    goto LAB_000188de;
-    pcVar2 = FormatIndString(entryText,CSTL_LOG_ENTRIES,idx);
+    if (((notNews) && (mode != LOG_PAGE_LOG)) ||
+       ((!notNews && ((uint)gLastEncounterDay < (uint)e->day)))) goto LAB_000188de;
+    pcVar3 = FormatIndString(entryText,CSTL_LOG_ENTRIES,idx);
     dayOfMonth = e->day % 0x1e + 1;
-    pcVar3 = FormatIndString(word,CSTL_MONTHS_SHORT,(e->day % 0x168) / 0x1e);
-    dated = FormatCString(format,(int)((ulong)pcVar3 >> 0x10),(int)pcVar3,dayOfMonth,pcVar2);
+    pcVar4 = FormatIndString(word,CSTL_MONTHS_SHORT,(e->day % 0x168) / 0x1e);
+    dated = FormatCString(format,(int)((ulong)pcVar4 >> 0x10),(int)pcVar4,dayOfMonth,pcVar3);
     switch(idx) {
     case 1:
     case 3:
@@ -5806,10 +5807,10 @@ void ShowShipsLog(short mode)
     case 0x21:
     case 0x23:
       if (gTownCount <= e->param) goto switchD_00018958_caseD_1b;
-      pcVar2 = gCityData.cities[(int)(uint)e->param].name;
+      pcVar3 = gCityData.cities[(int)(uint)e->param].name;
       goto LAB_0001898c;
     case 2:
-      pcVar2 = FormatIndString(name,CSTL_RANK_TITLES,e->param & 0x3f);
+      pcVar3 = FormatIndString(name,CSTL_RANK_TITLES,e->param & 0x3f);
       bVar1 = e->param >> 6;
       goto LAB_000189c8;
     case 4:
@@ -5819,15 +5820,15 @@ void ShowShipsLog(short mode)
       if (('@' < name[0]) && (name[0] < '[')) {
         name[0] = name[0] + ' ';
       }
-      pcVar2 = name;
+      pcVar3 = name;
       bVar1 = e->param >> 4;
 LAB_000189c8:
       idx = (uint)bVar1;
       list = CSTL_NATION_ADJ_ARTICLE;
 LAB_000189cc:
-      pcVar3 = FormatIndString(word,list,idx);
+      pcVar4 = FormatIndString(word,list,idx);
 LAB_000189da:
-      line = FormatHandle(dated,(int)((ulong)pcVar3 >> 0x10),(int)pcVar3,pcVar2);
+      line = FormatHandle(dated,(int)((ulong)pcVar4 >> 0x10),(int)pcVar4,pcVar3);
       break;
     case 7:
     case 8:
@@ -5850,25 +5851,25 @@ LAB_000189da:
     case 0x10:
     case 0x11:
     case 0x12:
-      pcVar2 = FormatIndString(name,CSTL_NATION_NAMES,(uint)(e->param >> 2));
+      pcVar3 = FormatIndString(name,CSTL_NATION_NAMES,(uint)(e->param >> 2));
       goto LAB_00018aee;
     case 0x13:
-      pcVar2 = gCityData.cities[e->param >> 2].name;
+      pcVar3 = gCityData.cities[e->param >> 2].name;
 LAB_00018aee:
       idx = e->param & 3;
       list = CSTL_NATION_NAMES;
       goto LAB_000189cc;
     case 0x16:
-      pcVar2 = FormatIndString(word,CSTL_NATION_NAMES,e->param & 3);
-      pcVar3 = gCityData.cities[e->param >> 2].name;
+      pcVar3 = FormatIndString(word,CSTL_NATION_NAMES,e->param & 3);
+      pcVar4 = gCityData.cities[e->param >> 2].name;
       goto LAB_000189da;
     case 0x1a:
       bVar1 = e->param;
       list = CSTL_RELATIVES;
 LAB_00018ac2:
-      pcVar2 = FormatIndString(word,list,(uint)bVar1);
+      pcVar3 = FormatIndString(word,list,(uint)bVar1);
 LAB_0001898c:
-      line = FormatHandle(dated,pcVar2);
+      line = FormatHandle(dated,pcVar3);
       break;
     default:
       goto switchD_00018958_caseD_1b;
@@ -5896,19 +5897,19 @@ LAB_000188de:
 
 /* Game rules, see analysis/game_rules.md */
 
-void AddLogEntry(short type,short param)
+void AddLogEntry(LogType type,short param)
 
 {
-  long lVar1;
+  long idx;
   
   if (0x3f < gLogCount) {
     BlockMove(gLog + 0x20,gLog,0x80);
     gLogCount = gLogCount + -0x20;
   }
-  lVar1 = (long)gLogCount;
-  gLog[lVar1].day = gDay + gYearsInEra * 0x168;
-  gLog[lVar1].type = (byte)type;
-  gLog[lVar1].param = (byte)param;
+  idx = (long)gLogCount;
+  gLog[idx].day = gDay + gYearsInEra * 0x168;
+  gLog[idx].type = (LogType8)type;
+  gLog[idx].param = (byte)param;
   gLogCount = gLogCount + 1;
   return;
 }
@@ -6094,7 +6095,7 @@ short InquireAboutVillains(short source,short town)
         logParam = nextTown;
       }
       logParam = logParam + (int)(villainOfs / 8) * 0x40;
-      AddLogEntry(9,logParam);
+      AddLogEntry(LOG_VILLAIN,logParam);
       ShowCStrWindowFormatted
                 ((matches[choice] + 2) * 8,(14 - matches[choice]) * 8,source,(uint)gVillains[v].id,
                  (long)(int)(logParam & 0x3f) * 0x1c + 0x39be0);
@@ -6484,7 +6485,7 @@ void MissionReached(void)
 
 {
   uint param;
-  uint type;
+  LogType type;
   
   gWrapWidth = 240;
   ShowCStrWindowFormatted
@@ -6493,11 +6494,11 @@ void MissionReached(void)
   WaitClickToContinue(96,176);
   if (gMission.type == MISSION_PIRATE) {
     param = (int)(char)gMission.targetTown & 0x3fU | ((int)(char)gMission.pirate & 0x18U) << 3;
-    type = (int)(char)gMission.nation << 6 | 0x22;
+    type = (int)(char)gMission.nation << 6 | LOG_PIRATE_CAUGHT;
   }
   else {
     param = (uint)(char)gMission.targetTown;
-    type = (int)(char)gMission.type + 0x1f;
+    type = (int)(char)gMission.type + LOG_ACCEPT_RESCUE;
   }
   AddLogEntry(type,param);
   gMission.type = -gMission.type;
@@ -7877,7 +7878,7 @@ void InitSchedules(void)
       entry->day = logDay;
       if (bVar2 == 0) {
         uVar1 = XbiosRandom();
-        entry->type = (char)((uVar1 & 0xffff) % 5) + 0xb;
+        entry->type = (char)((uVar1 & 0xffff) % 5) + LOG_INDIAN_ATTACK;
         if (gTownCount == 0) {
           bVar2 = 0;
         }
@@ -7887,7 +7888,7 @@ void InitSchedules(void)
         }
       }
       else {
-        entry->type = bVar2 + 0x11;
+        entry->type = bVar2 + LOG_PEACE;
         bVar2 = (char)natB + (char)n * '\x04';
       }
       entry->param = bVar2;
@@ -9401,7 +9402,7 @@ short SeaEncounter(short *level)
           return 1;
         }
         gLastEncounterDay = gDay + gYearsInEra * 0x168;
-        ShowShipsLog(2);
+        ShowShipsLog(LOG_PAGE_NEWS);
       }
     }
   }
@@ -12140,7 +12141,7 @@ void TavernTellExploits(void)
   char *pcVar3;
   LogEntry *entryReg;
   LogEntry *entry;
-  short exploit;
+  LogType exploit;
   Handle format;
   Handle text;
   char buf [32];
@@ -12152,34 +12153,36 @@ void TavernTellExploits(void)
                 (uint)gTavernPictureVariants[lVar1][1]);
   GetLastPictureVariants(gTavernPictureVariants[lVar1],gTavernPictureVariants[lVar1] + 1);
   entryReg = gLog + (gLogCount + -1);
-  if (gLog[gLogCount + -1].type != 1) goto LAB_00021bb8;
+  if (gLog[gLogCount + -1].type != LOG_VISIT) goto LAB_00021bb8;
   do {
     entryReg = entryReg + -1;
 LAB_00021bb8:
-  } while ((((8 < entryReg->type) && (entryReg->type < 0x16)) || (0x1a < entryReg->type)) &&
-          ((LogEntry *)((long)&gLogCount + 1) < entryReg));
-  if ((entryReg < gLog) || ((entryReg->type == 1 && (entryReg->param == gCurrentCityIndex)))) {
+  } while ((((LOG_BURIED_TREASURE < entryReg->type) && (entryReg->type < LOG_TOWN_CAPTURED)) ||
+           (LOG_RELATIVE_FOUND < entryReg->type)) && ((LogEntry *)((long)&gLogCount + 1) < entryReg)
+          );
+  if ((entryReg < gLog) || ((entryReg->type == LOG_VISIT && (entryReg->param == gCurrentCityIndex)))
+     ) {
     exploit = 0;
   }
   else {
-    exploit = entryReg->type & 0x3f;
+    exploit = entryReg->type & (LOG_DELIVER_LETTER|LOG_ACCEPT_RESCUE);
   }
   pcVar2 = FormatIndString(buf,CSTL_TAVERN_EXPLOITS,exploit);
   formatReg = GetCStr(CSTR_TAVERNKEEPER_LISTENS_INTEREST_DESCRIBE);
   formatReg = FormatHandle(formatReg,pcVar2);
   switch(exploit) {
-  case 1:
-  case 3:
-  case 0x17:
+  case LOG_VISIT:
+  case LOG_PLUNDERED:
+  case LOG_ATTACK_REPULSED:
     pcVar2 = gCityData.cities[(int)(uint)entryReg->param].name;
     break;
-  case 2:
+  case LOG_PROMOTED:
     pcVar2 = FormatIndString(word,CSTL_RANK_TITLES,entryReg->param & 0x3f);
     nation = entryReg->param >> 6;
     goto LAB_00021ca2;
-  case 4:
-  case 5:
-  case 6:
+  case LOG_SHIP_CAPTURED:
+  case LOG_SHIP_SUNK:
+  case LOG_SHIP_ENGAGED:
     FormatIndString(word,CSTL_SHIP_TYPES,entryReg->param & 0xf);
     if (('@' < word[0]) && (word[0] < '[')) {
       word[0] = word[0] + ' ';
@@ -12194,11 +12197,11 @@ LAB_00021d4c:
   default:
     text = formatReg;
     goto LAB_00021d60;
-  case 0x16:
+  case LOG_TOWN_CAPTURED:
     pcVar2 = FormatIndString(buf,CSTL_NATION_ADJ,entryReg->param & 3);
     pcVar3 = gCityData.cities[entryReg->param >> 2].name;
     goto LAB_00021d4c;
-  case 0x1a:
+  case LOG_RELATIVE_FOUND:
     pcVar2 = FormatIndString(buf,CSTL_RELATIVES,(uint)entryReg->param);
   }
   text = FormatHandle(formatReg,pcVar2);
@@ -12380,7 +12383,7 @@ void VisitTavern(void)
   uVar1 = iVar3 - gLastEncounterDay;
   gLastEncounterDay = iVar3;
   if (0x1e < uVar1) {
-    ShowShipsLog(1);
+    ShowShipsLog(LOG_PAGE_TAVERN);
   }
   InquireAboutVillains(1,gCurrentCityIndex);
   return;
@@ -14084,7 +14087,7 @@ short SaveGameDialog(void)
       err = WriteSaveHeader(file,*description);
     }
     if (err == 0) {
-      AddLogEntry(0x1b,0);
+      AddLogEntry(LOG_SAVED,0);
       err = WriteSaveGame(file);
       gLogCount = gLogCount + -1;
     }
@@ -23738,8 +23741,8 @@ void DrawLineLow(GrafPort *port,short h,short v)
       if ((port->mode & 2) != 0) {
         iVar3 = iVar3 + 0x10;
       }
-      uRam0002e75a = *(undefined4 *)((long)gLinePlotRegOps[0] + (long)(iVar3 << 3));
-      uRam0002e75e = *(undefined4 *)((long)gLinePlotRegOps[0] + (long)(iVar3 << 3) + 4);
+      uRam0002e75a = *(undefined4 *)(&gLinePlotRegOps + (iVar3 << 3));
+      uRam0002e75e = *(undefined4 *)(&LAB_000302a4 + (iVar3 << 3));
       puVar19 = extraout_A0;
       iVar3 = iVar5;
 LAB_0002e750:
