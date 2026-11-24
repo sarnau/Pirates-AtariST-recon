@@ -6,7 +6,8 @@ or Ghidra's listing).
 
 **How sure:** **[run]** reproduced in the Hatari emulator (`runtime_verification.md`); **[asm]** confirmed in the assembly; **[dec]** confirmed in the decompile; **[L]** the mechanism is
 confirmed, but the effect in play is inferred. "Where" names the documentation that discusses the entry
-(`mwc_library.md` sections are quoted by their headings).
+(`mwc_library.md` sections are quoted by their headings). **FIX_BUGS:** says what the rebuild's `FIX_BUGS 1` switch
+(`source/dat/src/pirates.h`) does about the entry.
 
 Groups:
 1. **Real bugs**: wrong behaviour that a normal game can reach.
@@ -24,6 +25,7 @@ Groups:
   then zero-extended into a long and compared with 0xFFFF (0x2248A). The add is 16-bit, so the sum has already wrapped;
   the cap can never fire (Ghidra removes it as unreachable).
 * **Effect:** a sack that takes gold10 past 65,535 (655,350 gold) leaves you with the remainder: you lose 655,360 gold.
+* **FIX_BUGS:** the sum is formed in long (`(unsigned long)gParty.gold10 + …`), so the 65,535 cap works; the same wrapping add in TradeScreen's selling path (0x2214E) gets the same fix (trade.c).
 * **Where:** game_rules.md 1.2; mwc_library.md "SackTown and TradeScreen", "UI library, formatting, heap and libc
   locals" (DrawTradeScreen).
 
@@ -35,6 +37,7 @@ Groups:
   A failed mission also gives attitude −1, so success and failure both hurt the attitude. Since Missions only offers a
   mission while attitude ≥ 0 (0x1387C `blt`) and a new career starts at 0, a completed mission usually stops that
   governor's missions until something else raises his attitude.
+* **FIX_BUGS:** subtracts the (negated) type, so a completed mission raises the attitude by 1..4 (governor.c).
 * **Where:** mwc_library.md "Mission fields"; game_rules.md 4.5.
 
 ### 1.3 PlacePartyNextToTown tries the wrong squares — `0x151F8 PlacePartyNextToTown` [dec] [run]
@@ -47,6 +50,7 @@ Groups:
   are affected. Gibraltar, Martinique and Trinidad put the party two rows below the town although (x − 1, y) is sea;
   Cumaná, with sea only to its left, is not moved at all. Panama gets a sea square only because of the bug. Gran
   Granada, Pto. Príncipe and Villa Hermosa find no square either way. The other 31 have sea directly above or below.
+* **FIX_BUGS:** tries (x, y − 1), (x, y + 1), (x − 1, y), (x + 1, y) (travel.c).
 * **Where:** mwc_library.md "Land battle, melee, voyage, sun sight and calendar locals".
 
 ### 1.4 Villains avoid towns with a large garrison — `0x12332 MoveVillains`, 0x12464 [asm]
@@ -55,6 +59,7 @@ Groups:
   value −999.
 * **Effect:** a town whose garrison (in tens) exceeds its gold (in thousands) can never be chosen as a villain's next
   town; the intended preference for well-guarded towns is reversed for the best-guarded ones.
+* **FIX_BUGS:** the difference is a signed int, shifted with `asr`, so a garrison larger than the gold raises the score as intended (monthly.c).
 * **Where:** mwc_library.md "MoveVillains and the villain trail".
 
 ### 1.5 villainPresent stays set after the evil Spaniard is beaten or flees — `0x10DD0 CheckEvilSpaniardInTown` [dec] [asm]
@@ -70,6 +75,7 @@ Groups:
   * The fled villain's new town is unflagged, so a second villain can move in; the fled villain's next MoveVillains
     step clears that town (trail[0]), which can remove the second villain's valid flag.
   * A rescue (SearchForTreasure) frees all villains without clearing their flags either.
+* **FIX_BUGS:** CheckEvilSpaniardInTown clears the town's flag when the villain flees and sets it on the flee town if he got away (town.c); a rescue clears the flag of every town (SearchForTreasure, travel.c). Villain creation (3.6) is unchanged.
 * **Where:** mwc_library.md "CheckEvilSpaniardInTown, InquireAboutVillains and gNameListSel", "Villain fields";
   land_and_melee.md B.2 (the 128·villainPresent defenders).
 
@@ -79,6 +85,7 @@ Groups:
 * **Effect:** with fewer than 8 crew per departing ship the crew wraps to about 65,000; the capacity test then moves
   "the excess" to the land party, which has about 65,536 + crew − capacity men while the parties are apart.
   RejoinParty's word add wraps the total back. Without enough food the food byte wraps to about 255 tons.
+* **FIX_BUGS:** the departing party takes at most crew − 1 men and at most the food there is (travel.c).
 * **Where:** mwc_library.md "DivideParty and RejoinParty".
 
 ### 1.7 A fort landing costs fame — `0x1E424 SeaBattle`, 0x1E832–0x1E858 [asm]
@@ -86,6 +93,7 @@ Groups:
   fort, outcome 5 is the successful landing, but it takes the "failed boarding" branch.
 * **Effect:** each landing after a fort battle costs 2 fame and adds 16 town alert before the assault even starts
   [L: unintended is an inference; the code is certain].
+* **FIX_BUGS:** against a fort, outcome 5 skips the failed-boarding penalty; the landing follows as before (seabtl.c).
 * **Where:** sea_battle.md 9.
 
 ### 1.8 (withdrawn) The title overlay is shown after all — `0x1D630 ShowTitlePicture`, 0x1D838 [asm] [run]
@@ -106,12 +114,14 @@ Groups:
   gDisabledChoices is 0 at both calls (it is set only for a menu and cleared after it), so nothing changes. With
   gDisabledChoices poked to 5 inside an alert, lines 0 and 2 of the alert were drawn grey; AskFamilyName's 3 is past
   its 2 lines and could not grey anything.
+* **FIX_BUGS:** both calls pass lineCount as firstChoice, i.e. no choice lines (newgame.c, filesel.c).
 * **Where:** mwc_library.md "Mac Toolbox types" (DrawWrappedLines), "AskFamilyName, SaveFileSelector, SaveReply".
 
 ### 1.10 CopyBitsLow never shields the cursor around the source — `0x2ED68 CopyBitsLow`, 0x2ED7A [asm]
 * **What:** to choose which rectangle to shield, it compares the low word of `src` (a `BitMap *`) with the high word
   of `gCursorScreen` (a pixel address, 0x381DA). They never match, so the destination rectangle is always shielded.
 * **Effect:** none visible: SaveScreenBits, the one caller that copies from the screen, hides the cursor itself.
+* **FIX_BUGS:** not fixed: CopyBitsLow is assembly (blit.s), and the assembler has no conditionals.
 * **Where:** mwc_library.md "Mac Toolbox types" (CopyBitsLow).
 
 ### 1.11 Every career starts in "January" — `0x1861A AdvanceDays` [dec] [run]
@@ -120,19 +130,48 @@ Groups:
 * **Effect:** for the first weeks the merchant prices use the January factor ×2 (7 / 6 / 6 instead of 5 / 4 / 4 at
   gDay 171), a voyage started then gets wind strength 3 (4 storms), and the treasure-fleet / silver-train month
   checks see January. Seen in the emulator: gDay = 171 with gMonth = 0.
+* **FIX_BUGS:** RestoreStateAfterLoad sets `gMonth = gDay / 30`; it runs for a new career, a famous expedition and a loaded game, so a loaded game (gMonth is not saved) gets the right month too (career.c).
 * **Where:** game_rules.md names table and 1.1; runtime_verification.md.
 
 ### 1.12 The crew's share overflows 16 bits — `0x10296 DividePlunder` [run]
 * **What:** the share `amount` is a 16-bit int: int(0.8 · gold10 / crew + 0.5) above 32767 saturates to 0x8000.
 * **Effect:** gold10 65000 with a crew of 1 gives a share of 52000, shown as "327680 gold"; sqrt of the negative
   value makes the crew "angry", and there is no fame gain. Needs a very large hoard per man.
+* **FIX_BUGS:** the share is formed as a double and capped at 32,767 (shown as 327,670 gold), so the mood and the fame use the capped value (town.c).
 * **Where:** game_rules.md 2.2; runtime_verification.md.
 
 ### 1.13 Fame wraps at the plunder division — `0x10296 DividePlunder`, `0x1919E ResetParty` [run]
 * **What:** `gFame = (gFame + int(sqrt(share)) + 1) / 2` is stored into a signed byte without a clamp.
 * **Effect:** fame 120 with gold10 30000 and crew 1 gives (120 + 154 + 1) / 2 = 137, stored as −119. ResetParty then
   sets the new crew to fame + 16 = −53 (it only checks for 0).
+* **FIX_BUGS:** the new fame is capped at 127 (town.c), and ResetParty gives at least one man for any fame below −15 (career.c).
 * **Where:** game_rules.md 2.2; runtime_verification.md.
+
+### 1.14 PlaceCastawayOnIsland never moves the party — `0x1509C PlaceCastawayOnIsland` [asm]
+* **What:** the offsets are written `y = py + (i & 1) ? -d : d` without parentheses, which is
+  `(py + (i & 1)) ? -d : d`: 0x150D0–0x150E8 (`andi.w #1; add.w py; beq`) gives y = −2(i + 1) whenever
+  py + (i & 1) ≠ 0, so always for a real party. x is computed the same way (0x15100–0x15118) and from the outer index
+  i (`move.w D7,D0` at 0x15100, D7 = i) instead of j (D6). x is then negative, `x < 6` (0x1511C) skips every
+  candidate, and the function returns without moving the party. Intended: y = py ± 2(i + 1) and x = px ± 2(j + 1),
+  alternating, for a sea point with land on all four sides (and y − 2x ≤ 64).
+* **Effect:** after the last ship is lost at sea (RemoveShip, CStr 286 "washed ashore on an uncharted island") the new
+  ship starts where the old one sank. With the intended search the result would rarely differ: replayed offline on
+  `data/terrain.txt`, the map has only two sea points with land on all four sides, (81, 79) and (104, 160), each
+  joined to the sea only diagonally; the fixed search reaches (81, 79) from 199 and (104, 160) from 176 of the
+  25,302 sea points, and from all others it finds nothing either [L: offline replay, not played].
+* **FIX_BUGS:** the ternaries are parenthesised and x steps with j (travel.c). The new ship can then start in one of
+  those two one-point inlets; whether it can sail out diagonally is not checked.
+* **Where:** found while rebuilding travel.c (`source/dat/src/travel.c`).
+
+### 1.15 (not a bug) SearchForTreasure's "result" — `0x140E2 SearchForTreasure` [asm]
+* **What:** the function has no return statement, so d0 at its exit is whatever its last call left there; Ghidra
+  types it `short` and mwc_library.md describes that d0 as "1 if something was found, otherwise
+  WaitClickToContinue's result".
+* **Callers:** only TravelMenu's "search" case: `jsr 0x140E2; bra 0x13ADC` (0x13CB8), and the loop head at 0x13ADC
+  reloads `choice` from −2(A6). Nothing reads the d0.
+* **Effect:** none.
+* **FIX_BUGS:** nothing to fix: no caller uses the value (travel.c is unchanged here).
+* **Where:** mwc_library.md "ShowTreasureMap and SearchForTreasure".
 
 ## 2. Latent bugs
 
@@ -150,6 +189,7 @@ Groups:
     rewrite both) and the heap after the 0x74-byte node.
   * A length over 120 / 256 overwrites the stack frame, including descLen itself (so the "ok" compare uses the
     overwritten value); over 132 / 262 it reaches the saved A6 and the return address, and can crash the load dialog.
+* **FIX_BUGS:** ReadSaveFileInfo rejects a length outside 0..120 and cuts line 1 / line 2 to their 45 / 46 bytes (filesel.c); ReadSaveHeader checks the tag and rejects a length outside 0..256 (savegame.c).
 * **Where:** mwc_library.md "File dialogs, disk prompts, critical-error handler", "Career setup, intro, log, Hall of
   Fame and save / load locals".
 
@@ -162,6 +202,7 @@ Groups:
   it is read short. It never triggers with the shipped files:
   walking the data areas of APIRATES.REZ (373 resources) and BPIRATES.REZ (144) gives a largest resource of 15,451 bytes
   [checked against the files].
+* **FIX_BUGS:** in the unprotected build only: LoadResource and LoadPreloadResource read the whole length in 16 KB pieces (a new ReadResLong, resource.c), and openres.c's OpenResFile reads the whole map with it. Not fixed with the protection: its OpenResFile is assembly (resprot.s), and resprot.s branches into resource.c (EnsureResFileOpen) and trace.s with fixed displacements, so resource.c must keep its size there.
 * **Where:** mwc_library.md "Leftover fixes", "Remaining struct fields" (ResHeader).
 
 ### 2.3 NearestTown returns garbage for an empty list — `0x1788E NearestTown` [dec] [asm]
@@ -169,6 +210,7 @@ Groups:
   loop never runs and the function returns stack garbage (0x17906).
 * **Effect:** none in a normal game: AddTreasureMapPiece and ApplyStartingSetup pass gTownCount, MapEngineNearestTown
   passes VoyageState.townCount (set from gTownCount), and gTownCount is > 0.
+* **FIX_BUGS:** `best` starts at 0, so an empty list returns town 0 (steer.c).
 * **Where:** mwc_library.md "Land battle, melee, voyage, sun sight and calendar locals", "Pointer types and indirect
   jumps".
 
@@ -179,12 +221,14 @@ Groups:
   play does not produce that index [L]. Reproduced by poking the index (gTownCount = 39 in the 1660 career; record
   39 is the Florida Channel waypoint at (67, 51)): "You are imprisoned in Florida Channel", and the party is moved
   from (83, 117) to (67, 50). Index 40 takes the "away" branch as documented.
+* **FIX_BUGS:** the test is `gCurrentCityIndex >= gTownCount` (melee.c).
 * **Where:** mwc_library.md "Town, governor, tavern and retirement locals" (CapturedByEnemy).
 
 ### 2.5 AddTreasureMapPiece ORs in an unset register — `0x192B8 AddTreasureMapPiece`, 0x1939E [asm]
 * **What:** when site 0 already has all 5 pieces, the random-piece loop is skipped and `pieces |= D6` runs with D6
   never set in this function (the caller's value).
 * **Effect:** none: TavernMapSeller only offers a piece while `pieces != 0x1F`.
+* **FIX_BUGS:** `piece` starts at 0, so a complete map stays as it is (career.c).
 * **Where:** mwc_library.md "Duel, AddTreasureMapPiece and HiddenSite".
 
 ### 2.6 Flagship crew can go negative — `0x2AAB6 InitBattleShips` [dec] [run]
@@ -195,6 +239,7 @@ Groups:
   value as menP. Run time, crew 10 with 3 sloops: "We have −6 men and 8 cannon ready for battle", battle block crew
   0xFFFA (−6) and guns 8 (the crew limit is skipped), and the boarding starts with menP −6 ("Shaken", playerPoints 8).
   The first crew-roll loss clamps menP to 1.
+* **FIX_BUGS:** not fixed: InitBattleShips is assembly (seaeng.s).
 * **Where:** sea_battle.md 4.
 
 ### 2.7 Unchecked buffers in the picture and sound code [dec] [asm]
@@ -215,6 +260,7 @@ Groups:
   (0x2E48C–0x2E49E). The index wraps at 30, so nothing is written outside the ring, but with more than 29 bytes
   pending the tail overtakes the head and queued messages are lost.
 * **Effect:** none with the game's own data. The MIDI loss depends on timing, not data [L].
+* **FIX_BUGS:** the C parts are fixed (picture.c): AllocAnimBuffer returns NULL when the buffer is full (or was never allocated) and AllocBitmap passes the size as a long; ParseAnimGroupHeader cuts the script to 251 bytes and the NUL; DecodePackBitsPlanarBitmap rejects a picture wider than 320 pixels. Not fixed: LZW_Decompress (lzw.s) and MidiSend3 (mididigi.s) are assembly.
 * **Where:** mwc_library.md "Mac Toolbox types" (picture buffer, animation groups), "ShowTitlePicture" (LoadAnimPicture
   details), "MIDI output driver".
 
@@ -230,6 +276,7 @@ Groups:
   of the table at 0x31FDC (0x271D4) passes over without a Munger call. A format with an unknown `%x` followed later by
   any known conversion (%c %d %h %l %n %s %u %%) therefore hangs.
 * **Effect:** none seen; whether any game text contains an unknown `%x` before another conversion is not checked [L].
+* **FIX_BUGS:** after a partial match the search goes on at the next byte, and a pattern cut off by the end of the data is no match (toolutil.c).
 * **Where:** mwc_library.md "UI library, formatting, heap and libc locals" (Format expansion).
 
 ## 3. Quirks

@@ -372,7 +372,12 @@ Missions()
 				else
 					ShowCStrWindow(8, 8, CSTR_I_AM_GREATLY_PLEASED);
 				gReputation[gMission.nation]++;
+#if FIX_BUGS
+				/* fix for bug 1.2 (original_game_bugs.md): type is negated when done, so subtract it */
+				gCityData.cities[gMission.fromTown].attitude -= gMission.type;
+#else
 				gCityData.cities[gMission.fromTown].attitude += gMission.type;
+#endif
 			}
 			WaitClickToContinue(64, 176);
 			gMission.type = MISSION_NONE;

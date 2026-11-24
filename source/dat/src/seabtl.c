@@ -520,7 +520,14 @@ int fort, wind, level;
 			gCurrentCity->prosperity = 0;
 		break;
 	case SEA_CONTACT:
+#if FIX_BUGS
+		/* fix for bug 1.7 (original_game_bugs.md): a fort landing is not a failed boarding */
+		if (fort)
+			;
+		else if (Boarding(battle)) {
+#else
 		if (!fort && Boarding(battle)) {
+#endif
 			CaptureShip(battle->enemyType, battle->enemyDamage, battle->enemyGuns + 1 & ~1);
 			logType = LOG_SHIP_CAPTURED;
 		} else {

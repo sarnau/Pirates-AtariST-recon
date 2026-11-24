@@ -2,7 +2,7 @@
 
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp
   PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_L \\
-      uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py [--no-compile] [--no-protection]
+      uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py [--no-compile] [--no-protection] [--fix-bugs]
 
 Compiles all 46 modules (cc -c) and links them in module order, the way cc
 drives ld, with crts0.o and libm from MWC 2.1.7 and libc from 3.0.5:
@@ -15,6 +15,11 @@ see pirates.h): the C files are compiled with -DCOPY_PROTECTION=0, the
 protection-only assembly files (PROTECTION_FILES) are left out, openres.c takes
 their place, and the result goes to source/build/noprot/. It is not compared:
 it is not meant to match the original.
+
+--fix-bugs compiles with -DFIX_BUGS=1 (see pirates.h and
+extracted/analysis/original_game_bugs.md): the original game's bugs are fixed.
+It combines with --no-protection; the output goes to source/build/<variant>/
+(fixed, noprot, noprot_fixed) and is not compared.
 """
 import re, shutil, struct, sys
 from pathlib import Path
@@ -64,7 +69,9 @@ NOPROT_REPLACES = {'resprot.s': 'openres.c'}
 def main(args):
     files = module_files()
     protect = '--no-protection' not in args
-    cflags = '' if protect else '-DCOPY_PROTECTION=0 '
+    fix = '--fix-bugs' in args
+    cflags = ('' if protect else '-DCOPY_PROTECTION=0 ') + ('-DFIX_BUGS=1 ' if fix else '')
+    variant = '_'.join(v for v, on in (('noprot', not protect), ('fixed', fix)) if on)
     if not protect:
         files = [NOPROT_REPLACES.get(f, f) for f in files if f not in PROTECTION_FILES or f in NOPROT_REPLACES]
     tree = mwcenv.Tree()
@@ -88,13 +95,13 @@ def main(args):
     built = tree.path / 'obj/PIRATES.DAT'
     if not built.exists():
         print('no PIRATES.DAT was linked'); return 1
-    dest = ROOT / 'source/build' / ('' if protect else 'noprot')
+    dest = ROOT / 'source/build' / variant
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copy(built, dest / 'PIRATES.DAT')
     shutil.copy(tree.path / 'obj/PIRATES.UNX', dest / 'pirates.unx')
-    if not protect:
+    if variant:
         p = mwcobj.read_prg(built.read_bytes())
-        print(f'PIRATES.DAT without copy protection: {built.stat().st_size} bytes (text {len(p.text)}, data {len(p.data)}, bss {p.bss}) -> {dest}')
+        print(f'PIRATES.DAT ({variant}): {built.stat().st_size} bytes (text {len(p.text)}, data {len(p.data)}, bss {p.bss}) -> {dest}')
         return 0
     a, b = ORIG.read_bytes(), built.read_bytes()
     for row in compare(a, b):

@@ -29,6 +29,20 @@
 #endif
 
 /*
+ * FIX_BUGS 0 (the default) builds the shipped game, byte for byte, bugs
+ * and all. 1 (cc -DFIX_BUGS=1, or tools/linkdat.py --fix-bugs) fixes the
+ * original game's bugs that lie in C code: each fix is an #if FIX_BUGS
+ * block that names its entry in extracted/analysis/original_game_bugs.md,
+ * with the original code, token for token, in the #else part. Bugs in the
+ * assembly modules are not fixed (the assembler has no conditionals), nor
+ * are the quirks of section 3 of that file. It combines with
+ * COPY_PROTECTION; the result is not the original binary.
+ */
+#ifndef FIX_BUGS
+#define FIX_BUGS	0
+#endif
+
+/*
  * Routines whose names collide with another within the 15 significant
  * characters of a symbol; see tools/names_alias.tsv.
  */

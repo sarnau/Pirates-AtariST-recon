@@ -144,7 +144,12 @@ int *prices;
 		DrawCString(text);
 		FormatIndString(text, CSTL_TRADE_LABELS, TL_PLUNDERED);
 		DrawCString(text);
+#if FIX_BUGS
+		/* fix for bug 1.1 (original_game_bugs.md): add in long, so the cap works */
+		gold = (unsigned long)gParty.gold10 + *amounts;
+#else
 		gold = gParty.gold10 + *amounts;
+#endif
 		if (gold > MAXGOLD10)
 			gold = MAXGOLD10;
 		gParty.gold10 = gold;
@@ -305,7 +310,12 @@ int *prices;
 								have[row]--;
 								amounts[row]++;
 								if (prices[row]) {
+#if FIX_BUGS
+									/* fix for bug 1.1 (original_game_bugs.md): the same add when selling */
+									gold = (unsigned long)gParty.gold10 + (unsigned)prices[row];
+#else
 									gold = gParty.gold10 + (unsigned)prices[row];
+#endif
 									if (gold > MAXGOLD10)
 										gold = MAXGOLD10;
 									gParty.gold10 = gold;

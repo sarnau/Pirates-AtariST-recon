@@ -197,7 +197,12 @@ MoveVillains()
 					r = RANDOM(gDifficulty + 5);
 					if (r * r > dist) {
 						r = -city->attitude * 4;
+#if FIX_BUGS
+						/* fix for bug 1.4 (original_game_bugs.md): a signed difference and shift */
+						r += (int)city->gold1000 - (int)city->soldiers10 >> 3;
+#else
 						r += city->gold1000 - city->soldiers10 >> 3;
+#endif
 						ref = &gCityData.cities[gNationAlertTown[v->nationPlus1 - 1]];
 						r -= ABS(city->x - ref->x) + ABS(city->y - ref->y);
 						r += 255;

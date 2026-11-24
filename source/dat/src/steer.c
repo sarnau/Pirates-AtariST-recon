@@ -82,6 +82,10 @@ int count;
 	int best;
 
 	bestDist = 0xFFFF;
+#if FIX_BUGS
+	/* fix for bug 2.3 (original_game_bugs.md): town 0 for an empty list, not stack garbage */
+	best = 0;
+#endif
 	city = gCityData.cities;
 	for (i = 0; i < count; i++, city++) {
 		dist = ABS(city->x - x) + ABS(city->y - y);

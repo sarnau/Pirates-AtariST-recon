@@ -26,6 +26,31 @@ ResRefEntry *FindResRefByHandle();
 #define REFLIST(map, type) \
 	((ResRefEntry *)((long)&(map)->numTypesMinus1 + (type)->refListOffset))
 
+#if FIX_BUGS && !COPY_PROTECTION
+/*
+ * fix for bug 2.2 (original_game_bugs.md): read() takes a 16-bit count, so
+ * a length of 32 KB or more is read in pieces of 16 KB.  Also used by
+ * openres.c for the map.  Only without the protection: resprot.s branches
+ * to EnsureResFileOpen and to trace.s with fixed displacements, so with it
+ * this file must keep its size.
+ */
+ReadResLong(fd, buf, length)
+int fd;
+register char *buf;
+long length;
+{
+	register int n;
+
+	while (length > 0) {
+		n = length > 0x4000L ? 0x4000 : (int)length;
+		if (read(fd, buf, n) != n)
+			return;
+		buf += n;
+		length -= n;
+	}
+}
+#endif
+
 /* Closes the resource files when playing from floppies. */
 CloseResFiles()
 {
@@ -76,8 +101,13 @@ Handle theResource;
 		read(map->fileRef, &length, 4);
 		ReallocHandle(ref->handle, length);
 		if (*ref->handle) {
+#if FIX_BUGS && !COPY_PROTECTION
+			/* fix for bug 2.2 (original_game_bugs.md): all of the length */
+			ReadResLong(map->fileRef, *ref->handle, length);
+#else
 			/* only the low word of the length reaches read() */
 			read(map->fileRef, *ref->handle, (int)length);
+#endif
 			HSetRBit(ref->handle);
 			if (ref->attributes & RES_PURGEABLE)
 				HPurge(ref->handle);
@@ -129,7 +159,12 @@ register ResMap *map;
 			 * sign-extends it: a resource of 32 KB or more would be
 			 * read to the end of the file.
 			 */
+#if FIX_BUGS && !COPY_PROTECTION
+			/* fix for bug 2.2 (original_game_bugs.md): all of the length */
+			ReadResLong(map->fileRef, *ref->handle, length);
+#else
 			read(map->fileRef, *ref->handle, (int)length);
+#endif
 			HSetRBit(ref->handle);
 			if (ref->attributes & RES_PURGEABLE)
 				HPurge(ref->handle);

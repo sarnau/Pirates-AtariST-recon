@@ -377,6 +377,32 @@ int withInfo;
 		}
 		if (sfe && withInfo) {
 			ok = read(fh, &descLen, 2) == 2;
+#if FIX_BUGS
+			/*
+			 * fix for bug 2.1 (original_game_bugs.md): the length must fit
+			 * desc, and each line is cut to fit line1 / line2
+			 */
+			if (ok)
+				ok = descLen >= 0 && descLen <= sizeof(desc)
+				    && read(fh, desc, descLen) == descLen;
+			if (ok) {
+				src = desc;
+				dst = sfe->line1;
+				for (n = descLen; n > 0 && *src != '\r'; n--, src++)
+					if (dst < sfe->line1 + sizeof(sfe->line1) - 1)
+						*dst++ = *src;
+				*dst = 0;
+				if (n > 0) {
+					src++;
+					n--;
+				}
+				dst = sfe->line2;
+				for (; n > 0; n--, src++)
+					if (dst < sfe->line2 + sizeof(sfe->line2) - 1)
+						*dst++ = *src;
+				*dst = 0;
+			}
+#else
 			if (ok)
 				ok = read(fh, desc, descLen) == descLen;
 			if (ok) {
@@ -395,6 +421,7 @@ int withInfo;
 					*dst++ = *src++;
 				*dst = 0;
 			}
+#endif
 		}
 	}
 	if (fh >= 0)
@@ -802,7 +829,12 @@ char *text, *button0, *button1;
 	SaveScreenBits(&savePtr, box.left, box.top);
 	FillRectColor(&box, gThePort->bkColor);
 	DrawWindowFrame(&box, COLOR_TEXT);
+#if FIX_BUGS
+	/* fix for bug 1.9 (original_game_bugs.md): all four arguments; lineCount = no choice lines */
+	DrawWrappedLines(&box, text, lineCount, lineCount);
+#else
 	DrawWrappedLines(&box, text, lineCount);
+#endif
 	buttons[ALERT_LEFT].rect.bottom = buttons[ALERT_RIGHT].rect.bottom = box.bottom - 8;
 	buttons[ALERT_LEFT].rect.top = buttons[ALERT_RIGHT].rect.top
 	    = buttons[ALERT_LEFT].rect.bottom - 16;

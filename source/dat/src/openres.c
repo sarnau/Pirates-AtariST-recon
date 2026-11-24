@@ -20,6 +20,9 @@ extern PlaySelectedSound();
 extern open(), close(), read();
 extern long lseek();
 extern Handle LoadPreloadResource();
+#if FIX_BUGS
+extern ReadResLong();
+#endif
 
 ResMap *gResFileList = 0;	/* the open resource files, newest first */
 
@@ -50,8 +53,13 @@ int fileIndex;
 		return 0;
 	}
 	lseek(fd, hdr.mapOffset, SEEK_START);
+#if FIX_BUGS
+	/* fix for bug 2.2 (original_game_bugs.md): all of the map length */
+	ReadResLong(fd, (char *)map, hdr.mapLength);
+#else
 	/* as in the original, only the low word of the map length reaches read() */
 	read(fd, map, (int)hdr.mapLength);
+#endif
 	map->next = gResFileList;
 	gResFileList = map;
 	map->header = hdr;

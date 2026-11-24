@@ -133,6 +133,11 @@ int width, height;
 	if ((bm = AllocBitmap(width, height)) == 0)
 		return 0;
 	planeBytes = bm->rowBytes >> 2;
+#if FIX_BUGS
+	/* fix for bug 2.7 (original_game_bugs.md): a row must fit planeRows (320 pixels) */
+	if (planeBytes > sizeof(planeRows[0]))
+		return 0;
+#endif
 	maxPacked = planeBytes + (planeBytes + 127 >> 7);
 	dst = (int *)bm->baseAddr;
 	in = window + 256;		/* empty: the first row refills it */
@@ -193,9 +198,21 @@ unsigned *frameOffsets;
 	group->repeat[0] = 1;	/* the first step runs position 0 */
 	group->pos[0] = 0;
 	len = *src++;
+#if FIX_BUGS
+	/* fix for bug 2.7 (original_game_bugs.md): the script is cut to fit group->script */
+	if (len < sizeof(group->script)) {
+		BlockMove(src, group->script, (long)len + !(len & 1));
+		group->script[len] = 0;
+	} else {
+		BlockMove(src, group->script, (long)sizeof(group->script) - 1);
+		group->script[sizeof(group->script) - 1] = 0;
+	}
+	src += len + !(len & 1);
+#else
 	BlockMove(src, group->script, (long)len + !(len & 1));
 	src += len + !(len & 1);
 	group->script[len] = 0;
+#endif
 	BlockMove(src, frameOffsets, hdr.frameCount * 2L);
 	return hdr.frameCount;
 }
@@ -221,6 +238,11 @@ long size;
 {
 	char *block;
 
+#if FIX_BUGS
+	/* fix for bug 2.7 (original_game_bugs.md): NULL when the picture buffer is full */
+	if (!gAnimBufNext || size > gAnimBufFree)
+		return 0;
+#endif
 	block = gAnimBufNext;
 	gAnimBufNext += size;
 	gAnimBufFree -= size;
@@ -236,7 +258,12 @@ int width, height;
 	int rowBytes;
 
 	rowBytes = (width + 15 & ~15) >> 1;
+#if FIX_BUGS
+	/* fix for bug 2.7 (original_game_bugs.md): the size in long, not a signed word */
+	if (bm = (BitMap *)AllocAnimBuffer((long)rowBytes * height + 14)) {
+#else
 	if (bm = (BitMap *)AllocAnimBuffer((long)(rowBytes * height) + 14)) {
+#endif
 		bm->rowBytes = rowBytes;
 		bm->bounds.left = 0;
 		bm->bounds.top = 0;

@@ -179,8 +179,14 @@ CapturedByEnemy()
 	char buf[32];
 	char away;
 
+#if FIX_BUGS
+	/* fix for bug 2.4 (original_game_bugs.md): index gTownCount is a waypoint, not a town */
+	away = (gCurrentCity->nation & 0xFF) != gCityNation
+	    || gCurrentCityIndex >= gTownCount;
+#else
 	away = (gCurrentCity->nation & 0xFF) != gCityNation
 	    || gCurrentCityIndex > gTownCount;
+#endif
 	SetSceneMode(SCENE_SAILING);
 	gWounds++;
 	DrawPicture(16, 64, ANIM_PRISON);

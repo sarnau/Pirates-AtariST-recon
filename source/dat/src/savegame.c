@@ -206,8 +206,18 @@ int fd;
 
 	if (read(fd, &tag, 4) != 4)
 		return ERR_READ;
+#if FIX_BUGS
+	/* fix for bug 2.1 (original_game_bugs.md): check the tag and the length */
+	if (tag != SAVE_TAG)
+		return ERR_READ;
 	if (read(fd, &descLen, 2) != 2)
 		return ERR_READ;
+	if (descLen < 0 || descLen > SAVE_DESC_MAX)
+		return ERR_READ;
+#else
+	if (read(fd, &descLen, 2) != 2)
+		return ERR_READ;
+#endif
 	if (read(fd, desc, descLen) != descLen)
 		return ERR_READ;
 	return 0;

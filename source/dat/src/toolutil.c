@@ -48,6 +48,26 @@ long len2;
 		if (len1 < 0)
 			len1 = size - offset;
 	} else {
+#if FIX_BUGS
+		/*
+		 * fix for bug 2.8 (original_game_bugs.md): after a partial match
+		 * the search goes on at the next byte, and a pattern cut off by
+		 * the end of the data is not a match
+		 */
+		for (;;) {
+			while (p < end && *p != *ptr1)
+				p++;
+			if (p >= end)
+				return -1;
+			for (n = 0, pat = ptr1, q = p; n < len1 && q < end && *q == *pat; pat++, q++, n++)
+				;
+			if (n >= len1)
+				break;
+			if (q >= end)
+				return -1;
+			p++;
+		}
+#else
 		do {
 			while (*p != *ptr1 && p < end)
 				p++;
@@ -56,6 +76,7 @@ long len2;
 			for (n = 0, pat = ptr1, q = p; *q == *pat && n < len1 && q < end; pat++, q++, n++)
 				;
 		} while (n < len1 && q < end);
+#endif
 	}
 	offset = p - *h;
 	if (ptr2) {

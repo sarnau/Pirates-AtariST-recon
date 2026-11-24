@@ -405,7 +405,12 @@ char *name;
 	box.bottom = boxHeight + 80;
 	FillRectColor(&box, gThePort->bkColor);
 	DrawWindowFrame(&box, COLOR_TEXT);
+#if FIX_BUGS
+	/* fix for bug 1.9 (original_game_bugs.md): all four arguments; lineCount = no choice lines */
+	DrawWrappedLines(&box, *text, lineCount, lineCount);
+#else
 	DrawWrappedLines(&box, *text, lineCount);
+#endif
 	HUnlock(text);
 	HPurge(text);
 	buttonRect.right = box.right - 36;

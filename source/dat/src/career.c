@@ -87,6 +87,10 @@ RestoreStateAfterLoad()
 	gDay = e->day;
 	gYearsInEra = gDay / DAYS_PER_YEAR;
 	gDay -= gYearsInEra * DAYS_PER_YEAR;
+#if FIX_BUGS
+	/* fix for bug 1.11 (original_game_bugs.md): the month of the new or loaded career */
+	gMonth = gDay / DAYS_PER_MONTH;
+#endif
 	if (e->type == LOG_SAVED)
 		gLogCount--;
 	gCargo2Name = GetCStr(gEra >= ERA_1640 ? CSTR_SUGAR : gEra >= ERA_1600 ? CSTR_TOBACCO : CSTR_HIDES);
@@ -540,8 +544,14 @@ unsigned gold10;
 	gParty.foodTons = 15;
 	gParty.foodFrac = 0;
 	gParty.shipCount = 1;
+#if FIX_BUGS
+	/* fix for bug 1.13 (original_game_bugs.md): a fame below -15 gives one man, not a wrapped crew */
+	if ((int)(gParty.crew = gFame + 16) < 1)
+		gParty.crew = 1;
+#else
 	if (!(gParty.crew = gFame + 16))
 		gParty.crew = 1;
+#endif
 	gDiscontent = 0;
 	gVisitFlags = 0;
 }
@@ -586,6 +596,10 @@ int site;			/* SITE_... */
 	}
 	if (!site) {			/* SITE_TREASURE */
 		n = rec->pieces;
+#if FIX_BUGS
+		/* fix for bug 2.5 (original_game_bugs.md): a complete map gets no extra piece */
+		piece = 0;
+#endif
 		if ((n & PIECES_COMPLETE) != PIECES_COMPLETE)
 			do
 				piece = 16 >> (unsigned)Random() % 5;

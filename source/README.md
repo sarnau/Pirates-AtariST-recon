@@ -123,6 +123,23 @@ The C sources use `#if COPY_PROTECTION`, and the default build sees exactly the 
 - **Loading:** after a fresh boot, "continue a saved game" lists `SAVEGAME.PIR` with its details ("Apprentice; 200 gold pieces"). Load returns to the St. Kitts town menu with the saved state: Jun 30, 1660; English Letter of Marque; 200 gold; "promising apprentice".
 - **Screenshots:** `extracted/analysis/images_runtime/noprot_*.png`.
 
+## Building with the original bugs fixed
+
+`FIX_BUGS` (default 0) switches the fixes in. With 1 the game is built with the bugs of `extracted/analysis/original_game_bugs.md` fixed, wherever the code is C. Each fix sits under `#if FIX_BUGS`, next to the original code under `#else`. So the default build sees exactly the original tokens and stays byte-identical.
+
+```bash
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_N uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py --no-protection --fix-bugs
+```
+
+`--fix-bugs` can also be used on its own. The output goes to `build/fixed/` or `build/noprot_fixed/`. Every entry in the bug list has a `**FIX_BUGS:**` line saying what its fix does, or why it is not fixed.
+
+| Fixed | Not fixed |
+|---|---|
+| **Real bugs:** 1.1 plunder gold cap; 1.2 mission attitude; 1.3 the squares beside a town; 1.4 villains and garrisons; 1.5 villainPresent; 1.6 dividing the party; 1.7 fort landing fame; 1.9 DrawWrappedLines; 1.11 the January start; 1.12 crew share; 1.13 fame wrap; 1.14 PlaceCastawayOnIsland | **Assembly, which the switch cannot reach:** 1.10 (blit.s), 2.6 (seaeng.s), and the LZW / MIDI parts of 2.7 |
+| **Latent bugs:** 2.1 save-file lengths; 2.2 resource lengths (unprotected build only, because resprot.s branches into resource.c at fixed offsets); 2.3 NearestTown; 2.4 home-town test; 2.5 map piece; 2.7 picture buffers; 2.8 Munger hang | **Quirks (section 3):** left as they may be intended |
+
+**Tested in Hatari (unprotected and fixed):** the game boots from a plain folder and runs through a career start (period, nation, name, difficulty, skill, the intro, the quiz and the duel) to the town menu. Fix 1.11 checked in memory: in town gDay = 140 and gMonth = 4, where the original keeps gMonth at 0. The other fixes are not yet tested in play. 1.14 needs watching: the spiral search can now place the ship in a one-square inlet, which may trap it.
+
 ## Converting a game module (how the modules were made)
 
 1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.

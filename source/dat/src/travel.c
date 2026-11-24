@@ -298,6 +298,11 @@ SearchForTreasure()
 				AddTreasureMapPiece(SITE_INCA);
 				AddLogEntry(LOG_RELATIVE_FOUND, gLostRelative);
 				gLostRelative++;
+#if FIX_BUGS
+				/* fix for bug 1.5 (original_game_bugs.md): no villain is left, so no town has one */
+				for (v = 0; v < gTownCount; v++)
+					gCityData.cities[v].villainPresent = 0;
+#endif
 				for (v = 0; v < MAX_VILLAINS; v++) {
 					gVillains[v].nationPlus1 = 0;
 					gVillains[v].town = gTownCount + 1;
@@ -473,6 +478,11 @@ DivideParty()
 	party->foodTons = 0;
 	party->goodsTons = party->cargo2Tons = party->cannon = 0;
 	party->crew = party->shipCount * 8;
+#if FIX_BUGS
+	/* fix for bug 1.6 (original_game_bugs.md): at least one man stays, the crew does not wrap */
+	if (party->crew >= gParty.crew)
+		party->crew = gParty.crew ? gParty.crew - 1 : 0;
+#endif
 	gParty.crew -= party->crew;
 
 	shipList = BuildShipListText(&gParty, 0);
@@ -502,6 +512,11 @@ DivideParty()
 	amounts[1] = party->crew;
 	amounts[5] = (party->crew * 7 >> 8) + 1;
 	amounts[6] = party->fleetPoints * 10;
+#if FIX_BUGS
+	/* fix for bug 1.6 (original_game_bugs.md): the party takes no more food than there is */
+	if (amounts[5] > gParty.foodTons)
+		amounts[5] = gParty.foodTons;
+#endif
 	gParty.foodTons -= amounts[5];
 	for (;;) {
 		TradeScreen(TRADE_PARTY, amounts, prices);
@@ -711,7 +726,8 @@ int checked;
 /*
  * After the last ship is lost: looks around the party for a sea point
  * enclosed by land and puts the party there.  (The ternaries lack their
- * parentheses, so the search only ever goes one way per row.)
+ * parentheses, and x uses i instead of j, so x and y come out negative and
+ * nothing is ever found: bug 1.14, fixed with FIX_BUGS.)
  */
 PlaceCastawayOnIsland()
 {
@@ -727,10 +743,18 @@ PlaceCastawayOnIsland()
 	py = gParty.y;
 	for (i = 0; i < 16; i++) {
 		d = (i + 1) * 2;
+#if FIX_BUGS
+		/* fix for bug 1.14 (original_game_bugs.md): parenthesised, and x steps with j */
+		y = py + ((i & 1) ? -d : d);
+		for (j = 0; j < 16; j++) {
+			d = (j + 1) * 2;
+			x = px + ((j & 1) ? -d : d);
+#else
 		y = py + (i & 1) ? -d : d;
 		for (j = 0; j < 16; j++) {
 			d = (j + 1) * 2;
 			x = px + (i & 1) ? -d : d;
+#endif
 			if (x < 6 || x > 153)
 				continue;
 			if (y >= 6 && y <= 193 && y - x * 2 <= 64
@@ -761,8 +785,14 @@ City *town;
 	result = 1;
 	x = town->x;
 	y = town->y;
+#if FIX_BUGS
+	/* fix for bug 1.3 (original_game_bugs.md): left and right of the town, not two rows below */
+	if (GetTerrain(x, --y) == TERRAIN_SEA || GetTerrain(x, y += 2) == TERRAIN_SEA
+	 || GetTerrain(--x, --y) == TERRAIN_SEA || GetTerrain(x += 2, y) == TERRAIN_SEA) {
+#else
 	if (GetTerrain(x, --y) == TERRAIN_SEA || GetTerrain(x, y += 2) == TERRAIN_SEA
 	 || GetTerrain(--x, ++y) == TERRAIN_SEA || GetTerrain(x += 2, y) == TERRAIN_SEA) {
+#endif
 		result = 0;
 		gParty.x = x;
 		gParty.y = y;

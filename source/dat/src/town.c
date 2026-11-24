@@ -159,12 +159,28 @@ DividePlunder()
 	if (ConfirmAction(CSTR_DIVIDE_PLUNDER)) {
 		ClearScreen();
 		PlaySelectedSound(TUNE_GROUP_GOOD_NEWS, XbiosRandom() & 7);
+#if FIX_BUGS
+		/* fix for bug 1.12 (original_game_bugs.md): the share is capped at 32767 */
+		root = (double)gParty.gold10 / gParty.crew * 0.8 + 0.5;
+		amount = root > 32767.0 ? 32767 : (int)root;
+#else
 		amount = (double)gParty.gold10 / gParty.crew * 0.8 + 0.5;
+#endif
 		root = sqrt((double)amount);
 		mood = root / 2.3;
 		if (mood > 3)
 			mood = 3;
+#if FIX_BUGS
+		/* fix for bug 1.13 (original_game_bugs.md): fame is capped at 127, the most a char holds */
+		{
+			int fame;
+
+			fame = ((int)root + gFame + 1) / 2;
+			gFame = fame > 127 ? 127 : fame;
+		}
+#else
 		gFame = ((int)root + gFame + 1) / 2;
+#endif
 		ShowCStrWindowFormatted(16, 2, CSTR_AMID_ANTICIPATION, amount,
 		    FormatIndString(word, CSTL_ATTITUDE, mood));
 		WaitClickToContinue(96, 176);
@@ -408,6 +424,10 @@ CheckEvilSpaniardInTown()
 		if (v->nationPlus1 && (v->town & VILLAIN_TOWN) == gCurrentCityIndex) {
 			ShowCStrWindowFormatted(32, 64, CSTR_SPOT_EVIL_SPANIARD, v->id);
 			WaitClickToContinue(96, 176);
+#if FIX_BUGS
+			/* fix for bug 1.5 (original_game_bugs.md): he leaves this town */
+			gCurrentCity->villainPresent = 0;
+#endif
 			v->town = RANDOM(gTownCount);
 			StopCurrentSound();
 			if (Duel(ANIM_ALLEY, v->id, -1, 0) == FIGHT_WON) {	/* -1: NATION_NONE */
@@ -423,6 +443,11 @@ CheckEvilSpaniardInTown()
 				AddTreasureMapPiece(SITE_RELATIVE);
 				StopCurrentSound();
 			}
+#if FIX_BUGS
+			/* fix for bug 1.5 (original_game_bugs.md): a villain who got away is in the flee town */
+			if (v->nationPlus1)
+				gCityData.cities[v->town].villainPresent = 1;
+#endif
 			found = 1;
 		}
 	}
