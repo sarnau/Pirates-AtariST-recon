@@ -326,6 +326,9 @@ register LandBattleBlock *battle;
 	char *slot;
 	unsigned long deadline;
 	char savedAttr[8];
+#if FIX_BUGS
+	long power;
+#endif
 
 	do {
 		deadline = gVblCount + 15;
@@ -526,6 +529,27 @@ register LandBattleBlock *battle;
 						battle->nearestDist = 31;
 						battle->firepower = battle->strength;
 					}
+#if FIX_BUGS
+					/*
+					 * fix for bug 1.17 (original_game_bugs.md): the hit in 32 bits.
+					 * power * 32 no longer wraps negative, and the range of the
+					 * roll is capped at 0x7FFF (it then kills any unit anyway).
+					 */
+					power = (long)battle->firepower * 32;
+					if (battle->tileEffect == EFFECT_COVER)
+						power >>= 1;
+					if (battle->tileEffect == EFFECT_WATER)
+						power <<= 1;
+					if ((battle->unit.flags & LU_TYPE_MASK) == LU_FORT) {
+						power >>= 2;
+						if (battle->nearestDist < 32)
+							battle->event = EVENT_VICTORY;
+					}
+					power = battle->nearestDist ? (power + 16) / battle->nearestDist : 0;
+					if (power > 0x7FFF)
+						power = 0x7FFF;
+					battle->scratch = power > 0 ? XbiosRandom() % (unsigned)power : 0;
+#else
 					t = battle->firepower * 32;
 					if (battle->tileEffect == EFFECT_COVER)
 						t >>= 1;
@@ -538,18 +562,26 @@ register LandBattleBlock *battle;
 					}
 					battle->scratch = battle->nearestDist && (t + 16) / battle->nearestDist
 						? XbiosRandom() % ((t + 16) / battle->nearestDist) : 0;
+#endif
 					t = battle->unit.men - ((battle->scratch >> 1) + 1);
 					if (t < 0)
 						t = 0;
 					if (t > 999)
 						t = 999;
 					battle->unit.men = t;
+#if FIX_BUGS
+					/* fix for bug 1.17: r * 128 in 32 bits, so a big hit lowers the morale */
+					power = battle->unit.men
+						? battle->unit.morale - ((long)battle->scratch << 7) / battle->unit.men : 0;
+					t = power < 0 ? 0 : power > 255 ? 255 : power;
+#else
 					t = battle->unit.men
 						? battle->unit.morale - (battle->scratch << 7) / battle->unit.men : 0;
 					if (t < 0)
 						t = 0;
 					if (t > 255)
 						t = 255;
+#endif
 					if (!(battle->unit.morale = t))
 						battle->unit.men -= battle->unit.men >> 3;
 					if (battle->nearestUnit == battle->selectedUnit)

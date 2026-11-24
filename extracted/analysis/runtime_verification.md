@@ -804,6 +804,7 @@ difference to show.
 | 2.3 | works | 0 vs 4 |
 | 2.5 | works | 0x1F vs 0xFF |
 | 1.16 | works (fix added after the first test, see below) | voyage starts at (60, 63) after the Havana escape vs (140, 114), the old place |
+| 1.17 | works (fix added later, see the end of this file) | r = 300: defenders' morale 16 → 0 vs 16 → 48; cavalry hit: pirates 50 → 0 vs 50 → 999 men |
 | 2.2 | works (crafted REZ, see below) | padded 'Data' 0 / map: normal vs heap overrun, short read, crash |
 | 2.7 | works after a repair in LoadAnimPicture (see below) | too wide / buffer full / negative size: rejected vs address error; long script cut vs spill |
 
@@ -959,3 +960,63 @@ is case t, left fixed, right unfixed.
 
 **Not tested:** AllocAnimBuffer's "never allocated" branch (it needs a failed NewPtr at start-up), and
 LZW_Decompress / MidiSend3 (assembly, not fixed).
+
+---------------------------------------------------------------------------------------------------
+
+## FIX_BUGS test of 1.17 (land-battle damage in 32 bits) — **works**
+
+Builds `noprot` (unfixed) and `noprot_fixed` with fix 1.17, each from its own folder mounted as C:; text base 0x13036.
+LandBattleStep 0x18CF2 / 0x18DC0, gLandUnits 0x40E7A / 0x410CA, XbiosRandom 0x2F2A4 / 0x2F4EC (unfixed / fixed).
+
+**Set-up:** a stub in ShowPartyStatus (Check information (150, 180) → Party status (130, 59)) sets gPartyLocation 1,
+puts the party beside the town, calls SetupCoastalBattle(blk, 0) on a 256-byte stack block, pokes gLandUnits[1..7]
+(unit 4 at unit 1 + (16, 0): melee, distance 31; unused units flags 0) and calls LandBattle(blk). For identical rolls
+in both builds XbiosRandom was patched to `move.l #K,d0; rts`. The mouse stays at (160, 100), so the selected unit
+does not move. Trace breakpoints at the roll (`divu.w d3,d0`: D3 = the range; 0x1956C / 0x1967C) and after the
+morale store (0x19602 / 0x19736) dump the shooter, the block (+0x1E r, +0x5C distance, +0x64 power, +0x68 the hit
+unit) and gLandUnits. About 210 hits were recorded; every one matches its own build's formula.
+
+**Same roll in both builds** (r = 300 forced): pirate unit 1, 999 men, morale 79, muskets 12; defender unit 4,
+infantry, 999 men, morale 16; distance 31, clear terrain.
+
+| Build | Shot | Power | Range | r | Men before → after | Morale before → after |
+|---|---|---|---|---|---|---|
+| fixed | P → D | 986 | 1018 | 300 | 999 → 742 | 16 → **0** |
+| fixed | D → P | 27 | 28 | 20 | 999 → 988 | 79 → 77 |
+| fixed | P → D | 950 | 981 | 300 | 742 → 518 | 3 → 0 |
+| unfixed | P → D | 986 | 1018 | 300 | 999 → 848 | 16 → **48** |
+| unfixed | D → P | 540 | 557 | 300 | 999 → 848 | 79 → **111** |
+| unfixed | P → D | **1176** | **−899** (64637) | 300 | 848 → 697 | 51 → 89 |
+| unfixed | D → P | 775 | 800 | 300 | 848 → 697 | 111 → 149 |
+| unfixed | P → D | 390 | 403 | 300 | 395 → 244 | 147 → **255** |
+
+In the fixed build the 0-morale rule then removes 1/8 of the men (999 − 151 = 848 → 742). In four random seeds the
+fixed build's morale never rose and power stayed below 1024; in the unfixed build random hits raised morale
+(16 → 59, 79 → 116), and one hit with a negative range rolled r = 61904 (−3632 as a word): **793 → 999 men**.
+
+**Power ≥ 1024 directly:** defender cavalry, 300 men, morale 79 (power about 1170), against 50 pirates, morale 16.
+
+| Build | Power | Range | r | Pirate men before → after | Morale before → after |
+|---|---|---|---|---|---|
+| fixed (4 seeds) | 1144–1172 | 1181–1210 | 241–1201 | 50 → 0 every time | 19 → 0 |
+| unfixed | 1176 | −899 (64637) | 33087 (−32449) | **50 → 999** | 19 → 43 |
+| unfixed | 1180 | −895 (64641) | 53113 (−12423) | **50 → 999** | 19 → 36 |
+| unfixed | 1172 | −903 (64633) | 12432 | 50 → 0 | 19 → 0 |
+
+In the same unfixed run the pirates then hit with r = 256 exactly: the defenders went 298 → 169 men, morale 79 →
+**255** (256 · 128 = 0x8000).
+
+**Regression:** with small units (40 pirates against 50 defenders, morale 79) and forced rolls K = 1000 and 12345,
+all 12 + 7 hits are identical in both builds. A normal battle (crew 40, SetupCoastalBattle's own units, about 7,200
+VBLs) gave 15 / 13 hits, each matching its build's formula. Over all runs, 187 hits had r < 256 and power < 1024; for
+each, the 16-bit and the 32-bit formula give the same result.
+
+**Notes:** the 0x7FFF cap cannot be reached in play (999 men, morale 255, cavalry and water give a range of about
+26,293). A morale past the CSt#25 table shows a blank label, not stray text. Morale 255 lasts only until the next
+recovery step clamps it to 79, about 2 battle frames later.
+
+Screenshots (left fixed, right unfixed): [fix117_morale_rises](images_runtime/fix117_morale_rises.png) (r = 300,
+after the first exchange: fixed 988 men "Strong" against 742 "Panic"; unfixed both 848, the defenders "Firm" at
+morale 48, the pirates' label blank at 111), [fix117_men_gain](images_runtime/fix117_men_gain.png) (the cavalry case:
+0 against 999 pirates); [fix117_blank_morale_unfixed](images_runtime/fix117_blank_morale_unfixed.png) (unfixed only:
+both morale labels blank).

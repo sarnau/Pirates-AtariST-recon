@@ -191,19 +191,25 @@ Groups:
   1, so the voyage resumes) still continue from fineX / fineY. [run]
 * **Where:** found in the FIX_BUGS emulator test.
 
-### 1.17 Land-battle damage overflows 16 bits — `0x15CC8 LandBattleStep`, 0x164DC–0x1659A [asm]
+### 1.17 Land-battle damage overflows 16 bits — `0x15CC8 LandBattleStep`, 0x164DC–0x1659A [asm] [run]
 * **What:** the hit on a unit is `t = power · 32` (`lsl.w #5`, 0x164E0; halved in cover, doubled in water, quartered
   for a fort), `r = rnd((t + 16) / dist)` (`divs.w` 0x16532, then `divu.w` 0x16542), `men −= r/2 + 1`, and
   `morale −= (r · 128) / men` with `r · 128` as a word (`lsl.w #7; ext.l; divs.w`, 0x1657C–0x16580).
   * For r ≥ 256 the word `r · 128` wraps (256 gives 0x8000), so the morale "loss" is negative: the hit unit's morale
-    rises, clamped to 255 (0x16596). CSt#25 has 6 morale words, so 255 / 16 = 15 indexes past them on the panel.
+    rises, clamped to 255 (0x16596). CSt#25 has 6 morale words, so a morale of 96 or more indexes past them: the
+    panel's morale label stays blank.
   * r ≥ 256 needs `(t + 16) / dist ≥ 257`; in melee (dist 31) that is power ≥ about 249: a pirate unit of about 250+
     men (a crew of about 500+) or a defender cavalry unit of about 64+ men (strength × 4).
   * For power ≥ 1024 (≥ 512 against a unit in water) `t` itself goes negative; the quotient is then used as an
     unsigned divisor, so r can be up to about 65535, and r ≥ 32768 makes `r/2 + 1` negative: the unit gains men,
     clamped to 999.
-* **Effect:** with a large crew, a hit can make the enemy unit braver instead of weaker [L: from the code, not run].
-* **FIX_BUGS:** not fixed yet: `(long)` arithmetic for both products in landbtl.c would repair it.
+* **Effect:** with a large crew, a hit makes the enemy unit braver instead of weaker; a braver unit has more power,
+  so its own hits soon pass 1024 and can refill the target to 999 men. In the emulator a 999-man pirate unit's hit
+  (r = 300) took the defenders' morale from 16 to 48 instead of 0, and a 300-man cavalry unit's hit raised a 50-man
+  pirate unit to 999 men. The morale recovers to 79 within a few frames. [run]
+* **FIX_BUGS:** LandBattleStep computes the hit in 32 bits (`long power`): `power · 32` no longer wraps, the roll
+  range is capped at 0x7FFF (unreachable in play: at most about 26,293), and `r · 128 / men` is a long division
+  (landbtl.c). Hits with r < 256 and power < 1024 give the same result as before. [run]
 * **Where:** found in the formula audit of land_and_melee.md (B.3) against `source/dat/src/landbtl.c`.
 
 ## 2. Latent bugs
