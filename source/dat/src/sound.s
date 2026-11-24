@@ -14,8 +14,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -69,12 +70,12 @@ ResetSoundChip_:
 	bsr	ClearSoundChannels_
 	moveq	$13, d0
 	clr	d1
-L2caa6:
+ResetRegLoop:		/ 0x2caa6
 	cmp	$7, d0
-	beq	L2cab2
+	beq	ResetRegNext
 	bsr	YMWriteReg_
-L2cab2:
-	dbf	d0, L2caa6
+ResetRegNext:		/ 0x2cab2
+	dbf	d0, ResetRegLoop
 	moveq	$63, d2
 
 / ----------------------------------------------------------------------
@@ -134,14 +135,14 @@ YMReadReg_:
 ClearSoundChannels_:
 	move.l	$122, d0
 	lea	gSoundStateStart_, a0
-L2cb02:
+ClearWords:		/ 0x2cb02
 	adda.l	d0, a0
 	adda.l	d0, a0
 	subq	$1, d0
-L2cb08:
+ClearWordLoop:		/ 0x2cb08
 	clr	-(a0)
 	subq	$1, d0
-	bpl.s	L2cb08
+	bpl.s	ClearWordLoop
 	rts
 
 / ----------------------------------------------------------------------
@@ -156,7 +157,7 @@ YMReadReg16_:
 	jsr	YMReadReg_
 	asl	$8, d1
 	move.b	d2, d1
-L2cb24:
+SoundReturn:		/ 0x2cb24
 	rts
 
 / ----------------------------------------------------------------------
@@ -179,7 +180,7 @@ YMWriteReg16_:
 SoundOff_:
 	lea	SoundOffSwitch_, a1
 	cmpi	$0x4E75, (a1)
-	beq.s	L2cb24
+	beq.s	SoundReturn
 	move	$0x4E75, (a1)	/ [SMC] 0x2cd80 = RTS: sound off
 	moveq	$8, d0
 	bsr.s	YMReadReg_
@@ -216,7 +217,7 @@ AllChannelsMidiNoteOff_:
 	.globl	ChannelMidiNoteOff_
 ChannelMidiNoteOff_:
 	tst	0(a0)
-	bpl.s	L2cb24
+	bpl.s	SoundReturn
 	clr	2(a0)
 
 / ----------------------------------------------------------------------
@@ -237,7 +238,7 @@ MidiSend3Thunk_:
 SoundOn_:
 	lea	SoundOffSwitch_, a1
 	cmpi	$0x4E71, (a1)
-	beq	L2cb24
+	beq	SoundReturn
 	move	$0x4E71, (a1)	/ [SMC] 0x2cd80 = NOP: sound on
 	moveq	$8, d0
 	move.b	gSavedVolumes_, d1
@@ -257,7 +258,7 @@ SoundOn_:
 	.globl	PlaySound_
 PlaySound_:
 	cmpi	$23, 4(a7)
-	bgt	L2cb24
+	bgt	SoundReturn
 	move	4(a7), d0
 	add	d0, d0
 	add	d0, d0
@@ -303,7 +304,7 @@ gSoundStartTable_:
 SoundInit_:
 	move	gSoundInstalled_, d0
 	cmp	$-1, d0
-	beq	L2cb24
+	beq	SoundReturn
 	move	$-1, gSoundInstalled_
 	pea	SoundSaveConterm_
 	move	$38, -(a7)
@@ -352,7 +353,7 @@ SoundInstallTimerA_:
 SoundShutdown_:
 	move	gSoundInstalled_, d0
 	cmp	$0, d0
-	beq	L2cb24
+	beq	SoundReturn
 	move	$0, gSoundInstalled_
 	move	$9, -(a7)
 	jsr	PlaySound_
@@ -456,18 +457,18 @@ SoundOffSwitch_:
 	.globl	SoundUpdateChan_
 SoundUpdateChan_:
 	tst	38(a0)
-	beq	L2cb24
+	beq	SoundReturn
 	subq	$1, 38(a0)
 	tst	38(a0)
-	beq	L2ce3a
+	beq	ChanNextNote
 	move	36(a0), d0
 	cmp	38(a0), d0
-	bne	L2cdca
+	bne	ChanPitchSlide
 	clr	2(a0)
 	bsr	MidiSend3Thunk_
-L2cdca:
+ChanPitchSlide:		/ 0x2cdca
 	tst	4(a0)
-	beq	L2cde6
+	beq	ChanNoiseStep
 	move	d3, d0
 	add	d0, d0
 	move	d0, -(a7)
@@ -475,22 +476,22 @@ L2cdca:
 	add	4(a0), d1
 	move	(a7)+, d0
 	bsr	YMWriteReg16_
-L2cde6:
+ChanNoiseStep:		/ 0x2cde6
 	tst.l	16(a0)
-	beq	L2ce10
+	beq	ChanVolumeStep
 	subq	$1, 16(a0)
-	bne	L2ce10
+	bne	ChanVolumeStep
 	move	18(a0), 16(a0)
 	move	$6, d0
 	bsr	YMReadReg_
 	add	14(a0), d1
 	and	$31, d1
 	bsr	YMWriteReg_
-L2ce10:
+ChanVolumeStep:		/ 0x2ce10
 	tst.l	10(a0)
-	beq	L2cb24
+	beq	SoundReturn
 	subq	$1, 10(a0)
-	bne	L2cb24
+	bne	SoundReturn
 	move	12(a0), 10(a0)
 	move	d3, d0
 	addq	$8, d0
@@ -498,18 +499,18 @@ L2ce10:
 	add	6(a0), d1
 	and	$15, d1
 	bra	YMWriteReg_
-L2ce3a:
+ChanNextNote:		/ 0x2ce3a
 	movea.l	26(a0), a2
 	tst	(a2)
-	bne	L2cf4e
-L2ce44:
+	bne	ChanReadNote
+ChanMute:		/ 0x2ce44
 	bsr	SoundChannelMixerOff_
 	clr	d1
 	move	d3, d0
 	addq	$8, d0
 	bsr	YMWriteReg_
 	moveq	$40, d0
-	bra	L2cb02
+	bra	ClearWords
 
 / ----------------------------------------------------------------------
 / void __killD012A3 SoundChannelMixerOff(short channel)
@@ -562,12 +563,12 @@ StartNoiseBurst_:
 	move.l	d0, d1
 	lsr	$3, d0
 	cmp	$5, d0
-	bgt	L2ceac
+	bgt	NoisePatch
 	move	$5, d0
-L2ceac:
-	move	d0, L2d2b6	/ [data-in-text] writes sound-effect parameters into tables at 0x2d2ae..0x2d2da (data, not code)
-	move	d0, L2d2c8
-	move	d0, L2d2da
+NoisePatch:		/ 0x2ceac
+	move	d0, NoisePeriod0	/ [data-in-text] writes sound-effect parameters into tables at 0x2d2ae..0x2d2da (data, not code)
+	move	d0, NoisePeriod1
+	move	d0, NoisePeriod2
 / D0 = level * 3: gDigiVolumeTable[level] -> FFE0 volumes of the 3 gSndNoiseBurst records
 	move.l	d1, d0
 	add.l	d0, d0
@@ -576,11 +577,11 @@ L2ceac:
 	adda.l	d0, a0
 	clr	d0
 	move.b	(a0)+, d0
-	move	d0, L2d2ae
+	move	d0, NoiseVol0
 	move.b	(a0)+, d0
-	move	d0, L2d2c0
+	move	d0, NoiseVol1
 	move.b	(a0), d0
-	move	d0, L2d2d2
+	move	d0, NoiseVol2
 
 / ----------------------------------------------------------------------
 / void ReplayNoiseBurst(void)
@@ -588,9 +589,9 @@ L2ceac:
 / Sound command 8: starts the three gSndNoiseBurst records on channels 2, 1, 0.
 	.globl	ReplayNoiseBurst_
 ReplayNoiseBurst_:
-	lea	L2d2d0, a2
+	lea	NoiseBurst2, a2
 	bsr	StartSoundOnCh2_
-	lea	L2d2be, a2
+	lea	NoiseBurst1, a2
 	bsr	StartSoundOnCh1_
 	lea	gSndNoiseBurst_, a2
 
@@ -604,7 +605,7 @@ ReplayNoiseBurst_:
 StartSoundOnCh0_:
 	lea	gSoundChannels_, a0
 	clr.l	d3
-	bra	L2cf20
+	bra	StartLocked
 
 / ----------------------------------------------------------------------
 / void StartSoundOnChannel1(ushort *data)
@@ -615,7 +616,7 @@ StartSoundOnCh0_:
 StartSoundOnCh1_:
 	lea	gSoundChannels_+80, a0
 	moveq	$1, d3
-	bra	L2cf20
+	bra	StartLocked
 
 / ----------------------------------------------------------------------
 / void StartSoundOnChannel2(ushort *data)
@@ -626,7 +627,7 @@ StartSoundOnCh1_:
 StartSoundOnCh2_:
 	lea	gSoundChannels_+160, a0
 	moveq	$2, d3
-L2cf20:
+StartLocked:		/ 0x2cf20
 	lea	SoundUpdateAll_, a1
 	move	$0x4E75, (a1)	/ [SMC] 0x2cd7e = RTS: lock sound interrupt while starting a sound
 	bsr	StartChannelSound_
@@ -645,25 +646,25 @@ StartChannelSound_:
 	move.l	a2, 26(a0)
 	move	$1, 38(a0)
 	rts
-L2cf4e:
+ChanReadNote:		/ 0x2cf4e
 	clr.l	d1
 	bsr	ParseSoundCommands_
 	cmpi	$0xF000, (a2)
-	bhi	L2ce44
+	bhi	ChanMute
 	move	(a2)+, 38(a0)
 	move	(a2)+, d1
 	cmp	$-1, d1
-	bne	L2cf7c
-L2cf6a:
+	bne	NoteNotRest
+NoteRest:		/ 0x2cf6a
 	move	d3, d0
 	addq	$8, d0
 	clr.l	d1
 	move	d1, 6(a0)
 	bsr	YMWriteReg_
-	bra	L2cfd4
-L2cf7c:
+	bra	NoteSavePtr
+NoteNotRest:		/ 0x2cf7c
 	tst	d1
-	bpl	L2cfb0
+	bpl	NoteSetPeriod
 	move	d1, 0(a0)
 	and.l	$255, d1
 	move	$0x4000, 2(a0)
@@ -671,13 +672,13 @@ L2cf7c:
 / MIDI note: sent above, if gMusicOn the PSG plays it too, period gNotePeriods[key - 0x18]
 / (no range check), else the PSG channel rests (volume 0).
 	cmpi	$0, gMusicOn_
-	beq.s	L2cf6a
+	beq.s	NoteRest
 	sub	$24, d1
 	lea	gNotePeriods_, a1
 	add.l	d1, d1
 	adda.l	d1, a1
 	move	(a1), d1
-L2cfb0:
+NoteSetPeriod:		/ 0x2cfb0
 	and.l	$4095, d1
 	move	d3, d0
 	add	d0, d0
@@ -688,7 +689,7 @@ L2cfb0:
 	move	$8, d0
 	add	d3, d0
 	bsr	YMWriteReg_
-L2cfd4:
+NoteSavePtr:		/ 0x2cfd4
 	move.l	a2, 26(a0)
 	rts
 
@@ -700,57 +701,57 @@ L2cfd4:
 	.globl	ParseSoundCommands_
 ParseSoundCommands_:
 	cmpi	$0xF000, (a2)
-	bhi	L2cfe4
+	bhi	ParseOpcode
 	rts
-L2cfe4:
+ParseOpcode:		/ 0x2cfe4
 	move	(a2)+, d0
 	cmp	$-1, d0
-	bne	L2cff4
+	bne	OpSlideOff
 	move	(a2)+, 4(a0)
 	bra.s	ParseSoundCommands_
-L2cff4:
+OpSlideOff:		/ 0x2cff4
 	cmp	$-2, d0
-	bne	L2d002
+	bne	OpVolStep
 	clr	4(a0)
 	bra.s	ParseSoundCommands_
-L2d002:
+OpVolStep:		/ 0x2d002
 	cmp	$-3, d0
-	bne	L2d01c
+	bne	OpVolStepOff
 	move	(a2), 12(a0)
 	move	(a2)+, 10(a0)
 	move	(a2), 8(a0)
 	move	(a2)+, 6(a0)
 	bra.s	ParseSoundCommands_
-L2d01c:
+OpVolStepOff:		/ 0x2d01c
 	cmp	$-4, d0
-	bne	L2d02a
+	bne	OpNoiseStep
 	clr	6(a0)
 	bra.s	ParseSoundCommands_
-L2d02a:
+OpNoiseStep:		/ 0x2d02a
 	cmp	$-5, d0
-	bne	L2d040
+	bne	OpNoiseStepOff
 	move	(a2), 18(a0)
 	move	(a2)+, 16(a0)
 	move	(a2)+, 14(a0)
 	bra.s	ParseSoundCommands_
-L2d040:
+OpNoiseStepOff:		/ 0x2d040
 	cmp	$-6, d0
-	bne	L2d04e
+	bne	OpVolume
 	clr	14(a0)
 	bra.s	ParseSoundCommands_
-L2d04e:
+OpVolume:		/ 0x2d04e
 	cmp	$-32, d0
-	bne	L2d068
+	bne	OpEnvelope
 	move	(a2)+, d1
-L2d058:
+SetVolume:		/ 0x2d058
 	move	d1, 34(a0)
 	move	d3, d0
 	addq.l	$8, d0
 	bsr	YMWriteReg_
 	bra	ParseSoundCommands_
-L2d068:
+OpEnvelope:		/ 0x2d068
 	cmp	$-34, d0
-	bne	L2d086
+	bne	OpLoop
 	move	(a2)+, d1
 	moveq	$11, d0
 	bsr	YMWriteReg16_
@@ -758,55 +759,55 @@ L2d068:
 	moveq	$13, d0
 	bsr	YMWriteReg_
 	move	$16, d1
-	bra.s	L2d058
-L2d086:
+	bra.s	SetVolume
+OpLoop:			/ 0x2d086
 	cmp	$-7, d0
-	bne	L2d0bc
+	bne	OpRestart
 	move	(a2)+, d0
 	tst	d0
-	bne	L2d09e
-L2d096:
+	bne	LoopCount
+LoopSetStart:		/ 0x2d096
 	move.l	a2, 22(a0)
 	bra	ParseSoundCommands_
-L2d09e:
+LoopCount:		/ 0x2d09e
 	tst	20(a0)
-	beq	L2d0b0
+	beq	LoopFirst
 	subq	$1, 20(a0)
-	bne	L2d0b4
-	bra.s	L2d096
-L2d0b0:
+	bne	LoopBack
+	bra.s	LoopSetStart
+LoopFirst:		/ 0x2d0b0
 	move	d0, 20(a0)
-L2d0b4:
+LoopBack:		/ 0x2d0b4
 	movea.l	22(a0), a2
 	bra	ParseSoundCommands_
-L2d0bc:
+OpRestart:		/ 0x2d0bc
 	cmp	$-64, d0
-	bne	L2d0d2
+	bne	OpNoisePeriod
 	clr.l	4(a0)
 	clr	14(a0)
 	movea.l	30(a0), a2
-	bra.s	L2d096
-L2d0d2:
+	bra.s	LoopSetStart
+OpNoisePeriod:		/ 0x2d0d2
 	cmp	$-65, d0
-	bne	L2d0e6
+	bne	OpMixer
 	move	(a2)+, d1
 	moveq	$6, d0
 	bsr	YMWriteReg_
 	bra	ParseSoundCommands_
-L2d0e6:
+OpMixer:		/ 0x2d0e6
 	cmp	$-33, d0
-	bne	L2d0fe
+	bne	OpMidiOffTime
 	bsr	SoundChannelMixerOff_
 	move	(a2)+, d2
 	rol.b	d3, d2
 	bsr	YMMixerClearBits_
 	bra	ParseSoundCommands_
-L2d0fe:
+OpMidiOffTime:		/ 0x2d0fe
 	cmp	$-8, d0
-	bne	L2d10e
+	bne	OpUnknown
 	move	(a2)+, 36(a0)
 	bra	ParseSoundCommands_
-L2d10e:
+OpUnknown:		/ 0x2d10e
 	rts
 
 / ----------------------------------------------------------------------
@@ -992,21 +993,21 @@ gSndParry_:
 	.word	0x0000, 0x0004, 0x0000, 0x0000
 gSndNoiseBurst_:
 	.word	0xFFE0
-L2d2ae:
+NoiseVol0:		/ 0x2d2ae
 	.word	0x0001, 0xFFDF, 0x00F7, 0xFFBF
-L2d2b6:
+NoisePeriod0:		/ 0x2d2b6
 	.word	0x001F, 0x001E, 0x0000, 0x0000
-L2d2be:
+NoiseBurst1:		/ 0x2d2be
 	.word	0xFFE0
-L2d2c0:
+NoiseVol1:		/ 0x2d2c0
 	.word	0x0001, 0xFFDF, 0x00F7, 0xFFBF
-L2d2c8:
+NoisePeriod1:		/ 0x2d2c8
 	.word	0x001F, 0x001E, 0x0000, 0x0000
-L2d2d0:
+NoiseBurst2:		/ 0x2d2d0
 	.word	0xFFE0
-L2d2d2:
+NoiseVol2:		/ 0x2d2d2
 	.word	0x0001, 0xFFDF, 0x00F7, 0xFFBF
-L2d2da:
+NoisePeriod2:		/ 0x2d2da
 	.word	0x001F, 0x001E, 0x0000, 0x0000
 gSndVolleyDefenders_:
 	.word	0xFFE0, 0x000F, 0xFFDF, 0x00F6, 0xFFFD, 0x0004, 0xFFFF, 0xFFBF

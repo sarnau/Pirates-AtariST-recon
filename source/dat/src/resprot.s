@@ -28,8 +28,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -84,7 +85,7 @@ OpenResFile_:
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ori.b	$0, d0
-	bne	L28810
+	bne	CheckBAndOpen
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ori.b	$0, d0
@@ -98,13 +99,13 @@ OpenResFile_:
 	move	$0x8005, d3
 / CRC16(0x1f37a, 275 words, init 0xFFFF, poly 0x8005) = 0xB083 is added to the word at 0x28682.
 	jsr	CRC16_Words_
-	lea	L28682(pc), a0
+	lea	PatchedBra(pc), a0
 	add	d0, (a0)	/ [SMC] adds CRC 0xB083 to 0x28682 -> BRA.W
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ori.b	$0, d0
-L28682:
+PatchedBra:		/ 0x28682
 / Self-patched: 0xAF7D + 0xB083 = 0x6000 -> BRA.W 0x2857c -> BRA.W 0x2869c.
 / Tampered protection code leaves a Line-A opcode here instead.
 / SMC target: 0xAF7D + 0xB083 = 0x6000 (by 0x28670)
@@ -134,7 +135,7 @@ diskcheck_retry_:
 	.word	0x6F00, 0x0654	/ ble EnsureResFileOpen_ (0x28D2A, resource.c)
 / Real return point. Result <= 0 -> prompt for the key disk and retry, else D6 = key.
 	move.l	d0, d0
-	ble	L28786
+	ble	PromptKeyDisk
 	move	d0, d6
 	bsr	DecryptOpenResFile_
 	bra	AfterDiskCheck_WipeProtection_
@@ -162,38 +163,38 @@ DecryptOpenResFile_:
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ori.b	$0, d0
-	lea	L28836(pc), a0
+	lea	EncShift(pc), a0
 	sub	d0, (a0)	/ [SMC] decrypt: 0x28836 -= key
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ori.b	$0, d0
-	lea	L288bc(pc), a0
+	lea	EncPushMap(pc), a0
 	ori.b	$0, d0
 	sub	d0, (a0)	/ [SMC] decrypt: 0x288bc -= key
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ori.b	$0, d0
-	lea	L28876(pc), a0
-	lea	L2887e(pc), a1
-L2875c:
+	lea	EncReadHdr(pc), a0
+	lea	EncReadHdrLast(pc), a1
+DecAddLoop:		/ 0x2875c
 	add	d0, (a0)+	/ [SMC] decrypt: 0x28876..0x2887e += key
 	cmpa.l	a1, a0
-	bls.s	L2875c
-	lea	L288d6(pc), a0
+	bls.s	DecAddLoop
+	lea	EncFillHdr(pc), a0
 	ori.b	$0, d0
 	ori.b	$0, d0
-	lea	L288f6(pc), a1
-L28772:
+	lea	EncFillLast(pc), a1
+DecSubLoop:		/ 0x28772
 	sub	d0, (a0)+	/ [SMC] decrypt: 0x288d6..0x288f6 -= key
 	ori.b	$0, d0
 	cmpa.l	a1, a0
-	bls.s	L28772
-L2877c:
+	bls.s	DecSubLoop
+DecryptorEnd:		/ 0x2877c
 	ori.b	$0, d0
 	ori.b	$0, d0
 	rts
-L28786:
+PromptKeyDisk:		/ 0x28786
 	move	$1, gKeyDiskRetried_
 	move.l	gKeyDiskPromptArgs_, -(a7)
 	move.l	gKeyDiskPrompt_, -(a7)
@@ -212,17 +213,17 @@ AfterDiskCheck_WipeProtection_:
 / of Disk A and loop until the disk check fails (key disk removed).
 / Then fill DiskProtectionCheck with $4ED0, clear the trace vector, run check B.
 	lea	DecryptOpenResFile_(pc), a0
-	lea	L2877c(pc), a1
-L287ae:
+	lea	DecryptorEnd(pc), a1
+WipeDecryptor:		/ 0x287ae
 	clr	(a0)+	/ [SMC] zeroes the decryptor 0x286e8..0x2877b
 	cmpa.l	a1, a0
-	bcs.s	L287ae
+	bcs.s	WipeDecryptor
 	jsr	IsFloppyMode_
 	move	d0, d0
-	beq.s	L287f4
+	beq.s	WipeDiskCheck
 	tst	gKeyDiskRetried_
-	beq.s	L287f4
-L287c6:
+	beq.s	WipeDiskCheck
+BackupPrompt:		/ 0x287c6
 	move.l	gKeyDiskPromptArgs_, -(a7)
 	move.l	gBackupDiskPrompt_, -(a7)
 	jsr	PromptInsertDisk_
@@ -233,18 +234,18 @@ L287c6:
 	ori.b	$0, d0
 	ori.b	$0, d0
 	move.l	d0, d0
-	bgt.s	L287c6
-L287f4:
+	bgt.s	BackupPrompt
+WipeDiskCheck:		/ 0x287f4
 	lea	DiskProtectionCheck_, a0
 	lea	CRC16_Words_, a1
 	subq	$4, a1
 	move	$0x4ED0, d0
-L28806:
+WipeLoop:		/ 0x28806
 	move	d0, (a0)+	/ [SMC] fills DiskProtectionCheck 0x1f37a..0x1f515 with $4ED0 (JMP (A0))
 	cmpa.l	a1, a0
-	bcs.s	L28806
+	bcs.s	WipeLoop
 	.word	0x6100, 0x056A	/ bsr ClearTraceVector_ (0x28D78, trace.s)
-L28810:
+CheckBAndOpen:		/ 0x28810
 	jsr	VerifyVectorsB_
 	move	8(a6), -(a7)
 	jsr	OpenResFileWithDiskPrompt_
@@ -255,7 +256,7 @@ L28810:
 	ori.b	$0, d0
 	ori.b	$0, d0
 	ext.l	d0
-L28836:
+EncShift:		/ 0x28836
 / SMC target: decrypted by DecryptOpenResFile (key 0x3E0F)
 	.word	0x2397	/ decrypts to: lsl.l $2, d0, decrypted: stored 2397, -key (0x2872c)
 	lea	gResFileNames_, a0
@@ -271,18 +272,18 @@ L28836:
 	ori.b	$0, d0
 	ori.b	$0, d0
 	cmpi	$-1, d0
-	bne.s	L28870
-L2886a:
+	bne.s	ReadHeader
+ReturnFail:		/ 0x2886a
 	clr	d0
-	bra	L28966
-L28870:
+	bra	ExitOpen
+ReadHeader:		/ 0x28870
 	jsr	PurgeResources_
-L28876:
+EncReadHdr:		/ 0x28876
 / SMC target: decrypted by DecryptOpenResFile (key 0x3E0F)
 	.word	0x3201	/ decrypts to: moveq $16, d0, decrypted: stored 3201, +key (0x2875c)
 	.word	0x00F1	/ decrypts to: move d0, -(a7), decrypted: stored 00F1, +key (0x2875c)
 	.word	0x0A5F, 0xC1E1	/ decrypts to: pea -16(a6), decrypted: stored 0A5F, +key (0x2875c)
-L2887e:
+EncReadHdrLast:		/ 0x2887e
 	.word	0x00F6	/ decrypts to: move d5, -(a7), decrypted: stored 00F6, +key (0x2875c)
 	jsr	read_
 	addq	$8, a7
@@ -291,12 +292,12 @@ L2887e:
 	addq	$4, a7
 	movea.l	d0, a3
 	move.l	a3, d0
-	bne.s	L288a6
+	bne.s	ReadMap
 	move	d5, -(a7)
 	jsr	close_
 	addq	$2, a7
-	bra.s	L2886a
-L288a6:
+	bra.s	ReturnFail
+ReadMap:		/ 0x288a6
 	clr	-(a7)
 	move.l	-12(a6), -(a7)
 	move	d5, -(a7)
@@ -304,7 +305,7 @@ L288a6:
 	addq	$8, a7
 	move	-2(a6), d0
 	move	d0, -(a7)
-L288bc:
+EncPushMap:		/ 0x288bc
 / SMC target: decrypted by DecryptOpenResFile (key 0x3E0F)
 	.word	0x6D1A	/ decrypts to: move.l a3, -(a7), decrypted: stored 6D1A, -key (0x28746)
 	move	d5, -(a7)
@@ -312,7 +313,7 @@ L288bc:
 	addq	$8, a7
 	move.l	gResFileList_, 16(a3)
 	move.l	a3, gResFileList_
-L288d6:
+EncFillHdr:		/ 0x288d6
 / SMC target: decrypted by DecryptOpenResFile (key 0x3E0F)
 	.word	0x64BD, 0x3DFF	/ decrypts to: move.l -16(a6), (a3), decrypted: stored 64BD, -key (0x28772)
 	.word	0x657D, 0x3E03, 0x3E13	/ decrypts to: move.l -12(a6), 4(a3), decrypted: stored 657D, -key (0x28772)
@@ -320,12 +321,12 @@ L288d6:
 	.word	0x657D, 0x3E0B, 0x3E1B	/ decrypts to: move.l -4(a6), 12(a3), decrypted: stored 657D, -key (0x28772)
 	.word	0x7554, 0x3E23	/ decrypts to: move d5, 20(a3), decrypted: stored 7554, -key (0x28772)
 	.word	0x757D, 0x3E17, 0x3E25	/ decrypts to: move 8(a6), 22(a3), decrypted: stored 757D, -key (0x28772)
-L288f6:
+EncFillLast:		/ 0x288f6
 	.word	0xBC0F	/ decrypts to: moveq $0, d7, decrypted: stored BC0F, -key (0x28772)
 	lea	30(a3), a5
-L288fc:
+TypeLoop:		/ 0x288fc
 	cmp	28(a3), d7
-	bhi.s	L28964
+	bhi.s	ReturnOk
 	moveq	$0, d6
 	move.l	a3, d0
 	addi.l	$28, d0
@@ -333,16 +334,16 @@ L288fc:
 	clr	-(a7)
 	add.l	(a7)+, d0
 	movea.l	d0, a4
-L28916:
+ResLoop:		/ 0x28916
 	cmp	4(a5), d6
-	bgt.s	L2895e
+	bgt.s	NextType
 	btst	$2, 4(a4)
-	beq.s	L28956
+	beq.s	NextRes
 	move	8(a6), d0
-	bne.s	L2894a
+	bne.s	PreloadRes
 	jsr	IsSoundPlaying_
 	move	d0, d0
-	bne.s	L2894a
+	bne.s	PreloadRes
 	moveq	$-1, d0
 	move	d0, 8(a6)
 	moveq	$1, d0
@@ -351,22 +352,22 @@ L28916:
 	move	d0, -(a7)
 	jsr	PlaySelectedSound_
 	addq	$4, a7
-L2894a:
+PreloadRes:		/ 0x2894a
 	move.l	a3, -(a7)
 	move.l	a4, -(a7)
 	jsr	LoadPreloadResource_
 	addq	$8, a7
-L28956:
+NextRes:		/ 0x28956
 	addq	$1, d6
 	adda	$12, a4
-	bra.s	L28916
-L2895e:
+	bra.s	ResLoop
+NextType:		/ 0x2895e
 	addq	$1, d7
 	addq.l	$8, a5
-	bra.s	L288fc
-L28964:
+	bra.s	TypeLoop
+ReturnOk:		/ 0x28964
 	moveq	$1, d0
-L28966:
+ExitOpen:		/ 0x28966
 	movem.l	(a7)+, $0x38f8	/ d3-d7/a3-a5
 	unlk	a6
 	rts

@@ -13,8 +13,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -52,24 +53,24 @@ MapVoyageEngine_:
 	movea.l	8(a6), a3
 	move.l	a7, -4(a6)
 	lea	gParty_-0x2F4, a5	/ = 0x37D1C, gEngineA5Base (inside the town.c static table)
-L2add2:
+FrameLoop:		/ 0x2add2
 	lea	-4(a6), a4
 	move	36(a3), d0
 	and	$254, d0
-	bne.s	L2ae08
+	bne.s	NextFrame
 	move	$252, 90(a3)
 	move	40(a3), d0
 	or	$63, d0
 	move	d0, 40(a3)
 	bsr	MapEngineInitPosition_
 	move	84(a3), d0
-	ble.s	L2ae02
+	ble.s	ClearArrived
 	moveq	$1, d0
 	move	d0, 10(a3)
-L2ae02:
+ClearArrived:		/ 0x2ae02
 	moveq	$0, d0
 	move	d0, 84(a3)
-L2ae08:
+NextFrame:		/ 0x2ae08
 	move	40(a3), d0
 	add	$1, d0
 	move	d0, 40(a3)
@@ -82,13 +83,13 @@ L2ae08:
 	moveq	$3, d6
 	add.l	gVblCount_, d6
 	move	10(a3), d0
-	bne	L2afd4
+	bne	WalkAshore
 	move	2(a3), d0
 	move	d0, 68(a3)
 	move	4(a3), d0
 	move	d0, 70(a3)
 	move	80(a3), d0
-	bne.s	L2ae96
+	bne.s	SteerLocked
 	move	6(a3), -(a7)
 	move	$2, -(a7)
 	jsr	GetSteeringInput_
@@ -98,29 +99,29 @@ L2ae08:
 	asl	$4, d0
 	move	d0, -(a4)
 	move	146(a3), d0
-	bne.s	L2ae74
+	bne.s	TurnOddFrames
 	move	(a4)+, d0
 	asr	$1, d0
 	move	d0, -(a4)
-L2ae74:
+TurnOddFrames:		/ 0x2ae74
 	move	40(a3), d0
 	and	$1, d0
-	ble.s	L2ae84
+	ble.s	ApplyTurn
 	addq	$2, a4
 	moveq	$0, d0
 	move	d0, -(a4)
-L2ae84:
+ApplyTurn:		/ 0x2ae84
 	move	6(a3), d0
 	add	(a4)+, d0
 	and	$255, d0
 	move	d0, 6(a3)
 	addq	$2, a4
-	bra.s	L2aea2
-L2ae96:
+	bra.s	TargetSpeed
+SteerLocked:		/ 0x2ae96
 	move	80(a3), d0
 	sub	$1, d0
 	move	d0, 80(a3)
-L2aea2:
+TargetSpeed:		/ 0x2aea2
 	move	6(a3), d0
 	add	$8, d0
 	move	d0, -(a4)
@@ -156,30 +157,30 @@ L2aea2:
 	move	d0, -(a4)
 	move	$700, d0
 	cmp	(a4)+, d0
-	ble.s	L2af04
+	ble.s	InStormTest
 	move	(a4)+, d0
 	asl	$1, d0
 	move	d0, -(a4)
-L2af04:
+InStormTest:		/ 0x2af04
 	move	18(a3), d0
 	move	d0, -(a4)
 	move	146(a3), d0
 	asl	$5, d0
 	asl	$1, d0
 	cmp	(a4)+, d0
-	ble.s	L2af6c
+	ble.s	SpeedToTarget
 / Inside a storm (nearestStormDist < skill * 64): every 32 frames scratch = 6 - a dead store,
 / scratch is set to 0 at 0x2B09E before anything reads it. Every other frame heading += 0x10 towards windDir.
 	move	40(a3), d0
 	add	$12, d0
 	and	$31, d0
-	bne.s	L2af2a
+	bne.s	StormPull
 	moveq	$6, d0
 	move	d0, 30(a3)
-L2af2a:
+StormPull:		/ 0x2af2a
 	move	40(a3), d0
 	and	$1, d0
-	bne.s	L2af66
+	bne.s	StormHalveSpd
 	move	16(a3), d0
 	move	d0, -(a4)
 	move	6(a3), d0
@@ -187,9 +188,9 @@ L2af2a:
 	move	(a4)+, d0
 	ext	d0
 	sne	d0
-	ble.s	L2af4a
+	ble.s	StormTurnDir
 	neg.b	d0
-L2af4a:
+StormTurnDir:		/ 0x2af4a
 	ext	d0
 	asl	$4, d0
 	move	d0, -(a4)
@@ -199,18 +200,18 @@ L2af4a:
 	move	6(a3), -(a7)
 	jsr	SetCursorFromHeading_
 	addq	$2, a7
-L2af66:
+StormHalveSpd:		/ 0x2af66
 	move	(a4)+, d0
 	asr	$1, d0
 	move	d0, -(a4)
-L2af6c:
+SpeedToTarget:		/ 0x2af6c
 	move	38(a3), d0
 	sub	d0, (a4)
 	tst	(a4)+
 	sne	d0
-	ble.s	L2af7a
+	ble.s	SpeedStep
 	neg.b	d0
-L2af7a:
+SpeedStep:		/ 0x2af7a
 	ext	d0
 	asl	$1, d0
 	move	d0, -(a4)
@@ -239,8 +240,8 @@ L2af7a:
 	jsr	CosMulReg_
 	sub	d0, (a4)
 	move	(a4)+, 4(a3)
-	bra.s	L2b02e
-L2afd4:
+	bra.s	ClampFinePos
+WalkAshore:		/ 0x2afd4
 	move	$3, -(a7)
 	jsr	GetSteeringInput_
 	addq	$2, a7
@@ -272,40 +273,40 @@ L2afd4:
 	move	(a4)+, d1
 / A5[spriteFrameOfs + 6] = gSpriteFrame[6] = 0x2E / 0x2F (blinks with frames)
 	move.b	d1, 0(a5,d0)
-L2b02e:
+ClampFinePos:		/ 0x2b02e
 	move	2(a3), d0
 	and	$1, d0
 	move	d0, -(a4)
 	move	2(a3), d0
 	lsr	$1, d0
 	cmp	$0x4F2C, d0
-	ble.s	L2b048
+	ble.s	ClampXLow
 	move	$0x4F2C, d0
-L2b048:
+ClampXLow:		/ 0x2b048
 	cmp	$194, d0
-	bge.s	L2b052
+	bge.s	StoreFineX
 	move	$194, d0
-L2b052:
+StoreFineX:		/ 0x2b052
 	asl	$1, d0
 	add	(a4)+, d0
 	move	d0, 2(a3)
 	move	4(a3), d0
 	cmp	$0x6318, d0
-	ble.s	L2b068
+	ble.s	ClampYLow
 	move	$0x6318, d0
-L2b068:
+ClampYLow:		/ 0x2b068
 	cmp	$210, d0
-	bge.s	L2b072
+	bge.s	StoreFineY
 	move	$210, d0
-L2b072:
+StoreFineY:		/ 0x2b072
 	move	d0, 4(a3)
 	move	6(a3), d0
 	lsr	$4, d0
 	and	$15, d0
 	cmpi	$2, 12(a3)
-	ble.s	L2b08c
+	ble.s	SetShipFrame
 	add	$48, d0
-L2b08c:
+SetShipFrame:		/ 0x2b08c
 	move	d0, -(a4)
 	move	132(a3), d0
 	add	$4, d0
@@ -321,18 +322,18 @@ L2b08c:
 	sub	d0, (a4)
 	move	(a4)+, d0
 	cmp	$270, d0
-	ble.s	L2b0ba
+	ble.s	EdgeXLow
 	moveq	$0, d0
-L2b0ba:
+EdgeXLow:		/ 0x2b0ba
 	cmp	$48, d0
-	bge.s	L2b0c2
+	bge.s	EdgeXTest
 	moveq	$0, d0
-L2b0c2:
+EdgeXTest:		/ 0x2b0c2
 	tst	d0
-	bne.s	L2b0cc
+	bne.s	EdgeYCheck
 	moveq	$1, d0
 	move	d0, 30(a3)
-L2b0cc:
+EdgeYCheck:		/ 0x2b0cc
 	move	4(a3), d0
 	lsr	$3, d0
 	move	d0, -(a4)
@@ -340,20 +341,20 @@ L2b0cc:
 	sub	d0, (a4)
 	move	(a4)+, d0
 	cmp	$173, d0
-	ble.s	L2b0e4
+	ble.s	EdgeYLow
 	moveq	$0, d0
-L2b0e4:
+EdgeYLow:		/ 0x2b0e4
 	cmp	$26, d0
-	bge.s	L2b0ec
+	bge.s	EdgeYTest
 	moveq	$0, d0
-L2b0ec:
+EdgeYTest:		/ 0x2b0ec
 	tst	d0
-	bne.s	L2b0f6
+	bne.s	ScrollTest
 	moveq	$1, d0
 	move	d0, 30(a3)
-L2b0f6:
+ScrollTest:		/ 0x2b0f6
 	move	30(a3), d0
-	ble	L2b218
+	ble	PlaceSprites
 	move	2(a3), d0
 	lsr	$3, d0
 	move	d0, -(a4)
@@ -362,44 +363,44 @@ L2b0f6:
 	move	6(a3), d0
 	ext	d0
 	move	d0, -(a4)
-	bpl.s	L2b118
+	bpl.s	VXAbsHeading
 	neg	d0
-L2b118:
+VXAbsHeading:		/ 0x2b118
 	cmp	$96, d0
-	ble.s	L2b120
+	ble.s	VXHeadLow
 	moveq	$0, d0
-L2b120:
+VXHeadLow:		/ 0x2b120
 	cmp	$32, d0
-	bge.s	L2b128
+	bge.s	VXHeadTest
 	moveq	$0, d0
-L2b128:
+VXHeadTest:		/ 0x2b128
 	tst	d0
-	ble.s	L2b142
+	ble.s	VXNoLead
 	tst	(a4)+
 	sne	d0
-	ble.s	L2b134
+	ble.s	VXLeadSign
 	neg.b	d0
-L2b134:
+VXLeadSign:		/ 0x2b134
 	ext	d0
 	move	d0, -(a4)
 	moveq	$48, d0
 	muls	(a4)+, d0
 	add	(a4)+, d0
 	move	d0, -(a4)
-	bra.s	L2b144
-L2b142:
+	bra.s	VXClamp
+VXNoLead:		/ 0x2b142
 	addq	$2, a4
-L2b144:
+VXClamp:		/ 0x2b144
 	move	(a4)+, d0
 	asr	$5, d0
 	cmp	$150, d0
-	ble.s	L2b152
+	ble.s	VXClampLow
 	move	$150, d0
-L2b152:
+VXClampLow:		/ 0x2b152
 	tst	d0
-	bge.s	L2b158
+	bge.s	VXStore
 	moveq	$0, d0
-L2b158:
+VXStore:		/ 0x2b158
 	asl	$5, d0
 	move	d0, -(a4)
 	move	d0, 48(a3)
@@ -418,44 +419,44 @@ L2b158:
 	add	$-64, d0
 	ext	d0
 	move	d0, -(a4)
-	bpl.s	L2b18a
+	bpl.s	VYAbsHeading
 	neg	d0
-L2b18a:
+VYAbsHeading:		/ 0x2b18a
 	cmp	$96, d0
-	ble.s	L2b192
+	ble.s	VYHeadLow
 	moveq	$0, d0
-L2b192:
+VYHeadLow:		/ 0x2b192
 	cmp	$32, d0
-	bge.s	L2b19a
+	bge.s	VYHeadTest
 	moveq	$0, d0
-L2b19a:
+VYHeadTest:		/ 0x2b19a
 	tst	d0
-	ble.s	L2b1b4
+	ble.s	VYNoLead
 	tst	(a4)+
 	sne	d0
-	ble.s	L2b1a6
+	ble.s	VYLeadSign
 	neg.b	d0
-L2b1a6:
+VYLeadSign:		/ 0x2b1a6
 	ext	d0
 	move	d0, -(a4)
 	moveq	$32, d0
 	muls	(a4)+, d0
 	add	(a4)+, d0
 	move	d0, -(a4)
-	bra.s	L2b1b6
-L2b1b4:
+	bra.s	VYClamp
+VYNoLead:		/ 0x2b1b4
 	addq	$2, a4
-L2b1b6:
+VYClamp:		/ 0x2b1b6
 	move	(a4)+, d0
 	asr	$4, d0
 	cmp	$188, d0
-	ble.s	L2b1c4
+	ble.s	VYClampLow
 	move	$188, d0
-L2b1c4:
+VYClampLow:		/ 0x2b1c4
 	tst	d0
-	bge.s	L2b1ca
+	bge.s	VYStore
 	moveq	$0, d0
-L2b1ca:
+VYStore:		/ 0x2b1ca
 	asl	$4, d0
 	move	d0, -(a4)
 	move	d0, 50(a3)
@@ -479,9 +480,9 @@ L2b1ca:
 	move	$24, -(a7)
 	jsr	InitSeaSparkles_
 	addq	$2, a7
-L2b218:
+PlaceSprites:		/ 0x2b218
 	move	10(a3), d0
-	ble.s	L2b268
+	ble.s	PlaceShipOnly
 	move	68(a3), d0
 	move	d0, -(a4)
 	move	70(a3), d0
@@ -498,8 +499,8 @@ L2b218:
 	move	(a4)+, gSpriteY_+12
 	move.b	$16, gSpriteAttr_+6
 	move.b	$64, gSpriteAttr_+4
-	bra.s	L2b294
-L2b268:
+	bra.s	ReadTerrain
+PlaceShipOnly:		/ 0x2b268
 	move	2(a3), d0
 	move	d0, -(a4)
 	move	4(a3), d0
@@ -510,7 +511,7 @@ L2b268:
 	moveq	$0, d0
 	move	d0, gSpriteY_+12
 	ori.b	$112, gSpriteAttr_+4
-L2b294:
+ReadTerrain:		/ 0x2b294
 	move	2(a3), d0
 	lsr	$8, d0
 	move	d0, 26(a3)
@@ -524,30 +525,30 @@ L2b294:
 	move	d0, 30(a3)
 	bsr	MapFindPartyAtPosition_
 	move	30(a3), d0
-	bne.s	L2b2fe
+	bne.s	OffTownTile
 	move	14(a3), d0
-	ble.s	L2b2fc
+	ble.s	OnStartTown
 	moveq	$4, d0
 	move	d0, 58(a3)
 	moveq	$0, d0
 	move	d0, 14(a3)
 	move	10(a3), d0
-	bne.s	L2b2f4
+	bne.s	ArriveTown
 	moveq	$1, d0
 	move	d0, 84(a3)
 	move	60(a3), d0
 	move	d0, 68(a3)
 	move	62(a3), d0
 	move	d0, 70(a3)
-L2b2f4:
+ArriveTown:		/ 0x2b2f4
 	bsr	MapEngineNearestTown_
-	bra	L2ba18
-L2b2fc:
-	bra.s	L2b304
-L2b2fe:
+	bra	ReturnEvent
+OnStartTown:		/ 0x2b2fc
+	bra.s	LandSeaCheck
+OffTownTile:		/ 0x2b2fe
 	moveq	$1, d0
 	move	d0, 14(a3)
-L2b304:
+LandSeaCheck:		/ 0x2b304
 	move	30(a3), d0
 	and	$1, d0
 	eori	$1, d0
@@ -555,12 +556,12 @@ L2b304:
 	move	d0, -(a4)
 	move	10(a3), d0
 	cmp	(a4)+, d0
-	beq	L2b3fa
+	beq	SetOnLand
 	move	40(a3), d0
 	or	$31, d0
 	move	d0, 40(a3)
 	move	10(a3), d0
-	bne.s	L2b370
+	bne.s	WalkToSea
 	moveq	$60, d0
 	move	d0, -(a4)
 	move	132(a3), d0
@@ -577,30 +578,30 @@ L2b304:
 	jsr	SetMousePosition_
 	addq	$4, a7
 	clr.b	gSteerDir_
-	bra	L2b3fa
-L2b370:
+	bra	SetOnLand
+WalkToSea:		/ 0x2b370
 	move	2(a3), d0
 	move	d0, -(a4)
 	move	68(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2b382
+	bpl.s	WalkAbsDy
 	neg	d0
-L2b382:
+WalkAbsDy:		/ 0x2b382
 	move	d0, -(a4)
 	move	4(a3), d0
 	move	d0, -(a4)
 	move	70(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2b396
+	bpl.s	WalkDist
 	neg	d0
-L2b396:
+WalkDist:		/ 0x2b396
 	add	(a4)+, d0
 	move	d0, -(a4)
 	move	$130, d0
 	cmp	(a4)+, d0
-	ble.s	L2b3e2
+	ble.s	WalkBlocked
 	move	98(a3), d0
 	move	d0, -(a4)
 	move	96(a3), d0
@@ -613,9 +614,9 @@ L2b396:
 	move	(a4), d0
 	move	d1, (a4)
 	tst	d0
-	bge.s	L2b3c4
+	bge.s	BoardHeading
 	neg	(a4)
-L2b3c4:
+BoardHeading:		/ 0x2b3c4
 	move	(a4)+, 6(a3)
 	move	6(a3), -(a7)
 	jsr	SetCursorFromHeading_
@@ -624,8 +625,8 @@ L2b3c4:
 	move	d0, 38(a3)
 	moveq	$6, d0
 	move	d0, 80(a3)
-	bra.s	L2b3fa
-L2b3e2:
+	bra.s	SetOnLand
+WalkBlocked:		/ 0x2b3e2
 	move	60(a3), d0
 	move	d0, 2(a3)
 	move	62(a3), d0
@@ -633,10 +634,10 @@ L2b3e2:
 	move	(a4)+, d0
 	or	$1, d0
 	move	d0, -(a4)
-L2b3fa:
+SetOnLand:		/ 0x2b3fa
 	move	(a4)+, 10(a3)
 	move	10(a3), d0
-	bne.s	L2b430
+	bne.s	WindDrift
 	move	$256, d0
 	jsr	RandomMod_
 	move	d0, -(a4)
@@ -644,19 +645,19 @@ L2b3fa:
 	asl	$3, d0
 	or	$7, d0
 	and	(a4)+, d0
-	bne.s	L2b42e
+	bne.s	ScratchDone
 	moveq	$5, d0
 	move	d0, -(a4)
 	move	30(a3), d0
 	lsr	$1, d0
 	sub	d0, (a4)
 	move	(a4)+, 30(a3)
-L2b42e:
+ScratchDone:		/ 0x2b42e
 	nop
-L2b430:
+WindDrift:		/ 0x2b430
 	move	40(a3), d0
 	and	$127, d0
-	bne.s	L2b46a
+	bne.s	TownCheck
 	move	16(a3), d0
 	move	d0, -(a4)
 	moveq	$7, d0
@@ -673,22 +674,22 @@ L2b430:
 	add	(a4)+, d0
 	and	$255, d0
 	move	d0, 16(a3)
-L2b46a:
+TownCheck:		/ 0x2b46a
 	move	40(a3), d0
 	add	$4, d0
 	and	$127, d0
-	bne	L2b542
+	bne	EatFood
 	move	46(a3), d0
 	move	d0, -(a4)
 	bsr	MapEngineNearestTown_
 	move	46(a3), d0
 	cmp	(a4)+, d0
-	beq.s	L2b492
+	beq.s	SailHoChance
 	moveq	$0, d0
 	move	d0, 8(a3)
-L2b492:
+SailHoChance:		/ 0x2b492
 	move	10(a3), d0
-	bne	L2b542
+	bne	EatFood
 	move	46(a3), d0
 / A5[cityOfs + 1] = gCities[n].x (nearest town, cityOfs = &gCities[n] - A5)
 	move.b	1(a5,d0), d0
@@ -697,9 +698,9 @@ L2b492:
 	move	26(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2b4b4
+	bpl.s	TownAbsDy
 	neg	d0
-L2b4b4:
+TownAbsDy:		/ 0x2b4b4
 	move	d0, -(a4)
 	move	46(a3), d0
 / A5[cityOfs + 2] = gCities[n].y (nearest town)
@@ -709,9 +710,9 @@ L2b4b4:
 	move	28(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2b4d0
+	bpl.s	TownDist
 	neg	d0
-L2b4d0:
+TownDist:		/ 0x2b4d0
 	add	(a4)+, d0
 	move	d0, -(a4)
 	move	d0, 52(a3)
@@ -723,26 +724,26 @@ L2b4d0:
 	move	d0, -(a4)
 	moveq	$8, d0
 	cmp	(a4)+, d0
-	ble.s	L2b502
+	ble.s	SailHoRoll
 	move	8(a3), d0
 	add	$8, d0
 	move	d0, -(a4)
 	move	52(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, 8(a3)
-L2b502:
+SailHoRoll:		/ 0x2b502
 	moveq	$4, d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2b50c
+	bpl.s	SailHoRandom
 	neg	d0
-L2b50c:
+SailHoRandom:		/ 0x2b50c
 	jsr	RandomMod_
 	tst	d0
-	bne.s	L2b51c
+	bne.s	CrewCheck
 	moveq	$1, d0
 	move	d0, 58(a3)
-L2b51c:
+CrewCheck:		/ 0x2b51c
 	move	148(a3), d0
 	add	$3, d0
 / A5[partyOfs + 3] = gParty.crew (word) (partyOfs = gParty - 1)
@@ -754,33 +755,33 @@ L2b51c:
 	and	$255, d0
 	asl	$3, d0
 	cmp	(a4)+, d0
-	ble.s	L2b542
+	ble.s	EatFood
 	moveq	$5, d0
 	move	d0, 58(a3)
-L2b542:
+EatFood:		/ 0x2b542
 	move	40(a3), d0
 	add	$2, d0
 	and	$63, d0
-	bne	L2b5d8
+	bne	ReefCheck
 	move	$3, d7
-	blt	L2b5d8
-L2b55a:
+	blt	ReefCheck
+EatPartyLoop:		/ 0x2b55a
 	move	d7, d0
 	mulu	$28, d0
 	add	148(a3), d0
 / A0 = A5 + partyOfs + i * 0x1C = (party i) - 1: i 0 = gParty, 1..3 = gOtherParties[i - 1], (0xF,A0) shipCount, (3,A0) crew, (9,A0):(0xD,A0) = foodTons:foodFrac
 	lea	0(a5,d0), a0
 	tst.b	15(a0)
-	beq.s	L2b5d4
+	beq.s	EatNextParty
 	tst	3(a0)
-	beq.s	L2b5d4
+	beq.s	EatNextParty
 	move.b	9(a0), d0
 	lsl	$8, d0
 	move.b	13(a0), d0
 	sub	3(a0), d0
-	bcc.s	L2b586
+	bcc.s	StoreFood
 	clr	d0
-L2b586:
+StoreFood:		/ 0x2b586
 	moveq	$0, d1
 	move	d0, d1
 	move.b	d0, 13(a0)
@@ -789,18 +790,18 @@ L2b586:
 	move	3(a0), d0
 	divu	d0, d1
 	tst	d7
-	bne.s	L2b5b6
+	bne.s	OtherStarved
 	move	d1, 22(a3)
 	cmpi	$20, d1
-	bhi.s	L2b5b4
+	bhi.s	FoodWarnDone
 	and	$3, d1
-	bne.s	L2b5b4
+	bne.s	FoodWarnDone
 	move	$2, 58(a3)
-L2b5b4:
-	bra.s	L2b5d4
-L2b5b6:
+FoodWarnDone:		/ 0x2b5b4
+	bra.s	EatNextParty
+OtherStarved:		/ 0x2b5b6
 	tst	d1
-	bne.s	L2b5d4
+	bne.s	EatNextParty
 	clr.b	15(a0)
 	clr	3(a0)
 	moveq	$9, d1
@@ -809,15 +810,15 @@ L2b5b6:
 	add	d1, d1
 	lea	gSpriteX_, a1
 	clr	0(a1,d1)
-L2b5d4:
-	dbf	d7, L2b55a
-L2b5d8:
+EatNextParty:		/ 0x2b5d4
+	dbf	d7, EatPartyLoop
+ReefCheck:		/ 0x2b5d8
 	move	10(a3), d0
-	bne	L2b6b8
+	bne	StormUpdate
 	move	40(a3), d0
 	add	$1, d0
 	and	$15, d0
-	bne	L2b6b8
+	bne	StormUpdate
 	move	2(a3), d0
 	lsr	$3, d0
 	move	d0, -(a4)
@@ -825,13 +826,13 @@ L2b5d8:
 	sub	d0, (a4)
 	move	(a4)+, d0
 	cmp	$360, d0
-	ble.s	L2b608
+	ble.s	ReefColLow
 	moveq	$0, d0
-L2b608:
+ReefColLow:		/ 0x2b608
 	tst	d0
-	bge.s	L2b60e
+	bge.s	ReefCol
 	moveq	$0, d0
-L2b60e:
+ReefCol:		/ 0x2b60e
 	lsr	$3, d0
 	move	d0, -(a4)
 	move	4(a3), d0
@@ -841,13 +842,13 @@ L2b60e:
 	sub	d0, (a4)
 	move	(a4)+, d0
 	cmp	$255, d0
-	ble.s	L2b62a
+	ble.s	ReefRowLow
 	moveq	$0, d0
-L2b62a:
+ReefRowLow:		/ 0x2b62a
 	tst	d0
-	bge.s	L2b630
+	bge.s	ReefRow
 	moveq	$0, d0
-L2b630:
+ReefRow:		/ 0x2b630
 	lsr	$3, d0
 	move	d0, -(a4)
 	moveq	$40, d0
@@ -863,12 +864,12 @@ L2b630:
 	move	d0, -(a4)
 	moveq	$94, d0
 	cmp	(a4)+, d0
-	bne.s	L2b6b8
+	bne.s	StormUpdate
 	move	12(a3), d0
 	move	d0, -(a4)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	bge.s	L2b6b8
+	bge.s	StormUpdate
 	moveq	$3, d0
 	move	d0, 58(a3)
 	moveq	$0, d0
@@ -880,8 +881,8 @@ L2b630:
 	sub	$1, d0
 	move	d0, -(a7)
 	move	(a4)+, d7
-	bra.s	L2b6b2
-L2b682:
+	bra.s	ReefShipTest
+ReefShipLoop:		/ 0x2b682
 	move	148(a3), d0
 	move	d0, -(a4)
 	move	d7, d0
@@ -893,20 +894,20 @@ L2b682:
 	move	d0, -(a4)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	bge.s	L2b6ae
+	bge.s	ReefNextShip
 	move	d7, d0
 	move	d0, -(a4)
 	move	134(a3), d0
 	move	(a4)+, d1
 / A5[moveHistoryOfs] = first byte of gMoveHistory_gLandUnits = i: the last ship with type (ships[i] & 7) > 1 (VOYAGE_REEF)
 	move.b	d1, 0(a5,d0)
-L2b6ae:
+ReefNextShip:		/ 0x2b6ae
 	add	$1, d7
-L2b6b2:
+ReefShipTest:		/ 0x2b6b2
 	cmp	(a7), d7
-	ble.s	L2b682
+	ble.s	ReefShipLoop
 	addq	$2, a7
-L2b6b8:
+StormUpdate:		/ 0x2b6b8
 	move	$0x270F, d0
 	move	d0, 18(a3)
 	moveq	$0, d0
@@ -914,8 +915,8 @@ L2b6b8:
 	move	24(a3), d0
 	move	d0, -(a7)
 	move	(a4)+, d7
-	bra	L2b934
-L2b6d0:
+	bra	StormLoopTest
+StormLoop:		/ 0x2b6d0
 	move	134(a3), d0
 	move	d0, -(a4)
 	move	d7, d0
@@ -933,9 +934,9 @@ L2b6d0:
 	adda	d0, a0
 	lea	104(a3), a1
 	moveq	$5, d0
-L2b6f8:
+StormLoadLoop:		/ 0x2b6f8
 	move.l	(a0)+, (a1)+
-	dbf	d0, L2b6f8
+	dbf	d0, StormLoadLoop
 	moveq	$6, d0
 	move	d0, -(a4)
 	move	d7, d0
@@ -973,18 +974,18 @@ L2b6f8:
 	addi	$34, (a4)
 	move	(a4), d0
 	cmp	$255, d0
-	ble.s	L2b770
+	ble.s	StormYLow
 	moveq	$0, d0
-L2b770:
+StormYLow:		/ 0x2b770
 	tst	d0
-	bge.s	L2b776
+	bge.s	StormYTest
 	moveq	$0, d0
-L2b776:
+StormYTest:		/ 0x2b776
 	tst	d0
-	bne.s	L2b780
+	bne.s	StormSetY
 	moveq	$1, d0
 	move	d0, 30(a3)
-L2b780:
+StormSetY:		/ 0x2b780
 	move	(a4)+, d0
 	move	d7, d1
 	add	d1, d1
@@ -998,15 +999,15 @@ L2b780:
 	addi	$8, (a4)
 	move	(a4), d0
 	cmp	$350, d0
-	ble.s	L2b7ac
+	ble.s	StormXLow
 	moveq	$0, d0
-L2b7ac:
+StormXLow:		/ 0x2b7ac
 	tst	d0
-	bge.s	L2b7b2
+	bge.s	StormXTest
 	moveq	$0, d0
-L2b7b2:
+StormXTest:		/ 0x2b7b2
 	tst	d0
-	bne.s	L2b7d4
+	bne.s	StormSetX
 	moveq	$1, d0
 	move	d0, 30(a3)
 	moveq	$0, d0
@@ -1017,7 +1018,7 @@ L2b7b2:
 	addq	$2, a4
 	move	$336, d0
 	move	d0, -(a4)
-L2b7d4:
+StormSetX:		/ 0x2b7d4
 	move	(a4)+, d0
 	move	d7, d1
 	add	d1, d1
@@ -1028,18 +1029,18 @@ L2b7d4:
 	move	104(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2b7f6
+	bpl.s	StormAbsDy
 	neg	d0
-L2b7f6:
+StormAbsDy:		/ 0x2b7f6
 	move	d0, 32(a3)
 	move	4(a3), d0
 	move	d0, -(a4)
 	move	106(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2b80c
+	bpl.s	StormDist
 	neg	d0
-L2b80c:
+StormDist:		/ 0x2b80c
 	move	d0, 34(a3)
 	move	32(a3), d0
 	move	d0, -(a4)
@@ -1049,17 +1050,17 @@ L2b80c:
 	move	d0, -(a4)
 	move	34(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2b832
+	ble.s	StormDistSum
 	move	2(a4), d0
 	move	(a4)+, (a4)
 	move	d0, -(a4)
-L2b832:
+StormDistSum:		/ 0x2b832
 	move	(a4)+, d0
 	lsr	$1, d0
 	add	(a4)+, d0
 	move	d0, 56(a3)
 	move	30(a3), d0
-	ble	L2b906
+	ble	StormNearest
 	move	$336, d0
 	move	d7, d1
 	add	d1, d1
@@ -1084,13 +1085,13 @@ L2b832:
 	jsr	SinMul_
 	add	$168, d0
 	cmp	$348, d0
-	ble.s	L2b89e
+	ble.s	RespawnXLow
 	move	$348, d0
-L2b89e:
+RespawnXLow:		/ 0x2b89e
 	cmp	$2, d0
-	bge.s	L2b8a6
+	bge.s	RespawnX
 	moveq	$2, d0
-L2b8a6:
+RespawnX:		/ 0x2b8a6
 	move	d0, -(a4)
 	move	$168, d0
 	sub	d0, (a4)
@@ -1110,13 +1111,13 @@ L2b8a6:
 	jsr	CosMulReg_
 	add	$134, d0
 	cmp	$253, d0
-	ble.s	L2b8e6
+	ble.s	RespawnYLow
 	move	$253, d0
-L2b8e6:
+RespawnYLow:		/ 0x2b8e6
 	cmp	$2, d0
-	bge.s	L2b8ee
+	bge.s	RespawnY
 	moveq	$2, d0
-L2b8ee:
+RespawnY:		/ 0x2b8ee
 	move	d0, -(a4)
 	move	$134, d0
 	sub	d0, (a4)
@@ -1125,72 +1126,72 @@ L2b8ee:
 	add	(a4)+, d0
 	asl	$3, d0
 	move	d0, 106(a3)
-L2b906:
+StormNearest:		/ 0x2b906
 	move	56(a3), d0
 	move	d0, -(a4)
 	move	18(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2b91c
+	ble.s	StormSave
 	move	56(a3), d0
 	move	d0, 18(a3)
-L2b91c:
+StormSave:		/ 0x2b91c
 	move	42(a3), d0
 / A0 = A5 + stormRecOfs: storm record in the gMoveHistory_gLandUnits buffer (written back from block->stormX..)
 	movea.l	a5, a0
 	adda	d0, a0
 	lea	104(a3), a1
 	moveq	$5, d0
-L2b92a:
+StormSaveLoop:		/ 0x2b92a
 	move.l	(a1)+, (a0)+
-	dbf	d0, L2b92a
+	dbf	d0, StormSaveLoop
 	add	$1, d7
-L2b934:
+StormLoopTest:		/ 0x2b934
 	cmp	(a7), d7
-	ble	L2b6d0
+	ble	StormLoop
 	addq	$2, a7
 	move	18(a3), d0
 	lsr	$2, d0
 	cmp	$252, d0
-	ble.s	L2b94c
+	ble.s	SeaNoise
 	move	$252, d0
-L2b94c:
+SeaNoise:		/ 0x2b94c
 	tst	10(a3)
-	bne.s	L2b972
+	bne.s	NoiseAshore
 	move	90(a3), d1
 	cmp	d1, d0
-	bge.s	L2b966
+	bge.s	NoiseQuieter
 	sub	$6, d1
 	cmp	d1, d0
-	bge.s	L2b98a
+	bge.s	NoiseClamp
 	move	d1, d0
-	bra.s	L2b98a
-L2b966:
+	bra.s	NoiseClamp
+NoiseQuieter:		/ 0x2b966
 	add	$6, d1
 	cmp	d1, d0
-	ble.s	L2b98a
+	ble.s	NoiseClamp
 	move	d1, d0
-	bra.s	L2b98a
-L2b972:
+	bra.s	NoiseClamp
+NoiseAshore:		/ 0x2b972
 	move	90(a3), d1
 	cmp	$248, d1
-	bge.s	L2b980
+	bge.s	NoiseQuiet
 	addq	$4, d1
-	bra.s	L2b984
-L2b980:
+	bra.s	NoiseAshoreMin
+NoiseQuiet:		/ 0x2b980
 	move	$248, d1
-L2b984:
+NoiseAshoreMin:		/ 0x2b984
 	cmp	d1, d0
-	bge.s	L2b98a
+	bge.s	NoiseClamp
 	move	d1, d0
-L2b98a:
+NoiseClamp:		/ 0x2b98a
 	cmp	$252, d0
-	ble.s	L2b994
+	ble.s	NoiseClampLow
 	move	$252, d0
-L2b994:
+NoiseClampLow:		/ 0x2b994
 	tst	d0
-	bge.s	L2b99a
+	bge.s	NoiseStore
 	clr	d0
-L2b99a:
+NoiseStore:		/ 0x2b99a
 	move	d0, 90(a3)
 	move	d0, -(a7)
 	jsr	PlayNoiseBurst_
@@ -1211,27 +1212,27 @@ L2b99a:
 	move.b	d1, 0(a5,d0)
 	move	48(a3), d0
 	or	50(a3), d0
-	beq.s	L2b9fc
+	beq.s	CheckExit
 	tst	10(a3)
-	ble.s	L2b9ea
+	ble.s	ShipSpriteAttr
 	ori.b	$16, gSpriteAttr_+6
-	bra.s	L2b9f2
-L2b9ea:
+	bra.s	DrawParties
+ShipSpriteAttr:		/ 0x2b9ea
 	ori.b	$48, gSpriteAttr_+4
-L2b9f2:
+DrawParties:		/ 0x2b9f2
 	bsr	MapPlaceOtherParties_
 	jsr	AnimateSprites_
-L2b9fc:
+CheckExit:		/ 0x2b9fc
 	moveq	$0, d0
 	jsr	IsFireButton_
-	bne.s	L2ba18
+	bne.s	ReturnEvent
 	move	58(a3), d0
-	bne.s	L2ba18
-L2ba0c:
+	bne.s	ReturnEvent
+WaitVbl:		/ 0x2ba0c
 	cmp.l	gVblCount_, d6
-	bhi.s	L2ba0c
-	bra	L2add2
-L2ba18:
+	bhi.s	WaitVbl
+	bra	FrameLoop
+ReturnEvent:		/ 0x2ba18
 	move	58(a3), d0
 	move	d0, -(a4)
 	move	138(a3), d0
@@ -1250,7 +1251,7 @@ L2ba18:
 	.globl	MapEngineInitPosition_
 MapEngineInitPosition_:
 	move	36(a3), d0
-	bne.s	L2ba76
+	bne.s	InitCommon
 	move	148(a3), d0
 	move.b	1(a5,d0), d0
 	and	$255, d0
@@ -1270,7 +1271,7 @@ MapEngineInitPosition_:
 	addq	$2, a7
 	move	$192, d0
 	move	d0, 16(a3)
-L2ba76:
+InitCommon:		/ 0x2ba76
 	move	40(a3), d0
 	and	$63, d0
 	move	d0, 40(a3)
@@ -1283,8 +1284,8 @@ L2ba76:
 	and	$255, d0
 	move	d0, -(a7)
 	move	(a4)+, d7
-	bra.s	L2bace
-L2ba9e:
+	bra.s	MaxTypeTest
+MaxTypeLoop:		/ 0x2ba9e
 	move	148(a3), d0
 	move	d0, -(a4)
 	move	d7, d0
@@ -1296,18 +1297,18 @@ L2ba9e:
 	move	d0, 30(a3)
 	move	12(a3), d0
 	cmp	(a4)+, d0
-	bge.s	L2baca
+	bge.s	MaxTypeNext
 	move	30(a3), d0
 	move	d0, 12(a3)
-L2baca:
+MaxTypeNext:		/ 0x2baca
 	add	$1, d7
-L2bace:
+MaxTypeTest:		/ 0x2bace
 	cmp	(a7), d7
-	ble.s	L2ba9e
+	ble.s	MaxTypeLoop
 	addq	$2, a7
 	moveq	$0, d7
-	bra.s	L2baf6
-L2bad8:
+	bra.s	InitFrameTest
+InitFrameLoop:		/ 0x2bad8
 	moveq	$37, d0
 	move	d0, -(a4)
 	move	d7, d0
@@ -1320,9 +1321,9 @@ L2bad8:
 	move	(a4)+, d1
 	move.b	d1, 0(a5,d0)
 	add	$1, d7
-L2baf6:
+InitFrameTest:		/ 0x2baf6
 	cmp	$3, d7
-	ble.s	L2bad8
+	ble.s	InitFrameLoop
 	moveq	$2, d0
 	move	d0, 36(a3)
 	move	$999, d0
@@ -1367,13 +1368,13 @@ MapToScreenCoords_:
 	addi	$44, (a4)
 	move	(a4)+, d0
 	cmp	$255, d0
-	ble.s	L2bb5c
+	ble.s	ScrYLow
 	moveq	$0, d0
-L2bb5c:
+ScrYLow:		/ 0x2bb5c
 	tst	d0
-	bge.s	L2bb62
+	bge.s	ScrYStore
 	moveq	$0, d0
-L2bb62:
+ScrYStore:		/ 0x2bb62
 	move	d0, d1
 	move	(a4), d0
 	move	d1, (a4)
@@ -1384,13 +1385,13 @@ L2bb62:
 	addi	$16, (a4)
 	move	(a4)+, d0
 	cmp	$360, d0
-	ble.s	L2bb80
+	ble.s	ScrXLow
 	moveq	$0, d0
-L2bb80:
+ScrXLow:		/ 0x2bb80
 	tst	d0
-	bge.s	L2bb86
+	bge.s	ScrXStore
 	moveq	$0, d0
-L2bb86:
+ScrXStore:		/ 0x2bb86
 	move	d0, -(a4)
 	rts
 
@@ -1405,27 +1406,27 @@ MapFindPartyAtPosition_:
 	move	148(a3), d0
 	lea	0(a5,d0), a0
 	move	$1, d2
-	bra.s	L2bbc8
-L2bb9c:
+	bra.s	FindPartyTest
+FindPartyLoop:		/ 0x2bb9c
 	move	d2, d1
 	mulu	$28, d1
 	tst.b	15(a0,d1)
-	beq.s	L2bbc4
+	beq.s	FindPartyNext
 	moveq	$0, d0
 	move.b	1(a0,d1), d0
 	cmp	26(a3), d0
-	bne.s	L2bbc4
+	bne.s	FindPartyNext
 	move.b	2(a0,d1), d0
 	cmp	28(a3), d0
-	bne.s	L2bbc4
+	bne.s	FindPartyNext
 	move	d2, 78(a3)
-	bra.s	L2bbce
-L2bbc4:
+	bra.s	FindPartyDone
+FindPartyNext:		/ 0x2bbc4
 	add	$1, d2
-L2bbc8:
+FindPartyTest:		/ 0x2bbc8
 	cmp	$3, d2
-	ble.s	L2bb9c
-L2bbce:
+	ble.s	FindPartyLoop
+FindPartyDone:		/ 0x2bbce
 	rts
 
 / ----------------------------------------------------------------------
@@ -1439,14 +1440,14 @@ L2bbce:
 	.globl	MapPlaceOtherParties_
 MapPlaceOtherParties_:
 	move	$1, d2
-	bra.s	L2bc30
-L2bbd6:
+	bra.s	PlacePartyTest
+PlacePartyLoop:		/ 0x2bbd6
 	move	148(a3), d0
 	lea	0(a5,d0), a0
 	move	d2, d1
 	mulu	$28, d1
 	tst.b	15(a0,d1)
-	beq.s	L2bc2c
+	beq.s	PlacePartyNext
 	move.b	1(a0,d1), d0
 	asl	$8, d0
 	move	d0, -(a4)
@@ -1468,11 +1469,11 @@ L2bbd6:
 	lea	gSpriteY_, a0
 	move	(a4)+, d0
 	move	d0, 0(a0,d1)
-L2bc2c:
+PlacePartyNext:		/ 0x2bc2c
 	add	$1, d2
-L2bc30:
+PlacePartyTest:		/ 0x2bc30
 	cmp	$3, d2
-	ble.s	L2bbd6
+	ble.s	PlacePartyLoop
 	rts
 
 / ----------------------------------------------------------------------

@@ -7,8 +7,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -42,28 +43,28 @@ DrawLineLow_:
 	movem	14(a5), $0x3	/ d0-d1
 	movem	12(a6), $0xc	/ d2-d3
 	cmp	d0, d2
-	bpl	L2e6a6
+	bpl	BoxHSorted
 	exg	d0, d2
-L2e6a6:
+BoxHSorted:		/ 0x2e6a6
 	cmp	d1, d3
-	bpl	L2e6ae
+	bpl	BoxVSorted
 	exg	d1, d3
-L2e6ae:
+BoxVSorted:		/ 0x2e6ae
 / same row: same point -> SetPixel (A5/D0/D1), otherwise FillRectLow on (D0, D1, D2, D3) and pen := target
 	cmp	d1, d3
-	bne.s	L2e6d8
+	bne.s	SlopedLine
 	cmp	d0, d2
-	bne.s	L2e6be
+	bne.s	HorizLine
 	bsr	SetPixel_
-	bra	L2e810
-L2e6be:
+	bra	ExitLine
+HorizLine:		/ 0x2e6be
 	movem	$0xf000, -(a7)	/ d0-d3
 	move.l	a5, -(a7)
 	jsr	FillRectLow_
 	lea	12(a7), a7
 	move.l	12(a6), 14(a5)
-	bra	L2e810
-L2e6d8:
+	bra	ExitLine
+SlopedLine:		/ 0x2e6d8
 / ShieldCursor on the bounding box (A0 = sp)
 	movem	$0xf000, -(a7)	/ d0-d3
 	movea.l	a7, a0
@@ -74,22 +75,22 @@ L2e6d8:
 / pen := target, then swap endpoints so the line runs left to right
 	movem	$0xc, 14(a5)	/ d2-d3
 	cmp	d0, d2
-	bpl.s	L2e700
+	bpl.s	LeftToRight
 	exg	d0, d2
 	exg	d1, d3
-L2e700:
+LeftToRight:		/ 0x2e700
 / D7 = +160 (down) or -160 (up) per row, D2 = dx, D3 = |dy|
 	move	$160, d7
 	sub	d0, d2
 	sub	d1, d3
-	bpl.s	L2e70e
+	bpl.s	RowStepSet
 	neg	d7
 	neg	d3
-L2e70e:
+RowStepSet:		/ 0x2e70e
 / PixelBitIndex: A0 = plane-0 word of the start chunk, D0 = bit 15 - (h & 15)
 	bsr	PixelBitIndex_
 	cmp	d2, d3
-	bpl	L2e79e
+	bpl	SteepLine
 / flat line (|dy| < dx): D6 = dx steps, D5 = error -(dx + 1) / 2, fp-2 = |dy|, fp-4 = dx
 	move	d2, d6
 	move	d2, d5
@@ -100,32 +101,32 @@ L2e70e:
 	move	d2, -4(a6)
 	move	18(a5), d1
 	btst	$1, 23(a5)
-	beq	L2e73c
+	beq	FlatOpsIndex
 	add	$16, d1
-L2e73c:
+FlatOpsIndex:		/ 0x2e73c
 	asl	$3, d1
 	lea	gLinePlotRegOps_, a1
 	adda	d1, a1
-	lea	L2e75a, a2
+	lea	FlatPlotOps, a2
 	move.l	(a1)+, (a2)+	/ [SMC] copies 4 BSET/BCLR/BCHG/NOP opcodes for the colour from 0x302a0 into 0x2e75a
 	move.l	(a1)+, (a2)+
-L2e750:
+FlatLoadChunk:		/ 0x2e750
 / load the chunk's 4 plane words into D1..D4 (written back when the row or chunk changes)
 	move	(a0)+, d1
 	move	(a0)+, d2
 	move	(a0)+, d3
 	move	(a0)+, d4
 	subq	$8, a0
-L2e75a:
+FlatPlotOps:		/ 0x2e75a
 / SMC target: per-plane pixel ops patched per colour (from table 0x302a0)
 	bset	d0, d1
 	bset	d0, d2
 	bset	d0, d3
 	bset	d0, d4
 	subq	$1, d6
-	bmi.s	L2e792
+	bmi.s	FlatDone
 	add	-2(a6), d5
-	bmi.s	L2e782
+	bmi.s	FlatNextBit
 	move	d1, (a0)+
 	move	d2, (a0)+
 	move	d3, (a0)+
@@ -133,26 +134,26 @@ L2e75a:
 	sub	-4(a6), d5
 	adda	d7, a0
 	subq	$1, d0
-	bmi.s	L2e78e
+	bmi.s	FlatNextChunk
 	subq	$8, a0
-	bra.s	L2e750
-L2e782:
+	bra.s	FlatLoadChunk
+FlatNextBit:		/ 0x2e782
 	subq	$1, d0
-	bpl.s	L2e75a
+	bpl.s	FlatPlotOps
 	move	d1, (a0)+
 	move	d2, (a0)+
 	move	d3, (a0)+
 	move	d4, (a0)+
-L2e78e:
+FlatNextChunk:		/ 0x2e78e
 	moveq	$15, d0
-	bra.s	L2e750
-L2e792:
+	bra.s	FlatLoadChunk
+FlatDone:		/ 0x2e792
 	move	d1, (a0)+
 	move	d2, (a0)+
 	move	d3, (a0)+
 	move	d4, (a0)+
-	bra	L2e80a
-L2e79e:
+	bra	UnshieldLine
+SteepLine:		/ 0x2e79e
 / steep line (|dy| >= dx): D4 = |dy| steps, D5 = error -(|dy| + 1) / 2
 	move	d3, d4
 	move	d3, d5
@@ -161,49 +162,49 @@ L2e79e:
 	neg	d5
 	move	18(a5), d1
 	btst	$1, 23(a5)
-	beq	L2e7ba
+	beq	SteepOpsIndex
 	add	$16, d1
-L2e7ba:
+SteepOpsIndex:		/ 0x2e7ba
 	asl	$4, d1
 	lea	gPixelPlotOps_, a1
 	adda	d1, a1
-	lea	L2e7de, a2
+	lea	SteepPlotOps, a2
 	move	(a1)+, (a2)+	/ [SMC] copies 7 words of BSET/BCLR/BCHG/NOP for the colour from 0x300a0 into 0x2e7de
 	move.l	(a1)+, (a2)+
 	move.l	(a1)+, (a2)+
 	move.l	(a1)+, (a2)+
 / byte addressing: A0 + 1 while the bit is in the low byte (D0 < 8)
 	btst	$3, d0
-	bne.s	L2e7de
+	bne.s	SteepPlotOps
 	addq	$1, a0
-	bra.s	L2e7de
-L2e7dc:
+	bra.s	SteepPlotOps
+SteepNextRow:		/ 0x2e7dc
 	adda	d7, a0
-L2e7de:
+SteepPlotOps:		/ 0x2e7de
 / SMC target: per-plane pixel ops patched per colour (from table 0x300a0)
 	bset	d0, (a0)
 	bset	d0, 2(a0)
 	bset	d0, 4(a0)
 	bset	d0, 6(a0)
 	subq	$1, d4
-	bmi.s	L2e80a
+	bmi.s	UnshieldLine
 	add	d2, d5
-	bmi.s	L2e7dc
+	bmi.s	SteepNextRow
 	sub	d3, d5
 	subq	$1, d0
-	bmi.s	L2e804
+	bmi.s	SteepNextChunk
 	cmpi	$7, d0
-	bne.s	L2e7dc
+	bne.s	SteepNextRow
 	addq	$1, a0
-	bra.s	L2e7dc
-L2e804:
+	bra.s	SteepNextRow
+SteepNextChunk:		/ 0x2e804
 	addq	$7, a0
 	moveq	$15, d0
-	bra.s	L2e7dc
-L2e80a:
+	bra.s	SteepNextRow
+UnshieldLine:		/ 0x2e80a
 / UnshieldCursor
 	jsr	UnshieldCursor_
-L2e810:
+ExitLine:		/ 0x2e810
 	movem.l	(a7)+, $0x20f8	/ d3-d7/a5
 	unlk	a6
 	rts
@@ -249,16 +250,16 @@ SetPixel_:
 	bsr	PixelBitIndex_
 / bit < 8: A0 + 1 - memory BSET/BCLR work on one byte with the bit number mod 8
 	btst	$3, d0
-	bne.s	L2e856
+	bne.s	PixColour
 	addq	$1, a0
-L2e856:
+PixColour:		/ 0x2e856
 / D1 = (fgColor, + 16 in XOR mode) * 16: offset of the colour's gPixelPlotOps entry
 	moveq	$0, d1
 	move	18(a5), d1
 	btst	$1, 23(a5)
-	beq	L2e86a
+	beq	PixOpsIndex
 	add	$16, d1
-L2e86a:
+PixOpsIndex:		/ 0x2e86a
 	asl	$4, d1
 / push UnshieldCursor, then gPixelPlotOps + D1, RTS jumps into the entry, whose RTS runs UnshieldCursor
 	pea	UnshieldCursor_
@@ -320,9 +321,9 @@ FillRectLow_:
 	move	12(a6), d0
 	move	16(a6), d6
 	cmp	d0, d6
-	bpl	L2e8d6
+	bpl	FillLRSorted
 	exg	d0, d6
-L2e8d6:
+FillLRSorted:		/ 0x2e8d6
 / fp-2 = gRightEdgeMask[right & 15] (A1 + 0x20), fp-4 = gLeftEdgeMask[left & 15]
 	lea	gLeftEdgeMask_, a1
 	move	d6, d2
@@ -352,12 +353,12 @@ L2e8d6:
 	asl	$3, d5
 	move	14(a6), d7
 	sub	18(a6), d7
-	bpl	L2e932
+	bpl	FillRowLoop
 	neg	d7
-L2e932:
+FillRowLoop:		/ 0x2e932
 	move	-4(a6), d2
 	tst	d6
-	beq	L2e98e
+	beq	FillRightEdge
 / merge each plane: new = old ^ ((old ^ colour) & mask)
 	move	(a2), d0
 	move	(a0)+, d1
@@ -386,21 +387,21 @@ L2e932:
 	subq	$8, a0
 	move	d6, d3
 	subq	$2, d3
-	bmi	L2e98c
+	bmi	FillMidDone
 	move	(a0)+, d0
 	swap	d0
 	move	(a0)+, d0
 	move	(a0)+, d1
 	swap	d1
 	move	(a0)+, d1
-L2e982:
+FillMidLoop:		/ 0x2e982
 	move.l	d0, (a2)+
 	move.l	d1, (a2)+
-	dbf	d3, L2e982
+	dbf	d3, FillMidLoop
 	subq	$8, a0
-L2e98c:
+FillMidDone:		/ 0x2e98c
 	moveq	$-1, d2
-L2e98e:
+FillRightEdge:		/ 0x2e98e
 	and	-2(a6), d2
 	move	(a2), d0
 	move	(a0)+, d1
@@ -428,7 +429,7 @@ L2e98e:
 	move	d1, (a2)+
 	subq	$8, a0
 	adda	d5, a2
-	dbf	d7, L2e932
+	dbf	d7, FillRowLoop
 	jsr	UnshieldCursor_
 	movem.l	(a7)+, $0x20f8	/ d3-d7/a5
 	unlk	a6
@@ -453,9 +454,9 @@ InvertRectLow_:
 	move	12(a6), d0
 	move	16(a6), d6
 	cmp	d0, d6
-	bpl	L2e9fa
+	bpl	InvLRSorted
 	exg	d0, d6
-L2e9fa:
+InvLRSorted:		/ 0x2e9fa
 	lea	gLeftEdgeMask_, a1
 	move	d6, d2
 	andi	$15, d2
@@ -484,12 +485,12 @@ L2e9fa:
 	asl	$3, d5
 	move	14(a6), d7
 	sub	18(a6), d7
-	bpl	L2ea56
+	bpl	InvRowLoop
 	neg	d7
-L2ea56:
+InvRowLoop:		/ 0x2ea56
 	move	-4(a6), d2
 	tst	d6
-	beq	L2ea8a
+	beq	InvRightEdge
 / edge chunk: each plane ^= mask (colour c -> c ^ 15 inside the mask)
 	move	(a2), d0
 	eor	d2, d0
@@ -505,15 +506,15 @@ L2ea56:
 	move	d0, (a2)+
 	move	d6, d3
 	subq	$2, d3
-	bmi	L2ea88
-L2ea80:
+	bmi	InvMidDone
+InvMidLoop:		/ 0x2ea80
 / middle chunks: NOT.L x 2 inverts all 4 planes of 16 pixels
 	not.l	(a2)+
 	not.l	(a2)+
-	dbf	d3, L2ea80
-L2ea88:
+	dbf	d3, InvMidLoop
+InvMidDone:		/ 0x2ea88
 	moveq	$-1, d2
-L2ea8a:
+InvRightEdge:		/ 0x2ea8a
 	and	-2(a6), d2
 	move	(a2), d0
 	eor	d2, d0
@@ -528,7 +529,7 @@ L2ea8a:
 	eor	d2, d0
 	move	d0, (a2)+
 	adda	d5, a2
-	dbf	d7, L2ea56
+	dbf	d7, InvRowLoop
 	jsr	ShowCursor_
 	movem.l	(a7)+, $0x20f8	/ d3-d7/a5
 	unlk	a6
@@ -550,29 +551,29 @@ DrawText_:
 	clr	d7
 	jsr	HideCursor_
 	tst	d6
-	bpl.s	L2eade
+	bpl.s	TxtSetup
 	move	$0x7FFF, d6
-L2eade:
+TxtSetup:		/ 0x2eade
 	subq	$1, d6
-	bmi	L2ed16
+	bmi	TxtDone
 	move	18(a5), d0
 	asl	$3, d0
 	lea	gColourPlanes_, a3
 	movea.l	a3, a2
 	adda	d0, a3
 	btst	$0, 23(a5)
-	beq.s	L2eb04
+	beq.s	TxtCharLoop
 	move	20(a5), d0
 	asl	$3, d0
 	adda	d0, a2
-L2eb04:
+TxtCharLoop:		/ 0x2eb04
 	clr	d0
 	move.b	(a4)+, d0
-	beq	L2ed16
+	beq	TxtDone
 	lea	gFontWidths_, a0
 	adda	d0, a0
 	move.b	(a0), d7
-	beq	L2ecfa
+	beq	TxtAdvance
 	addq	$1, d7
 	lea	gFontGlyphs_, a0
 	adda	d0, a0
@@ -580,10 +581,10 @@ L2eb04:
 	lea	gScreenRowOffset_, a1
 	move	16(a5), d0
 	subq	$6, d0
-	bpl.s	L2eb38
+	bpl.s	TxtTopClipped
 	add	d0, d4
 	clr	d0
-L2eb38:
+TxtTopClipped:		/ 0x2eb38
 	add	d0, d0
 	move	0(a1,d0), d0
 	movea.l	(a5), a1
@@ -593,31 +594,31 @@ L2eb38:
 	and	$-8, d1
 	adda	d1, a1
 	btst	$0, 23(a5)
-	bne.s	L2eb58
+	bne.s	TxtBackSet
 	movea.l	a1, a2
-L2eb58:
+TxtBackSet:		/ 0x2eb58
 	move	14(a5), d3
 	and	$15, d3
 	cmp	$8, d7
-	ble.s	L2eb78
+	ble.s	TxtNarrow
 	move.l	$0xFFFF, d5
 	lsl	d7, d5
 	not	d5
 	move	d7, d0
 	subq	$8, d0
 	add	d0, d3
-	bra.s	L2eb80
-L2eb78:
+	bra.s	TxtMaskSet
+TxtNarrow:		/ 0x2eb78
 	clr	d0
 	move.l	$255, d5
-L2eb80:
+TxtMaskSet:		/ 0x2eb80
 	subq	$8, d3
 	neg	d3
-	bpl	L2ec7c
+	bpl	TxtOneChunk
 	add	$16, d3
 	lsl.l	d3, d5
 	add	d0, d3
-L2eb90:
+TxtSplitRow:		/ 0x2eb90
 	clr	d0
 	move.b	(a0), d0
 	lsl.l	d3, d0
@@ -666,9 +667,9 @@ L2eb90:
 	swap	d0
 	swap	d5
 	btst	$0, 23(a5)
-	bne.s	L2ec04
+	bne.s	TxtSplitRight
 	addq	$8, a2
-L2ec04:
+TxtSplitRight:		/ 0x2ec04
 	move	(a3), d2
 	move	(a2), d1
 	eor	d1, d2
@@ -712,15 +713,15 @@ L2ec04:
 	lea	256(a0), a0
 	lea	144(a1), a1
 	btst	$0, 23(a5)
-	bne.s	L2ec74
+	bne.s	TxtSplitNext
 	lea	152(a2), a2
-L2ec74:
-	dbf	d4, L2eb90
-	bra	L2ecfa
-L2ec7c:
+TxtSplitNext:		/ 0x2ec74
+	dbf	d4, TxtSplitRow
+	bra	TxtAdvance
+TxtOneChunk:		/ 0x2ec7c
 	lsl	d3, d5
 	add	d0, d3
-L2ec80:
+TxtOneRow:		/ 0x2ec80
 	clr	d0
 	move.b	(a0), d0
 	lsl	d3, d0
@@ -767,21 +768,21 @@ L2ec80:
 	lea	256(a0), a0
 	lea	152(a1), a1
 	btst	$0, 23(a5)
-	bne.s	L2ecf6
+	bne.s	TxtOneNext
 	lea	160(a2), a2
-L2ecf6:
-	dbf	d4, L2ec80
-L2ecfa:
+TxtOneNext:		/ 0x2ecf6
+	dbf	d4, TxtOneRow
+TxtAdvance:		/ 0x2ecfa
 	move	14(a5), d0
 	add	d7, d0
 	cmpi	$320, d0
-	bmi.s	L2ed0e
+	bmi.s	TxtNoWrap
 	subi	$320, d0
 	addq	$8, 16(a5)
-L2ed0e:
+TxtNoWrap:		/ 0x2ed0e
 	move	d0, 14(a5)
-	dbf	d6, L2eb04
-L2ed16:
+	dbf	d6, TxtCharLoop
+TxtDone:		/ 0x2ed16
 	jsr	ShowCursor_
 	movem.l	(a7)+, $0x38f8	/ d3-d7/a3-a5
 	unlk	a6
@@ -797,9 +798,9 @@ CharWidth_:
 	adda	4(a7), a0
 	clr	d0
 	move.b	(a0), d0
-	beq.s	L2ed36
+	beq.s	WidthDone
 	addq	$1, d0
-L2ed36:
+WidthDone:		/ 0x2ed36
 	rts
 
 / ----------------------------------------------------------------------
@@ -815,15 +816,15 @@ TextWidth_:
 	move	14(a6), d2
 	clr	d0
 	clr	d1
-	bra.s	L2ed60
-L2ed54:
+	bra.s	SumWidthNext
+SumWidthLoop:		/ 0x2ed54
 	move.b	(a0)+, d1
 	move.b	0(a1,d1), d1
-	beq.s	L2ed60
+	beq.s	SumWidthNext
 	addq	$1, d1
 	add	d1, d0
-L2ed60:
-	dbf	d2, L2ed54
+SumWidthNext:		/ 0x2ed60
+	dbf	d2, SumWidthLoop
 	unlk	a6
 	rts
 
@@ -844,9 +845,9 @@ CopyBitsLow_:
 	move.l	8(a6), d2
 / BUG (original): compares the low word of src (BitMap *) with the high word of gCursorScreen (pixel address) - never equal, so the destination rect is always used for ShieldCursor
 	cmp	gCursorScreen_, d2
-	beq	L2ed8a
+	beq	CBShield
 	movem	20(a6), $0x3	/ d0-d1
-L2ed8a:
+CBShield:		/ 0x2ed8a
 	movem	24(a6), $0xc	/ d2-d3
 	add	d0, d2
 	add	d1, d3
@@ -909,17 +910,17 @@ L2ed8a:
 	move	12(a6), d0
 	andi	$15, d0
 	sub	d0, d1
-	bmi	L2ef52
+	bmi	CBShiftLeft
 	cmp	$8, d1
-	bmi	L2ee5a
+	bmi	CBRightRow
 	sub	$16, d1
 	neg	d1
 	subq	$8, a0
-	bra	L2ef68
-L2ee5a:
+	bra	CBLeftRow
+CBRightRow:		/ 0x2ee5a
 	move	-2(a6), d2
 	tst	d6
-	beq	L2eef2
+	beq	CBRightEdge
 	move	(a1), d3
 	move	-8(a0), d0
 	swap	d0
@@ -958,8 +959,8 @@ L2ee5a:
 	move	d0, (a1)+
 	move	d6, d3
 	subq	$2, d3
-	bmi	L2eef0
-L2eebc:
+	bmi	CBRightMidEnd
+CBRightMid:		/ 0x2eebc
 	move	-8(a0), d0
 	swap	d0
 	move	(a0)+, d0
@@ -980,10 +981,10 @@ L2eebc:
 	move	(a0)+, d0
 	lsr.l	d1, d0
 	move	d0, (a1)+
-	dbf	d3, L2eebc
-L2eef0:
+	dbf	d3, CBRightMid
+CBRightMidEnd:		/ 0x2eef0
 	moveq	$-1, d2
-L2eef2:
+CBRightEdge:		/ 0x2eef2
 	and	-4(a6), d2
 	move	(a1), d3
 	move	-8(a0), d0
@@ -1023,20 +1024,20 @@ L2eef2:
 	move	d0, (a1)+
 	adda	d4, a0
 	adda	d5, a1
-	dbf	d7, L2ee5a
-	bra	L2f074
-L2ef52:
+	dbf	d7, CBRightRow
+	bra	CBDone
+CBShiftLeft:		/ 0x2ef52
 	neg	d1
 	cmp	$8, d1
-	bmi	L2ef68
+	bmi	CBLeftRow
 	sub	$16, d1
 	neg	d1
 	addq	$8, a0
-	bra	L2ee5a
-L2ef68:
+	bra	CBRightRow
+CBLeftRow:		/ 0x2ef68
 	move	-2(a6), d2
 	tst	d6
-	beq	L2f010
+	beq	CBLeftEdge
 	move	(a1), d3
 	move	(a0)+, d0
 	swap	d0
@@ -1079,8 +1080,8 @@ L2ef68:
 	move	d0, (a1)+
 	move	d6, d3
 	subq	$2, d3
-	bmi	L2f00e
-L2efd2:
+	bmi	CBLeftMidEnd
+CBLeftMid:		/ 0x2efd2
 	move	(a0)+, d0
 	swap	d0
 	move	6(a0), d0
@@ -1105,10 +1106,10 @@ L2efd2:
 	lsl.l	d1, d0
 	swap	d0
 	move	d0, (a1)+
-	dbf	d3, L2efd2
-L2f00e:
+	dbf	d3, CBLeftMid
+CBLeftMidEnd:		/ 0x2f00e
 	moveq	$-1, d2
-L2f010:
+CBLeftEdge:		/ 0x2f010
 	and	-4(a6), d2
 	move	(a1), d3
 	move	(a0)+, d0
@@ -1152,8 +1153,8 @@ L2f010:
 	move	d0, (a1)+
 	adda	d4, a0
 	adda	d5, a1
-	dbf	d7, L2ef68
-L2f074:
+	dbf	d7, CBLeftRow
+CBDone:			/ 0x2f074
 	jsr	UnshieldCursor_
 	movem.l	(a7)+, $0x18f8	/ d3-d7/a3-a4
 	unlk	a6

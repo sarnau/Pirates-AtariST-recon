@@ -16,8 +16,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -70,7 +71,7 @@ DiskProtectionCheck_:
 	trap	$1	/ GEMDOS Malloc
 	addq	$6, a7
 	tst.l	d0
-	beq	L1f460
+	beq	MallocFailed
 	movea.l	d0, a5
 	moveq	$0, d4
 	bsr	FillSectorSentinels_
@@ -78,57 +79,57 @@ DiskProtectionCheck_:
 	moveq	$9, d3
 	movea.l	a5, a0
 	bsr	Floprd_Track79_
-	bne	L1f46c
+	bne	ReadFailed
 	movea.l	a5, a0
 	moveq	$8, d2
 	move	$0xA1A1, d0
-L1f3b0:
+SectorScan:		/ 0x1f3b0
 	move	$255, d1
-L1f3b4:
+FindMark:		/ 0x1f3b4
 	cmp	(a0)+, d0
-	dbeq	d1, L1f3b4
-	bne.s	L1f3e0
+	dbeq	d1, FindMark
+	bne.s	SectorEnd
 	move.b	1(a0), d3
 	cmp.b	(a0), d0
-	beq.s	L1f3cc
+	beq.s	CheckMarkByte
 	move.b	(a0), d3
 	cmp.b	-3(a1), d0
-	bne.s	L1f3b4
-L1f3cc:
+	bne.s	FindMark
+CheckMarkByte:		/ 0x1f3cc
 	cmp.b	$254, d3
-	beq	L1f468
+	beq	FailNoKey
 	cmp.b	$251, d3
-	beq	L1f468
+	beq	FailNoKey
 	subq	$1, d1
-	bpl.s	L1f3b4
-L1f3e0:
+	bpl.s	FindMark
+SectorEnd:		/ 0x1f3e0
 	cmpi.l	$0x484C5320, -4(a0)
-	dbeq	d2, L1f3b0
-	beq.s	L1f468
+	dbeq	d2, SectorScan
+	beq.s	FailNoKey
 	lea	diskcheck_extra_sectors_(pc), a3
 	moveq	$2, d7
-L1f3f4:
+ExtraLoop:		/ 0x1f3f4
 	move	(a3)+, d0
 	move	(a3)+, d2
 	lea	0(a5,d0), a0
 	moveq	$1, d3
 	bsr	Floprd_Track79_
-	beq.s	L1f408
+	beq.s	ExtraNext
 	cmp	$-4, d0
-L1f408:
-	dbne	d7, L1f3f4
-	bne.s	L1f46c
+ExtraNext:		/ 0x1f408
+	dbne	d7, ExtraLoop
+	bne.s	ReadFailed
 	lea	4096(a5), a0
 	lea	512(a5), a1
 	move	$127, d0
-L1f41a:
+CopySector9:		/ 0x1f41a
 	move.l	(a0)+, (a1)+
-	dbf	d0, L1f41a
+	dbf	d0, CopySector9
 	bsr.s	SaveTraceVector_
 	moveq	$0, d0
 	moveq	$0, d3
 	move	saved_trace_vector_(pc), d0
-	move	L1f5a6(pc), d3
+	move	TraceVectorLo(pc), d3
 	move	protect_code_words_(pc), d5
 	lea	DiskProtectionCheck_(pc), a0
 	bsr	CRC16_Words_
@@ -136,25 +137,25 @@ L1f41a:
 	move	$841, d5
 	movea.l	a5, a0
 	bsr	CRC16_Words_
-L1f446:
+FreeBuffer:		/ 0x1f446
 	move.l	d0, -(a7)
 	move.l	a5, -(a7)
 	move	$73, -(a7)
 	trap	$1	/ GEMDOS Mfree
 	addq.l	$6, a7
 	move.l	(a7)+, d0
-L1f454:
+ReturnPast16:		/ 0x1f454
 	movem.l	(a7)+, $0x7efe	/ d1-d7/a1-a6
 	addi.l	$16, (a7)
 	rts
-L1f460:
+MallocFailed:		/ 0x1f460
 	move.l	$-263, d0
-	bra.s	L1f454
-L1f468:
+	bra.s	ReturnPast16
+FailNoKey:		/ 0x1f468
 	moveq	$-16, d0
-	bra.s	L1f446
-L1f46c:
-	bra.s	L1f446
+	bra.s	FreeBuffer
+ReadFailed:		/ 0x1f46c
+	bra.s	FreeBuffer
 diskcheck_extra_sectors_:	/ {buffer offset, sector} x 3, read from track 79
 	.word	0x0000, 247
 	.word	0x0400, 245
@@ -181,10 +182,10 @@ FillSectorSentinels_:
 	movea.l	a5, a0
 	moveq	$8, d1
 	move.l	$0x484C5320, d0
-L1f496:
+SentinelLoop:		/ 0x1f496
 	adda	$508, a0
 	move.l	d0, (a0)+
-	dbf	d1, L1f496
+	dbf	d1, SentinelLoop
 	rts
 
 / ----------------------------------------------------------------------
@@ -225,9 +226,9 @@ VerifyVectorsA_:
 	.word	0x20F8, 0x0080	/ move.l 0x80.w, (a0)+
 	movea.l	$140, a1
 	moveq	$9, d0
-L1f4e2:
+CopyVecsA:		/ 0x1f4e2
 	move.l	(a1)+, (a0)+
-	dbf	d0, L1f4e2
+	dbf	d0, CopyVecsA
 	.word	0x20B8, 0x00BC	/ move.l 0xbc.w, (a0)
 	lea	-52(a6), a0
 	.word	0x3038, 0x0024	/ move 0x24.w, d0
@@ -235,13 +236,13 @@ L1f4e2:
 	moveq	$26, d5
 	bsr	CRC16_Words_
 	sub	$0x64A5, d0
-	beq.s	L1f512
+	beq.s	VecsAOk
 	move	$0x4ED0, d0
 	movea.l	$2048, a0
-L1f50e:
+WipeLoopA:		/ 0x1f50e
 	move	d0, (a0)+	/ [SMC] vector check A failed: fills RAM from $800 with $4ED0 forever (destroys all code)
-	bra.s	L1f50e
-L1f512:
+	bra.s	WipeLoopA
+VecsAOk:		/ 0x1f512
 	movem.l	(a7)+, $0x38	/ d3-d5
 	unlk	a6
 	rts
@@ -253,20 +254,20 @@ L1f512:
 	.globl	CRC16_Words_
 CRC16_Words_:
 	subq	$1, d5
-L1f51c:
+CrcWordLoop:		/ 0x1f51c
 	move	(a0)+, d1
 	moveq	$15, d4
-L1f520:
+CrcBitLoop:		/ 0x1f520
 	moveq	$0, d2
 	lsl	$1, d1
 	roxr	$1, d2
 	eor	d2, d0
 	lsl	$1, d0
-	bcc.s	L1f52e
+	bcc.s	CrcNoXor
 	eor	d3, d0
-L1f52e:
-	dbf	d4, L1f520
-	dbf	d5, L1f51c
+CrcNoXor:		/ 0x1f52e
+	dbf	d4, CrcBitLoop
+	dbf	d5, CrcWordLoop
 	rts
 
 / ----------------------------------------------------------------------
@@ -287,9 +288,9 @@ VerifyVectorsB_:
 	.word	0x20F8, 0x0080	/ move.l 0x80.w, (a0)+
 	movea.l	$140, a1
 	moveq	$9, d0
-L1f55c:
+CopyVecsB:		/ 0x1f55c
 	move.l	(a1)+, (a0)+
-	dbf	d0, L1f55c
+	dbf	d0, CopyVecsB
 	.word	0x20B8, 0x00BC	/ move.l 0xbc.w, (a0)
 	lea	-56(a6), a0
 	move	$272, d0
@@ -297,13 +298,13 @@ L1f55c:
 	moveq	$28, d5
 	bsr.s	CRC16_Words_
 	sub	$0xB52C, d0
-	beq.s	L1f58a
+	beq.s	VecsBOk
 	move	$0x4ED0, d0
 	movea.l	$2048, a0
-L1f586:
+WipeLoopB:		/ 0x1f586
 	move	d0, (a0)+	/ [SMC] vector check B failed: fills RAM from $800 with $4ED0 forever (destroys all code)
-	bra.s	L1f586
-L1f58a:
+	bra.s	WipeLoopB
+VecsBOk:		/ 0x1f58a
 	movem.l	(a7)+, $0x38	/ d3-d5
 	unlk	a6
 	rts
@@ -328,5 +329,5 @@ protect_code_words_:
 	.word	0x00FF, 0xFF00
 saved_trace_vector_:	/ vector 0x24 copied here: high word = CRC init, low word = CRC poly
 	.word	0x0000
-L1f5a6:
+TraceVectorLo:		/ 0x1f5a6
 	.word	0x0000

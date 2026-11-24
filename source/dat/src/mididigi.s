@@ -11,8 +11,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -37,28 +38,28 @@
 MidiSysHandler_:
 	.word	0x1038, 0xFC04	/ move.b 0xfc04.w, d0
 	btst	$7, d0
-	beq.s	L2e470
+	beq.s	MidiIrqDone
 	btst	$1, d0
-	bne.s	L2e446
+	bne.s	MidiTxReady
 	.word	0x1038, 0xFC06	/ move.b 0xfc06.w, d0
-	bra.s	L2e470
-L2e446:
+	bra.s	MidiIrqDone
+MidiTxReady:		/ 0x2e446
 	move	gMidiQueueHead_, d0
 	cmp	gMidiQueueTail_, d0
-	beq.s	L2e472
+	beq.s	MidiTxIdle
 	lea	gMidiQueue_, a0
 	.word	0x11F0, 0x0000, 0xFC06	/ move.b 0(a0,d0), 0xfc06.w
 	addq	$1, d0
 	cmp	$30, d0
-	blt.s	L2e46a
+	blt.s	MidiStoreHead
 	clr	d0
-L2e46a:
+MidiStoreHead:		/ 0x2e46a
 	move	d0, gMidiQueueHead_
-L2e470:
+MidiIrqDone:		/ 0x2e470
 	rts
-L2e472:
+MidiTxIdle:		/ 0x2e472
 	.word	0x11FC, 0x0095, 0xFC04	/ move.b $149, 0xfc04.w
-	bra.s	L2e470
+	bra.s	MidiIrqDone
 
 / ----------------------------------------------------------------------
 / void __saveall MidiSend3(byte *msg)
@@ -74,14 +75,14 @@ MidiSend3_:
 	moveq	$2, d0
 	move	gMidiQueueTail_, d1
 	lea	gMidiQueue_, a1
-L2e48c:
+QueueByteLoop:		/ 0x2e48c
 	move.b	(a0)+, 0(a1,d1)
 	addq	$1, d1
 	cmp	$30, d1
-	blt.s	L2e49a
+	blt.s	QueueNoWrap
 	clr	d1
-L2e49a:
-	dbf	d0, L2e48c
+QueueNoWrap:		/ 0x2e49a
+	dbf	d0, QueueByteLoop
 	move	d1, gMidiQueueTail_
 	.word	0x11FC, 0x00B5, 0xFC04	/ move.b $181, 0xfc04.w
 	movem.l	(a7)+, $0x303	/ d0-d1/a0-a1
@@ -152,7 +153,7 @@ DigiSampleInterrupt_:
 	movem.l	$0xc0c0, -(a7)	/ d0-d1/a0-a1
 	move.l	gDigiPtr_, d0
 	cmp.l	gDigiEnd_, d0
-	bgt	L2e582
+	bgt	DigiSampleEnd
 	movea.l	gDigiPtr_, a0
 	clr.l	d0
 	move.b	(a0)+, d0
@@ -179,11 +180,11 @@ DigiSampleInterrupt_:
 	add	$256, d1
 	.word	0x0389, 0x0000	/ movep d1, 0(a1)
 	move	(a7)+, sr
-L2e576:
+DigiIrqDone:		/ 0x2e576
 	movem.l	(a7)+, $0x303	/ d0-d1/a0-a1
 	.word	0x08B8, 0x0005, 0xFA0F	/ bclr $5, 0xfa0f.w
 	rte
-L2e582:
+DigiSampleEnd:		/ 0x2e582
 	.word	0x21F9	/ move.l gDigiOldTimerA_, 0x134.w
 	.long	gDigiOldTimerA_
 	.word	0x0134
@@ -193,7 +194,7 @@ L2e582:
 	move.b	$7, 25(a0)
 	bclr	$5, 15(a0)
 	sf	gSamplePlaying_
-	bra.s	L2e576
+	bra.s	DigiIrqDone
 
 / ----------------------------------------------------------------------
 / void PlayShipHitSample(void)
@@ -205,7 +206,7 @@ L2e582:
 PlayShipHitSample_:
 	move	$320, gDigiTimerA_
 	lea	gSampleShipHit_, a0
-	bra	L2e5da
+	bra	SetCannonEnd
 
 / ----------------------------------------------------------------------
 / void PlayCannonSample(void)
@@ -216,7 +217,7 @@ PlayShipHitSample_:
 	.globl	PlayCannonSample_
 PlayCannonSample_:
 	move	$320, gDigiTimerA_
-	bra	L2e5d4
+	bra	SetCannonStart
 
 / ----------------------------------------------------------------------
 / void PlayCannonSampleLow(void)
@@ -227,9 +228,9 @@ PlayCannonSample_:
 	.globl	PlayCannonLow_
 PlayCannonLow_:
 	move	$340, gDigiTimerA_
-L2e5d4:
+SetCannonStart:		/ 0x2e5d4
 	lea	gSampleCannon_, a0
-L2e5da:
+SetCannonEnd:		/ 0x2e5da
 	lea	gSampleCannon_+8612, a1
 	bra	PlayDigiSample_
 
@@ -269,10 +270,10 @@ PlayBlowPlayerSample_:
 	.globl	PlayDigiSample_
 PlayDigiSample_:
 	tst.b	gSamplePlaying_
-	beq	L2e626
+	beq	DigiStartNew
 	move.l	gDigiEnd_, gDigiPtr_
 	bra.s	PlayDigiSample_
-L2e626:
+DigiStartNew:		/ 0x2e626
 	st	gSamplePlaying_
 	move.l	a0, gDigiPtr_
 	move.l	a1, gDigiEnd_

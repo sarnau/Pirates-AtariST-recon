@@ -11,8 +11,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -80,130 +81,130 @@ IkbdSysHandler_:
 	movea.l	gOldIkbdSys_, a0
 	jsr	(a0)	/ old TOS ikbdsys handler, the received byte is expected in D0 afterwards (undocumented TOS behaviour)
 	tst.b	gIkbdSkip_
-	bne.s	L2f0e2
+	bne.s	KbdSkipByte
 	cmp.b	$246, d0
-	bcs.s	L2f0ea
+	bcs.s	KbdKeyByte
 	sub.b	$246, d0
 	and	$255, d0
 	lea	gIkbdPacketLen_, a0
 	move.b	0(a0,d0), gIkbdSkip_
-L2f0e2:
+KbdSkipByte:		/ 0x2f0e2
 	subq.b	$1, gIkbdSkip_
 	rts
-L2f0ea:
+KbdKeyByte:		/ 0x2f0ea
 	clr	d2
 	cmp.l	$0xFFFF, d0
-	bls.s	L2f0f6
+	bls.s	KbdMakeBreak
 	swap	d0
-L2f0f6:
+KbdMakeBreak:		/ 0x2f0f6
 	bclr	$7, d0
 	seq	d2
 	cmp.b	$56, d0
-	bne.s	L2f108
+	bne.s	KbdNotAlt
 	move	$3, d1
-	bra.s	L2f112
-L2f108:
+	bra.s	KbdToggleMod
+KbdNotAlt:		/ 0x2f108
 	cmp.b	$29, d0
-	bne.s	L2f11c
+	bne.s	KbdNotControl
 	move	$0, d1
-L2f112:
+KbdToggleMod:		/ 0x2f112
 	bchg	d1, gModifiers_
-	bra	L2f220
-L2f11c:
+	bra	KbdDone
+KbdNotControl:		/ 0x2f11c
 	cmp.b	$58, d0
-	bne.s	L2f134
+	bne.s	KbdNotCaps
 	tst	d2
-	beq	L2f220
+	beq	KbdDone
 	bchg	$2, gModifiers_
-	bra	L2f220
-L2f134:
+	bra	KbdDone
+KbdNotCaps:		/ 0x2f134
 	cmp.b	$42, d0
-	bne.s	L2f140
+	bne.s	KbdNotLShift
 	move	$6, d1
-	bra.s	L2f14a
-L2f140:
+	bra.s	KbdShiftKey
+KbdNotLShift:		/ 0x2f140
 	cmp.b	$54, d0
-	bne.s	L2f176
+	bne.s	KbdNotRShift
 	move	$7, d1
-L2f14a:
+KbdShiftKey:		/ 0x2f14a
 	move.b	gModifiers_, d0
 	bchg	d1, d0
 	move	d0, d1
 	and	$192, d0
-	beq.s	L2f168
+	beq.s	KbdNoShift
 	bset	$1, d1
 	move.b	d1, gModifiers_
-	bra	L2f220
-L2f168:
+	bra	KbdDone
+KbdNoShift:		/ 0x2f168
 	bclr	$1, d1
 	move.b	d1, gModifiers_
-	bra	L2f220
-L2f176:
+	bra	KbdDone
+KbdNotRShift:		/ 0x2f176
 	cmp.b	$71, d0
-	bne.s	L2f190
+	bne.s	KbdNotHome
 	tst	d2
-	beq.s	L2f188
+	beq.s	KbdHomeBreak
 	lea	gFakeButtonPackets_+2, a0
-	bra.s	L2f1a8
-L2f188:
+	bra.s	KbdFakeButton
+KbdHomeBreak:		/ 0x2f188
 	lea	gFakeButtonPackets_+3, a0
-	bra.s	L2f1a8
-L2f190:
+	bra.s	KbdFakeButton
+KbdNotHome:		/ 0x2f190
 	cmp.b	$82, d0
-	bne.s	L2f1ae
+	bne.s	KbdOtherKey
 	tst	d2
-	beq.s	L2f1a2
+	beq.s	KbdInsertBreak
 	lea	gFakeButtonPackets_, a0
-	bra.s	L2f1a8
-L2f1a2:
+	bra.s	KbdFakeButton
+KbdInsertBreak:		/ 0x2f1a2
 	lea	gFakeButtonPackets_+1, a0
-L2f1a8:
+KbdFakeButton:		/ 0x2f1a8
 	jmp	HandleMousePacket_
-L2f1ae:
+KbdOtherKey:		/ 0x2f1ae
 	lea	gKeyMap_, a0
 	and	$255, d0
 	move	d0, d1
 	lsr	$3, d1
 	tst	d2
-	bne.s	L2f1c6
+	bne.s	KbdSetKeyBit
 	bclr	d0, 0(a0,d1)
-	bra.s	L2f1ca
-L2f1c6:
+	bra.s	KbdGetAscii
+KbdSetKeyBit:		/ 0x2f1c6
 	bset	d0, 0(a0,d1)
-L2f1ca:
+KbdGetAscii:		/ 0x2f1ca
 	move.l	d0, d1
 	swap	d1
 	btst	$0, gModifiers_
-	bne.s	L2f1dc
+	bne.s	KbdUseTable
 	tst.b	d1
-	bne.s	L2f208
-L2f1dc:
+	bne.s	KbdMakeMessage
+KbdUseTable:		/ 0x2f1dc
 	move.b	gModifiers_, d1
 	btst	$1, d1
-	beq.s	L2f1f0
+	beq.s	KbdNotShifted
 	movea.l	gKeytblShift_, a0
-	bra.s	L2f204
-L2f1f0:
+	bra.s	KbdLookup
+KbdNotShifted:		/ 0x2f1f0
 	btst	$2, d1
-	beq.s	L2f1fe
+	beq.s	KbdNormalTable
 	movea.l	gKeytblCaps_, a0
-	bra.s	L2f204
-L2f1fe:
+	bra.s	KbdLookup
+KbdNormalTable:		/ 0x2f1fe
 	movea.l	gKeytblNormal_, a0
-L2f204:
+KbdLookup:		/ 0x2f204
 	move.b	0(a0,d0), d1
-L2f208:
+KbdMakeMessage:		/ 0x2f208
 	lsl	$8, d0
 	move.b	d1, d0
 	move.l	d0, -(a7)
 	move	$3, -(a7)
 	tst	d2
-	bne.s	L2f218
+	bne.s	KbdPostEvent
 	addq	$1, (a7)
-L2f218:
+KbdPostEvent:		/ 0x2f218
 	jsr	PostEvent_
 	addq	$6, a7
-L2f220:
+KbdDone:		/ 0x2f220
 	rts
 
 / ----------------------------------------------------------------------
@@ -269,81 +270,81 @@ RemoveKeyboardHandler_:
 VblMouseHandler_:
 	addq.l	$1, gVblCount_
 	tst	gMouseKeysEnabled_
-	beq.s	L2f2a0
+	beq.s	VblCheckSetPos
 	jsr	MoveCursorByKeys_
-L2f2a0:
+VblCheckSetPos:		/ 0x2f2a0
 	tst	gMouseSetPending_
-	beq.s	L2f2c8
+	beq.s	VblNoSetPos
 	move.l	gMouseSetPos_, d1
 	move.l	d1, gMousePos_
 	move	d1, d2
 	swap	d1
 	clr.l	gMouseDelta_
 	clr	gMouseSetPending_
-	bra	L2f31e
-L2f2c8:
+	bra	VblRedraw
+VblNoSetPos:		/ 0x2f2c8
 	tst	gCursorAnimate_
-	bne.s	L2f346
+	bne.s	VblAnimCursor
 	tst.l	gMouseDelta_
-	beq.s	L2f344
-L2f2d8:
+	beq.s	VblDone
+VblApplyDelta:		/ 0x2f2d8
 	move	gMousePos_, d1
 	move	gMousePos_+2, d2
 	add	gMouseDelta_, d1
-	bpl.s	L2f2ee
+	bpl.s	VblClampXMax
 	clr	d1
-L2f2ee:
+VblClampXMax:		/ 0x2f2ee
 	cmp	$320, d1
-	bmi.s	L2f2f8
+	bmi.s	VblStoreX
 	move	$319, d1
-L2f2f8:
+VblStoreX:		/ 0x2f2f8
 	move	d1, gMousePos_
 	add	gMouseDelta_+2, d2
-	bpl.s	L2f308
+	bpl.s	VblClampYMax
 	clr	d2
-L2f308:
+VblClampYMax:		/ 0x2f308
 	cmp	$200, d2
-	bmi.s	L2f312
+	bmi.s	VblStoreY
 	move	$199, d2
-L2f312:
+VblStoreY:		/ 0x2f312
 	move	d2, gMousePos_+2
 	clr.l	gMouseDelta_
-L2f31e:
+VblRedraw:		/ 0x2f31e
 	tst	gCursorHideLevel_
-	bne.s	L2f344
+	bne.s	VblDone
 	movem	$0x6000, -(a7)	/ d1-d2
 	jsr	RestoreUnderCursor_
 	movem	(a7), $0x6	/ d1-d2
 	jsr	SaveUnderCursor_
 	movem	(a7)+, $0x6	/ d1-d2
 	jsr	DrawMouseCursor_
-L2f344:
+VblDone:		/ 0x2f344
 	rts
-L2f346:
+VblAnimCursor:		/ 0x2f346
 	move.l	gCursorAnimNext_, d0
 	cmp.l	gVblCount_, d0
-	bhi.s	L2f3b6
+	bhi.s	VblAnimMove
 	cmpi.l	$gCursors_+816, gCursor_
-	bne.s	L2f36c
+	bne.s	VblNotFrame4
 	move.l	$gCursors_+1020, gCursor_
-	bra.s	L2f3a6
-L2f36c:
+	bra.s	VblNextFrameAt
+VblNotFrame4:		/ 0x2f36c
 	cmpi.l	$gCursors_+1020, gCursor_
-	bne.s	L2f384
+	bne.s	VblNotFrame5
 	move.l	$gCursors_+816, gCursor_
-	bra.s	L2f3a6
-L2f384:
+	bra.s	VblNextFrameAt
+VblNotFrame5:		/ 0x2f384
 	cmpi.l	$gCursors_+408, gCursor_
-	bne.s	L2f39c
+	bne.s	VblNotFrame2
 	move.l	$gCursors_+612, gCursor_
-	bra.s	L2f3a6
-L2f39c:
+	bra.s	VblNextFrameAt
+VblNotFrame2:		/ 0x2f39c
 	move.l	$gCursors_+408, gCursor_
-L2f3a6:
+VblNextFrameAt:		/ 0x2f3a6
 	move.l	gVblCount_, gCursorAnimNext_
 	addq.l	$4, gCursorAnimNext_
-L2f3b6:
-	bra	L2f2d8
+VblAnimMove:		/ 0x2f3b6
+	bra	VblApplyDelta
 
 / ----------------------------------------------------------------------
 / void MoveCursorByKeys(void)
@@ -356,46 +357,46 @@ MoveCursorByKeys_:
 	lea	gKeyMap_+9, a0
 	move.b	(a0)+, d0
 	btst	$1, gModifiers_
-	bne.s	L2f400
+	bne.s	KeysSlow
 	btst	$0, d0
-	beq.s	L2f3d8
+	beq.s	KeysLeft
 	subq	$2, gMouseDelta_+2
-L2f3d8:
+KeysLeft:		/ 0x2f3d8
 	btst	$3, d0
-	beq.s	L2f3e4
+	beq.s	KeysRight
 	subq	$3, gMouseDelta_
-L2f3e4:
+KeysRight:		/ 0x2f3e4
 	btst	$5, d0
-	beq.s	L2f3f0
+	beq.s	KeysDown
 	addq	$3, gMouseDelta_
-L2f3f0:
+KeysDown:		/ 0x2f3f0
 	move.b	(a0), d0
 	btst	$0, d0
-	beq.s	L2f432
+	beq.s	KeysDone
 	addq	$2, gMouseDelta_+2
-	bra.s	L2f432
-L2f400:
+	bra.s	KeysDone
+KeysSlow:		/ 0x2f400
 	btst	$0, d0
-	beq.s	L2f40c
+	beq.s	KeysSlowLeft
 	subq	$1, gMouseDelta_+2
-L2f40c:
+KeysSlowLeft:		/ 0x2f40c
 	btst	$3, d0
-	beq.s	L2f418
+	beq.s	KeysSlowRight
 	subq	$1, gMouseDelta_
-L2f418:
+KeysSlowRight:		/ 0x2f418
 	btst	$5, d0
-	beq.s	L2f424
+	beq.s	KeysSlowDown
 	addq	$1, gMouseDelta_
-L2f424:
+KeysSlowDown:		/ 0x2f424
 	move.b	(a0), d0
 	btst	$0, d0
-	beq.s	L2f432
+	beq.s	KeysDone
 	addq	$1, gMouseDelta_+2
-L2f432:
+KeysDone:		/ 0x2f432
 	rts
 	movem.l	4(a7), $0x300	/ a0-a1
 	movem	12(a7), $0x6	/ d1-d2
-	bra.s	L2f44e
+	bra.s	DrawCursorBody
 
 / ----------------------------------------------------------------------
 / void DrawMouseCursor(short x,short y)
@@ -405,7 +406,7 @@ L2f432:
 DrawMouseCursor_:
 	movea.l	gCursor_, a1
 	movea.l	gCursorScreen_, a0
-L2f44e:
+DrawCursorBody:		/ 0x2f44e
 	link	a6, $-8
 	move.l	a0, -8(a6)
 	movem.l	$0x1f00, -(a7)	/ d3-d7
@@ -414,7 +415,7 @@ L2f44e:
 	sub	202(a1), d2
 	moveq	$19, d7
 	move	d2, d0
-	bpl.s	L2f47e
+	bpl.s	CurClipBottom
 	neg	d0
 	sub	d0, d7
 	add	d0, d0
@@ -423,33 +424,33 @@ L2f44e:
 	add	d0, d0
 	adda	d0, a1
 	clr	d2
-	bra.s	L2f488
-L2f47e:
+	bra.s	CurEdgeMasks
+CurClipBottom:		/ 0x2f47e
 	move	d2, d0
 	sub	$180, d0
-	bmi.s	L2f488
+	bmi.s	CurEdgeMasks
 	sub	d0, d7
-L2f488:
+CurEdgeMasks:		/ 0x2f488
 	moveq	$-1, d0
 	move.l	d0, -4(a6)
 	move	d1, d0
-	bpl.s	L2f4a4
+	bpl.s	CurRightEdge
 	neg	d0
 	add	d0, d0
 	lea	gLeftEdgeMask_, a0
 	adda	d0, a0
 	move	(a0), -4(a6)
-	bra.s	L2f4be
-L2f4a4:
+	bra.s	CurScreenAddr
+CurRightEdge:		/ 0x2f4a4
 	cmp	$304, d0
-	bmi.s	L2f4be
+	bmi.s	CurScreenAddr
 	sub	$319, d0
 	neg	d0
 	add	d0, d0
 	lea	gRightEdgeMask_, a0
 	adda	d0, a0
 	move	(a0), -2(a6)
-L2f4be:
+CurScreenAddr:		/ 0x2f4be
 	lea	gScreenRowOffset_, a0
 	add	d2, d2
 	move	0(a0,d2), d2
@@ -470,39 +471,39 @@ L2f4be:
 	asl	$3, d5
 	and	$15, d1
 	cmp	$8, d1
-	bmi	L2f59c
+	bmi	CurRsRow
 	sub	$16, d1
 	neg	d1
 	subq	$8, a1
-L2f500:
+CurLsRow:		/ 0x2f500
 	move	d6, d4
 	moveq	$0, d2
 	move	-4(a6), d2
 	and	(a2), d2
 	tst	d4
-	bne.s	L2f51e
+	bne.s	CurLsShift
 	and	-2(a6), d2
-	bra.s	L2f51e
-L2f514:
+	bra.s	CurLsShift
+CurLsNextChunk:		/ 0x2f514
 	move	(a2)+, d2
 	tst	d4
-	beq.s	L2f524
+	beq.s	CurLsLastChunk
 	swap	d2
 	move	(a2), d2
-L2f51e:
+CurLsShift:		/ 0x2f51e
 	lsl.l	d1, d2
 	swap	d2
-	bra.s	L2f52a
-L2f524:
+	bra.s	CurLsTestMask
+CurLsLastChunk:		/ 0x2f524
 	and	-2(a6), d2
 	lsl	d1, d2
-L2f52a:
+CurLsTestMask:		/ 0x2f52a
 	tst	d2
-	bne.s	L2f534
+	bne.s	CurLsPlanes
 	addq	$8, a0
 	addq	$8, a1
-	bra.s	L2f58c
-L2f534:
+	bra.s	CurLsChunkEnd
+CurLsPlanes:		/ 0x2f534
 	move	(a0), d3
 	move	(a1)+, d0
 	swap	d0
@@ -543,37 +544,37 @@ L2f534:
 	and	d2, d0
 	eor	d3, d0
 	move	d0, (a0)+
-L2f58c:
-	dbf	d4, L2f514
+CurLsChunkEnd:		/ 0x2f58c
+	dbf	d4, CurLsNextChunk
 	adda	d5, a0
 	subq	$8, a1
-	dbf	d7, L2f500
-	bra	L2f630
-L2f59c:
+	dbf	d7, CurLsRow
+	bra	CurDone
+CurRsRow:		/ 0x2f59c
 	move	d6, d4
 	moveq	$0, d2
 	move	(a2)+, d2
 	and	-4(a6), d2
 	tst	d4
-	bne.s	L2f5c2
+	bne.s	CurRsShift
 	and	-2(a6), d2
-	bra.s	L2f5c2
-L2f5b0:
+	bra.s	CurRsShift
+CurRsNextChunk:		/ 0x2f5b0
 	move	-2(a2), d2
 	swap	d2
 	move	(a2)+, d2
 	tst	d4
-	bne.s	L2f5c2
+	bne.s	CurRsShift
 	and.l	-2(a6), d2
 	clr	d2
-L2f5c2:
+CurRsShift:		/ 0x2f5c2
 	lsr.l	d1, d2
 	tst	d2
-	bne.s	L2f5ce
+	bne.s	CurRsPlanes
 	addq	$8, a0
 	addq	$8, a1
-	bra.s	L2f61e
-L2f5ce:
+	bra.s	CurRsChunkEnd
+CurRsPlanes:		/ 0x2f5ce
 	move	(a0), d3
 	move	-8(a1), d0
 	swap	d0
@@ -610,16 +611,16 @@ L2f5ce:
 	and	d2, d0
 	eor	d3, d0
 	move	d0, (a0)+
-L2f61e:
-	dbf	d4, L2f5b0
+CurRsChunkEnd:		/ 0x2f61e
+	dbf	d4, CurRsNextChunk
 	adda	d5, a0
 	tst	d1
-	beq.s	L2f62c
+	beq.s	CurRsRowEnd
 	subq	$8, a1
 	subq	$2, a2
-L2f62c:
-	dbf	d7, L2f59c
-L2f630:
+CurRsRowEnd:		/ 0x2f62c
+	dbf	d7, CurRsRow
+CurDone:		/ 0x2f630
 	movem.l	(a7)+, $0xf8	/ d3-d7
 	unlk	a6
 	rts
@@ -641,15 +642,15 @@ SaveUnderCursor_:
 	move	d2, gCursorTopLeft_+2
 	moveq	$20, d7
 	move	d2, d0
-	bpl.s	L2f664
+	bpl.s	SaveClipBottom
 	add	d0, d7
 	clr	d2
-	bra.s	L2f66c
-L2f664:
+	bra.s	SaveAddr
+SaveClipBottom:		/ 0x2f664
 	sub	$180, d0
-	bmi.s	L2f66c
+	bmi.s	SaveAddr
 	sub	d0, d7
-L2f66c:
+SaveAddr:		/ 0x2f66c
 	lea	gCursorSaveBuf_, a0
 	movea.l	gCursorScreen_, a1
 	lea	gScreenRowOffset_, a2
@@ -657,50 +658,50 @@ L2f66c:
 	add	d0, d0
 	adda	0(a2,d0), a1
 	move	d1, d0
-	bpl.s	L2f68c
+	bpl.s	SaveChunkAddr
 	addq	$8, a1
-L2f68c:
+SaveChunkAddr:		/ 0x2f68c
 	asr	$1, d0
 	and	$-8, d0
 	adda	d0, a1
 	tst	d1
-	bmi.s	L2f6c6
+	bmi.s	SaveEdge
 	cmp	$304, d1
-	bpl.s	L2f6c6
+	bpl.s	SaveEdge
 	asr	$1, d7
-	bcc.s	L2f6bc
-	bra.s	L2f6b0
-L2f6a4:
+	bcc.s	SaveRowCount
+	bra.s	SaveOddRow
+SaveTwoRows:		/ 0x2f6a4
 	move.l	(a1)+, (a0)+
 	move.l	(a1)+, (a0)+
 	move.l	(a1)+, (a0)+
 	move.l	(a1)+, (a0)+
 	lea	144(a1), a1
-L2f6b0:
+SaveOddRow:		/ 0x2f6b0
 	move.l	(a1)+, (a0)+
 	move.l	(a1)+, (a0)+
 	move.l	(a1)+, (a0)+
 	move.l	(a1)+, (a0)+
 	lea	144(a1), a1
-L2f6bc:
-	dbf	d7, L2f6a4
+SaveRowCount:		/ 0x2f6bc
+	dbf	d7, SaveTwoRows
 	move.l	(a7)+, d7
 	unlk	a6
 	rts
-L2f6c6:
+SaveEdge:		/ 0x2f6c6
 	asr	$1, d7
-	bcc.s	L2f6dc
-	bra.s	L2f6d4
-L2f6cc:
+	bcc.s	SaveEdgeCount
+	bra.s	SaveEdgeOdd
+SaveEdgeTwo:		/ 0x2f6cc
 	move.l	(a1)+, (a0)+
 	move.l	(a1)+, (a0)+
 	lea	152(a1), a1
-L2f6d4:
+SaveEdgeOdd:		/ 0x2f6d4
 	move.l	(a1)+, (a0)+
 	move.l	(a1)+, (a0)+
 	lea	152(a1), a1
-L2f6dc:
-	dbf	d7, L2f6cc
+SaveEdgeCount:		/ 0x2f6dc
+	dbf	d7, SaveEdgeTwo
 	move.l	(a7)+, d7
 	unlk	a6
 	rts
@@ -719,15 +720,15 @@ RestoreUnderCursor_:
 	move	gCursorTopLeft_, d1
 	moveq	$20, d7
 	move	d2, d0
-	bpl.s	L2f704
+	bpl.s	RestClipBottom
 	add	d0, d7
 	clr	d2
-	bra.s	L2f70c
-L2f704:
+	bra.s	RestAddr
+RestClipBottom:		/ 0x2f704
 	sub	$180, d0
-	bmi.s	L2f70c
+	bmi.s	RestAddr
 	sub	d0, d7
-L2f70c:
+RestAddr:		/ 0x2f70c
 	lea	gCursorSaveBuf_, a0
 	movea.l	gCursorScreen_, a1
 	lea	gScreenRowOffset_, a2
@@ -735,50 +736,50 @@ L2f70c:
 	add	d0, d0
 	adda	0(a2,d0), a1
 	move	d1, d0
-	bpl.s	L2f72c
+	bpl.s	RestChunkAddr
 	addq	$8, a1
-L2f72c:
+RestChunkAddr:		/ 0x2f72c
 	asr	$1, d0
 	and	$-8, d0
 	adda	d0, a1
 	tst	d1
-	bmi.s	L2f766
+	bmi.s	RestEdge
 	cmp	$304, d1
-	bpl.s	L2f766
+	bpl.s	RestEdge
 	asr	$1, d7
-	bcc.s	L2f75c
-	bra.s	L2f750
-L2f744:
+	bcc.s	RestRowCount
+	bra.s	RestOddRow
+RestTwoRows:		/ 0x2f744
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	lea	144(a1), a1
-L2f750:
+RestOddRow:		/ 0x2f750
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	lea	144(a1), a1
-L2f75c:
-	dbf	d7, L2f744
+RestRowCount:		/ 0x2f75c
+	dbf	d7, RestTwoRows
 	move.l	(a7)+, d7
 	unlk	a6
 	rts
-L2f766:
+RestEdge:		/ 0x2f766
 	asr	$1, d7
-	bcc.s	L2f77c
-	bra.s	L2f774
-L2f76c:
+	bcc.s	RestEdgeCount
+	bra.s	RestEdgeOdd
+RestEdgeTwo:		/ 0x2f76c
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	lea	152(a1), a1
-L2f774:
+RestEdgeOdd:		/ 0x2f774
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	lea	152(a1), a1
-L2f77c:
-	dbf	d7, L2f76c
+RestEdgeCount:		/ 0x2f77c
+	dbf	d7, RestEdgeTwo
 	move.l	(a7)+, d7
 	unlk	a6
 	rts
@@ -795,59 +796,59 @@ L2f77c:
 HandleMousePacket_:
 	move.b	(a0)+, d1
 	btst	$7, d1
-	bne.s	L2f7c0
+	bne.s	MpRelative
 	move	gMouseButtons_, d0
 	btst	$3, d1
-	beq.s	L2f7ac
+	beq.s	MpFakeUp
 	btst	$0, d1
-	beq.s	L2f7a6
+	beq.s	MpFakeLeftDown
 	bset	$0, d0
-	bra.s	L2f7bc
-L2f7a6:
+	bra.s	MpFakeDone
+MpFakeLeftDown:		/ 0x2f7a6
 	bset	$1, d0
-	bra.s	L2f7bc
-L2f7ac:
+	bra.s	MpFakeDone
+MpFakeUp:		/ 0x2f7ac
 	btst	$0, d1
-	beq.s	L2f7b8
+	beq.s	MpFakeLeftUp
 	bclr	$0, d0
-	bra.s	L2f7bc
-L2f7b8:
+	bra.s	MpFakeDone
+MpFakeLeftUp:		/ 0x2f7b8
 	bclr	$1, d0
-L2f7bc:
+MpFakeDone:		/ 0x2f7bc
 	move	d0, d1
-	bra.s	L2f7d4
-L2f7c0:
+	bra.s	MpButtons
+MpRelative:		/ 0x2f7c0
 	move.b	(a0)+, d0
 	ext	d0
 	add	d0, gMouseDelta_
 	move.b	(a0)+, d0
 	ext	d0
 	add	d0, gMouseDelta_+2
-L2f7d4:
+MpButtons:		/ 0x2f7d4
 	and	$3, d1
 	move	gMouseButtons_, d0
 	eor	d1, d0
-	beq.s	L2f822
+	beq.s	MpDone
 	move	d1, gMouseButtons_
 	clr.l	-(a7)
 	btst	$0, d0
-	beq.s	L2f7fe
+	beq.s	MpLeftChanged
 	move	$12, -(a7)
 	btst	$0, d1
-	bne.s	L2f81a
+	bne.s	MpPostEvent
 	addq	$1, (a7)
-	bra.s	L2f81a
-L2f7fe:
+	bra.s	MpPostEvent
+MpLeftChanged:		/ 0x2f7fe
 	ori	$128, gModifiers_
 	move	$1, -(a7)
 	btst	$1, d1
-	bne.s	L2f81a
+	bne.s	MpPostEvent
 	andi	$-129, gModifiers_
 	addq	$1, (a7)
-L2f81a:
+MpPostEvent:		/ 0x2f81a
 	jsr	PostEvent_
 	addq	$6, a7
-L2f822:
+MpDone:			/ 0x2f822
 	rts
 
 / ----------------------------------------------------------------------
@@ -920,13 +921,13 @@ InitMouseDriver_:
 InstallVblHandler_:
 	.word	0x3038, 0x0454	/ move 0x454.w, d0
 	.word	0x2078, 0x0456	/ movea.l 0x456.w, a0
-L2f8ec:
+VblSlotLoop:		/ 0x2f8ec
 	tst.l	(a0)
-	beq.s	L2f8f8
+	beq.s	VblSlotFound
 	addq	$4, a0
-	dbf	d0, L2f8ec
+	dbf	d0, VblSlotLoop
 	rts
-L2f8f8:
+VblSlotFound:		/ 0x2f8f8
 	lea	VblMouseHandler_, a1
 	move.l	a1, (a0)
 	move.l	a0, gVblSlot_
@@ -973,9 +974,9 @@ HideCursor_:
 	move	gCursorHideLevel_, d0
 	addq	$1, gCursorHideLevel_
 	tst	d0
-	bne.s	L2f962
+	bne.s	HideDone
 	jsr	RestoreUnderCursor_
-L2f962:
+HideDone:		/ 0x2f962
 	unlk	a6
 	rts
 
@@ -995,8 +996,8 @@ ShowCursor_:
 	move	gCursorHideLevel_, d0
 	subq	$1, d0
 / below 0: unbalanced ShowCursor - clamp the level to 0
-	bmi.s	L2f996
-	bne.s	L2f998
+	bmi.s	ShowLevelZero
+	bne.s	ShowStoreLevel
 / level 0: D1/D2 = gMousePos, saved across SaveUnderCursor (which subtracts the hotspot from them)
 	move	gMousePos_, d1
 	move	gMousePos_+2, d2
@@ -1005,9 +1006,9 @@ ShowCursor_:
 	movem	(a7)+, $0x6	/ d1-d2
 / DrawMouseCursor(D1 = gMousePos.h, D2 = gMousePos.v)
 	jsr	DrawMouseCursor_
-L2f996:
+ShowLevelZero:		/ 0x2f996
 	clr	d0
-L2f998:
+ShowStoreLevel:		/ 0x2f998
 / store the level only now: the VBL handler moves the cursor only at level 0, never during the redraw
 	move	d0, gCursorHideLevel_
 	unlk	a6
@@ -1032,7 +1033,7 @@ GetCursorLevel_:
 SetCursor_:
 	link	a6, $0
 	tst	gCursorHideLevel_
-	bne.s	L2f9f4
+	bne.s	SetCurHidden
 	addq	$1, gCursorHideLevel_
 	jsr	RestoreUnderCursor_
 	move.l	8(a6), gCursor_
@@ -1043,16 +1044,16 @@ SetCursor_:
 	movem	(a7)+, $0x6	/ d1-d2
 	jsr	DrawMouseCursor_
 	clr	gCursorHideLevel_
-	bra.s	L2f9fc
-L2f9f4:
+	bra.s	SetCurAnimFlag
+SetCurHidden:		/ 0x2f9f4
 	move.l	8(a6), gCursor_
-L2f9fc:
+SetCurAnimFlag:		/ 0x2f9fc
 	cmpi.l	$gCursors_+816, gCursor_
 	seq	gCursorAnimate_
-	beq.s	L2fa1e
+	beq.s	SetCurDone
 	cmpi.l	$gCursors_+408, gCursor_
 	seq	gCursorAnimate_
-L2fa1e:
+SetCurDone:		/ 0x2fa1e
 	unlk	a6
 	rts
 
@@ -1064,13 +1065,13 @@ L2fa1e:
 InitCursor_:
 	clr	gCursorAnimate_
 	tst	gCursorHideLevel_
-	bne.s	L2fa4a
+	bne.s	InitCurSelect
 	lea	gCursor_, a0
 	cmpi.l	$gCursors_, (a0)
-	beq.s	L2fa7a
+	beq.s	InitCurDone
 	addq	$1, gCursorHideLevel_
 	jsr	RestoreUnderCursor_
-L2fa4a:
+InitCurSelect:		/ 0x2fa4a
 	move.l	$gCursors_, gCursor_
 	move	gMousePos_, d1
 	move	gMousePos_+2, d2
@@ -1079,7 +1080,7 @@ L2fa4a:
 	movem	(a7)+, $0x6	/ d1-d2
 	jsr	DrawMouseCursor_
 	clr	gCursorHideLevel_
-L2fa7a:
+InitCurDone:		/ 0x2fa7a
 	rts
 
 / ----------------------------------------------------------------------
@@ -1108,7 +1109,7 @@ SetMousePosition_:
 ShieldCursor_:
 / cursor already hidden: nothing to do
 	tst	gCursorHideLevel_
-	bne.s	L2faf8
+	bne.s	ShldDone
 / D0/D1 = cursor chunk x (gCursorTopLeft.h & ~15) .. + 32, widened by D2 = 16 to -16 .. +48
 	move	gCursorTopLeft_, d0
 	and	$-16, d0
@@ -1120,15 +1121,15 @@ ShieldCursor_:
 	add	d2, d1
 / clip to r->left / r->right, D1 < D0 -> no horizontal overlap
 	cmp	(a0), d0
-	bge.s	L2fab8
+	bge.s	ShldClipRight
 	move	(a0), d0
-L2fab8:
+ShldClipRight:		/ 0x2fab8
 	cmp	4(a0), d1
-	ble.s	L2fac2
+	ble.s	ShldTestH
 	move	4(a0), d1
-L2fac2:
+ShldTestH:		/ 0x2fac2
 	cmp	d0, d1
-	blt.s	L2faf8
+	blt.s	ShldDone
 / D0/D1 = gCursorTopLeft.v .. + 20, widened by 16 to -16 .. +36, clip to r->top / r->bottom
 	move	gCursorTopLeft_+2, d0
 	move	d0, d1
@@ -1136,19 +1137,19 @@ L2fac2:
 	sub	d2, d0
 	add	d2, d1
 	cmp	2(a0), d0
-	bge.s	L2fae0
+	bge.s	ShldClipBottom
 	move	2(a0), d0
-L2fae0:
+ShldClipBottom:		/ 0x2fae0
 	cmp	6(a0), d1
-	ble.s	L2faea
+	ble.s	ShldTestV
 	move	6(a0), d1
-L2faea:
+ShldTestV:		/ 0x2faea
 	cmp	d0, d1
-	blt.s	L2faf8
+	blt.s	ShldDone
 / overlap: HideCursor (clobbers A0-A2) and gCursorShielded = 0xFF
 	bsr	HideCursor_
 	st	gCursorShielded_
-L2faf8:
+ShldDone:		/ 0x2faf8
 	rts
 
 / ----------------------------------------------------------------------
@@ -1163,11 +1164,11 @@ L2faf8:
 UnshieldCursor_:
 / not shielded: return with only the condition codes changed
 	tst.b	gCursorShielded_
-	beq.s	L2fb0c
+	beq.s	UnshDone
 / clear the flag and tail-call ShowCursor: its RTS returns to our caller
 	clr.b	gCursorShielded_
 	bra	ShowCursor_
-L2fb0c:
+UnshDone:		/ 0x2fb0c
 	rts
 
 	.shrd

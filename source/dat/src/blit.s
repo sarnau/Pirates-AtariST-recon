@@ -16,8 +16,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -54,16 +55,16 @@ DissolveCopy_:
 	sub	a4, d5
 	moveq	$1, d6
 	move.l	$0x12000, d7
-L2fb46:
+DslvStep:		/ 0x2fb46
 	move	d6, d0
 	and	$255, d0
 	cmp	d5, d0
-	bge.s	L2fbb0
+	bge.s	DslvNextLfsr
 	move.l	d6, d1
 	lsr.l	$8, d1
 	cmp	d4, d1
-	bge.s	L2fbb0
-L2fb58:
+	bge.s	DslvNextLfsr
+DslvPlot:		/ 0x2fb58
 	add	d3, d1
 	add	a4, d0
 	movea.l	a5, a0
@@ -104,27 +105,27 @@ L2fb58:
 	and	d0, d1
 	eor	d2, d1
 	move	d1, (a1)+
-L2fbb0:
+DslvNextLfsr:		/ 0x2fbb0
 	lsr.l	$1, d6
-	bcc.s	L2fb46
-	beq.s	L2fbba
+	bcc.s	DslvStep
+	beq.s	DslvSeqEnd
 	eor.l	d7, d6
-	bra.s	L2fb46
-L2fbba:
+	bra.s	DslvStep
+DslvSeqEnd:		/ 0x2fbba
 	cmpa	$0, a6
-	bne.s	L2fbc6
+	bne.s	DslvPlotZero
 	eor.l	d7, d6
 	addq	$1, a6
-	bra.s	L2fb46
-L2fbc6:
+	bra.s	DslvStep
+DslvPlotZero:		/ 0x2fbc6
 	cmpa	$1, a6
-	bgt.s	L2fbd6
+	bgt.s	DslvDone
 	moveq	$0, d0
 	moveq	$0, d1
 	addq	$1, a6
 	moveq	$1, d6
-	bra.s	L2fb58
-L2fbd6:
+	bra.s	DslvPlot
+DslvDone:		/ 0x2fbd6
 	movem.l	(a7)+, $0x78f8	/ d3-d7/a3-a6
 	rts
 
@@ -144,11 +145,11 @@ DrawMaskedBitmap_:
 	subq	$1, d7
 	move	14(a6), d0
 	cmp	2(a2), d0
-	bge.s	L2fc2a
+	bge.s	SprTopClipped
 	sub	2(a2), d0
 	neg	d0
 	sub	d0, d7
-	bmi	L2ff34
+	bmi	SprDone
 	move	20(a6), d1
 	add	$15, d1
 	and	$-16, d1
@@ -158,62 +159,62 @@ DrawMaskedBitmap_:
 	asr	$2, d1
 	adda	d1, a4
 	move	2(a2), d0
-L2fc2a:
+SprTopClipped:		/ 0x2fc2a
 	move	d0, d1
 	add	22(a6), d1
 	cmp	6(a2), d1
-	bmi.s	L2fc40
+	bmi.s	SprBotClipped
 	sub	6(a2), d1
 	sub	d1, d7
-	bmi	L2ff34
-L2fc40:
+	bmi	SprDone
+SprBotClipped:		/ 0x2fc40
 	moveq	$-1, d2
 	move.l	d2, -4(a6)
 	move	12(a6), d1
 	move	20(a6), d6
 	move	d1, d2
 	cmp	(a2), d2
-	bge.s	L2fc84
+	bge.s	SprRightClip
 	sub	(a2), d2
 	neg	d2
 	cmp	d6, d2
-	bge	L2ff34
-L2fc5e:
+	bge	SprDone
+SprSkipLeft:		/ 0x2fc5e
 	cmp	$16, d2
-	bmi.s	L2fc76
+	bmi.s	SprLeftMask
 	sub	$16, d2
 	add	$16, d1
 	addq	$8, a3
 	addq	$2, a4
 	sub	$16, d6
-	bra.s	L2fc5e
-L2fc76:
+	bra.s	SprSkipLeft
+SprLeftMask:		/ 0x2fc76
 	add	d2, d2
 	lea	gLeftEdgeMask_, a0
 	adda	d2, a0
 	move	(a0), -4(a6)
-L2fc84:
+SprRightClip:		/ 0x2fc84
 	cmp	4(a2), d1
-	bge	L2ff34
+	bge	SprDone
 	move	d1, d2
 	add	d6, d2
 	cmp	4(a2), d2
-	ble.s	L2fcbe
+	ble.s	SprSetup
 	sub	4(a2), d2
-L2fc9a:
+SprTrimRight:		/ 0x2fc9a
 	cmp	$16, d2
-	bmi.s	L2fcaa
+	bmi.s	SprRightMask
 	sub	$16, d2
 	sub	$16, d6
-	bra.s	L2fc9a
-L2fcaa:
+	bra.s	SprTrimRight
+SprRightMask:		/ 0x2fcaa
 	sub	$15, d2
 	neg	d2
 	add	d2, d2
 	lea	gRightEdgeMask_, a0
 	adda	d2, a0
 	move	(a0), -2(a6)
-L2fcbe:
+SprSetup:		/ 0x2fcbe
 	lea	gScreenRowOffset_, a0
 	add	d0, d0
 	move	0(a0,d0), d0
@@ -241,11 +242,11 @@ L2fcbe:
 	asl	$3, d5
 	and	$15, d1
 	cmp	$8, d1
-	bmi	L2fdc8
+	bmi	SprLsrRow
 	sub	$16, d1
 	neg	d1
 	subq	$8, a3
-L2fd18:
+SprLslRow:		/ 0x2fd18
 	move	d6, d4
 	moveq	$0, d2
 	movea.l	a3, a1
@@ -253,31 +254,31 @@ L2fd18:
 	move	-4(a6), d2
 	and	(a2), d2
 	tst	d4
-	bne.s	L2fd3a
+	bne.s	SprLslMask
 	and	-2(a6), d2
-	bra.s	L2fd3a
-L2fd30:
+	bra.s	SprLslMask
+SprLslChunk:		/ 0x2fd30
 	move	(a2)+, d2
 	tst	d4
-	beq.s	L2fd40
+	beq.s	SprLslLast
 	swap	d2
 	move	(a2), d2
-L2fd3a:
+SprLslMask:		/ 0x2fd3a
 	lsl.l	d1, d2
 	swap	d2
-	bra.s	L2fd46
-L2fd40:
+	bra.s	SprLslTest
+SprLslLast:		/ 0x2fd40
 	and	-2(a6), d2
 	lsl	d1, d2
-L2fd46:
+SprLslTest:		/ 0x2fd46
 	tst	d2
-	bne	L2fd52
+	bne	SprLslDraw
 	addq	$8, a1
 	addq	$8, a0
-	bra.s	L2fdb2
-L2fd52:
+	bra.s	SprLslNext
+SprLslDraw:		/ 0x2fd52
 	cmpa	$0, a5
-	bne	L2fe74
+	bne	SprLslXor
 	move	(a0), d3
 	move	(a1)+, d0
 	swap	d0
@@ -318,14 +319,14 @@ L2fd52:
 	and	d2, d0
 	eor	d3, d0
 	move	d0, (a0)+
-L2fdb2:
-	dbf	d4, L2fd30
+SprLslNext:		/ 0x2fdb2
+	dbf	d4, SprLslChunk
 	adda	d5, a0
 	adda	-8(a6), a3
 	adda	-6(a6), a4
-	dbf	d7, L2fd18
-	bra	L2ff34
-L2fdc8:
+	dbf	d7, SprLslRow
+	bra	SprDone
+SprLsrRow:		/ 0x2fdc8
 	move	d6, d4
 	moveq	$0, d2
 	movea.l	a3, a1
@@ -333,30 +334,30 @@ L2fdc8:
 	move	(a2)+, d2
 	and	-4(a6), d2
 	tst	d4
-	bne.s	L2fdfa
+	bne.s	SprLsrMask
 	and	-2(a6), d2
-	bra.s	L2fdfa
-L2fde0:
+	bra.s	SprLsrMask
+SprLsrChunk:		/ 0x2fde0
 	move	-2(a2), d2
 	swap	d2
 	move	(a2)+, d2
 	tst	d4
-	bne.s	L2fdfa
+	bne.s	SprLsrMask
 	and	-2(a6), d2
 	tst	d1
-	beq.s	L2fdfa
+	beq.s	SprLsrMask
 	and.l	-2(a6), d2
 	clr	d2
-L2fdfa:
+SprLsrMask:		/ 0x2fdfa
 	lsr.l	d1, d2
 	tst	d2
-	bne.s	L2fe06
+	bne.s	SprLsrDraw
 	addq	$8, a0
 	addq	$8, a1
-	bra.s	L2fe5e
-L2fe06:
+	bra.s	SprLsrNext
+SprLsrDraw:		/ 0x2fe06
 	cmpa	$0, a5
-	bne	L2fed8
+	bne	SprLsrXor
 	move	(a0), d3
 	move	-8(a1), d0
 	swap	d0
@@ -393,14 +394,14 @@ L2fe06:
 	and	d2, d0
 	eor	d3, d0
 	move	d0, (a0)+
-L2fe5e:
-	dbf	d4, L2fde0
+SprLsrNext:		/ 0x2fe5e
+	dbf	d4, SprLsrChunk
 	adda	d5, a0
 	adda	-8(a6), a3
 	adda	-6(a6), a4
-	dbf	d7, L2fdc8
-	bra	L2ff34
-L2fe74:
+	dbf	d7, SprLsrRow
+	bra	SprDone
+SprLslXor:		/ 0x2fe74
 	move	(a0), d3
 	move	(a1)+, d0
 	swap	d0
@@ -445,8 +446,8 @@ L2fe74:
 	and	d2, d0
 	eor	d3, d0
 	move	d0, (a0)+
-	bra	L2fdb2
-L2fed8:
+	bra	SprLslNext
+SprLsrXor:		/ 0x2fed8
 	move	(a0), d3
 	move	-8(a1), d0
 	swap	d0
@@ -487,8 +488,8 @@ L2fed8:
 	and	d2, d0
 	eor	d3, d0
 	move	d0, (a0)+
-	bra	L2fe5e
-L2ff34:
+	bra	SprLsrNext
+SprDone:		/ 0x2ff34
 	movem.l	(a7)+, $0x38f8	/ d3-d7/a3-a5
 	unlk	a6
 	rts
@@ -536,38 +537,38 @@ ReplaceColorInRect_:
 	move	22(a6), d0
 	asl	$3, d0
 	adda	d0, a1
-L2ffba:
+ReplRowLoop:		/ 0x2ffba
 	move	-2(a6), d1
 	move	d6, d3
-L2ffc0:
+ReplChunkLoop:		/ 0x2ffc0
 	tst	d3
-	bne	L2ffca
+	bne	ReplTestColour
 	and	-4(a6), d1
-L2ffca:
+ReplTestColour:		/ 0x2ffca
 	moveq	$-1, d0
 	move	(a0)+, d2
 	btst	$0, d4
-	bne	L2ffd8
+	bne	ReplP0Done
 	not	d2
-L2ffd8:
+ReplP0Done:		/ 0x2ffd8
 	and	d2, d1
 	move	(a0)+, d2
 	btst	$1, d4
-	bne	L2ffe6
+	bne	ReplP1Done
 	not	d2
-L2ffe6:
+ReplP1Done:		/ 0x2ffe6
 	and	d2, d1
 	move	(a0)+, d2
 	btst	$2, d4
-	bne	L2fff4
+	bne	ReplP2Done
 	not	d2
-L2fff4:
+ReplP2Done:		/ 0x2fff4
 	and	d2, d1
 	move	(a0)+, d2
 	btst	$3, d4
-	bne	L30002
+	bne	ReplP3Done
 	not	d2
-L30002:
+ReplP3Done:		/ 0x30002
 	and	d2, d1
 	and	d1, d0
 	subq	$8, a0
@@ -597,9 +598,9 @@ L30002:
 	move	d1, (a0)+
 	moveq	$-1, d1
 	subq	$8, a1
-	dbf	d3, L2ffc0
+	dbf	d3, ReplChunkLoop
 	adda	d5, a0
-	dbf	d7, L2ffba
+	dbf	d7, ReplRowLoop
 	movem.l	(a7)+, $0xf8	/ d3-d7
 	unlk	a6
 	rts
@@ -613,7 +614,7 @@ CopyScreen_:
 	movea.l	4(a7), a0
 	movea.l	8(a7), a1
 	move	$999, d0
-L3005a:
+CopyScrLoop:		/ 0x3005a
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
@@ -622,7 +623,7 @@ L3005a:
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
 	move.l	(a0)+, (a1)+
-	dbf	d0, L3005a
+	dbf	d0, CopyScrLoop
 	rts
 
 / ----------------------------------------------------------------------
@@ -639,7 +640,7 @@ FillScreenColor_:
 	move.l	(a0), d1
 	movea.l	4(a7), a0
 	move	$999, d2
-L3008a:
+FillScrLoop:		/ 0x3008a
 	move.l	d0, (a0)+
 	move.l	d1, (a0)+
 	move.l	d0, (a0)+
@@ -648,7 +649,7 @@ L3008a:
 	move.l	d1, (a0)+
 	move.l	d0, (a0)+
 	move.l	d1, (a0)+
-	dbf	d2, L3008a
+	dbf	d2, FillScrLoop
 	rts
 / Pixel-plot routines, one per colour: four bit operations on the plane bytes
 / (a0 = plane 0, then +2, +4, +6; d0 = the bit), then rts. 0-15 set colour c
@@ -656,7 +657,7 @@ L3008a:
 / (bchg where bit p of c is 1, nops elsewhere, so the entry stays 16 bytes).
 / SetPixel (gfxprim.s) runs an entry in place (pea UnshieldCursor; pea entry;
 / rts), and DrawLineLow copies 14 bytes of one (all but the rts) over its own
-/ code at L2e7de for steep lines: self-modifying code.
+/ code at SteepPlotOps (0x2e7de) for steep lines: self-modifying code.
 	.globl	gPixelPlotOps_
 gPixelPlotOps_:			/ PlotOps_Set0: colour 0
 	bclr	d0, (a0)
@@ -877,7 +878,7 @@ PlotOps_Xor15_:
 
 / Line-plot templates, 4 one-word instructions per colour for the plane words
 / held in d1..d4 (d0 = the bit). DrawLineLow copies the 8 bytes of the pen
-/ colour over its own code at L2e75a for flat lines (self-modifying code);
+/ colour over its own code at FlatPlotOps (0x2e75a) for flat lines (self-modifying code);
 / they are never executed here. 0-15: bset / bclr per bit of the colour;
 / 16-31: bchg / nop (XOR mode).
 	.globl	gLinePlotRegOps_

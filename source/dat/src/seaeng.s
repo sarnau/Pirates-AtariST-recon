@@ -12,8 +12,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -51,24 +52,24 @@ SeaBattleStep_:
 	movea.l	8(a6), a3
 	move.l	a7, -4(a6)
 	lea	gParty_-0x2F4, a5	/ = 0x37D1C, gEngineA5Base (inside the town.c static table)
-L298d4:
+FrameLoop:		/ 0x298d4
 	lea	-4(a6), a4
 	moveq	$0, d0
 	move	d0, 58(a3)
 	move	$255, d0
 	move	d0, 88(a3)
 	move	40(a3), d0
-	bne.s	L298f4
+	bne.s	NotFirstFrame
 	bsr	InitBattleShips_
 	bsr	SeaBattleDrawStatusNumbers_
-L298f4:
+NotFirstFrame:		/ 0x298f4
 	move	40(a3), d0
 	add	$-2, d0
-	bne.s	L29908
+	bne.s	CountFrame
 	moveq	$5, d0
 	movea.l	d0, a0
 	jsr	WaitTicksReg_
-L29908:
+CountFrame:		/ 0x29908
 	move	40(a3), d0
 	add	$1, d0
 	move	d0, 40(a3)
@@ -78,18 +79,18 @@ L29908:
 	move	d0, 62(a3)
 	move	$1500, d0
 	cmp	(a4)+, d0
-	bge.s	L29930
+	bge.s	NotSunset
 	moveq	$8, d0
 	move	d0, 58(a3)
-L29930:
+NotSunset:		/ 0x29930
 	moveq	$4, d7
-	bra.s	L29952
-L29934:
+	bra.s	SlotFrameTest
+SlotFrameLoop:		/ 0x29934
 	moveq	$17, d0
 	cmp	$5, d7
-	ble.s	L2993e
+	ble.s	SlotFrameSet
 	moveq	$22, d0
-L2993e:
+SlotFrameSet:		/ 0x2993e
 	move	d0, -(a4)
 	move	132(a3), d0
 	move	d0, -(a4)
@@ -99,9 +100,9 @@ L2993e:
 / A5[spriteFrameOfs + i] = gSpriteFrame[i], i 4..7 (0x11 for 4/5, 0x16 for 6/7)
 	move.b	d1, 0(a5,d0)
 	addq	$1, d7
-L29952:
+SlotFrameTest:		/ 0x29952
 	cmp	$7, d7
-	ble.s	L29934
+	ble.s	SlotFrameLoop
 	moveq	$4, d6
 	add.l	gVblCount_, d6
 	move	6(a3), -(a7)
@@ -114,7 +115,7 @@ L29952:
 	move	d0, d7
 	move	40(a3), d0
 	and	$1, d0
-	bne.s	L29998
+	bne.s	SkipTurn
 	move	24(a3), d0
 	muls	(a4)+, d0
 	move	d0, -(a4)
@@ -122,37 +123,37 @@ L29952:
 	add	(a4)+, d0
 	and	$255, d0
 	move	d0, 6(a3)
-L29998:
+SkipTurn:		/ 0x29998
 	neg	(a4)
 	move	(a4)+, 30(a3)
 	move	30(a3), d0
-	bpl.s	L299a6
+	bpl.s	SailInput
 	neg	d0
-L299a6:
-	ble.s	L299cc
+SailInput:		/ 0x299a6
+	ble.s	SailChanging
 	move	d7, d0
-	bne.s	L299cc
+	bne.s	SailChanging
 	move	30(a3), d0
 	move	d0, -(a4)
 	move	20(a3), d0
 	cmp	(a4)+, d0
-	beq.s	L299cc
+	beq.s	SailChanging
 	move	22(a3), d0
-	bne.s	L299cc
+	bne.s	SailChanging
 	moveq	$10, d0
 	move	d0, 58(a3)
 	moveq	$1, d0
 	move	d0, 22(a3)
-L299cc:
+SailChanging:		/ 0x299cc
 	move	22(a3), d0
-	ble.s	L299fe
+	ble.s	ReloadCount
 	move	22(a3), d0
 	add	$1, d0
 	move	d0, -(a4)
 	move	d0, 22(a3)
 	moveq	$63, d0
 	cmp	(a4)+, d0
-	bge.s	L299fc
+	bge.s	SailChgEnd
 	move	20(a3), d0
 	neg	d0
 	move	d0, 20(a3)
@@ -160,26 +161,26 @@ L299cc:
 	move	d0, 22(a3)
 	moveq	$11, d0
 	move	d0, 58(a3)
-L299fc:
-	bra.s	L29a2a
-L299fe:
+SailChgEnd:		/ 0x299fc
+	bra.s	PlayerSpeed
+ReloadCount:		/ 0x299fe
 	move	60(a3), d0
-	ble.s	L29a2a
+	ble.s	PlayerSpeed
 	move	60(a3), d0
 	sub	$1, d0
 	move	d0, -(a4)
 	move	d0, 60(a3)
 	tst	(a4)+
-	bne.s	L29a2a
+	bne.s	PlayerSpeed
 	move	42(a3), d0
-	bne.s	L29a24
+	bne.s	HoldReload
 	moveq	$2, d0
 	move	d0, 58(a3)
-	bra.s	L29a2a
-L29a24:
+	bra.s	PlayerSpeed
+HoldReload:		/ 0x29a24
 	moveq	$1, d0
 	move	d0, 60(a3)
-L29a2a:
+PlayerSpeed:		/ 0x29a2a
 	move	6(a3), d0
 	add	$8, d0
 	move	d0, -(a4)
@@ -205,12 +206,12 @@ L29a2a:
 	asr	$2, d0
 	sub	d0, (a4)
 	move	20(a3), d0
-	ble.s	L29a78
+	ble.s	PSpeedWind
 	move	(a4), d0
 	asr	$1, d0
 	add	(a4)+, d0
 	move	d0, -(a4)
-L29a78:
+PSpeedWind:		/ 0x29a78
 	move	(a4)+, d0
 	asl	$3, d0
 	move	d0, -(a4)
@@ -229,13 +230,13 @@ L29a78:
 	move	(a4)+, d1
 	jsr	SDiv_
 	cmp	$80, d0
-	ble.s	L29aaa
+	ble.s	PSpeedClampLo
 	moveq	$80, d0
-L29aaa:
+PSpeedClampLo:		/ 0x29aaa
 	cmp	$-24, d0
-	bge.s	L29ab2
+	bge.s	PSpeedClamped
 	moveq	$-24, d0
-L29ab2:
+PSpeedClamped:		/ 0x29ab2
 	move	d0, 38(a3)
 	move	156(a3), d0
 / A5[panelOfs + 0xE] = gSeaPanelLayout.speedY
@@ -251,15 +252,15 @@ L29ab2:
 	move	6(a3), d0
 	move	d0, 30(a3)
 	move	38(a3), d0
-	bge.s	L29afa
+	bge.s	MovePlayer
 	move	38(a3), d0
-	bpl.s	L29aee
+	bpl.s	PDriftSpeed
 	neg	d0
-L29aee:
+PDriftSpeed:		/ 0x29aee
 	move	d0, 38(a3)
 	move	16(a3), d0
 	move	d0, 30(a3)
-L29afa:
+MovePlayer:		/ 0x29afa
 	move	2(a3), d0
 	move	d0, -(a4)
 	move	38(a3), d0
@@ -288,17 +289,17 @@ L29afa:
 	move	d0, 32(a3)
 	move	(a4), d0
 	cmp	$312, d0
-	ble.s	L29b56
+	ble.s	PViewXLo
 	moveq	$0, d0
-L29b56:
+PViewXLo:		/ 0x29b56
 	cmp	$32, d0
-	bge.s	L29b5e
+	bge.s	PViewXTest
 	moveq	$0, d0
-L29b5e:
+PViewXTest:		/ 0x29b5e
 	tst	d0
-	bne.s	L29b66
+	bne.s	PViewXOk
 	bsr	SeaBattleRecenterOrEscape_
-L29b66:
+PViewXOk:		/ 0x29b66
 	move	(a4)+, d0
 	move	d0, gSpriteX_+2
 	move	4(a3), d0
@@ -311,17 +312,17 @@ L29b66:
 	move	d0, 34(a3)
 	move	(a4), d0
 	cmp	$178, d0
-	ble.s	L29b8e
+	ble.s	PViewYLo
 	moveq	$0, d0
-L29b8e:
+PViewYLo:		/ 0x29b8e
 	cmp	$52, d0
-	bge.s	L29b96
+	bge.s	PViewYTest
 	moveq	$0, d0
-L29b96:
+PViewYTest:		/ 0x29b96
 	tst	d0
-	bne.s	L29b9e
+	bne.s	PViewYOk
 	bsr	SeaBattleRecenterOrEscape_
-L29b9e:
+PViewYOk:		/ 0x29b9e
 	move	(a4)+, d0
 	move	d0, gSpriteY_+2
 	move	6(a3), d0
@@ -329,9 +330,9 @@ L29b9e:
 	lsr	$4, d0
 	and	$15, d0
 	cmpi	$2, 12(a3)
-	ble.s	L29bc0
+	ble.s	PSpriteSet
 	add	$48, d0
-L29bc0:
+PSpriteSet:		/ 0x29bc0
 	move	d0, -(a4)
 	move	132(a3), d0
 	addq	$1, d0
@@ -339,7 +340,7 @@ L29bc0:
 / A5[spriteFrameOfs + 1] = gSpriteFrame[1] (player ship)
 	move.b	d1, 0(a5,d0)
 	move	68(a3), d0
-	ble.s	L29c30
+	ble.s	PlayerShot
 	move	32(a3), d0
 	move	d0, -(a4)
 	moveq	$16, d0
@@ -367,30 +368,30 @@ L29bc0:
 	move	d0, -(a4)
 	moveq	$8, d0
 	cmp	(a4)+, d0
-	beq.s	L29c30
+	beq.s	PlayerShot
 	moveq	$8, d0
 	move	d0, 58(a3)
 	move	56(a3), d0
 	move	d0, -(a4)
 	move	$2000, d0
 	cmp	(a4)+, d0
-	ble.s	L29c30
+	ble.s	PlayerShot
 	moveq	$5, d0
 	move	d0, 58(a3)
-L29c30:
+PlayerShot:		/ 0x29c30
 	move	42(a3), d0
-	bne	L29cd8
+	bne	PShotActive
 	moveq	$0, d0
 	move	d0, gSpriteX_+8
 	move	d0, gSpriteX_+12
 	move	d0, gSpriteX_+4
 	move	d0, 84(a3)
 	jsr	IsFireButton_
-	ble.s	L29cd4
+	ble.s	PNoFire
 	move	60(a3), d0
-	bne.s	L29cd4
+	bne.s	PNoFire
 	move	8(a3), d0
-	ble.s	L29cd4
+	ble.s	PNoFire
 	moveq	$-48, d0
 	move	d0, 42(a3)
 	move	6(a3), d0
@@ -400,9 +401,9 @@ L29c30:
 	move	(a4)+, d0
 	ext	d0
 	sne	d0
-	ble.s	L29c80
+	ble.s	PFireSide
 	neg.b	d0
-L29c80:
+PFireSide:		/ 0x29c80
 	ext	d0
 	asl	$6, d0
 	move	d0, -(a4)
@@ -423,39 +424,39 @@ L29c80:
 	asl	$3, d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L29cc4
+	bpl.s	PReloadSet
 	neg	d0
-L29cc4:
+PReloadSet:		/ 0x29cc4
 	move	d0, 60(a3)
 	moveq	$1, d0
 	move	d0, 88(a3)
 	moveq	$1, d0
 	move	d0, 58(a3)
-L29cd4:
-	bra	L29f66
-L29cd8:
+PNoFire:		/ 0x29cd4
+	bra	EReloadStep
+PShotActive:		/ 0x29cd8
 	move	42(a3), d0
 	add	$24, d0
-	bpl.s	L29ce4
+	bpl.s	PShotArcAbs
 	neg	d0
-L29ce4:
+PShotArcAbs:		/ 0x29ce4
 	move	d0, -(a4)
 	moveq	$24, d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L29cf0
+	bpl.s	PShotArcHt
 	neg	d0
-L29cf0:
+PShotArcHt:		/ 0x29cf0
 	move	d0, -(a4)
 	move	d0, 30(a3)
 	move	54(a3), d0
 	lsr	$7, d0
 	cmp	(a4)+, d0
-	bge.s	L29d0a
+	bge.s	PShotArcCap
 	move	54(a3), d0
 	lsr	$7, d0
 	move	d0, 30(a3)
-L29d0a:
+PShotArcCap:		/ 0x29d0a
 	move	44(a3), d0
 	move	d0, -(a4)
 	move	48(a3), d0
@@ -463,17 +464,17 @@ L29d0a:
 	move	(a4)+, d0
 	asr	$5, d0
 	tst	84(a3)
-	bne.s	L29d2e
+	bne.s	PShotHitSpr
 	move	d0, gSpriteX_+12
 	move	d0, gSpriteX_+8
-	bra.s	L29d50
-L29d2e:
+	bra.s	PShotSprY
+PShotHitSpr:		/ 0x29d2e
 	move	gSpriteX_+6, gSpriteX_+4
 	move	gSpriteY_+6, gSpriteY_+4
 	moveq	$0, d0
 	move	d0, gSpriteX_+8
 	move	d0, gSpriteX_+12
-L29d50:
+PShotSprY:		/ 0x29d50
 	move	46(a3), d0
 	move	d0, -(a4)
 	move	50(a3), d0
@@ -481,44 +482,44 @@ L29d50:
 	move	(a4)+, d0
 	asr	$6, d0
 	cmp	$201, d0
-	ble.s	L29d68
+	ble.s	PShotYLo
 	moveq	$0, d0
-L29d68:
+PShotYLo:		/ 0x29d68
 	cmp	$50, d0
-	bge.s	L29d70
+	bge.s	PShotYSet
 	moveq	$0, d0
-L29d70:
+PShotYSet:		/ 0x29d70
 	move	d0, -(a4)
 	move	d0, gSpriteY_+12
 	move	30(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, gSpriteY_+8
 	move	42(a3), d0
-	ble.s	L29dc8
+	ble.s	PShotFlight
 	add	$1, d0
 	and	$15, d0
 	move	d0, 42(a3)
-	beq.s	L29dc4
+	beq.s	PSplashDone
 	lsr	$2, d0
 	tst	84(a3)
-	bne.s	L29db0
+	bne.s	PHitFrame
 	add	$22, d0
 	moveq	$4, d1
 	move	$0, gSpriteX_+12
-	bra.s	L29db6
-L29db0:
+	bra.s	PSplashSet
+PHitFrame:		/ 0x29db0
 	add	$29, d0
 	moveq	$2, d1
-L29db6:
+PSplashSet:		/ 0x29db6
 	move	d0, -(a4)
 	move	132(a3), d0
 	add	d1, d0
 	move	(a4)+, d1
 / A5[spriteFrameOfs + slot] = gSpriteFrame[slot]: 4 = player shot splash, 2 = hit on the enemy
 	move.b	d1, 0(a5,d0)
-L29dc4:
-	bra	L29f66
-L29dc8:
+PSplashDone:		/ 0x29dc4
+	bra	EReloadStep
+PShotFlight:		/ 0x29dc8
 	move	42(a3), d0
 	add	$1, d0
 	move	d0, 42(a3)
@@ -545,9 +546,9 @@ L29dc8:
 	move	96(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L29e22
+	bpl.s	PBallDxAbs
 	neg	d0
-L29e22:
+PBallDxAbs:		/ 0x29e22
 	move	d0, -(a4)
 	move	d0, 30(a3)
 	move	46(a3), d0
@@ -555,18 +556,18 @@ L29e22:
 	move	98(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L29e3a
+	bpl.s	PBallDyAbs
 	neg	d0
-L29e3a:
+PBallDyAbs:		/ 0x29e3a
 	move	d0, -(a4)
 	move	d0, -(a4)
 	move	30(a3), d0
 	cmp	(a4)+, d0
-	bge.s	L29e4e
+	bge.s	PBallDist
 	move	2(a4), d0
 	move	(a4)+, (a4)
 	move	d0, -(a4)
-L29e4e:
+PBallDist:		/ 0x29e4e
 	move	(a4)+, d0
 	lsr	$1, d0
 	add	(a4)+, d0
@@ -574,7 +575,7 @@ L29e4e:
 	move	d0, 30(a3)
 	move	54(a3), d0
 	cmp	(a4)+, d0
-	bge	L29f5e
+	bge	PBallCloser
 	moveq	$1, d0
 	move	d0, 42(a3)
 	move	54(a3), d0
@@ -588,9 +589,9 @@ L29e4e:
 	sub	d0, (a4)
 	move	(a4)+, d0
 	cmp	(a4)+, d0
-	ble	L29f50
+	ble	PBallMiss
 	move	68(a3), d0
-	bne.s	L29ec4
+	bne.s	PHitCrew
 	move	114(a3), d0
 	move	d0, -(a4)
 	move	8(a3), d0
@@ -602,15 +603,15 @@ L29e4e:
 	jsr	SDiv_
 	move	d0, -(a4)
 	move	126(a3), d0
-	bne.s	L29ebc
+	bne.s	PHitAddDmg
 	move	(a4)+, d0
 	lsr	$1, d0
 	move	d0, -(a4)
-L29ebc:
+PHitAddDmg:		/ 0x29ebc
 	move	(a4)+, d0
 	add	(a4)+, d0
 	move	d0, 114(a3)
-L29ec4:
+PHitCrew:		/ 0x29ec4
 	moveq	$0, d0
 	move	d0, 62(a3)
 	move	16(a3), d0
@@ -656,24 +657,24 @@ L29ec4:
 	move	d0, 88(a3)
 	moveq	$1, d0
 	move	d0, 84(a3)
-	bra.s	L29f56
-L29f50:
+	bra.s	PBallEnd
+PBallMiss:		/ 0x29f50
 	moveq	$3, d0
 	move	d0, 88(a3)
-L29f56:
+PBallEnd:		/ 0x29f56
 	moveq	$0, d0
 	move	d0, 54(a3)
-	bra.s	L29f66
-L29f5e:
+	bra.s	EReloadStep
+PBallCloser:		/ 0x29f5e
 	move	30(a3), d0
 	move	d0, 54(a3)
-L29f66:
+EReloadStep:		/ 0x29f66
 	move	122(a3), d0
 	move	d0, -(a4)
 	sne	d0
-	ble.s	L29f72
+	ble.s	EReloadSign
 	neg.b	d0
-L29f72:
+EReloadSign:		/ 0x29f72
 	ext	d0
 	sub	d0, (a4)
 	move	(a4)+, 122(a3)
@@ -718,24 +719,24 @@ L29f72:
 	asr	$1, d0
 	move	d0, 36(a3)
 	move	32(a3), d0
-	bpl.s	L29ffe
+	bpl.s	RangeDxAbs
 	neg	d0
-L29ffe:
+RangeDxAbs:		/ 0x29ffe
 	move	d0, -(a4)
 	move	d0, 30(a3)
 	move	34(a3), d0
-	bpl.s	L2a00c
+	bpl.s	RangeDyAbs
 	neg	d0
-L2a00c:
+RangeDyAbs:		/ 0x2a00c
 	move	d0, -(a4)
 	move	d0, -(a4)
 	move	30(a3), d0
 	cmp	(a4)+, d0
-	bge.s	L2a020
+	bge.s	RangeDist
 	move	2(a4), d0
 	move	(a4)+, (a4)
 	move	d0, -(a4)
-L2a020:
+RangeDist:		/ 0x2a020
 	move	(a4)+, d0
 	lsr	$1, d0
 	add	(a4)+, d0
@@ -749,15 +750,15 @@ L2a020:
 	asl	d1, d0
 	add	(a4)+, d0
 	cmp	(a4)+, d0
-	ble.s	L2a04a
+	ble.s	WindChange
 	moveq	$5, d0
 	move	d0, 58(a3)
-L2a04a:
+WindChange:		/ 0x2a04a
 	move	40(a3), d0
 	move	d0, -(a4)
 	move	$1023, d0
 	and	(a4)+, d0
-	bne.s	L2a0ba
+	bne.s	CheckEscape
 	move	16(a3), d0
 	move	d0, -(a4)
 	moveq	$3, d0
@@ -771,7 +772,7 @@ L2a04a:
 	move	d0, -(a4)
 	move	30(a3), d0
 	cmp	(a4)+, d0
-	beq.s	L2a0ba
+	beq.s	CheckEscape
 	move	30(a3), d0
 	move	d0, 16(a3)
 	move	26(a3), d0
@@ -782,30 +783,30 @@ L2a04a:
 	asr	$1, d0
 	add	(a4)+, d0
 	cmp	$2, d0
-	ble.s	L2a0aa
+	ble.s	WindStrLo
 	moveq	$2, d0
-L2a0aa:
+WindStrLo:		/ 0x2a0aa
 	tst	d0
-	bge.s	L2a0b0
+	bge.s	WindStrSet
 	moveq	$0, d0
-L2a0b0:
+WindStrSet:		/ 0x2a0b0
 	move	d0, 26(a3)
 	moveq	$4, d0
 	move	d0, 58(a3)
-L2a0ba:
+CheckEscape:		/ 0x2a0ba
 	move	56(a3), d0
 	move	d0, -(a4)
 	move	$0x1F40, d0
 	cmp	(a4)+, d0
-	bge.s	L2a0ce
+	bge.s	EnemyAi
 	moveq	$6, d0
 	move	d0, 58(a3)
-L2a0ce:
+EnemyAi:		/ 0x2a0ce
 	move	68(a3), d0
-	bne	L2a400
+	bne	EnemyView
 	move	40(a3), d0
 	and	$63, d0
-	bne	L2a286
+	bne	EnemyTurn
 	move	56(a3), d0
 	move	d0, -(a4)
 	move	40(a3), d0
@@ -827,34 +828,34 @@ L2a0ce:
 	move	d0, -(a4)
 	move	114(a3), d0
 	cmp	(a4)+, d0
-	bge.s	L2a11e
+	bge.s	AiDamage2x
 	addi	$9, (a4)
-L2a11e:
+AiDamage2x:		/ 0x2a11e
 	move	18(a3), d0
 	asl	$1, d0
 	move	d0, -(a4)
 	move	114(a3), d0
 	cmp	(a4)+, d0
-	bge.s	L2a132
+	bge.s	AiGunsHalf
 	addi	$9, (a4)
-L2a132:
+AiGunsHalf:		/ 0x2a132
 	move	8(a3), d0
 	lsr	$1, d0
 	add	$1, d0
 	move	d0, -(a4)
 	move	116(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2a14a
+	ble.s	AiGuns2x
 	addi	$3, (a4)
-L2a14a:
+AiGuns2x:		/ 0x2a14a
 	move	8(a3), d0
 	asl	$1, d0
 	move	d0, -(a4)
 	move	116(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2a15e
+	ble.s	AiCrewHalf
 	addi	$3, (a4)
-L2a15e:
+AiCrewHalf:		/ 0x2a15e
 	move	118(a3), d0
 	move	d0, -(a4)
 	move	124(a3), d0
@@ -867,27 +868,27 @@ L2a15e:
 	move	d0, -(a4)
 	move	30(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2a188
+	ble.s	AiCrew2x
 	addi	$1, (a4)
-L2a188:
+AiCrew2x:		/ 0x2a188
 	move	10(a3), d0
 	asl	$1, d0
 	move	d0, -(a4)
 	move	30(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2a19c
+	ble.s	AiStrikeTest
 	addi	$1, (a4)
-L2a19c:
+AiStrikeTest:		/ 0x2a19c
 	move	(a4), d0
-	bne.s	L2a1b4
+	bne.s	AiLookStance
 	move	56(a3), d0
 	move	d0, -(a4)
 	move	$1024, d0
 	cmp	(a4)+, d0
-	ble.s	L2a1b4
+	ble.s	AiLookStance
 	moveq	$9, d0
 	move	d0, 58(a3)
-L2a1b4:
+AiLookStance:		/ 0x2a1b4
 	move	128(a3), d0
 	add	(a4)+, d0
 	move	d0, -(a4)
@@ -898,7 +899,7 @@ L2a1b4:
 	and	$255, d0
 	move	d0, 72(a3)
 	move	58(a3), d0
-	bne.s	L2a1f6
+	bne.s	AiTarget
 	move	72(a3), d0
 	and	$1, d0
 	eori	$1, d0
@@ -906,12 +907,12 @@ L2a1b4:
 	move	d0, -(a4)
 	move	126(a3), d0
 	cmp	(a4)+, d0
-	beq.s	L2a1f2
+	beq.s	AiStoreSails
 	moveq	$12, d0
 	move	d0, 58(a3)
-L2a1f2:
+AiStoreSails:		/ 0x2a1f2
 	move	(a4)+, 126(a3)
-L2a1f6:
+AiTarget:		/ 0x2a1f6
 	move	36(a3), d0
 	move	d0, -(a4)
 	move	72(a3), d0
@@ -922,65 +923,65 @@ L2a1f6:
 	move	d0, -(a4)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	beq.s	L2a240
+	beq.s	AiBroadside
 	move	16(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
 	ext	d0
 	add	$80, d0
 	cmp	$160, d0
-	ble.s	L2a22a
+	ble.s	AiClampLo
 	move	$160, d0
-L2a22a:
+AiClampLo:		/ 0x2a22a
 	tst	d0
-	bge.s	L2a230
+	bge.s	AiClamped
 	moveq	$0, d0
-L2a230:
+AiClamped:		/ 0x2a230
 	move	d0, -(a4)
 	moveq	$80, d0
 	sub	d0, (a4)
 	move	16(a3), d0
 	add	(a4)+, d0
 	move	d0, -(a4)
-	bra.s	L2a27c
-L2a240:
+	bra.s	AiSetTarget
+AiBroadside:		/ 0x2a240
 	move	(a4), d0
 	move	d0, -(a4)
 	move	100(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
 	ext	d0
-	bpl.s	L2a252
+	bpl.s	AiBeamAbs
 	neg	d0
-L2a252:
+AiBeamAbs:		/ 0x2a252
 	move	d0, -(a4)
 	moveq	$64, d0
 	cmp	(a4)+, d0
-	bge.s	L2a25e
+	bge.s	AiWindDiff
 	addi	$128, (a4)
-L2a25e:
+AiWindDiff:		/ 0x2a25e
 	move	(a4), d0
 	move	d0, -(a4)
 	move	16(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
 	ext	d0
-	bpl.s	L2a270
+	bpl.s	AiWindAbs
 	neg	d0
-L2a270:
+AiWindAbs:		/ 0x2a270
 	move	d0, -(a4)
 	moveq	$95, d0
 	cmp	(a4)+, d0
-	bge.s	L2a27c
+	bge.s	AiSetTarget
 	addi	$128, (a4)
-L2a27c:
+AiSetTarget:		/ 0x2a27c
 	move	(a4)+, d0
 	and	$240, d0
 	move	d0, 102(a3)
-L2a286:
+EnemyTurn:		/ 0x2a286
 	move	40(a3), d0
 	and	$1, d0
-	bne.s	L2a2bc
+	bne.s	EnemySpeed
 	move	102(a3), d0
 	move	d0, -(a4)
 	move	100(a3), d0
@@ -988,9 +989,9 @@ L2a286:
 	move	(a4)+, d0
 	ext	d0
 	sne	d0
-	ble.s	L2a2a6
+	ble.s	ETurnSign
 	neg.b	d0
-L2a2a6:
+ETurnSign:		/ 0x2a2a6
 	ext	d0
 	move	d0, -(a4)
 	move	94(a3), d0
@@ -999,7 +1000,7 @@ L2a2a6:
 	move	100(a3), d0
 	add	(a4)+, d0
 	move	d0, 100(a3)
-L2a2bc:
+EnemySpeed:		/ 0x2a2bc
 	move	100(a3), d0
 	add	$8, d0
 	move	d0, -(a4)
@@ -1021,9 +1022,9 @@ L2a2bc:
 	ext	d0
 	move	d0, -(a4)
 	move	146(a3), d0
-	bne.s	L2a2fc
+	bne.s	ESpeedDamage
 	subi	$1, (a4)
-L2a2fc:
+ESpeedDamage:		/ 0x2a2fc
 	move	(a4)+, d0
 	asl	$2, d0
 	move	d0, -(a4)
@@ -1031,12 +1032,12 @@ L2a2fc:
 	asr	$2, d0
 	sub	d0, (a4)
 	move	126(a3), d0
-	ble.s	L2a318
+	ble.s	ESpeedWind
 	move	(a4), d0
 	asr	$1, d0
 	add	(a4)+, d0
 	move	d0, -(a4)
-L2a318:
+ESpeedWind:		/ 0x2a318
 	move	(a4)+, d0
 	asl	$3, d0
 	move	d0, -(a4)
@@ -1055,13 +1056,13 @@ L2a318:
 	move	(a4)+, d1
 	jsr	SDiv_
 	cmp	$80, d0
-	ble.s	L2a34a
+	ble.s	ESpeedClampLo
 	moveq	$80, d0
-L2a34a:
+ESpeedClampLo:		/ 0x2a34a
 	cmp	$-24, d0
-	bge.s	L2a352
+	bge.s	ESpeedClamped
 	moveq	$-24, d0
-L2a352:
+ESpeedClamped:		/ 0x2a352
 	move	d0, 38(a3)
 	move	156(a3), d0
 / A5[panelOfs + 0xE] = gSeaPanelLayout.speedY
@@ -1077,15 +1078,15 @@ L2a352:
 	move	100(a3), d0
 	move	d0, 30(a3)
 	move	38(a3), d0
-	bge.s	L2a39a
+	bge.s	MoveEnemy
 	move	38(a3), d0
-	bpl.s	L2a38e
+	bpl.s	EDriftSpeed
 	neg	d0
-L2a38e:
+EDriftSpeed:		/ 0x2a38e
 	move	d0, 38(a3)
 	move	16(a3), d0
 	move	d0, 30(a3)
-L2a39a:
+MoveEnemy:		/ 0x2a39a
 	move	96(a3), d0
 	move	d0, -(a4)
 	move	38(a3), d0
@@ -1109,16 +1110,16 @@ L2a39a:
 	lsr	$4, d0
 	and	$15, d0
 	cmpi	$2, 120(a3)
-	ble.s	L2a3f0
+	ble.s	ESpriteSet
 	add	$48, d0
-L2a3f0:
+ESpriteSet:		/ 0x2a3f0
 	move	d0, -(a4)
 	move	132(a3), d0
 	add	$3, d0
 	move	(a4)+, d1
 / A5[spriteFrameOfs + 3] = gSpriteFrame[3] (enemy ship)
 	move.b	d1, 0(a5,d0)
-L2a400:
+EnemyView:		/ 0x2a400
 	move	96(a3), d0
 	move	d0, -(a4)
 	move	48(a3), d0
@@ -1127,17 +1128,17 @@ L2a400:
 	asr	$5, d0
 	move	d0, -(a4)
 	cmp	$312, d0
-	ble.s	L2a41a
+	ble.s	EViewXLo
 	moveq	$0, d0
-L2a41a:
+EViewXLo:		/ 0x2a41a
 	cmp	$32, d0
-	bge.s	L2a422
+	bge.s	EViewXTest
 	moveq	$0, d0
-L2a422:
+EViewXTest:		/ 0x2a422
 	tst	d0
-	bne.s	L2a42a
+	bne.s	EViewXOk
 	bsr	SeaBattleRecenterOrEscape_
-L2a42a:
+EViewXOk:		/ 0x2a42a
 	move	(a4)+, d0
 	move	d0, gSpriteX_+6
 	move	98(a3), d0
@@ -1148,30 +1149,30 @@ L2a42a:
 	asr	$6, d0
 	move	d0, -(a4)
 	cmp	$172, d0
-	ble.s	L2a44c
+	ble.s	EViewYLo
 	moveq	$0, d0
-L2a44c:
+EViewYLo:		/ 0x2a44c
 	cmp	$48, d0
-	bge.s	L2a454
+	bge.s	EViewYTest
 	moveq	$0, d0
-L2a454:
+EViewYTest:		/ 0x2a454
 	tst	d0
-	bne.s	L2a45c
+	bne.s	EViewYOk
 	bsr	SeaBattleRecenterOrEscape_
-L2a45c:
+EViewYOk:		/ 0x2a45c
 	move	(a4)+, d0
 	move	d0, gSpriteY_+6
 	move	104(a3), d0
-	bne	L2a53c
+	bne	EShotActive
 	move	116(a3), d0
-	ble	L2a538
+	ble	ENoFire
 	moveq	$0, d0
 	move	d0, gSpriteX_+10
 	move	d0, gSpriteX_+14
 	move	d0, gSpriteX_
 	move	d0, 86(a3)
 	move	68(a3), d0
-	ble.s	L2a4ae
+	ble.s	EAimTest
 	move	36(a3), d0
 	add	$60, d0
 	move	d0, -(a4)
@@ -1180,29 +1181,29 @@ L2a45c:
 	add	(a4)+, d0
 	and	$255, d0
 	move	d0, 100(a3)
-L2a4ae:
+EAimTest:		/ 0x2a4ae
 	move	36(a3), d0
 	move	d0, -(a4)
 	move	100(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
 	ext	d0
-	bpl.s	L2a4c2
+	bpl.s	EBeamAbs
 	neg	d0
-L2a4c2:
+EBeamAbs:		/ 0x2a4c2
 	move	d0, -(a4)
 	moveq	$64, d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2a4ce
+	bpl.s	EBeamOff
 	neg	d0
-L2a4ce:
+EBeamOff:		/ 0x2a4ce
 	move	d0, -(a4)
 	moveq	$6, d0
 	cmp	(a4)+, d0
-	ble.s	L2a538
+	ble.s	ENoFire
 	move	122(a3), d0
-	bne.s	L2a538
+	bne.s	ENoFire
 	moveq	$-48, d0
 	move	d0, 104(a3)
 	move	36(a3), d0
@@ -1212,9 +1213,9 @@ L2a4ce:
 	move	(a4)+, d0
 	ext	d0
 	sne	d0
-	ble.s	L2a4f8
+	ble.s	EFireSide
 	neg.b	d0
-L2a4f8:
+EFireSide:		/ 0x2a4f8
 	ext	d0
 	asl	$6, d0
 	move	d0, -(a4)
@@ -1235,31 +1236,31 @@ L2a4f8:
 	move	(a4)+, 122(a3)
 	moveq	$0, d0
 	move	d0, 88(a3)
-L2a538:
-	bra	L2a7d0
-L2a53c:
+ENoFire:		/ 0x2a538
+	bra	DrawFrame
+EShotActive:		/ 0x2a53c
 	move	104(a3), d0
 	add	$24, d0
-	bpl.s	L2a548
+	bpl.s	EShotArcAbs
 	neg	d0
-L2a548:
+EShotArcAbs:		/ 0x2a548
 	move	d0, -(a4)
 	moveq	$24, d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2a554
+	bpl.s	EShotArcHt
 	neg	d0
-L2a554:
+EShotArcHt:		/ 0x2a554
 	move	d0, -(a4)
 	move	d0, 30(a3)
 	move	112(a3), d0
 	lsr	$7, d0
 	cmp	(a4)+, d0
-	bge.s	L2a56e
+	bge.s	EShotArcCap
 	move	112(a3), d0
 	lsr	$7, d0
 	move	d0, 30(a3)
-L2a56e:
+EShotArcCap:		/ 0x2a56e
 	move	106(a3), d0
 	move	d0, -(a4)
 	move	48(a3), d0
@@ -1267,17 +1268,17 @@ L2a56e:
 	move	(a4)+, d0
 	asr	$5, d0
 	tst	86(a3)
-	bne.s	L2a592
+	bne.s	EShotHitSpr
 	move	d0, gSpriteX_+10
 	move	d0, gSpriteX_+14
-	bra.s	L2a5b4
-L2a592:
+	bra.s	EShotSprY
+EShotHitSpr:		/ 0x2a592
 	move	gSpriteX_+2, gSpriteX_
 	move	gSpriteY_+2, gSpriteY_
 	moveq	$0, d0
 	move	d0, gSpriteX_+14
 	move	d0, gSpriteX_+10
-L2a5b4:
+EShotSprY:		/ 0x2a5b4
 	move	108(a3), d0
 	move	d0, -(a4)
 	move	50(a3), d0
@@ -1285,13 +1286,13 @@ L2a5b4:
 	move	(a4)+, d0
 	asr	$6, d0
 	cmp	$201, d0
-	ble.s	L2a5cc
+	ble.s	EShotYLo
 	moveq	$0, d0
-L2a5cc:
+EShotYLo:		/ 0x2a5cc
 	cmp	$50, d0
-	bge.s	L2a5d4
+	bge.s	EShotYSet
 	moveq	$0, d0
-L2a5d4:
+EShotYSet:		/ 0x2a5d4
 	move	d0, -(a4)
 	move	d0, 90(a3)
 	move	(a4)+, d0
@@ -1301,31 +1302,31 @@ L2a5d4:
 	sub	d0, (a4)
 	move	(a4)+, gSpriteY_+10
 	move	104(a3), d0
-	ble.s	L2a634
+	ble.s	EShotFlight
 	add	$1, d0
 	and	$15, d0
 	move	d0, 104(a3)
-	beq.s	L2a630
+	beq.s	ESplashDone
 	lsr	$2, d0
 	tst	86(a3)
-	bne.s	L2a61c
+	bne.s	EHitFrame
 	add	$22, d0
 	moveq	$5, d1
 	move	$0, gSpriteX_+14
-	bra.s	L2a622
-L2a61c:
+	bra.s	ESplashSet
+EHitFrame:		/ 0x2a61c
 	add	$29, d0
 	moveq	$0, d1
-L2a622:
+ESplashSet:		/ 0x2a622
 	move	d0, -(a4)
 	move	132(a3), d0
 	add	d1, d0
 	move	(a4)+, d1
 / A5[spriteFrameOfs + slot] = gSpriteFrame[slot]: 5 = enemy shot splash, 0 = hit on the player
 	move.b	d1, 0(a5,d0)
-L2a630:
-	bra	L2a7d0
-L2a634:
+ESplashDone:		/ 0x2a630
+	bra	DrawFrame
+EShotFlight:		/ 0x2a634
 	move	104(a3), d0
 	add	$1, d0
 	move	d0, 104(a3)
@@ -1352,9 +1353,9 @@ L2a634:
 	move	2(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2a68e
+	bpl.s	EBallDxAbs
 	neg	d0
-L2a68e:
+EBallDxAbs:		/ 0x2a68e
 	move	d0, -(a4)
 	move	d0, 30(a3)
 	move	108(a3), d0
@@ -1362,18 +1363,18 @@ L2a68e:
 	move	4(a3), d0
 	sub	d0, (a4)
 	move	(a4)+, d0
-	bpl.s	L2a6a6
+	bpl.s	EBallDyAbs
 	neg	d0
-L2a6a6:
+EBallDyAbs:		/ 0x2a6a6
 	move	d0, -(a4)
 	move	d0, -(a4)
 	move	30(a3), d0
 	cmp	(a4)+, d0
-	bge.s	L2a6ba
+	bge.s	EBallDist
 	move	2(a4), d0
 	move	(a4)+, (a4)
 	move	d0, -(a4)
-L2a6ba:
+EBallDist:		/ 0x2a6ba
 	move	(a4)+, d0
 	lsr	$1, d0
 	add	(a4)+, d0
@@ -1381,7 +1382,7 @@ L2a6ba:
 	move	d0, 30(a3)
 	move	112(a3), d0
 	cmp	(a4)+, d0
-	bge	L2a7c8
+	bge	EBallCloser
 	moveq	$1, d0
 	move	d0, 104(a3)
 	move	112(a3), d0
@@ -1392,7 +1393,7 @@ L2a6ba:
 	asl	$6, d0
 	add	(a4)+, d0
 	cmp	(a4)+, d0
-	ble	L2a7ba
+	ble	EBallMiss
 	moveq	$0, d0
 	move	d0, 62(a3)
 	move	18(a3), d0
@@ -1406,11 +1407,11 @@ L2a6ba:
 	jsr	SDiv_
 	move	d0, -(a4)
 	move	20(a3), d0
-	bge.s	L2a720
+	bge.s	EHitAddDmg
 	move	(a4)+, d0
 	lsr	$1, d0
 	move	d0, -(a4)
-L2a720:
+EHitAddDmg:		/ 0x2a720
 	move	(a4)+, d0
 	add	(a4)+, d0
 	move	d0, 18(a3)
@@ -1433,13 +1434,13 @@ L2a720:
 	sub	d0, (a4)
 	move	(a4)+, d0
 	cmp	$999, d0
-	ble.s	L2a766
+	ble.s	ECrewClampLo
 	move	$999, d0
-L2a766:
+ECrewClampLo:		/ 0x2a766
 	cmp	$1, d0
-	bge.s	L2a76e
+	bge.s	ECrewSet
 	moveq	$1, d0
-L2a76e:
+ECrewSet:		/ 0x2a76e
 	move	d0, 10(a3)
 	move	8(a3), d0
 	move	d0, -(a4)
@@ -1464,18 +1465,18 @@ L2a76e:
 	move	d0, 88(a3)
 	moveq	$1, d0
 	move	d0, 86(a3)
-	bra.s	L2a7c0
-L2a7ba:
+	bra.s	EBallEnd
+EBallMiss:		/ 0x2a7ba
 	moveq	$3, d0
 	move	d0, 88(a3)
-L2a7c0:
+EBallEnd:		/ 0x2a7c0
 	moveq	$0, d0
 	move	d0, 112(a3)
-	bra.s	L2a7d0
-L2a7c8:
+	bra.s	DrawFrame
+EBallCloser:		/ 0x2a7c8
 	move	30(a3), d0
 	move	d0, 112(a3)
-L2a7d0:
+DrawFrame:		/ 0x2a7d0
 	move.b	$112, gSpriteAttr_+1
 	move.b	$128, gSpriteAttr_+3
 	jsr	AnimateSprites_
@@ -1484,23 +1485,23 @@ L2a7d0:
 	move	d0, -(a4)
 	moveq	$4, d0
 	cmp	(a4)+, d0
-	bne.s	L2a802
+	bne.s	FrameWait
 	moveq	$4, d0
 	move	d0, 58(a3)
 	moveq	$-1, d0
 	move	d0, 20(a3)
-L2a802:
+FrameWait:		/ 0x2a802
 	tst.b	gSamplePlaying_
-	bne.s	L2a812
-L2a80a:
+	bne.s	CheckEvent
+WaitVbl:		/ 0x2a80a
 	cmp.l	gVblCount_, d6
-	bhi.s	L2a80a
-L2a812:
+	bhi.s	WaitVbl
+CheckEvent:		/ 0x2a812
 	move	58(a3), d0
-	bne.s	L2a820
-	bra	L298d4
-	bra	L2a918
-L2a820:
+	bne.s	WriteBack
+	bra	FrameLoop
+	bra	LeaveStep
+WriteBack:		/ 0x2a820
 	move	58(a3), d0
 	move	d0, -(a4)
 	move	138(a3), d0
@@ -1553,7 +1554,7 @@ L2a820:
 	move	114(a3), d0
 	and	$240, d0
 	add	(a4)+, d0
-	bne.s	L2a918
+	bne.s	LeaveStep
 	moveq	$1, d0
 	move	d0, -(a4)
 	move	148(a3), d0
@@ -1562,11 +1563,11 @@ L2a820:
 	and	$255, d0
 	sub	$1, d0
 	move	d0, -(a4)
-	ble.s	L2a918
+	ble.s	LeaveStep
 	move	(a4)+, -(a7)
 	move	(a4)+, d7
-	bra.s	L2a912
-L2a8d4:
+	bra.s	FleeShipTest
+FleeShipLoop:		/ 0x2a8d4
 	move	148(a3), d0
 	move	d0, -(a4)
 	move	d7, d0
@@ -1579,7 +1580,7 @@ L2a8d4:
 	move	d0, 30(a3)
 	move	32(a3), d0
 	cmp	(a4)+, d0
-	bge.s	L2a90e
+	bge.s	FleeShipNext
 	move	30(a3), d0
 	move	d0, 32(a3)
 	move	d7, d0
@@ -1588,13 +1589,13 @@ L2a8d4:
 	move	(a4)+, d1
 / A5[moveHistoryOfs] = first byte of gMoveHistory_gLandUnits = i: the other ship (1..shipCount-1) with the highest type (ships[i] & 7), only when fort == 0, aiStance bit 1 clear, enemyDamage < 16
 	move.b	d1, 0(a5,d0)
-L2a90e:
+FleeShipNext:		/ 0x2a90e
 	add	$1, d7
-L2a912:
+FleeShipTest:		/ 0x2a912
 	cmp	(a7), d7
-	ble.s	L2a8d4
+	ble.s	FleeShipLoop
 	addq	$2, a7
-L2a918:
+LeaveStep:		/ 0x2a918
 	bra	SeaBattleStepExit_
 
 / ----------------------------------------------------------------------
@@ -1606,11 +1607,11 @@ L2a918:
 SeaBattlePlayPendingSound_:
 	move	88(a3), d0
 	cmp	$255, d0
-	beq.s	L2a930
+	beq.s	SoundDone
 	move	d0, -(a7)
 	jsr	PlaySound_
 	addq	$2, a7
-L2a930:
+SoundDone:		/ 0x2a930
 	rts
 
 / ----------------------------------------------------------------------
@@ -1623,16 +1624,16 @@ L2a930:
 	.globl	SeaBattleRecenterOrEscape_
 SeaBattleRecenterOrEscape_:
 	move	68(a3), d0
-	ble.s	L2a94e
+	ble.s	Recenter
 	move	40(a3), d0
 	move	d0, -(a4)
 	moveq	$16, d0
 	cmp	(a4)+, d0
-	bge.s	L2a94e
+	bge.s	Recenter
 	moveq	$6, d0
 	move	d0, 58(a3)
-	bra	L2a820
-L2a94e:
+	bra	WriteBack
+Recenter:		/ 0x2a94e
 	move	$0x3E80, d0
 	move	d0, 30(a3)
 	move	96(a3), d0
@@ -1789,10 +1790,10 @@ InitBattleShips_:
 	move	d0, 30(a3)
 	move	10(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2ab2c
+	ble.s	CrewCapped
 	move	30(a3), d0
 	move	d0, 10(a3)
-L2ab2c:
+CrewCapped:		/ 0x2ab2c
 	move	148(a3), d0
 	add	$3, d0
 	move	0(a5,d0), d0
@@ -1810,10 +1811,10 @@ L2ab2c:
 	move	d0, 30(a3)
 	move	8(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2ab70
+	ble.s	GunsCapCrew
 	move	30(a3), d0
 	move	d0, 8(a3)
-L2ab70:
+GunsCapCrew:		/ 0x2ab70
 	move	12(a3), d0
 	add	$2, d0
 	asl	$2, d0
@@ -1821,10 +1822,10 @@ L2ab70:
 	move	d0, 30(a3)
 	move	8(a3), d0
 	cmp	(a4)+, d0
-	ble.s	L2ab90
+	ble.s	GunsCapped
 	move	30(a3), d0
 	move	d0, 8(a3)
-L2ab90:
+GunsCapped:		/ 0x2ab90
 	move	148(a3), d0
 	move.b	5(a5,d0), d0
 	and	$255, d0
@@ -1839,21 +1840,21 @@ L2ab90:
 	asr	$1, d0
 	add	$4, d0
 	cmp	$16, d0
-	ble.s	L2abc4
+	ble.s	QualClampLo
 	moveq	$16, d0
-L2abc4:
+QualClampLo:		/ 0x2abc4
 	tst	d0
-	bge.s	L2abca
+	bge.s	QualSet
 	moveq	$0, d0
-L2abca:
+QualSet:		/ 0x2abca
 	move	d0, 14(a3)
 	move	70(a3), d0
 	move.b	9(a5,d0), d0
 	and	$255, d0
 	ext	d0
-	bpl.s	L2abe0
+	bpl.s	TownAttAbs
 	neg	d0
-L2abe0:
+TownAttAbs:		/ 0x2abe0
 	and	$254, d0
 	move	d0, -(a4)
 	move	d0, -(a4)
@@ -1945,7 +1946,7 @@ L2abe0:
 	add	(a4)+, d0
 	move	d0, 56(a3)
 	move	68(a3), d0
-	ble.s	L2ad26
+	ble.s	PlaceEnemy
 	move	$4000, d0
 	move	d0, 56(a3)
 	moveq	$36, d0
@@ -1954,7 +1955,7 @@ L2abe0:
 	add	$3, d0
 	move	(a4)+, d1
 	move.b	d1, 0(a5,d0)
-L2ad26:
+PlaceEnemy:		/ 0x2ad26
 	move	2(a3), d0
 	move	d0, -(a4)
 	move	56(a3), d0

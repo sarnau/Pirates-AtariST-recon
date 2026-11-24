@@ -8,8 +8,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -46,21 +47,21 @@ MeleeStep_:
 	movea.l	8(a6), a3
 	move.l	a7, -4(a6)
 	lea	gParty_-0x2F4, a5	/ = 0x37D1C, gEngineA5Base (inside the town.c static table)
-L2bcac:
+FrameLoop:		/ 0x2bcac
 	lea	-4(a6), a4
 	moveq	$0, d0
 	move	d0, 52(a3)
 	move	$255, d0
 	move	d0, 62(a3)
 	move	40(a3), d0
-	bne.s	L2bcda
+	bne.s	FrameAdvance
 	bsr	MeleeInitPositions_
 	clr	64(a3)
 	clr	66(a3)
 	moveq	$1, d0
 	move	d0, 40(a3)
-	bra	L2c5ec
-L2bcda:
+	bra	ShowMenCounts
+FrameAdvance:		/ 0x2bcda
 	move	40(a3), d0
 	add	$1, d0
 	move	d0, 40(a3)
@@ -80,26 +81,26 @@ L2bcda:
 	moveq	$0, d0
 	move	d0, -(a4)
 	move	44(a3), d0
-	ble.s	L2bd20
+	ble.s	JoyTestLeft
 	addi	$8, (a4)
-L2bd20:
+JoyTestLeft:		/ 0x2bd20
 	move	44(a3), d0
-	bge.s	L2bd2a
+	bge.s	JoyTestDown
 	addi	$4, (a4)
-L2bd2a:
+JoyTestDown:		/ 0x2bd2a
 	move	42(a3), d0
-	ble.s	L2bd34
+	ble.s	JoyTestUp
 	addi	$2, (a4)
-L2bd34:
+JoyTestUp:		/ 0x2bd34
 	move	42(a3), d0
-	bge.s	L2bd3e
+	bge.s	JoyTestFire
 	addi	$1, (a4)
-L2bd3e:
+JoyTestFire:		/ 0x2bd3e
 	moveq	$0, d0
 	jsr	IsFireButton_
-	ble.s	L2bd4c
+	ble.s	JoyToCommand
 	addi	$16, (a4)
-L2bd4c:
+JoyToCommand:		/ 0x2bd4c
 	move	(a4)+, d0
 	eori	$31, d0
 	add	$96, d0
@@ -124,17 +125,17 @@ L2bd4c:
 	move	d0, -(a4)
 	moveq	$48, d0
 	cmp	(a4)+, d0
-	bge.s	L2bdaa
+	bge.s	PlrStoreFar
 	move	24(a3), d0
 	and	$4, d0
-	bne.s	L2bdaa
+	bne.s	PlrStoreFar
 	addi	$1, (a4)
 	move	26(a3), d0
 	move	d0, -(a4)
 	moveq	$2, d0
 	sub	d0, (a4)
 	move	(a4)+, 26(a3)
-L2bdaa:
+PlrStoreFar:		/ 0x2bdaa
 	move	(a4)+, 36(a3)
 	move	22(a3), d0
 	move	d0, -(a4)
@@ -148,16 +149,16 @@ L2bdaa:
 	move	d0, 18(a3)
 	move	(a4)+, d0
 	and	$128, d0
-	ble.s	L2bdee
+	ble.s	PlrStateOfs
 	move	24(a3), d0
 	and	$16, d0
-	bne.s	L2bdee
+	bne.s	PlrStateOfs
 	move	22(a3), d0
 / A5[playerStateOfs + 0x13] = gFencingMoves.states[playerState].altNext
 	move.b	19(a5,d0), d0
 	and	$255, d0
 	move	d0, 18(a3)
-L2bdee:
+PlrStateOfs:		/ 0x2bdee
 	move	18(a3), d0
 	move	d0, -(a4)
 	moveq	$24, d0
@@ -178,7 +179,7 @@ L2bdee:
 	move	d0, -(a4)
 	move	d0, 32(a3)
 	tst	(a4)+
-	ble	L2bf38
+	ble	PlrPose
 	moveq	$0, d0
 	move	d0, 56(a3)
 	moveq	$4, d0
@@ -189,7 +190,7 @@ L2bdee:
 	move	d0, -(a4)
 	move	32(a3), d0
 	and	(a4)+, d0
-	bne	L2beec
+	bne	PlrBlocked
 	move	34(a3), d0
 	move	d0, -(a4)
 	moveq	$36, d0
@@ -202,7 +203,7 @@ L2bdee:
 	sub	d0, (a4)
 	move	(a4)+, d0
 	cmp	(a4)+, d0
-	ble.s	L2beea
+	ble.s	PlrHitDone
 	move	14(a3), d0
 	or	$2, d0
 	move	d0, 14(a3)
@@ -223,24 +224,24 @@ L2bdee:
 	add	$1, d0
 	move	d0, -(a7)
 	move	(a4)+, d7
-	bra.s	L2bec4
-L2beae:
+	bra.s	PlrShiftTest
+PlrShiftLoop:		/ 0x2beae
 	bsr	ShiftToPlayer_
 	move	32(a3), d0
 	and	$8, d0
-	ble.s	L2bec0
+	ble.s	PlrShiftNext
 	bsr	ShiftToPlayer_
-L2bec0:
+PlrShiftNext:		/ 0x2bec0
 	add	$1, d7
-L2bec4:
+PlrShiftTest:		/ 0x2bec4
 	cmp	(a7), d7
-	ble.s	L2beae
+	ble.s	PlrShiftLoop
 	addq	$2, a7
 	move	54(a3), d0
 	move	d0, -(a4)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	bne.s	L2beea
+	bne.s	PlrHitDone
 	moveq	$38, d0
 	move	d0, -(a4)
 	moveq	$24, d0
@@ -249,14 +250,14 @@ L2bec4:
 	move	12(a3), d0
 	add	(a4)+, d0
 	move	d0, 118(a3)
-L2beea:
-	bra.s	L2bf34
-L2beec:
+PlrHitDone:		/ 0x2beea
+	bra.s	PlrAttackSound
+PlrBlocked:		/ 0x2beec
 	move	34(a3), d0
 	move	d0, -(a4)
 	moveq	$36, d0
 	cmp	(a4)+, d0
-	ble.s	L2bf34
+	ble.s	PlrAttackSound
 	moveq	$7, d0
 	move	d0, -(a4)
 	move	d0, 30(a3)
@@ -278,9 +279,9 @@ L2beec:
 	move	d0, 22(a3)
 	moveq	$0, d0
 	move	d0, 32(a3)
-L2bf34:
+PlrAttackSound:		/ 0x2bf34
 	bsr	MeleePlayPendingSound_
-L2bf38:
+PlrPose:		/ 0x2bf38
 	move	22(a3), d0
 / A5[playerStateOfs + 9] = gFencingMoves.states[playerState].pose
 	move.b	9(a5,d0), d0
@@ -300,8 +301,8 @@ L2bf38:
 	asl	$2, d2
 	adda	d2, a2
 	move.b	$32, gSpriteAttr_+5
-	bra	L2c064
-L2bf7a:
+	bra	PlrPartTest
+PlrPartLoop:		/ 0x2bf7a
 	move	20(a3), d0
 	move	d0, -(a4)
 	move	d7, d0
@@ -327,15 +328,15 @@ L2bf7a:
 	move	d0, -(a4)
 	moveq	$4, d0
 	cmp	(a4)+, d0
-	beq.s	L2bfdc
+	beq.s	PlrPartDy
 	move	(a4), d0
 	move	d0, 38(a3)
 	move	14(a3), d0
 	and	$1, d0
-	ble.s	L2bfdc
+	ble.s	PlrPartDy
 	move.b	$96, gSpriteAttr_+5
 	move.b	$64, gSpriteAttr_+3
-L2bfdc:
+PlrPartDy:		/ 0x2bfdc
 	move	30(a3), d0
 / A5[scratch + 6] = gFencingMoves.states[playerPose].partDy[i - 3]
 	move.b	6(a5,d0), d0
@@ -345,27 +346,27 @@ L2bfdc:
 	move	4(a3), d0
 	add	(a4)+, d0
 	cmp	$4, d7
-	beq.s	L2c00a
+	beq.s	PlrPartSetY
 	clr	d2
 	cmp	$3, d7
-	beq.s	L2c002
+	beq.s	PlrPartTabY
 	addq	$1, d2
-L2c002:
+PlrPartTabY:		/ 0x2c002
 	move.b	2(a2,d2), d1
 	ext	d1
 	add	d1, d0
-L2c00a:
+PlrPartSetY:		/ 0x2c00a
 	move	d7, d1
 	add	d1, d1
 	lea	gSpriteY_, a0
 	move	d0, 0(a0,d1)
 	move	(a4)+, d0
 	cmp	$4, d7
-	beq.s	L2c028
+	beq.s	PlrPartSetX
 	move.b	0(a2,d2), d1
 	ext	d1
 	add	d1, d0
-L2c028:
+PlrPartSetX:		/ 0x2c028
 	move	d7, d1
 	add	d1, d1
 	lea	gSpriteX_, a0
@@ -379,17 +380,17 @@ L2c028:
 / A5[spriteFrameOfs + i] = gSpriteFrame[i] = partFrame + 0x80 (player bank, slots 3..5)
 	move.b	d1, 0(a5,d0)
 	cmp.b	$147, d1
-	blt.s	L2c060
+	blt.s	PlrPartNext
 	cmp.b	$151, d1
-	bgt	L2c060
+	bgt	PlrPartNext
 	move	d7, d1
 	add	d1, d1
 	clr	0(a0,d1)
-L2c060:
+PlrPartNext:		/ 0x2c060
 	add	$1, d7
-L2c064:
+PlrPartTest:		/ 0x2c064
 	cmp	$5, d7
-	ble	L2bf7a
+	ble	PlrPartLoop
 	move	14(a3), d0
 	and	$254, d0
 	move	d0, 14(a3)
@@ -399,30 +400,30 @@ L2c064:
 	and	$255, d0
 	move	d0, -(a4)
 	and	$128, d0
-	ble.s	L2c096
+	ble.s	PlrStepFwd
 	move	(a4)+, d0
 	and	$127, d0
 	move	d0, -(a4)
-	bra.s	L2c098
-L2c096:
+	bra.s	PlrStepFar
+PlrStepFwd:		/ 0x2c096
 	neg	(a4)
-L2c098:
+PlrStepFar:		/ 0x2c098
 	move	36(a3), d0
-	ble.s	L2c0a2
+	ble.s	PlrStepClose
 	moveq	$8, d0
 	sub	d0, (a4)
-L2c0a2:
+PlrStepClose:		/ 0x2c0a2
 	move	34(a3), d0
 	move	d0, -(a4)
 	moveq	$17, d0
 	cmp	(a4)+, d0
-	ble.s	L2c0ba
+	ble.s	PlrMove
 	move	(a4), d0
-	bge.s	L2c0ba
+	bge.s	PlrMove
 	move	(a4)+, d0
 	and	$0, d0
 	move	d0, -(a4)
-L2c0ba:
+PlrMove:		/ 0x2c0ba
 	move	2(a3), d0
 	add	(a4)+, d0
 	move	d0, 2(a3)
@@ -430,10 +431,10 @@ L2c0ba:
 	move	d0, -(a4)
 	move	$296, d0
 	cmp	(a4)+, d0
-	bge.s	L2c0d8
+	bge.s	PlrRecordMove
 	moveq	$2, d0
 	move	d0, 52(a3)
-L2c0d8:
+PlrRecordMove:		/ 0x2c0d8
 	move	22(a3), d0
 / A5[playerStateOfs + 0x17] = gFencingMoves.states[playerState].code
 	move.b	23(a5,d0), d0
@@ -473,11 +474,11 @@ L2c0d8:
 	move	d0, -(a4)
 	moveq	$3, d0
 	cmp	(a4)+, d0
-	bne.s	L2c14e
+	bne.s	OppReplay
 	move	(a4)+, d0
 	and	$1, d0
 	move	d0, -(a4)
-L2c14e:
+OppReplay:		/ 0x2c14e
 	move	(a4)+, d0
 	sub	d0, (a4)
 	move	(a4)+, d0
@@ -488,17 +489,17 @@ L2c14e:
 	and	$255, d0
 	move	d0, -(a4)
 	move	60(a3), d0
-	bne.s	L2c172
+	bne.s	OppForceFire
 	move	(a4)+, d0
 	and	$127, d0
 	move	d0, -(a4)
-L2c172:
+OppForceFire:		/ 0x2c172
 	move	60(a3), d0
-	ble.s	L2c180
+	ble.s	OppSetCommand
 	move	(a4)+, d0
 	or	$128, d0
 	move	d0, -(a4)
-L2c180:
+OppSetCommand:		/ 0x2c180
 	move	(a4)+, 26(a3)
 	moveq	$0, d0
 	move	d0, -(a4)
@@ -506,11 +507,11 @@ L2c180:
 	move	d0, -(a4)
 	moveq	$48, d0
 	cmp	(a4)+, d0
-	bge.s	L2c19e
+	bge.s	OppStoreFar
 	moveq	$4, d0
 	move	d0, 26(a3)
 	addi	$1, (a4)
-L2c19e:
+OppStoreFar:		/ 0x2c19e
 	move	(a4)+, 36(a3)
 	move	118(a3), d0
 	move	d0, -(a4)
@@ -525,16 +526,16 @@ L2c19e:
 	move	d0, 116(a3)
 	move	(a4)+, d0
 	and	$128, d0
-	ble.s	L2c1e6
+	ble.s	OppStateOfs
 	move	26(a3), d0
 	and	$128, d0
-	ble.s	L2c1e6
+	ble.s	OppStateOfs
 	move	118(a3), d0
 / A5[oppStateOfs + 0x13] = gFencingMoves.states[oppState].altNext
 	move.b	19(a5,d0), d0
 	and	$255, d0
 	move	d0, 116(a3)
-L2c1e6:
+OppStateOfs:		/ 0x2c1e6
 	move	116(a3), d0
 	move	d0, -(a4)
 	moveq	$24, d0
@@ -555,7 +556,7 @@ L2c1e6:
 	move	d0, -(a4)
 	move	d0, 32(a3)
 	tst	(a4)+
-	ble	L2c340
+	ble	OppPose
 	moveq	$0, d0
 	move	d0, 58(a3)
 	moveq	$4, d0
@@ -566,16 +567,16 @@ L2c1e6:
 	move	d0, -(a4)
 	move	32(a3), d0
 	and	(a4)+, d0
-	bne	L2c2f4
+	bne	OppBlocked
 	move	34(a3), d0
 	move	d0, -(a4)
 	moveq	$28, d0
 	move	d0, -(a4)
 	move	146(a3), d0
 	sne	d0
-	ble.s	L2c25a
+	ble.s	OppSkillSign
 	neg.b	d0
-L2c25a:
+OppSkillSign:		/ 0x2c25a
 	ext	d0
 	asl	$3, d0
 	add	(a4)+, d0
@@ -588,7 +589,7 @@ L2c25a:
 	sub	d0, (a4)
 	move	(a4)+, d0
 	cmp	(a4)+, d0
-	ble.s	L2c2f2
+	ble.s	OppHitDone
 	move	14(a3), d0
 	or	$1, d0
 	move	d0, 14(a3)
@@ -607,24 +608,24 @@ L2c25a:
 	add	$1, d0
 	move	d0, -(a7)
 	move	(a4)+, d7
-	bra.s	L2c2cc
-L2c2b6:
+	bra.s	OppShiftTest
+OppShiftLoop:		/ 0x2c2b6
 	bsr	ShiftToEnemy_
 	move	32(a3), d0
 	and	$8, d0
-	ble.s	L2c2c8
+	ble.s	OppShiftNext
 	bsr	ShiftToEnemy_
-L2c2c8:
+OppShiftNext:		/ 0x2c2c8
 	add	$1, d7
-L2c2cc:
+OppShiftTest:		/ 0x2c2cc
 	cmp	(a7), d7
-	ble.s	L2c2b6
+	ble.s	OppShiftLoop
 	addq	$2, a7
 	move	54(a3), d0
 	move	d0, -(a4)
 	moveq	$3, d0
 	cmp	(a4)+, d0
-	bne.s	L2c2f2
+	bne.s	OppHitDone
 	moveq	$38, d0
 	move	d0, -(a4)
 	moveq	$24, d0
@@ -633,14 +634,14 @@ L2c2cc:
 	move	12(a3), d0
 	add	(a4)+, d0
 	move	d0, 22(a3)
-L2c2f2:
-	bra.s	L2c33c
-L2c2f4:
+OppHitDone:		/ 0x2c2f2
+	bra.s	OppAttackSound
+OppBlocked:		/ 0x2c2f4
 	move	34(a3), d0
 	move	d0, -(a4)
 	moveq	$36, d0
 	cmp	(a4)+, d0
-	ble.s	L2c33c
+	ble.s	OppAttackSound
 	moveq	$7, d0
 	move	d0, -(a4)
 	move	d0, 30(a3)
@@ -662,9 +663,9 @@ L2c2f4:
 	move	d0, 118(a3)
 	moveq	$0, d0
 	move	d0, 32(a3)
-L2c33c:
+OppAttackSound:		/ 0x2c33c
 	bsr	MeleePlayPendingSound_
-L2c340:
+OppPose:		/ 0x2c340
 	move	118(a3), d0
 / A5[oppStateOfs + 9] = gFencingMoves.states[oppState].pose
 	move.b	9(a5,d0), d0
@@ -683,8 +684,8 @@ L2c340:
 	move	106(a3), d2
 	asl	$2, d2
 	adda	d2, a2
-	bra	L2c462
-L2c37a:
+	bra	OppPartTest
+OppPartLoop:		/ 0x2c37a
 	move	120(a3), d0
 	move	d0, -(a4)
 	move	d7, d0
@@ -709,15 +710,15 @@ L2c37a:
 	move	d0, -(a4)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	beq.s	L2c3dc
+	beq.s	OppPartDy
 	move	(a4), d0
 	move	d0, 124(a3)
 	move	14(a3), d0
 	and	$2, d0
-	ble.s	L2c3dc
+	ble.s	OppPartDy
 	move.b	$128, gSpriteAttr_+2
 	move.b	$128, gSpriteAttr_
-L2c3dc:
+OppPartDy:		/ 0x2c3dc
 	move	30(a3), d0
 / A5[scratch + 6] = gFencingMoves.states[oppPose].partDy[i]
 	move.b	6(a5,d0), d0
@@ -727,27 +728,27 @@ L2c3dc:
 	move	108(a3), d0
 	add	(a4)+, d0
 	cmp	$1, d7
-	beq.s	L2c40a
+	beq.s	OppPartSetY
 	clr	d2
 	cmp	$0, d7
-	beq.s	L2c402
+	beq.s	OppPartTabY
 	addq	$1, d2
-L2c402:
+OppPartTabY:		/ 0x2c402
 	move.b	2(a2,d2), d1
 	ext	d1
 	add	d1, d0
-L2c40a:
+OppPartSetY:		/ 0x2c40a
 	move	d7, d1
 	add	d1, d1
 	lea	gSpriteY_, a0
 	move	d0, 0(a0,d1)
 	move	(a4)+, d0
 	cmp	$1, d7
-	beq.s	L2c428
+	beq.s	OppPartSetX
 	move.b	0(a2,d2), d1
 	ext	d1
 	add	d1, d0
-L2c428:
+OppPartSetX:		/ 0x2c428
 	move	d7, d1
 	add	d1, d1
 	lea	gSpriteX_, a0
@@ -761,81 +762,81 @@ L2c428:
 / A5[spriteFrameOfs + i] = gSpriteFrame[i] = partFrame + 0x20 + 0x80 (opponent bank, slots 0..2)
 	move.b	d1, 0(a5,d0)
 	cmp.b	$179, d1
-	bcs.s	L2c45e
+	bcs.s	OppPartNext
 	cmp.b	$183, d1
-	bhi.s	L2c45e
+	bhi.s	OppPartNext
 	move	d7, d1
 	add	d1, d1
 	clr	0(a0,d1)
-L2c45e:
+OppPartNext:		/ 0x2c45e
 	add	$1, d7
-L2c462:
+OppPartTest:		/ 0x2c462
 	cmp	$2, d7
-	ble	L2c37a
+	ble	OppPartLoop
 	move	14(a3), d0
 	and	$253, d0
 	move	d0, 14(a3)
 	move	106(a3), d0
 	cmp	$32, d0
-	bge.s	L2c4d0
+	bge.s	OppOffField
 	move	118(a3), d0
 / A5[oppStateOfs + 0x14] = gFencingMoves.states[oppState].step
 	move.b	20(a5,d0), d0
 	and	$255, d0
 	move	d0, -(a4)
 	and	$128, d0
-	ble.s	L2c49e
+	ble.s	OppEdgeTest
 	move	(a4)+, d0
 	and	$127, d0
 	neg	d0
 	move	d0, -(a4)
-L2c49e:
+OppEdgeTest:		/ 0x2c49e
 	move	104(a3), d0
 	move	d0, -(a4)
 	moveq	$80, d0
 	cmp	(a4)+, d0
-	ble.s	L2c4bc
+	ble.s	OppStepFar
 	move	(a4)+, d0
 	cmp	$99, d0
-	ble.s	L2c4b4
+	ble.s	OppClampMin
 	moveq	$99, d0
-L2c4b4:
+OppClampMin:		/ 0x2c4b4
 	tst	d0
-	bge.s	L2c4ba
+	bge.s	OppClampDone
 	moveq	$0, d0
-L2c4ba:
+OppClampDone:		/ 0x2c4ba
 	move	d0, -(a4)
-L2c4bc:
+OppStepFar:		/ 0x2c4bc
 	move	36(a3), d0
-	ble.s	L2c4c6
+	ble.s	OppMove
 	addi	$8, (a4)
-L2c4c6:
+OppMove:		/ 0x2c4c6
 	move	104(a3), d0
 	add	(a4)+, d0
 	move	d0, 104(a3)
-L2c4d0:
+OppOffField:		/ 0x2c4d0
 	move	104(a3), d0
 	move	d0, -(a4)
 	moveq	$50, d0
 	cmp	(a4)+, d0
-	ble.s	L2c4e2
+	ble.s	FrameAnimate
 	moveq	$1, d0
 	move	d0, 52(a3)
-L2c4e2:
+FrameAnimate:		/ 0x2c4e2
 	jsr	AnimateSprites_
 	tst	66(a3)
-	beq.s	L2c4fa
+	beq.s	SoundDelayLine
 	move	66(a3), -(a7)
 	jsr	PlaySound_
 	addq	$2, a7
-L2c4fa:
+SoundDelayLine:		/ 0x2c4fa
 	move	64(a3), 66(a3)
 	clr	64(a3)
 	move	40(a3), d0
 	and	$15, d0
-	bne	L2c62a
+	bne	CheckDowned
 	move	46(a3), d0
-	bne	L2c5ec
+	bne	ShowMenCounts
 	move	10(a3), d0
 	move	d0, -(a4)
 	move	8(a3), d0
@@ -856,7 +857,7 @@ L2c4fa:
 	move	d0, 62(a3)
 	move	(a4)+, d0
 	cmp	(a4)+, d0
-	bge.s	L2c5a2
+	bge.s	CrewOppVolley
 	moveq	$23, d0
 	move	d0, 62(a3)
 	move	112(a3), d0
@@ -869,24 +870,24 @@ L2c4fa:
 	subi	$1, (a4)
 	move	(a4)+, d0
 	cmp	$0x270F, d0
-	ble.s	L2c582
+	ble.s	CrewEClampMin
 	move	$0x270F, d0
-L2c582:
+CrewEClampMin:		/ 0x2c582
 	cmp	$1, d0
-	bge.s	L2c58a
+	bge.s	CrewESet
 	moveq	$1, d0
-L2c58a:
+CrewESet:		/ 0x2c58a
 	move	d0, -(a4)
 	move	d0, 112(a3)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	bne.s	L2c59c
+	bne.s	CrewEShift
 	moveq	$1, d0
 	move	d0, 54(a3)
-L2c59c:
+CrewEShift:		/ 0x2c59c
 	bsr	ShiftToPlayer_
-	bra.s	L2c5e8
-L2c5a2:
+	bra.s	CrewSound
+CrewOppVolley:		/ 0x2c5a2
 	moveq	$22, d0
 	move	d0, 62(a3)
 	move	8(a3), d0
@@ -899,27 +900,27 @@ L2c5a2:
 	subi	$1, (a4)
 	move	(a4)+, d0
 	cmp	$0x270F, d0
-	ble.s	L2c5ca
+	ble.s	CrewPClampMin
 	move	$0x270F, d0
-L2c5ca:
+CrewPClampMin:		/ 0x2c5ca
 	cmp	$1, d0
-	bge.s	L2c5d2
+	bge.s	CrewPSet
 	moveq	$1, d0
-L2c5d2:
+CrewPSet:		/ 0x2c5d2
 	move	d0, -(a4)
 	move	d0, 8(a3)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	bne.s	L2c5e4
+	bne.s	CrewPShift
 	moveq	$3, d0
 	move	d0, 54(a3)
-L2c5e4:
+CrewPShift:		/ 0x2c5e4
 	bsr	ShiftToEnemy_
-L2c5e8:
+CrewSound:		/ 0x2c5e8
 	bsr	MeleePlayPendingSound_
-L2c5ec:
+ShowMenCounts:		/ 0x2c5ec
 	tst	46(a3)
-	bmi.s	L2c62a
+	bmi.s	CheckDowned
 	move	84(a3), -(a7)
 	move	82(a3), -(a7)
 	jsr	MoveTo_
@@ -934,44 +935,44 @@ L2c5ec:
 	move	112(a3), d0
 	moveq	$3, d1
 	jsr	DrawNumPadReg_
-L2c62a:
+CheckDowned:		/ 0x2c62a
 	move	40(a3), d0
 	and	$31, d0
-	bne.s	L2c658
+	bne.s	FrameDelay
 	move	18(a3), d0
 	move	d0, -(a4)
 	moveq	$34, d0
 	cmp	(a4)+, d0
-	bne.s	L2c646
+	bne.s	CheckOppDown
 	moveq	$3, d0
 	move	d0, 52(a3)
-L2c646:
+CheckOppDown:		/ 0x2c646
 	move	116(a3), d0
 	move	d0, -(a4)
 	moveq	$34, d0
 	cmp	(a4)+, d0
-	bne.s	L2c658
+	bne.s	FrameDelay
 	moveq	$1, d0
 	move	d0, 52(a3)
-L2c658:
+FrameDelay:		/ 0x2c658
 	tst.b	gSamplePlaying_
-	bne.s	L2c680
+	bne.s	EventTest
 	moveq	$6, d0
 	sub	146(a3), d0
 	tst	46(a3)
-	beq.s	L2c66e
+	beq.s	DelayTicks
 	subq	$1, d0
-L2c66e:
+DelayTicks:		/ 0x2c66e
 	mulu	$3, d0
 	add.l	gVblCount_, d0
-L2c678:
+DelayWait:		/ 0x2c678
 	cmp.l	gVblCount_, d0
-	bhi.s	L2c678
-L2c680:
+	bhi.s	DelayWait
+EventTest:		/ 0x2c680
 	move	52(a3), d0
-	bne.s	L2c68a
-	bra	L2bcac
-L2c68a:
+	bne.s	StoreResult
+	bra	FrameLoop
+StoreResult:		/ 0x2c68a
 	move	52(a3), d0
 	move	d0, -(a4)
 	move	138(a3), d0
@@ -990,26 +991,26 @@ L2c68a:
 	.globl	ShiftToPlayer_
 ShiftToPlayer_:
 	move	114(a3), d0
-	ble.s	L2c6da
+	ble.s	ToPlayerDone
 	move	10(a3), d0
 	add	$1, d0
 	move	d0, 10(a3)
 	move	10(a3), d0
 	and	$7, d0
-	bne.s	L2c6c0
+	bne.s	ToPlayerTake
 	moveq	$4, d0
 	move	d0, 52(a3)
-L2c6c0:
+ToPlayerTake:		/ 0x2c6c0
 	move	114(a3), d0
 	sub	$1, d0
 	move	d0, -(a4)
 	move	d0, 114(a3)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	ble.s	L2c6da
+	ble.s	ToPlayerDone
 	moveq	$1, d0
 	move	d0, 54(a3)
-L2c6da:
+ToPlayerDone:		/ 0x2c6da
 	rts
 
 / ----------------------------------------------------------------------
@@ -1022,26 +1023,26 @@ L2c6da:
 	.globl	ShiftToEnemy_
 ShiftToEnemy_:
 	move	10(a3), d0
-	ble.s	L2c718
+	ble.s	ToEnemyDone
 	move	114(a3), d0
 	add	$1, d0
 	move	d0, 114(a3)
 	move	114(a3), d0
 	and	$7, d0
-	bne.s	L2c6fe
+	bne.s	ToEnemyTake
 	moveq	$4, d0
 	move	d0, 52(a3)
-L2c6fe:
+ToEnemyTake:		/ 0x2c6fe
 	move	10(a3), d0
 	sub	$1, d0
 	move	d0, -(a4)
 	move	d0, 10(a3)
 	moveq	$1, d0
 	cmp	(a4)+, d0
-	ble.s	L2c718
+	ble.s	ToEnemyDone
 	moveq	$3, d0
 	move	d0, 54(a3)
-L2c718:
+ToEnemyDone:		/ 0x2c718
 	rts
 
 / ----------------------------------------------------------------------
@@ -1085,23 +1086,23 @@ MeleeInitPositions_:
 MeleePlayPendingSound_:
 	move	62(a3), d0
 	cmp	$255, d0
-	beq.s	L2c7a0
+	beq.s	PendDone
 	cmp	$6, d0
-	bne.s	L2c784
+	bne.s	PendTest5
 	move	d0, 64(a3)
-	bra.s	L2c79a
-L2c784:
+	bra.s	PendClear
+PendTest5:		/ 0x2c784
 	cmp	$5, d0
-	bne.s	L2c790
+	bne.s	PendPlayNow
 	move	d0, 66(a3)
-	bra.s	L2c79a
-L2c790:
+	bra.s	PendClear
+PendPlayNow:		/ 0x2c790
 	move	d0, -(a7)
 	jsr	PlaySound_
 	addq	$2, a7
-L2c79a:
+PendClear:		/ 0x2c79a
 	move	$255, 62(a3)
-L2c7a0:
+PendDone:		/ 0x2c7a0
 	rts
 
 / ----------------------------------------------------------------------

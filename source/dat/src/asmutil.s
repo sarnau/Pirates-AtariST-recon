@@ -8,8 +8,9 @@
 /
 / Source conventions (all assembly modules of PIRATES.DAT):
 / * Mark Williams C 3.0.5 'as': '/' comments, '$' immediates, C names + '_'.
-/ * Labels L<hex> are the Ghidra addresses of the original, so the file reads
-/   next to the listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
+/ * Local labels are named after what the code does there, and the comment on
+/   each gives its Ghidra address ('/ 0x2e75a'), so the file reads next to the
+/   listing (extracted/analysis/decompiled/PIRATES_DAT.lst).
 / * The 3.0.5 assembler has no absolute-short addressing and mis-encodes a few
 /   forms (movep from memory, movep.w, bsr.s 128 bytes back). Those
 /   instructions are written as .word with the instruction in the comment
@@ -58,10 +59,10 @@ CosMulReg_:
 SinMul_:
 	and	$255, d0
 	tst.b	d0
-	bpl.s	L2c7d2
+	bpl.s	SinLookup
 	neg	d1
 	bclr	$7, d0
-L2c7d2:
+SinLookup:		/ 0x2c7d2
 	lea	gSineTable_, a0
 	adda	d0, a0
 	move.b	(a0), d0
@@ -79,29 +80,29 @@ IntToPString_:
 	movea.l	a0, a1
 	addq	$1, a1
 	cmp	$0, d0
-	beq.s	L2c820
-	bpl.s	L2c7fa
+	beq.s	ItoaZero
+	bpl.s	ItoaNonZero
 	move.b	$45, (a1)+
 	neg	d0
-L2c7fa:
+ItoaNonZero:		/ 0x2c7fa
 	lea	gPowersOf10W_, a2
 	move	$12, d1
-L2c804:
+ItoaFindPower:		/ 0x2c804
 	subq	$2, d1
 	cmp	0(a2,d1), d0
-	bmi.s	L2c804
-L2c80c:
+	bmi.s	ItoaFindPower
+ItoaDigitLoop:		/ 0x2c80c
 	divu	0(a2,d1), d0
 	add.b	$48, d0
 	move.b	d0, (a1)+
 	swap	d0
 	ext.l	d0
 	subq	$2, d1
-	bne.s	L2c80c
-	bra.s	L2c824
-L2c820:
+	bne.s	ItoaDigitLoop
+	bra.s	ItoaSetLength
+ItoaZero:		/ 0x2c820
 	move.b	$48, (a1)+
-L2c824:
+ItoaSetLength:		/ 0x2c824
 	move.l	a1, d0
 	sub.l	a0, d0
 	subq	$1, d0
@@ -116,11 +117,11 @@ L2c824:
 BlockMoveBackward_:
 	adda	d0, a0
 	adda	d0, a1
-	bra.s	L2c836
-L2c834:
+	bra.s	BackCopyCount
+BackCopyByte:		/ 0x2c834
 	move.b	-(a0), -(a1)
-L2c836:
-	dbf	d0, L2c834
+BackCopyCount:		/ 0x2c836
+	dbf	d0, BackCopyByte
 	rts
 
 / ----------------------------------------------------------------------
@@ -146,11 +147,11 @@ DrawNumPadReg_:
 	ext.l	d0
 	jsr	IntToPString_
 	move.b	-257(a6), d0
-	bpl.s	L2c860
+	bpl.s	PadAbsWidth
 	neg.b	d0
-L2c860:
+PadAbsWidth:		/ 0x2c860
 	sub.b	(a0), d0
-	ble.s	L2c890
+	ble.s	PadDrawText
 	ext	d0
 	move	d0, -(a7)
 	move.b	(a0)+, d0
@@ -162,14 +163,14 @@ L2c860:
 	add.b	d0, (a0)+
 	move	$202, d1
 	tst	-258(a6)
-	bpl.s	L2c88c
+	bpl.s	PadFillCount
 	moveq	$48, d1
-	bra.s	L2c88c
-L2c88a:
+	bra.s	PadFillCount
+PadFillLoop:		/ 0x2c88a
 	move.b	d1, (a0)+
-L2c88c:
-	dbf	d0, L2c88a
-L2c890:
+PadFillCount:		/ 0x2c88c
+	dbf	d0, PadFillLoop
+PadDrawText:		/ 0x2c890
 	lea	-256(a6), a0
 	move.b	(a0)+, d0
 	ext	d0
@@ -189,15 +190,15 @@ L2c890:
 	.globl	RandomMod_
 RandomMod_:
 	tst	d0
-	beq.s	L2c8c6
-	bpl.s	L2c8ba
+	beq.s	RandDone
+	bpl.s	RandAbsN
 	neg	d0
-L2c8ba:
+RandAbsN:		/ 0x2c8ba
 	move	d0, -(a7)
 	jsr	XbiosRandom_
 	divu	(a7)+, d0
 	swap	d0
-L2c8c6:
+RandDone:		/ 0x2c8c6
 	rts
 
 / ----------------------------------------------------------------------
@@ -208,11 +209,11 @@ L2c8c6:
 	.globl	SDiv_
 SDiv_:
 	tst	d0
-	beq.s	L2c8d2
+	beq.s	DivDone
 	ext.l	d1
 	divs	d0, d1
 	move.l	d1, d0
-L2c8d2:
+DivDone:		/ 0x2c8d2
 	rts
 
 / ----------------------------------------------------------------------
@@ -233,10 +234,10 @@ WaitTicksReg_:
 	move.l	d7, -(a7)
 	move.l	d0, d7
 	add.l	gVblCount_, d7
-L2c8e2:
+WaitVblLoop:		/ 0x2c8e2
 	move.l	gVblCount_, d0
 	cmp.l	d7, d0
-	bcs.s	L2c8e2
+	bcs.s	WaitVblLoop
 	move.l	(a7)+, d7
 	rts
 
@@ -272,21 +273,21 @@ DrawTileString_:
 	and.l	$-8, d0
 	lsr	$1, d0
 	bclr	$2, d0
-	beq.s	L2c932
+	beq.s	TileAddScreen
 	addq	$1, d0
-L2c932:
+TileAddScreen:		/ 0x2c932
 	add.l	d0, d6
 	add.l	12(a6), d6
 	movea.l	8(a6), a3
 	move	20(a6), d7
-	bra.s	L2c98e
-L2c942:
+	bra.s	TileCount
+TileLoop:		/ 0x2c942
 	movea.l	d6, a0
 	clr.l	d0
 	movea.l	a4, a1
 	move.b	(a3)+, d0
 	tst	d5
-	bne.s	L2c99a
+	bne.s	TileMasked
 	sub	$80, d0
 	lsl	$5, d0
 	adda.l	d0, a1
@@ -306,21 +307,21 @@ L2c942:
 	movep.l	d0, 960(a0)
 	move.l	(a1)+, d0
 	movep.l	d0, 1120(a0)
-L2c986:
+TileNextColumn:		/ 0x2c986
 	bset	$0, d6
-	beq.s	L2c98e
+	beq.s	TileCount
 	addq.l	$7, d6
-L2c98e:
-	dbf	d7, L2c942
+TileCount:		/ 0x2c98e
+	dbf	d7, TileLoop
 	movem.l	(a7)+, $0x18f0	/ d4-d7/a3-a4
 	unlk	a6
 	rts
-L2c99a:
+TileMasked:		/ 0x2c99a
 	moveq	$7, d4
 	sub	$80, d0
 	lsl	$5, d0
 	adda.l	d0, a1
-L2c9a4:
+TileMaskedRow:		/ 0x2c9a4
 	move.l	(a1)+, d0
 	move.l	d0, d1
 	swap	d1
@@ -341,8 +342,8 @@ L2c9a4:
 	eor.l	d2, d0
 	movep.l	d0, 0(a0)
 	adda	$160, a0
-	dbf	d4, L2c9a4
-	bra.s	L2c986
+	dbf	d4, TileMaskedRow
+	bra.s	TileNextColumn
 
 	.shrd
 gPowersOf10W_:
