@@ -336,8 +336,12 @@ Two ways to take them:
 * **Meet the galleon at sea**: near the fleet's current town, an encounter is the treasure galleon when `rnd(24) >
   alert` (`SeaEncounter`). Its gold is `rnd(((prosperity + 64)/16) × 255)` gold10 in 1560: up to 40,800 gold next to
   a prosperity-200 town. A capture at sea does **not** remove the fleet from the town (only a sack does,
-  `SackTown`), so after the alert has been reset (sail until another town is the nearest one) the galleon can be met
-  again. This follows from the code; it was not tried in the emulator.
+  `SackTown`), so it can be met and taken again while the fleet is in port. Tested in the emulator (1660, Havana):
+  three full galleons (24 guns, 216 men) in 22 days for 23,240 + 17,290 + 12,650 gold. The limit is the alert: a
+  battle under 12 squares from the town adds `24 − 2 × distance` and costs the town 10 prosperity (a lower gold cap
+  next time), so fight 9–12 squares out; once the alert reaches 23 no galleon comes, and it resets when another town
+  becomes the nearest one. Each capture costs 1 reputation with Spain. The gold factor is 255 in 1560 and 160 in 1660
+  (about 0–24,000 gold next to a prosperity-190 town).
 
 ### 3.6 What pays best per day
 
@@ -348,7 +352,7 @@ Time costs: each town action takes 3 days, a voyage `frames / 64 + 1` days, a di
 | Trade | 3,000–12,000 per round trip | none | steady, small, limited by purses and the embargo |
 | A merchant capture | 0–6,500 gold (uniform) + a prize worth 1,500–2,500 | low | luck in the gold roll |
 | A Spanish galleon (1560–1640) | 0–12,000 gold + 4,000 for the ship | medium | 230–280-man crews |
-| The treasure galleon at sea | 0–48,000 gold (1560) | medium | near the fleet's town only |
+| The treasure galleon at sea | 0–40,000 gold (1560), 0–24,000 (1660) | medium | near the fleet's town; repeatable while it is in port |
 | Sack of a rich town overland | 25,000–80,000 | high | alert near 0, one fight |
 | Sack with the treasure fleet / silver train in town | +20,000–51,000 more | high | 100 extra soldiers each |
 | Inca treasure | 100,000 | none | needs all four relatives |
@@ -566,7 +570,9 @@ more guns mean more hull damage and more men killed per hit.
   few hits, then board, is the standard attack. Keep your own hull intact (battle sails) for the same reason.
 
 The capture gives +1 fame, morale +1 or +2 until the month ends, reputation −1 with the victim's nation (none for
-pirates), and the prize (section 3.2). If your crew is below `8 × ship index` it is topped up for free (quirk 3.4).
+pirates), and the prize (section 3.2). If your crew is below `8 ×` your old ship count it is topped up for free
+(quirk 3.4); that is one ship short of the new fleet, so it pays only with a full fleet: let the prize go from the
+9-ship list and your 8 ships are manned again (up to 8 free men per capture, tested).
 
 ### 6.5 Escaping
 
@@ -872,21 +878,23 @@ From original_game_bugs.md (numbers as there) and runtime_verification.md. "Run"
 | 1.1 plunder wrap [run] | plundered gold is added in 16 bits: above 655,350 gold the hoard wraps to nearly nothing | **avoid**: divide or spend before a big sack when the hoard is above about 400,000 |
 | 1.2 missions [dec] | a completed mission lowers the governor's town attitude by its type | **avoid** missions from towns where you want land grants |
 | 1.5 villain flag [dec] | a town a villain moved into keeps +128 land defenders | **avoid** overland attacks on such a town |
-| 1.6 dividing the party [run] | with fewer than 8 men per departing ship the crew, gold and food wrap to absurd values while the parties are apart | **avoid**: keep 8 men per ship |
+| 1.6 dividing the party [run] | with fewer than 8 men per ship left behind, your party gets its ships' full capacity as crew and a wrapped gold value (0–655,350, seen 482,650); the ships left behind get the wrapped crew and starve the next day | **use, with care**: after a mutiny leaves under 8 men per ship, take a sun sight and divide from the travel menu; the trade screen shows the gold before you commit; rejoin at once to undo it. With under 1 t of food your food wraps to 255 t, and if it does not fit the trade screen never closes (soft-lock: save first) |
 | 1.7 fort landing [asm] | each landing after a fort battle costs fame −2 and alert +16 | **avoid**: attack overland (section 8.1) |
 | 1.11 January start [run] | the first weeks of every career use January prices (×2) and a strong voyage wind | **use**: sell starting goods at once |
 | 1.12 / 1.13 share and fame overflow [run] | a share per man above 327,670 gold makes the crew angry and gives no fame; fame above 127 wraps to negative | **avoid**: never divide a huge hoard with a crew of one or two |
 | 1.17 land-battle overflow [run] | units of about 250+ men (in close combat) or big cavalry produce wrapped hits: the hit unit's morale rises, or it even gains men | **avoid** relying on it; with a very large unit, shoot rather than charge |
 | 2.6 negative flagship crew [run] | with fewer than 8 men per extra ship, the flagship enters battle with zero or negative men | **avoid**: 8 men per ship |
-| 3.4 free crew [dec] | a capture tops your crew up to 8 × the new ship's index | **use**: a small crew gets free men from each prize |
+| 3.4 free crew [run] | a capture tops your crew up to 8 × your old ship count | **use** with a full fleet: let the prize go from the 9-ship list, up to 8 free men each time |
+| 1.18 mutiny at sea [run] | a mutiny duel during a voyage step replaces the voyage event: a lost duel counts as a reef and can sink a ship | **avoid** mutinies: keep morale above −4 at month ends |
+| 3.10 odd cannon [run] | every trade, plunder or division screen drops an odd cannon | keep an even number of guns |
 | 3.5 informant [asm] | winning a daughter as informant re-enables the division after you sneaked in | **use**: divide in a town where you are not welcome |
 | right-click sails [dec] | a right click lowers the sails only about half the time | use keys or joystick to go to battle sails |
 | land counter wrap [run] | land grants are added in a byte: past 255 units the land wraps | **avoid** collecting more than 12,750 acres |
 | 3.1 garbage AI row [asm] | at ranges 500–511 the enemy reads its stance from leftover bytes | no practical effect |
 
 Two points that are not in the bug list: the opponent fencer does not copy you, whatever it looks like (section
-7.3); and the treasure galleon can be met again at sea after a capture (section 3.5; this follows from the code and
-was not tested in the emulator).
+7.3); and the treasure galleon can be met again at sea after a capture (section 3.5; tested: three galleons in 22
+days).
 
 What is pure luck, with no edge from the code: the 40 % random encounters, the gold of a capture (uniform from zero),
 merchant stock, ransom offers and prisoner escapes (1 in 8 each), the duel opponent's button mode, the start

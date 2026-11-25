@@ -79,12 +79,20 @@ Groups:
 * **Where:** mwc_library.md "CheckEvilSpaniardInTown, InquireAboutVillains and gNameListSel", "Villain fields";
   land_and_melee.md B.2 (the 128·villainPresent defenders).
 
-### 1.6 Dividing the party wraps the crew and the food — `0x147E4 DivideParty`, 0x14912 / 0x14A64 [asm]
+### 1.6 Dividing the party wraps the crew, the gold and the food — `0x147E4 DivideParty`, 0x14912 / 0x14A64 [asm] [run]
 * **What:** `gParty.crew −= 8 × ships` is an unchecked `sub.w` (0x14912), and `gParty.foodTons −= party food` an
   unchecked `sub.b` (0x14A64).
-* **Effect:** with fewer than 8 crew per departing ship the crew wraps to about 65,000; the capacity test then moves
-  "the excess" to the land party, which has about 65,536 + crew − capacity men while the parties are apart.
-  RejoinParty's word add wraps the total back. Without enough food the food byte wraps to about 255 tons.
+* **Effect:** with fewer than 8 crew per ship left behind the player's crew wraps to about 65,000; the capacity test
+  then moves "the excess" to the party left behind (a fleet that stays at sea where it is), which gets about
+  65,536 + crew − capacity men, and the player's party keeps the full capacity of its ships as crew. The gold split
+  divides by the crew sum as a 16-bit word, which wraps back to the old crew, so the player's gold becomes
+  `(G − G·(c + 65536 − j)/c) mod 65536` gold10 (anything up to 655,350 gold). RejoinParty's word adds wrap crew and
+  gold back exactly. Without enough food the player's food byte wraps to about 255 tons; if the holds cannot take
+  it, the trade screen loops on "We don't have enough room" for ever.
+* **Reproduced** (runtime_verification.md "Exploit tests"): 22 men on 4 sloops, three left behind: the player kept
+  96 men and 482,650 gold; the party left behind (65,462 men, shown −74) starved at the next daily food tick. A player
+  reaches this without pokes: a sun sight in the travel menu advances a day, and a mutiny at the month change leaves
+  fewer than 8 men per ship while the menu is still open (`CheckCrewAndHold` only runs between voyage steps).
 * **FIX_BUGS:** DivideParty does nothing unless the crew can man every ship (8 men each), and the departing party
   takes at most the food there is (travel.c). An earlier fix that kept crew − 1 men back was dropped after the
   emulator test: it left the main party with 1 man, which loses its last ship on the next voyage step. [run]
@@ -213,6 +221,17 @@ Groups:
   range is capped at 0x7FFF (unreachable in play: at most about 26,293), and `r · 128 / men` is a long division
   (landbtl.c). Hits with r < 256 and power < 1024 give the same result as before. [run]
 * **Where:** found in the formula audit of land_and_melee.md (B.3) against `source/dat/src/landbtl.c`.
+
+### 1.18 A mutiny duel replaces the voyage event — `0x1C91C SailVoyage`, `0x1861A AdvanceDays`, `0x21254 Duel` [run]
+* **What:** SailVoyage runs `MapVoyageEngine`, then `AdvanceDays`, then `VoyageEvent(gEngineResult.code)`. At a
+  month change with morale ≤ −4, AdvanceDays runs the mutiny and its duel (`Duel` → `Melee`), which writes its own
+  result into `gEngineResult.code` (voyage.c, career.c).
+* **Effect:** the voyage event is replaced by the duel's code: a lost duel (3) is handled as a reef ("a jarring
+  crash"), a won one would be "Sail ho!", a fled one a food message. Seen twice in the emulator: a lost duel on a
+  4-sloop fleet ran RemoveShip with an index past the fleet: shipCount 4 → 3, fleetPoints 16 → 14, an eighth of the
+  cargo lost.
+* **FIX_BUGS:** not fixed yet.
+* **Where:** found in the exploit test of 1.6 (runtime_verification.md "Exploit tests").
 
 ## 2. Latent bugs
 
@@ -353,11 +372,14 @@ Groups:
 ### 3.4 CaptureShip's free crew and unreduced cannon — `0x1DE5A CaptureShip`, 0x1E068–0x1E078, 0x1E2C4–0x1E32A [dec] [asm]
 * After storing the new ship in slot k (0..8), `if (crew < 8·k) crew = 8·k` tops the crew up for free. With a full
   fleet the menu lists 9 ships; letting the prize itself go (k = 8) writes it into ships[8] = spareShip, the fleet
-  points net to 0, and the crew is still topped up to 64 [L: reasoning from the code, not run].
+  points net to 0, and the crew is still topped up to 64 [run]. The top-up reaches 8 × the old ship count, one ship
+  short of the new fleet, so outside the full-fleet case a ship is abandoned anyway; in real play (8 men stay on
+  each other ship) it gives at most 8 men per capture.
 * To fit the hold it reduces only food, goods and cargo2 in turn; the cannon entry (guns / 2, counted at half its
   value) is never reduced. The loop counts down once per pass whether or not an entry could be reduced, so the total
-  can stay above the capacity.
-* **Where:** mwc_library.md "Sea battle, encounter and capture locals"; game_rules.md 3.8.
+  can stay above the capacity [run: 231 t of food and 28 guns on a 120-ton prize left 183 t and all 28 guns].
+* **Where:** mwc_library.md "Sea battle, encounter and capture locals"; game_rules.md 3.8; runtime_verification.md
+  "Exploit tests".
 
 ### 3.5 GovernorsDaughter re-enables the plunder division — `0x13192 GovernorsDaughter`, 0x13566 [asm]
 * **What:** when she agrees to gather information, `andi.l #0xF7,gVisitFlags` clears VF_NO_DIVIDE.
@@ -430,6 +452,11 @@ Groups:
   events 4 and 5, not only victory or defeat; harmless, since the values are the same.
 * **GetSteeringInput** [dec] [asm]: `heading` is pushed only in mode 2 (read only at 0x17F06 / 0x17FCA); the
   one-argument callers leave it as stack garbage, unused in those modes. mwc_library.md "Leftover fixes".
+
+### 3.10 The trade screen drops an odd cannon — `0x22964 TradeLoop` [run]
+* TradeLoop handles cannon in pairs (`have = gParty.cannon >> 1`) and stores `gParty.cannon = have × 2` when it closes
+  (trade.c), so an odd number of cannon loses one gun at every trade, plunder or division screen. Seen in the
+  emulator: 5 → 4 at a plunder screen.
 
 ## 4. Dead code and unused data
 

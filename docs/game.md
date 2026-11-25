@@ -1249,13 +1249,16 @@ The game as shipped has a few bugs a player can meet. The full list with evidenc
 | 1.2 | A completed mission lowers the governor's attitude. |
 | 1.3, 1.14, 1.16 | After prison or shipwreck you restart where the voyage was, not next to the town or on an island. |
 | 1.4 | Villains never go to a town whose garrison (in tens) exceeds its gold (in thousands). |
-| 1.6 | Dividing the party with too few men or too little food wraps the numbers. |
+| 1.6 | Dividing the party with under 8 men per ship left behind gives your party a full crew and a wrapped gold value; the ships left behind starve. Too little food wraps to 255 t and can lock the trade screen. |
 | 1.7 | A successful landing after a fort battle costs 2 fame and 16 alert. |
 | 1.11 | Until the first month ends the game thinks it is January (double prices, 4 storms). |
 | 1.12, 1.13 | A huge share per man overflows: angry crew, wrapped fame. |
 | 1.17 | With a crew of about 500 or more a field-battle hit can make the enemy braver. |
+| 1.18 | A mutiny during a voyage step replaces the voyage event: a lost mutiny duel is handled as a reef and can cost a ship. |
 | 2.6 | With under 8 men per extra ship the flagship fights with a negative crew. |
 | 3.4, 3.5 | Keeping a prize can top up your crew for free; winning an informant re-enables the plunder division after sneaking in. |
+| 3.10 | Every trade, plunder or division screen drops an odd cannon. |
+| – | Capturing the treasure galleon at sea does not end the fleet's stay: it can be met and taken again ([strategy.md 3.5](strategy.md#35-the-treasure-fleet-and-the-silver-train)). |
 
 Also by design rather than by bug: hailing a ship of a nation that hates you (reputation ≤ −4) starts a battle; the
 Personal status age counts from the era's first year, so in a famous expedition it is older than the age at

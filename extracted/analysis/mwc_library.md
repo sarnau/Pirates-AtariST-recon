@@ -1397,7 +1397,7 @@ These are TravelMenu choice 7 at sea: location kind 2 (divide) and kind 3, after
    slot, at gParty's x/y, with fleetPoints += (type & 7) × 2 + 2 each. The mask is shifted as the fleet list closes
    up.
 2. **Crew:** the new party gets 8 crew per ship. If the ships that sail on can't hold the rest
-   (Σ ((type & 0xF) + 2) × 32), the excess goes to the land party as well.
+   (Σ ((type & 0xF) + 2) × 32), the excess goes to the new party (the ships left behind at sea) as well.
 3. **Gold and food:** gold10 is split by crew, and the party gets (crew × 7 >> 8) + 1 tons of food.
 4. **Trade screen:** `TradeScreen(TRADE_PARTY, amounts[7], prices[7])`, where amounts are 0 gold10, 1 crew,
    2 goods, 3 cargo2, 4 cannon pairs, 5 food, 6 the party's hold (fleetPoints × 10). It repeats with CStr 0xA6
@@ -1405,8 +1405,10 @@ These are TravelMenu choice 7 at sea: location kind 2 (divide) and kind 3, after
 
 - **Locals:** shipMask, amounts, prices, shipList, i, j, k, n, result.
 - **BUG (0x14912):** `gParty.crew −= 8 × ships` is an unchecked `sub.w`. With fewer crew it wraps to about 65 000.
-  The unsigned capacity test then moves "the excess" to the land party, which gets about 65 536 + crew − capacity
-  men while the parties are apart. RejoinParty's word add wraps the total back to the original crew.
+  The unsigned capacity test then moves "the excess" to the party left behind, which gets about 65 536 + crew −
+  capacity men while the parties are apart; the player's party keeps the full capacity, and the gold split by the
+  16-bit crew sum hands it a wrapped gold value. RejoinParty's word adds wrap both back (original_game_bugs.md 1.6,
+  reproduced).
 - **BUG (0x14A64):** `gParty.foodTons −= party food` is an unchecked `sub.b` and wraps if there isn't enough food.
 - **Display artefact:** `(&party[-0x2002].foodFrac) / 0x1c` is the decompiler's rendering of
   `party − gOtherParties`.

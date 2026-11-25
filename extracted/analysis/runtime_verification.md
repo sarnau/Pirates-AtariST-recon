@@ -1020,3 +1020,82 @@ after the first exchange: fixed 988 men "Strong" against 742 "Panic"; unfixed bo
 morale 48, the pirates' label blank at 111), [fix117_men_gain](images_runtime/fix117_men_gain.png) (the cavalry case:
 0 against 999 pirates); [fix117_blank_morale_unfixed](images_runtime/fix117_blank_morale_unfixed.png) (unfixed only:
 both morale labels blank).
+
+---------------------------------------------------------------------------------------------------
+
+## Exploit tests (25 Nov)
+
+Three exploits that the strategy guide (`docs/strategy.md` 11) had from the code only, run in the original game.
+Pokes set up the situation; the part under test ran through the game's own menus, battles and screens.
+
+### Bug 1.6, dividing the party — **works, as a gold and crew exploit**
+
+Build: `source/build/noprot` (unfixed) through fx.py; new 1660 career at St. Kitts. Set-up pokes: 4 sloops
+(fleetPoints 16), crew 32; at the sea travel menu `gDay` = 209 (last day of the month), `gDiscontent` = 13.
+
+* **A natural route.** "Take sun sight" costs a day and runs AdvanceDays inside the travel menu. At a month change
+  with morale ≤ −4 that brings a mutiny (a third of the crew leaves, the mutineer duel) and returns to the same menu
+  with 22 men on 4 sloops: `CheckCrewAndHold` only runs between voyage steps, so nothing enforces 8 men per ship
+  ([ex_divide_menu_after_mutiny](images_runtime/ex_divide_menu_after_mutiny.png)).
+* **The split** ("Divide party", sloops 2-4 left behind): the party left behind is the one with the wrapped crew,
+  a fleet that stays where it is; the player's party gets the full capacity of its ships as crew, and the gold split
+  divides by the 16-bit crew sum, which wraps back to the old crew:
+
+  | | Before | Player's party | Left behind |
+  |---|---|---|---|
+  | Crew | 22 | **96** (a sloop's capacity) | 65,462 (shown −74) |
+  | gold10 | 138 | **48,265** (482,650 gold) | 17,409 |
+  | Food | 13 t | 15 t | 254 t |
+
+  The player's gold is `(G − G·(c + 65536 − j)/c) mod 65536` (G gold10, c crew before, j capacity kept): anything
+  from 0 to 655,350 gold, shown on the trade screen before the player commits
+  ([ex_divide_trade_screen](images_runtime/ex_divide_trade_screen.png)).
+* **Rejoining at once** wraps crew and gold back exactly (22 men, gold10 138); the 254 t of food left behind are
+  offered back (141 t taken, free). The next voyage step then asks to abandon ships.
+* **Never rejoining:** the party left behind starves at the first daily food tick and disappears with its 3 sloops;
+  the player keeps 96 men and 482,650 gold. A plunder division in St. Kitts then ran normally (share 4,020 per man,
+  "quite happy", your share 24,130, fame −5 → 8).
+* **Risks:** with under 1 t of food the player's food byte wraps to 255 t; if the holds cannot take it, the trade
+  screen loops on "We don't have enough room" for ever (a soft-lock, [ex_divide_food_softlock](images_runtime/ex_divide_food_softlock.png)).
+  Rejoining after the player's party lost men the same day gives 65,472 men; attacking a town with them showed
+  "We have −88 men", the assault was fought with −88 and lost ([ex_divide_assault_minus88](images_runtime/ex_divide_assault_minus88.png)).
+  A save written while divided keeps the wrapped party (not loaded back).
+* **Not possible:** the oversized party cannot attack a town overland; it cannot move, and DivideParty only runs at
+  sea.
+* **New:** bug 1.18 (the mutiny duel at a voyage step replaces the voyage event), seen twice.
+
+### Quirk 3.4, free crew from a capture — **works, small**
+
+Original disks, states `capture_menu` and `boarding`.
+
+* **Base case** (poked crew 10, 3 sloops): the prize went to slot 3, crew 10 → **24** (8 × 3), one ship short of the
+  new fleet: the game then asked which ship to abandon.
+* **Full fleet** (poked crew 10, 8 sloops): the 9-ship list showed the Frigate last; letting it go gave crew 10 →
+  **64**, the fleet unchanged ([ex_capture_fullfleet_list](images_runtime/ex_capture_fullfleet_list.png)). Repeated
+  after a second, real boarding: 59 → 64. The spare slot keeps the last prize; nothing reads it but CaptureShip.
+* **Loot over the hold:** a prize with 231 t of food and 28 guns on a 120-ton hold; the loop cut food to 183 and
+  goods to 0, the cannon stayed at 14 pairs, 190 tons in all ([ex_capture_loot_over_hold](images_runtime/ex_capture_loot_over_hold.png)).
+  Nothing breaks: TradeLoop enforces the player's own hold.
+* **New:** quirk 3.10, the trade screen drops an odd cannon (5 → 4 at the plunder screen).
+* In real play the other ships keep 8 men each, so the top-up gives at most 8 men, and outside a full fleet a ship is
+  abandoned anyway.
+
+### The treasure galleon met again — **works**
+
+Original disk A, state `townmenu`. Set-up pokes: the party at Havana's square, `gCurrentCityIndex` = 12, `gDay` 181,
+`gTreasureFleetTown` = 12, `gTreasureFleetRoutePos` = 11, `gTownAlert` = 0; for each capture an easy win (enemy crew
+216 → 8, enemy moved 200 units away; in the melee oppX → 40).
+
+| | Day | Alert | Distance | Havana prosperity | Gold |
+|---|---|---|---|---|---|
+| 1 | 197 | 0 | 9 | 195 → 185 | 23,240 |
+| 2 | 199 | 10 | 4 | 185 → 175 | 17,290 |
+| 3 | 219 | 0 | 11 | 185 → 175 | 12,650 |
+
+Each time `gEncounterShip` = Main+0x18C, "Galleon, 24 guns, 216 men" ([ex_fleet_galleon_sighted](images_runtime/ex_fleet_galleon_sighted.png),
+[ex_fleet_encounter2_battle](images_runtime/ex_fleet_encounter2_battle.png), [ex_fleet_capture3_plunder](images_runtime/ex_fleet_capture3_plunder.png)).
+A capture at sea leaves `gTreasureFleetTown` and `gTreasureFleetRoutePos` alone (only `SackTown` clears them). The
+limits are the town alert (the galleon needs rnd(24) > alert; a battle under 12 squares from the town adds 24 − 2 ×
+distance; the alert resets when another town becomes the nearest) and the fleet's stay of one or two months. Each
+capture: Spain −1, fame +1, England +1 (at war with Spain), the town's prosperity −10 if under 12 squares. The log
+gets "Captured a Spanish galleon", not LOG_FLEET_CAPTURED. The silver train has no counterpart.
