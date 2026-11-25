@@ -7,7 +7,7 @@ The documentation of the program, its graphics, sound and music, the game rules 
 
 | Program | Status | Source |
 |---|---|---|
-| `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/linea.s`, `prg/vectors.s` |
+| `PIRATES.PRG` (loader, 2,143 bytes) | **byte-identical** (SHA-1 `89554392f4440fc963b39c24de20521168694348`) | `prg/main.c`, `prg/linea.s`, `prg/vectors.s` (C_CODE: `prg/linea.c`, `prg/vectors.c`) |
 | `PIRATES.DAT` (the game, 169,339 bytes) | **byte-identical** (SHA-1 `8d874a32923a9504aeadb5bd78b29e0d381c36b7`) | `dat/src/`: the 46 modules as 37 C and 14 assembly files (module 34 is split into six), the shared headers `pirates.h`, `qdraw.h`, `event.h`, `textedit.h` and `strbtn.h`, and the generated `commons.s`. See also the module map `dat/modules.md` and the idioms `dat/idioms.md` |
 
 ## Building
@@ -75,7 +75,7 @@ These are the details that decide byte identity. Each was found by diffing a bui
 
 | File | What it does |
 |---|---|
-| `mwcbuild.py` | Builds a target (now `prg`) from a fresh toolchain tree, strips it and compares it with the original. |
+| `mwcbuild.py` | Builds a target (now `prg`) from a fresh toolchain tree, strips it and compares it with the original. `--no-protection` and `--c-code` build the variants. |
 | `mwcenv.py` | The toolchain under Hatari for scripts. `Tree()` keeps a cached install in `build/tree` (`crts0.o` from 2.1.7, plus 2.1.7's libm as `lib\LIBM217.A`). `batch([...])` writes the commands into msh's `PROFILE`, boots once and runs them all. One boot with two compiles takes about 6 s. |
 | `mwcobj.py` | Readers for MWC objects (`l.out`: middle-endian longs, 22-byte symbols, 5- or 7-byte relocations) and GEMDOS PRGs, including the relocation table. |
 | `objdiff.py` | Compares a compiled object with PIRATES.DAT (or `--prg` another binary). It anchors the module on its first known function, then compares the code with relocated longs masked. It also checks that the relocation positions agree, that each relocated long points at the right symbol (one base per segment, externals by name), and that the module's initialised data matches. |
@@ -161,8 +161,35 @@ of compiler output (`tools/handedits.py`) are left out too.
 cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_C uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py --c-code [--fix-bugs]
 ```
 
-The output goes to `build/noprot_ccode/` (`noprot_ccode_fixed/`). The loader is the unprotected one (`mwcbuild.py prg
---no-protection`); its two Line-A opcodes stay in `prg/linea.s`.
+The output goes to `build/noprot_ccode/` (`noprot_ccode_fixed/`).
+
+**The loader in C.** `mwcbuild.py prg --c-code` links `prg/linea.c` and `prg/vectors.c` in place of the two `.s` files,
+so the loader is all C. Add `--no-protection` to build the loader for the C game (into `build/noprot_ccode/`, next to
+it, without `vectors.c`). Without `--no-protection`, the output goes to `build/ccode/`. That loader still installs
+the junk vectors, so it runs the original, protected PIRATES.DAT.
+
+```bash
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg --c-code [--no-protection]
+```
+
+- `vectors.c`: the supervisor half of `InstallJunkVectors` / `RestoreVectors` is a static function run with
+  `Supexec`. The assembly instead calls Supexec with its own return address (`SupexecRestOfCaller`). Each vector is
+  written with bit 0 already set, where the assembly writes it and then ORs bit 0 in.
+- `linea.c`: C cannot produce a Line-A opcode, and the compiler has no inline assembly. So the opcodes (`A000 A00A
+  4E75`, `A009 4E75`) sit in a word array that the C calls as a function. The 68000 has no instruction cache.
+- Size: 2,241 bytes with the protection (the original is 2,143), 2,002 bytes without it.
+
+**Tested in Hatari (25 Nov):**
+- **With the original game.** The protected C loader ran with the original PIRATES.DAT and key disk A. At the main
+  menu, all 14 vectors were the same as with the original loader, and the trace vector had been cleared by the disk
+  check. A career got through the title, the intro and the quiz, which means vector checks A and B passed. Run with
+  the unprotected loader, the original game goes black, so the checks are active.
+- **Restoring the vectors.** A stand-in PIRATES.DAT that exits at once left all 14 vectors as TOS had set them, with
+  either loader.
+- **The Line-A mouse hide.** Line-A's `M_HID_CNT` was 1 after either loader.
+- **The full C build.** The unprotected C loader with the C game reached Port Royale from a plain folder.
+
+`runtime_verification.md` ("The loader in C") has the details.
 
 | Assembly module | C | What stays assembly, and why |
 |---|---|---|
@@ -234,8 +261,9 @@ The assembly functions are left out, because their headers in the `.s` files wer
 The comments of the `C_CODE` files (the C versions of the ten assembly modules) go into Ghidra as well, below the assembly's own notes:
 - run `python3 source/tools/exportcomments.py ccode > comments_ccode.tsv`;
 - run `extracted/analysis/ghidra_scripts/ApplyCCodeComments.java` with that file's path. It is safe to re-run.
+- for the loader, run `exportcomments.py ccode-prg` and the same script on PIRATES.PRG.
 
-A function's comment ends its plate comment, under `---- C version (file.c, C_CODE):`. A comment inside a C function that names an assembly address (`/* 0x2b0fe: scroll: ... */`) becomes a `[C_CODE file.c] ...` line of the PRE comment at that address, and the decompiler shows it in the function body. On the 24 Nov run, 114 plates and 33 PRE lines were set. Four C helpers have no assembly function of their own and were left out: `MeleeRandom`, and gfxprim's `LineFlat`, `LineSteep` and `LineVertical`. The check against Ghidra also found 26 header addresses in the C_CODE files that pointed 2 to 92 bytes away from their function; these are corrected.
+A function's comment ends its plate comment, under `---- C version (file.c, C_CODE):`. A comment inside a C function that names an assembly address (`/* 0x2b0fe: scroll: ... */`) becomes a `[C_CODE file.c] ...` line of the PRE comment at that address, and the decompiler shows it in the function body. On the 24 Nov run, 114 plates and 33 PRE lines were set. Four C helpers have no assembly function of their own and were left out: `MeleeRandom`, and gfxprim's `LineFlat`, `LineSteep` and `LineVertical`. For the loader (25 Nov), 3 plates were set: `LineA_InitHideMouse`, `InstallJunkVectors` and `RestoreVectors`. `LineA_ShowMouse` at 0x1047A is unreferenced, so Ghidra has no function there. The check against Ghidra also found 26 header addresses in the C_CODE files that pointed 2 to 92 bytes away from their function; these are corrected.
 
 `tools/checkaddrs.py` with `ghidra_scripts/CheckAddrs.java` checks every address written in the sources and docs against Ghidra; the steps are in the script's docstring. It flags a symbol named next to an address that is not at it, and a code address that falls inside an instruction. On 24 Nov, apart from the C_CODE files, two of the 3,065 mentions were wrong, and both are fixed. The 59 it still reports are names next to addresses that are not theirs (`Supexec`, call sites) or run-time addresses from other builds.
 

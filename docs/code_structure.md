@@ -69,7 +69,8 @@ The 48-byte symbol area is an empty object header left by `strip`.
 ### 2.1 PIRATES.PRG, the loader
 
 Source: [`source/prg/main.c`](../source/prg/main.c), [`linea.s`](../source/prg/linea.s),
-[`vectors.s`](../source/prg/vectors.s). `main` is at 0x10122 of the loader's own image.
+[`vectors.s`](../source/prg/vectors.s); under `C_CODE`, [`linea.c`](../source/prg/linea.c) and
+[`vectors.c`](../source/prg/vectors.c) replace the two `.s` files. `main` is at 0x10122 of the loader's own image.
 
 1. `LineA_InitHideMouse`: Line-A init (opcode 0xA000) and hide the mouse (0xA00A). The mouse is never shown again
    by the loader.
@@ -875,7 +876,7 @@ exactly the original tokens.
 |---|---|---|---|
 | `COPY_PROTECTION` | 1 | 0: no key-disk check, no encrypted `OpenResFile` (diskchk.s, tramp.s, resprot.s and trace.s are left out, openres.c takes their place), no tamper or vector checks, every quiz answer counts as right; the loader installs no junk vectors (vectors.s left out). Runs from any folder or hard disk. Build loader and game with the same setting. | `build/noprot/` |
 | `FIX_BUGS` | 0 | 1: the bugs of [`original_game_bugs.md`](../extracted/analysis/original_game_bugs.md) that lie in C are fixed, each under `#if FIX_BUGS` | `build/fixed/`, `build/noprot_fixed/` |
-| `C_CODE` | 0 | 1: the ten assembly modules are replaced by C, with the same functions, names and data. Needs `COPY_PROTECTION` 0. With `FIX_BUGS` too, the bugs in the assembly are fixed as well. `--c-code=seaeng,asmutil` replaces only some modules (with bridges `x<stem>.s`). | `build/noprot_ccode/` |
+| `C_CODE` | 0 | 1: the ten assembly modules are replaced by C, with the same functions, names and data. Needs `COPY_PROTECTION` 0. With `FIX_BUGS` too, the bugs in the assembly are fixed as well. `--c-code=seaeng,asmutil` replaces only some modules (with bridges `x<stem>.s`). The loader: `mwcbuild.py prg --c-code` replaces `linea.s` and `vectors.s` with C; this one also builds with the protection. | `build/noprot_ccode/`, `build/ccode/` (the protected C loader) |
 | `C_CHECK` | 0 | 1: a test build that links each assembly module with its C version; every call of 21 checked functions runs both from the same memory state and compares memory, stack and screens | `build/noprot_ccheck/` |
 
 Only the default build is compared with the shipped files; the variants are not meant to match.

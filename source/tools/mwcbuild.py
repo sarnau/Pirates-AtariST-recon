@@ -8,6 +8,11 @@ Usage (from the hatari-mcp checkout, which provides the emulator driver):
 without the target's protection_files: vectors.s for the loader) into
 source/build/noprot/, without comparing.
 
+--c-code builds the target's C versions of its assembly files instead (for the
+loader linea.c and vectors.c, see there) into source/build/ccode/, or with
+--no-protection too into source/build/noprot_ccode/ (where linkdat.py --c-code
+puts the C game), without comparing.
+
 Target "prg" rebuilds PIRATES.PRG from source/prg and checks it against the
 original on the disk (extracted/files_DiskA/AUTO/PIRATES.PRG).
 
@@ -27,7 +32,8 @@ CRT0_217 = MWC / 'Mark Williams C 2.1.7 (Atari ST)/mark_williams_1/LIB/CRTS0.O'
 
 TARGETS = {
     'prg': dict(src=HERE.parent / 'prg', files=['main.c', 'linea.s', 'vectors.s'], out='PIRATES.PRG',
-                protection_files=['vectors.s'],
+                protection_files=['vectors.s', 'vectors.c'],
+                c_code={'linea.s': 'linea.c', 'vectors.s': 'vectors.c'},
                 orig=ROOT / 'extracted/files_DiskA/AUTO/PIRATES.PRG'),
 }
 
@@ -58,12 +64,13 @@ def run(cmd: str) -> str:
     return reply
 
 
-def main(target: str, protect: bool = True) -> int:
+def main(target: str, protect: bool = True, ccode: bool = False) -> int:
     t = TARGETS[target]
-    cflags = '' if protect else '-DCOPY_PROTECTION=0 '
+    cflags = ('' if protect else '-DCOPY_PROTECTION=0 ') + ('-DC_CODE=1 ' if ccode else '')
     tree = Path(tempfile.mkdtemp(prefix='mwc_'))
     install(tree)
-    files = [f for f in t['files'] if protect or f not in t.get('protection_files', ())]
+    files = [t['c_code'].get(f, f) if ccode else f for f in t['files']]
+    files = [f for f in files if protect or f not in t.get('protection_files', ())]
     for f in files:
         shutil.copy(t['src'] / f, tree / f.upper())
     sources = ' '.join('c:\\' + f for f in files)
@@ -75,13 +82,14 @@ def main(target: str, protect: bool = True) -> int:
     finally:
         h.quit()
     built = tree / t['out']
-    dest = ROOT / 'source/build' / ('' if protect else 'noprot') / t['out']
+    variant = '_'.join(v for v, on in (('noprot', not protect), ('ccode', ccode)) if on)
+    dest = ROOT / 'source/build' / variant / t['out']
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(built, dest)
     a, b = built.read_bytes(), t['orig'].read_bytes()
     print(f"{t['out']}: {len(a)} bytes, sha1 {hashlib.sha1(a).hexdigest()}  -> {dest}")
-    if not protect:
-        print('built without copy protection: not compared with the original')
+    if not protect or ccode:
+        print(f'built {variant}: not compared with the original')
         return 0
     if a == b:
         print('BYTE-IDENTICAL to', t['orig'])
@@ -93,4 +101,4 @@ def main(target: str, protect: bool = True) -> int:
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    sys.exit(main(args[0] if args else 'prg', '--no-protection' not in sys.argv))
+    sys.exit(main(args[0] if args else 'prg', '--no-protection' not in sys.argv, '--c-code' in sys.argv))

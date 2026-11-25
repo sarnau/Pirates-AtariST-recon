@@ -303,7 +303,10 @@ void SupexecRestOfCaller(void)
    'oftw', trap15 0xBC 'are.' | 1 = 0x6172652F. Bytes 4..5 ('te') are skipped. The values are odd,
    so a breakpoint (ILLEGAL), single step (trace) or one of these traps ends in an address error.
    PIRATES.DAT checks them by CRC (VerifyLoaderVectors_A / _B, the trace vector also seeds a code
-   CRC). */
+   CRC).
+   ---- C version (vectors.c, C_CODE):
+   the work of InstallJunkVectors, in supervisor mode: saves the 14
+   vectors and puts in the junk values. */
 
 void InstallJunkVectors(void)
 
@@ -346,7 +349,10 @@ void InstallJunkVectors(void)
 // ===== RestoreVectors @ 000104f0
 
 /* Supervisor (SupexecRestOfCaller). Puts the 14 vectors from saved_vectors back after PIRATES.DAT
-   has returned. */
+   has returned.
+   ---- C version (vectors.c, C_CODE):
+   the work of RestoreVectors, in supervisor mode: puts back the 14
+   vectors InstallSuper saved. */
 
 void RestoreVectors(void)
 
@@ -850,7 +856,9 @@ void Pterm(short code)
 
 /* Stand-in for the loader's 0x10474: $A000 Line-A init, $A00A hide the mouse (the GEM mouse stays
    hidden while PIRATES.DAT runs; the game draws its own cursor). Stub for the decompiler
-   (ApplyLoaderPRG.java). */
+   (ApplyLoaderPRG.java).
+   ---- C version (linea.c, C_CODE):
+   Line-A init, then hide the mouse (runs lineaInitHide). */
 
 void LineA_InitHideMouse(void)
 

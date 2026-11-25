@@ -3,6 +3,7 @@
   python3 exportcomments.py dat > comments_dat.tsv
   python3 exportcomments.py prg > comments_prg.tsv
   python3 exportcomments.py ccode > comments_ccode.tsv
+  python3 exportcomments.py ccode-prg > comments_ccode_prg.tsv
 
 Writes one line per commented function: name, file, comment (the text of the
 /* ... */ block without its frame, line breaks as \\n). The Ghidra script
@@ -17,6 +18,7 @@ text. kind 'plate' is the comment above a function (address: the one the comment
 ~ and the first one it names that is not another .s file's, else empty; name: the C function's); kind 'pre' is a comment inside a function that names an address of the
 assembly (address: the first one it names). Static helpers whose comment names no address of their own are left
 out (they have no function in Ghidra), and so are comments that are only an address and a label name.
+The ccode-prg mode does the same for the loader's C_CODE files (prg/linea.c, prg/vectors.c), for PIRATES.PRG.
 """
 import re, sys
 from pathlib import Path
@@ -80,6 +82,7 @@ def main(which):
 # the C files of linkdat.py's C_CODE_FILES (the .s glue files have no comments to export)
 CCODE = ['seaeng.c', 'mapeng.c', 'meleeeng.c', 'asmutil.c', 'sound.c', 'mididigi.c', 'gfxprim.c', 'ikbd.c',
          'blit.c', 'lzw.c']
+CCODE_PRG = ['linea.c', 'vectors.c']		# the loader's (mwcbuild.py --c-code)
 ADDR = r'0x[0-9A-Fa-f]{5}\b'
 
 
@@ -93,9 +96,9 @@ def one_line(text):
     return ' '.join(text.split())
 
 
-def ccode():
-    for fn in CCODE:
-        src = (SRC['dat'] / fn).read_text(encoding='latin-1')
+def ccode(which='dat'):
+    for fn in CCODE if which == 'dat' else CCODE_PRG:
+        src = (SRC[which] / fn).read_text(encoding='latin-1')
         code = blank_comments(src)
         headers = {}
         for m in DEF.finditer(src):
@@ -135,4 +138,9 @@ def ccode():
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else 'dat'
-    ccode() if which == 'ccode' else main(which)
+    if which == 'ccode':
+        ccode()
+    elif which == 'ccode-prg':
+        ccode('prg')
+    else:
+        main(which)

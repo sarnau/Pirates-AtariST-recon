@@ -1099,3 +1099,36 @@ limits are the town alert (the galleon needs rnd(24) > alert; a battle under 12 
 distance; the alert resets when another town becomes the nearest) and the fleet's stay of one or two months. Each
 capture: Spain −1, fame +1, England +1 (at war with Spain), the town's prosperity −10 if under 12 squares. The log
 gets "Captured a Spanish galleon", not LOG_FLEET_CAPTURED. The silver train has no counterpart.
+
+## The loader in C (25 Nov)
+
+`source/build/ccode/PIRATES.PRG` and `source/build/noprot_ccode/PIRATES.PRG` were built with `mwcbuild.py prg --c-code
+[--no-protection]`. They were run in Hatari from a folder mounted as C:, with the REZ files. The protected runs had
+the original disk A (STX) in drive A for the disk check. No pokes were used.
+
+* **The protected C loader with the original PIRATES.DAT.** The loader is resident: all 79 of its relocation-free
+  16-byte text chunks are found in RAM. The main menu appears
+  ([prgc_protected_menu](images_runtime/prgc_protected_menu.png)). At 5, 15 and 30 seconds, the 14 vectors are
+  exactly the values the original loader leaves:
+  * bus error 0x10 = 0x50697261 ("Pira");
+  * trap #0 0x80 = 0x5420636F;
+  * traps #3–#12 = 0x70797269 … 0x6F667477;
+  * trap #15 0xBC = 0x6172652F;
+  * the trace vector 0x24 = 0, because the disk check clears it before check B.
+
+  Every piece already ends in an odd byte, so setting bit 0 changes none of them. A new career went through the
+  title (`VerifyLoaderVectors_A`), the intro, the quiz (`VerifyLoaderVectors_B`) and the duel for the ship. RAM was
+  not wiped, and the vectors were unchanged at the end
+  ([prgc_protected_after_quiz](images_runtime/prgc_protected_after_quiz.png): the duel was lost, which is the
+  scripted clicks, not the loader).
+* **The checks bite.** The unprotected loader with the original game gives a black screen within 5 seconds, and RAM
+  from 0x800 reads as zeros.
+* **RestoreVectors.** With MWC's `STRIP.PRG` as a stand-in PIRATES.DAT (it exits at once), all 14 vectors after the
+  loader exits are TOS's own (0x04FC0B0A … 0x2FFC0B0A). This holds for the original loader, the C loader, and
+  `STRIP.PRG` run with no loader.
+* **The Line-A hide.** Line-A's base is at 0x2ADC (TOS 1.04). `M_HID_CNT` (base − 598) is 1 after the original
+  loader, after the C loader, and after the unprotected C loader.
+* **The full C build.** The unprotected C loader with `noprot_ccode/PIRATES.DAT` and no disk: the menu, then a new
+  career to Port Royale ([prgc_allc_port_royale](images_runtime/prgc_allc_port_royale.png)). The vectors stay TOS's
+  throughout.
+
