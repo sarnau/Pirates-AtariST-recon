@@ -6,6 +6,7 @@ Creates in <out dir>:
   disk_images/DiskA.st, DiskB.st          (stx2st.py)
   files_DiskA/, files_DiskB/              (fat12.py)
   resources/APIRATES/, BPIRATES/          (rez.py)
+  resources/APIRATES.r, BPIRATES.r        (derez.py)
   ghidra_input/PIRATES_{DAT,PRG}_base10000.bin   (prg2bin.py)
   images/Anim_*, images/XPIRATES/         (anim.py, anim_play.py, xpirates.py)
   images/MSpr_*, Font, palettes            (render_sprites.py)
@@ -19,7 +20,7 @@ Creates in <out dir>:
 import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import stx2st, fat12, rez, prg2bin, anim, anim_play, xpirates
+import stx2st, fat12, rez, derez, prg2bin, anim, anim_play, xpirates
 
 
 def main(stx_a, stx_b, out):
@@ -33,6 +34,8 @@ def main(stx_a, stx_b, out):
     for disk in 'AB':
         c = rez.split(j(f'files_Disk{disk}', f'{disk}PIRATES.REZ'), j('resources', f'{disk}PIRATES'))
         print(f'{disk}PIRATES.REZ: ' + ', '.join(f'{t} {n}' for t, n in sorted(c.items())))
+        open(j('resources', f'{disk}PIRATES.r'), 'w', encoding='utf-8').write(
+            derez.derez(j(f'files_Disk{disk}', f'{disk}PIRATES.REZ')))
     os.makedirs(j('ghidra_input'), exist_ok=True)
     for name, src in (('DAT', j('files_DiskA', 'PIRATES.DAT')), ('PRG', j('files_DiskA', 'AUTO', 'PIRATES.PRG'))):
         img, info = prg2bin.relocate(open(src, 'rb').read())

@@ -916,6 +916,17 @@ the folder `CSt_list`. It reads the map like the game, except that it takes the 
 files, the value the game assumes) and decodes the names the game ignores. It does not write the attributes. Run on the shipped files it
 gives the counts of section 5 (373 and 144).
 
+The second step, [`derez.py`](../extracted/analysis/tools/derez.py), writes each file as Rez source, the text
+format of Apple's DeRez and Rez: [`resources/APIRATES.r`](../extracted/resources/APIRATES.r) and
+[`resources/BPIRATES.r`](../extracted/resources/BPIRATES.r). One `data 'Type' (id, "name", attributes) { $"…" };`
+statement per resource, in map order, with the attributes as keywords (`purgeable`, `locked`, `preload`), the bytes
+as hex and the printable characters in a comment. Above each statement a comment says what the resource holds: the
+text of a `CStr`, the strings of a `CSt#`, a sprite's size and hotspot, a picture's unpacked size and animation
+scripts, the towns of a `City`. The file starts with the header and the Mac file record of section 1.1. Without
+the comments, the statements are line for line what Apple's `DeRez -useDF` prints; the comments are UTF-8, where
+DeRez writes Mac Roman. `derez.py --check` reads a `.r` file back and compares every resource with the REZ file
+(0 differences for both).
+
 | Type | Raw resources | Decoded | Tool |
 |---|---|---|---|
 | `Anim` | `resources/*/Anim/` | `images/Anim_APIRATES/`, `images/Anim_BPIRATES/`: background, composite, every frame, `anim_index.json`; the GIFs and `*_colour_variants.png` | `anim.py`, `anim_play.py` (with `mpslzw.py`, `gifio.py`) |
@@ -940,10 +951,29 @@ sounds from the Ghidra input image).
 ## 8. Changing the data
 
 The rebuild in [`../source/`](../source/README.md) produces PIRATES.PRG and PIRATES.DAT only; the REZ files on the
-disks are the shipped ones. The repository has no tool that writes a REZ file or packs LZW, so a modder has to build
-the file and keep within what the code expects.
+disks are the shipped ones. The repository has no LZW packer, so a changed picture has to be packed elsewhere.
 
-**Rebuilding a REZ file.**
+**Rebuilding a REZ file from the `.r` files.** Edit `resources/APIRATES.r` (or B), then compile it with Apple's
+Rez (macOS, Xcode command-line tools) and clean the result:
+
+```bash
+Rez -useDF -o APIRATES.REZ extracted/resources/APIRATES.r
+```
+
+```bash
+python3 -I extracted/analysis/tools/derez.py --clean APIRATES.REZ
+```
+
+The clean step is needed. Rez writes a running number into the handle field of every reference, and the game takes
+a nonzero handle for a loaded resource: with Rez's file as it is, PIRATES.DAT quits to the desktop at once.
+`--clean` zeroes the handles and the map's first 24 bytes. Tested on 25 Nov: both files compiled unchanged hold the
+same resources as the originals; BPIRATES.REZ comes out byte-identical apart from the 240 unread bytes, APIRATES.REZ
+with its data in map order (the original's data is in another order, which the game does not need). The
+unprotected game ran on the two rebuilt files from the title to a new career in Port Royale and the merchant
+screen. The protected game was not tried.
+
+**Rebuilding a REZ file by other means.**
+
 
 - The header must give the right `dataOffset`, `mapOffset` and `mapLength`. The game does not read `dataLength`,
   the 240 reserved bytes or the map's first 24 bytes; the data can start anywhere, 0x100 is just the Mac custom.

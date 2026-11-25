@@ -12,6 +12,7 @@ guide) is in [`../docs/`](../docs/README.md).
 | `disk_images/` | `DiskA.st`, `DiskB.st` — plain sector images (80 tracks × 9 sectors, single-sided) converted from STX |
 | `files_DiskA/`, `files_DiskB/` | The FAT12 files as stored on disk (see *Files* below) |
 | `resources/APIRATES/`, `resources/BPIRATES/` | Every resource of the two `.REZ` files, one `<id>_<name>.bin` per resource, grouped by type (`CSt#` is stored as `CSt_list`) |
+| `resources/APIRATES.r`, `resources/BPIRATES.r` | The same files as Rez source (Apple's DeRez / Rez format): every resource with its id, name, attributes and bytes, and a comment on what it holds; Rez compiles them back (`docs/resources.md` sections 7 and 8) |
 | `images/Anim_*` | Pictures and animation frames: `<id>_<NAME>.png` (background), `_composite.png`, `<id>_<NAME>_frames/` (every frame), `anim_index.json`, and **`<id>_<NAME>.gif`** — the 38 scenes that move, played the way the game plays them (12 s, 2× scale) |
 | `images/MSpr_*` | Sprites, 3× scale with transparency, plus `MSpr_*_sheet.png` contact sheets |
 | `images/XPIRATES/` | MPS Labs logo (192×192), title screen (320×200), credits patch and the combined screen |
@@ -130,6 +131,7 @@ Pure Python 3, no third-party packages.
 | `stx2st.py` | Pasti STX → `.st` sector image (reports the extra protection sectors and unformatted tracks it cannot keep) |
 | `fat12.py` | Extracts the files of a FAT12 `.st` image, with folders |
 | `rez.py` | Splits a `.REZ` (Mac resource fork) into `<Type>/<id>[_<name>].bin` |
+| `derez.py` | Writes a `.REZ` as Rez source (`.r`); `--check` compares a `.r` with its `.REZ`, `--clean` makes a fork compiled by Rez loadable by the game |
 | `prg2bin.py` | Relocates a GEMDOS executable to base 0x10000 and appends BSS (Ghidra input) |
 | `mpslzw.py` | The MPS LZW decompressor, ported from `PIRATES.DAT` 0x303A0 |
 | `anim.py` | `Anim` → background, composite, every frame, `anim_index.json` |
