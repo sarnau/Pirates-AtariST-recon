@@ -19301,7 +19301,7 @@ void DecryptOpenResFile(short key)
 
 // ===== AfterDiskCheck_WipeProtection @ 000287a6
 
-/* Retries DiskProtectionCheck, then overwrites the protection code $1F37A..$1F516 with $4ED0
+/* Retries DiskProtectionCheck, then overwrites the protection code $1F37A..$1F515 with $4ED0
    (JMP (A0)), clears the trace vector and runs VerifyLoaderVectors_B. */
 
 ulong AfterDiskCheck_WipeProtection(void)

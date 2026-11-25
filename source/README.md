@@ -268,6 +268,8 @@ A function's comment ends its plate comment, under `---- C version (file.c, C_CO
 
 `tools/checkaddrs.py` with `ghidra_scripts/CheckAddrs.java` checks every address written in the sources and docs against Ghidra; the steps are in the script's docstring. It flags a symbol named next to an address that is not at it, and a code address that falls inside an instruction. On 24 Nov, apart from the C_CODE files, two of the 3,065 mentions were wrong, and both are fixed. The 59 it still reports are names next to addresses that are not theirs (`Supexec`, call sites) or run-time addresses from other builds.
 
+Ghidra's own comments are checked the same way: `ghidra_scripts/ExportComments.java` writes every comment line of a program, and `checkaddrs.py comments` reads those files in place of the sources (the steps are in the docstring). On 25 Nov the comments of both programs (1,537 comments, 3,822 lines) named 240 addresses; 9 were flagged, and all of them proved right. The flagged ones were arguments (`setjmp(0x37d3c)`), the word "switch" in front of the self-modifying sound switches, a range end, and the second name of a pair. One range was inconsistent: the protection wipe at 0x287A6 fills 0x1F37A..0x1F515, and its plate (and `resprot.s`) gave the end as $1F516, exclusively, unlike every other range. It is corrected in both. Addresses written without `0x` (`$1F37A`, `1f37a`) are not picked up; there are 4, all checked by hand.
+
 ## Converting a game module (how the modules were made)
 
 1. Look the module up in `dat/modules.md` / `dat/modules.tsv`: its functions, and its shared, private and BSS ranges.
