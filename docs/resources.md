@@ -918,14 +918,35 @@ gives the counts of section 5 (373 and 144).
 
 The second step, [`derez.py`](../extracted/analysis/tools/derez.py), writes each file as Rez source, the text
 format of Apple's DeRez and Rez: [`resources/APIRATES.r`](../extracted/resources/APIRATES.r) and
-[`resources/BPIRATES.r`](../extracted/resources/BPIRATES.r). One `data 'Type' (id, "name", attributes) { $"…" };`
-statement per resource, in map order, with the attributes as keywords (`purgeable`, `locked`, `preload`), the bytes
-as hex and the printable characters in a comment. Above each statement a comment says what the resource holds: the
-text of a `CStr`, the strings of a `CSt#`, a sprite's size and hotspot, a picture's unpacked size and animation
-scripts, the towns of a `City`. The file starts with the header and the Mac file record of section 1.1. Without
-the comments, the statements are line for line what Apple's `DeRez -useDF` prints; the comments are UTF-8, where
-DeRez writes Mac Roman. `derez.py --check` reads a `.r` file back and compares every resource with the REZ file
-(0 differences for both).
+[`resources/BPIRATES.r`](../extracted/resources/BPIRATES.r), one statement per resource in map order, with the
+attributes as keywords (`purgeable`, `locked`, `preload`). The file starts with the header and the Mac file record
+of section 1.1.
+
+Seven types are written as fields, with Rez type declarations in
+[`resources/PiratesTypes.r`](../extracted/resources/PiratesTypes.r), which the `.r` files include. Their text and
+numbers can be read and changed as text:
+
+| Type | Written as |
+|---|---|
+| `CStr` | the string, split at its line ends (`\n` is 0x0D in Rez) and wrapped at 72 characters |
+| `CSt#` | the strings, numbered from 0 |
+| `City` | the two routes, then one line per town: flags (hex), x, y, nation, forts, soldiers/10, citizens/100, gold/1000, prosperity, the three run-time bytes, name |
+| `Char` | one field per line, each with its name: crew, cannon, nation, gold/10, …, the ships (hex), reputation, rank, the nation matrix, the start points, era, day, discontent |
+| `Main` | the speed table (8 rows of 16), the AI table (4 rows of 27), the era values, the 20 ships of the four nations one per line, the galleon, the terrain effects, the coastal start points; the unused bytes as hex |
+| `PalC` | the two tables: colour index, then the five variants in hex |
+| `MSpr` | the BitMap header (rowBytes, hotspot, width, height), then the image and mask as hex |
+
+In strings, ASCII is written as it is; `"` and `\` are escaped, 0x0D is `\n`, and every other byte is `\0xNN`
+(Mac Roman). A line with such escapes has its text in UTF-8 in a comment: `"Cuman\0x87";  /* Cumaná */`.
+
+The other types are `data 'Type' (id, …) { $"…" };` statements: the bytes as hex, 16 to a line as DeRez writes them,
+with the printable characters in a comment. These are the LZW-packed `Anim` pictures, the `Font`, and `Data`, whose
+layout differs by id. A comment above each says what it holds: a picture's unpacked size and animation scripts, the
+use of a `Data` table. `derez.py --hex` writes every resource this way. Without the comments, that output is line
+for line what Apple's `DeRez -useDF` prints; the comments are UTF-8, where DeRez writes Mac Roman.
+
+`derez.py --check` compares a `.r` file with its REZ file resource by resource. It compiles a file with field
+statements with Rez, and parses a `--hex` file itself. On 25 Nov both files gave 0 differences in both forms.
 
 | Type | Raw resources | Decoded | Tool |
 |---|---|---|---|
@@ -953,11 +974,12 @@ sounds from the Ghidra input image).
 The rebuild in [`../source/`](../source/README.md) produces PIRATES.PRG and PIRATES.DAT only; the REZ files on the
 disks are the shipped ones. The repository has no LZW packer, so a changed picture has to be packed elsewhere.
 
-**Rebuilding a REZ file from the `.r` files.** Edit `resources/APIRATES.r` (or B), then compile it with Apple's
-Rez (macOS, Xcode command-line tools) and clean the result:
+**Rebuilding a REZ file from the `.r` files.** Edit `resources/APIRATES.r` (or B): a text, a town, a setup or a
+table is a plain text edit (section 7). Then compile it with Apple's Rez (macOS, Xcode command-line tools), with
+`-i` pointing at the folder of `PiratesTypes.r`, and clean the result:
 
 ```bash
-Rez -useDF -o APIRATES.REZ extracted/resources/APIRATES.r
+Rez -useDF -i extracted/resources -o APIRATES.REZ extracted/resources/APIRATES.r
 ```
 
 ```bash
@@ -971,6 +993,13 @@ same resources as the originals; BPIRATES.REZ comes out byte-identical apart fro
 with its data in map order (the original's data is in another order, which the game does not need). The
 unprotected game ran on the two rebuilt files from the title to a new career in Port Royale and the merchant
 screen. The protected game was not tried.
+
+An edit, also tested: in a copy of `APIRATES.r`, the first line of CStr 141 was changed to "%s was rebuilt with
+Rez." and, in every era, the town records of St. Kitts and Port Royale got a new name and a gold value of 99. After
+`Rez` and `--clean`, a new career in the unprotected game arrived in "St. Kitts Rez" with 99,000 gold and the new
+town menu ([rez_mod_town.png](../extracted/analysis/images_runtime/rez_mod_town.png)). Strings must keep the limits
+of section 8. A town name has at most 15 characters: for a longer one, Rez only warns ("C string too large")
+and writes it without its NUL, so watch Rez's warnings.
 
 **Rebuilding a REZ file by other means.**
 

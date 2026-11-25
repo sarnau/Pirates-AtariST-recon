@@ -6,4450 +6,2722 @@
  * 373 resources: CStr 196, CSt# 56, Char 22, City 6, Data 4, Main 6, Font 1, MSpr 72, PalC 3, Anim 7
  * Mac file record at 0x30 (not read by the game): name "aPirates.rsrc", type 'rsrc', creator 'RSED',
  *   Finder flags 0x0100, icon at (14, 192), date 28 Mar 1989 15:50:36, file length 117667
+ *
+ * To build the file again (macOS, Xcode command-line tools), then make it loadable by the game:
+ *   Rez -useDF -i <this folder> -o APIRATES.REZ APIRATES.r
+ *   python3 -I extracted/analysis/tools/derez.py --clean APIRATES.REZ
  */
 
-/* text (\r = new line): */
-/*   Through long, hard work, you become a merchant captain. Full of ambition, you cast covetous eyes on the vast wealth of the Spanish Main. The final step is an audience at court for royal approval. */
-data 'CStr' (1, purgeable) {
-	$"5468 726F 7567 6820 6C6F 6E67 2C20 6861"            /* Through long, ha */
-	$"7264 2077 6F72 6B2C 2079 6F75 2062 6563"            /* rd work, you bec */
-	$"6F6D 6520 6120 6D65 7263 6861 6E74 2063"            /* ome a merchant c */
-	$"6170 7461 696E 2E20 4675 6C6C 206F 6620"            /* aptain. Full of  */
-	$"616D 6269 7469 6F6E 2C20 796F 7520 6361"            /* ambition, you ca */
-	$"7374 2063 6F76 6574 6F75 7320 6579 6573"            /* st covetous eyes */
-	$"206F 6E20 7468 6520 7661 7374 2077 6561"            /*  on the vast wea */
-	$"6C74 6820 6F66 2074 6865 2053 7061 6E69"            /* lth of the Spani */
-	$"7368 204D 6169 6E2E 2054 6865 2066 696E"            /* sh Main. The fin */
-	$"616C 2073 7465 7020 6973 2061 6E20 6175"            /* al step is an au */
-	$"6469 656E 6365 2061 7420 636F 7572 7420"            /* dience at court  */
-	$"666F 7220 726F 7961 6C20 6170 7072 6F76"            /* for royal approv */
-	$"616C 2E00"                                          /* al.. */
-};
-
-/* text (\r = new line): */
-/*   “My loyal Captain,” says your patron, “I can finance this voyage. However, I must be assured you are the right man for the task. Do you know when the %h arrives at %s in %u, Mr. %s?” */
-data 'CStr' (2, purgeable) {
-	$"D24D 7920 6C6F 7961 6C20 4361 7074 6169"            /* “My loyal Captai */
-	$"6E2C D320 7361 7973 2079 6F75 7220 7061"            /* n,” says your pa */
-	$"7472 6F6E 2C20 D249 2063 616E 2066 696E"            /* tron, “I can fin */
-	$"616E 6365 2074 6869 7320 766F 7961 6765"            /* ance this voyage */
-	$"2E20 486F 7765 7665 722C 2049 206D 7573"            /* . However, I mus */
-	$"7420 6265 2061 7373 7572 6564 2079 6F75"            /* t be assured you */
-	$"2061 7265 2074 6865 2072 6967 6874 206D"            /*  are the right m */
-	$"616E 2066 6F72 2074 6865 2074 6173 6B2E"            /* an for the task. */
-	$"2044 6F20 796F 7520 6B6E 6F77 2077 6865"            /*  Do you know whe */
-	$"6E20 7468 6520 2568 2061 7272 6976 6573"            /* n the %h arrives */
-	$"2061 7420 2573 2069 6E20 2575 2C20 4D72"            /*  at %s in %u, Mr */
-	$"2E20 2573 3FD3 00"                                  /* . %s?”. */
-};
-
-/* text (\r = new line): */
-/*   Your vast knowledge encourages your patron. In a few months you are running before the trade winds with a fast, powerful warship beneath your feet. “Land ho!” cries the lookout. You have made landfall in the West Indies! */
-data 'CStr' (3, purgeable) {
-	$"596F 7572 2076 6173 7420 6B6E 6F77 6C65"            /* Your vast knowle */
-	$"6467 6520 656E 636F 7572 6167 6573 2079"            /* dge encourages y */
-	$"6F75 7220 7061 7472 6F6E 2E20 496E 2061"            /* our patron. In a */
-	$"2066 6577 206D 6F6E 7468 7320 796F 7520"            /*  few months you  */
-	$"6172 6520 7275 6E6E 696E 6720 6265 666F"            /* are running befo */
-	$"7265 2074 6865 2074 7261 6465 2077 696E"            /* re the trade win */
-	$"6473 2077 6974 6820 6120 6661 7374 2C20"            /* ds with a fast,  */
-	$"706F 7765 7266 756C 2077 6172 7368 6970"            /* powerful warship */
-	$"2062 656E 6561 7468 2079 6F75 7220 6665"            /*  beneath your fe */
-	$"6574 2E20 D24C 616E 6420 686F 21D3 2063"            /* et. “Land ho!” c */
-	$"7269 6573 2074 6865 206C 6F6F 6B6F 7574"            /* ries the lookout */
-	$"2E20 596F 7520 6861 7665 206D 6164 6520"            /* . You have made  */
-	$"6C61 6E64 6661 6C6C 2069 6E20 7468 6520"            /* landfall in the  */
-	$"5765 7374 2049 6E64 6965 7321 00"                   /* West Indies!. */
-};
-
-/* text (\r = new line): */
-/*   Discouraged by the error, your patron’s support is minimal. At sea, your ignorance becomes plain to the officers and crew. They are less forgiving. One day you awake to the worst fears of a ship’s captain: mutiny! */
-data 'CStr' (4, purgeable) {
-	$"4469 7363 6F75 7261 6765 6420 6279 2074"            /* Discouraged by t */
-	$"6865 2065 7272 6F72 2C20 796F 7572 2070"            /* he error, your p */
-	$"6174 726F 6ED5 7320 7375 7070 6F72 7420"            /* atron’s support  */
-	$"6973 206D 696E 696D 616C 2E20 4174 2073"            /* is minimal. At s */
-	$"6561 2C20 796F 7572 2069 676E 6F72 616E"            /* ea, your ignoran */
-	$"6365 2062 6563 6F6D 6573 2070 6C61 696E"            /* ce becomes plain */
-	$"2074 6F20 7468 6520 6F66 6669 6365 7273"            /*  to the officers */
-	$"2061 6E64 2063 7265 772E 2054 6865 7920"            /*  and crew. They  */
-	$"6172 6520 6C65 7373 2066 6F72 6769 7669"            /* are less forgivi */
-	$"6E67 2E20 4F6E 6520 6461 7920 796F 7520"            /* ng. One day you  */
-	$"6177 616B 6520 746F 2074 6865 2077 6F72"            /* awake to the wor */
-	$"7374 2066 6561 7273 206F 6620 6120 7368"            /* st fears of a sh */
-	$"6970 D573 2063 6170 7461 696E 3A20 6D75"            /* ip’s captain: mu */
-	$"7469 6E79 2100"                                     /* tiny!. */
-};
-
-/* text (\r = new line): */
-/*   Defeated, you and a few supporters are put in a small, leaky boat. Taunts, jeers, and laughter ring out across the water as you sail away, your face flushed with shame. */
-data 'CStr' (5, purgeable) {
-	$"4465 6665 6174 6564 2C20 796F 7520 616E"            /* Defeated, you an */
-	$"6420 6120 6665 7720 7375 7070 6F72 7465"            /* d a few supporte */
-	$"7273 2061 7265 2070 7574 2069 6E20 6120"            /* rs are put in a  */
-	$"736D 616C 6C2C 206C 6561 6B79 2062 6F61"            /* small, leaky boa */
-	$"742E 2054 6175 6E74 732C 206A 6565 7273"            /* t. Taunts, jeers */
-	$"2C20 616E 6420 6C61 7567 6874 6572 2072"            /* , and laughter r */
-	$"696E 6720 6F75 7420 6163 726F 7373 2074"            /* ing out across t */
-	$"6865 2077 6174 6572 2061 7320 796F 7520"            /* he water as you  */
-	$"7361 696C 2061 7761 792C 2079 6F75 7220"            /* sail away, your  */
-	$"6661 6365 2066 6C75 7368 6564 2077 6974"            /* face flushed wit */
-	$"6820 7368 616D 652E 00"                             /* h shame.. */
-};
-
-/* text (\r = new line): */
-/*   You have gotten off to a rather unpromising start in your career. Perhaps you should start over, paying heed to your Silver Train and Treasure Fleet notes this time.  Will you... */
-/*     start over? */
-/*     continue an unpromising career? */
-data 'CStr' (6, purgeable) {
-	$"596F 7520 6861 7665 2067 6F74 7465 6E20"            /* You have gotten  */
-	$"6F66 6620 746F 2061 2072 6174 6865 7220"            /* off to a rather  */
-	$"756E 7072 6F6D 6973 696E 6720 7374 6172"            /* unpromising star */
-	$"7420 696E 2079 6F75 7220 6361 7265 6572"            /* t in your career */
-	$"2E20 5065 7268 6170 7320 796F 7520 7368"            /* . Perhaps you sh */
-	$"6F75 6C64 2073 7461 7274 206F 7665 722C"            /* ould start over, */
-	$"2070 6179 696E 6720 6865 6564 2074 6F20"            /*  paying heed to  */
-	$"796F 7572 2053 696C 7665 7220 5472 6169"            /* your Silver Trai */
-	$"6E20 616E 6420 5472 6561 7375 7265 2046"            /* n and Treasure F */
-	$"6C65 6574 206E 6F74 6573 2074 6869 7320"            /* leet notes this  */
-	$"7469 6D65 2E20 2057 696C 6C20 796F 752E"            /* time.  Will you. */
-	$"2E2E 0D20 2073 7461 7274 206F 7665 723F"            /* ...  start over? */
-	$"0D20 2063 6F6E 7469 6E75 6520 616E 2075"            /* .  continue an u */
-	$"6E70 726F 6D69 7369 6E67 2063 6172 6565"            /* npromising caree */
-	$"723F 00"                                            /* r?. */
-};
-
-/* text (\r = new line): */
-/*   One night, playing cards in a tavern, you overhear an old sea captain. “Mates, the Spanish conquered Peru years ago. Some of the treasure never reached Spain. A fortune in Incan gold awaits a bold man in the Caribbean!” */
-data 'CStr' (7, purgeable) {
-	$"4F6E 6520 6E69 6768 742C 2070 6C61 7969"            /* One night, playi */
-	$"6E67 2063 6172 6473 2069 6E20 6120 7461"            /* ng cards in a ta */
-	$"7665 726E 2C20 796F 7520 6F76 6572 6865"            /* vern, you overhe */
-	$"6172 2061 6E20 6F6C 6420 7365 6120 6361"            /* ar an old sea ca */
-	$"7074 6169 6E2E 20D2 4D61 7465 732C 2074"            /* ptain. “Mates, t */
-	$"6865 2053 7061 6E69 7368 2063 6F6E 7175"            /* he Spanish conqu */
-	$"6572 6564 2050 6572 7520 7965 6172 7320"            /* ered Peru years  */
-	$"6167 6F2E 2053 6F6D 6520 6F66 2074 6865"            /* ago. Some of the */
-	$"2074 7265 6173 7572 6520 6E65 7665 7220"            /*  treasure never  */
-	$"7265 6163 6865 6420 5370 6169 6E2E 2041"            /* reached Spain. A */
-	$"2066 6F72 7475 6E65 2069 6E20 496E 6361"            /*  fortune in Inca */
-	$"6E20 676F 6C64 2061 7761 6974 7320 6120"            /* n gold awaits a  */
-	$"626F 6C64 206D 616E 2069 6E20 7468 6520"            /* bold man in the  */
-	$"4361 7269 6262 6561 6E21 D300"                      /* Caribbean!”. */
-};
-
-/* text (\r = new line): */
-/*   Inspired by the tale, you seek support for a voyage from aristocratic friends. “What do you know of the West Indies?” they demand. “Do you know when the %h arrives at %s in %u, Mr. %s?” */
-data 'CStr' (8, purgeable) {
-	$"496E 7370 6972 6564 2062 7920 7468 6520"            /* Inspired by the  */
-	$"7461 6C65 2C20 796F 7520 7365 656B 2073"            /* tale, you seek s */
-	$"7570 706F 7274 2066 6F72 2061 2076 6F79"            /* upport for a voy */
-	$"6167 6520 6672 6F6D 2061 7269 7374 6F63"            /* age from aristoc */
-	$"7261 7469 6320 6672 6965 6E64 732E 20D2"            /* ratic friends. “ */
-	$"5768 6174 2064 6F20 796F 7520 6B6E 6F77"            /* What do you know */
-	$"206F 6620 7468 6520 5765 7374 2049 6E64"            /*  of the West Ind */
-	$"6965 733F D320 7468 6579 2064 656D 616E"            /* ies?” they deman */
-	$"642E 20D2 446F 2079 6F75 206B 6E6F 7720"            /* d. “Do you know  */
-	$"7768 656E 2074 6865 2025 6820 6172 7269"            /* when the %h arri */
-	$"7665 7320 6174 2025 7320 696E 2025 752C"            /* ves at %s in %u, */
-	$"204D 722E 2025 733F D300"                           /*  Mr. %s?”. */
-};
-
-/* text (\r = new line): */
-/*   Your correct answer wins powerful support. Soon you have a royal charter for a new colony in the Indies. But the land is poor, the colonists are discouraged. “Turn back,” they demand. You must face their leader, sword in hand! */
-data 'CStr' (9, purgeable) {
-	$"596F 7572 2063 6F72 7265 6374 2061 6E73"            /* Your correct ans */
-	$"7765 7220 7769 6E73 2070 6F77 6572 6675"            /* wer wins powerfu */
-	$"6C20 7375 7070 6F72 742E 2053 6F6F 6E20"            /* l support. Soon  */
-	$"796F 7520 6861 7665 2061 2072 6F79 616C"            /* you have a royal */
-	$"2063 6861 7274 6572 2066 6F72 2061 206E"            /*  charter for a n */
-	$"6577 2063 6F6C 6F6E 7920 696E 2074 6865"            /* ew colony in the */
-	$"2049 6E64 6965 732E 2042 7574 2074 6865"            /*  Indies. But the */
-	$"206C 616E 6420 6973 2070 6F6F 722C 2074"            /*  land is poor, t */
-	$"6865 2063 6F6C 6F6E 6973 7473 2061 7265"            /* he colonists are */
-	$"2064 6973 636F 7572 6167 6564 2E20 D254"            /*  discouraged. “T */
-	$"7572 6E20 6261 636B 2CD3 2074 6865 7920"            /* urn back,” they  */
-	$"6465 6D61 6E64 2E20 596F 7520 6D75 7374"            /* demand. You must */
-	$"2066 6163 6520 7468 6569 7220 6C65 6164"            /*  face their lead */
-	$"6572 2C20 7377 6F72 6420 696E 2068 616E"            /* er, sword in han */
-	$"6421 00"                                            /* d!. */
-};
-
-/* text (\r = new line): */
-/*   Victorious, you and your friends put the malcontents ashore. Now it’s time to set course for adventure, fame, and fortune along the fabled Spanish Main! */
-data 'CStr' (10, purgeable) {
-	$"5669 6374 6F72 696F 7573 2C20 796F 7520"            /* Victorious, you  */
-	$"616E 6420 796F 7572 2066 7269 656E 6473"            /* and your friends */
-	$"2070 7574 2074 6865 206D 616C 636F 6E74"            /*  put the malcont */
-	$"656E 7473 2061 7368 6F72 652E 204E 6F77"            /* ents ashore. Now */
-	$"2069 74D5 7320 7469 6D65 2074 6F20 7365"            /*  it’s time to se */
-	$"7420 636F 7572 7365 2066 6F72 2061 6476"            /* t course for adv */
-	$"656E 7475 7265 2C20 6661 6D65 2C20 616E"            /* enture, fame, an */
-	$"6420 666F 7274 756E 6520 616C 6F6E 6720"            /* d fortune along  */
-	$"7468 6520 6661 626C 6564 2053 7061 6E69"            /* the fabled Spani */
-	$"7368 204D 6169 6E21 00"                             /* sh Main!. */
-};
-
-/* text (\r = new line): */
-/*   Dismayed by your ignorance, your supporters withdraw. Still, the lure of the West Indies calls. Undaunted, you sign on as a junior officer, on a ship bound for the Caribbean. */
-data 'CStr' (11, purgeable) {
-	$"4469 736D 6179 6564 2062 7920 796F 7572"            /* Dismayed by your */
-	$"2069 676E 6F72 616E 6365 2C20 796F 7572"            /*  ignorance, your */
-	$"2073 7570 706F 7274 6572 7320 7769 7468"            /*  supporters with */
-	$"6472 6177 2E20 5374 696C 6C2C 2074 6865"            /* draw. Still, the */
-	$"206C 7572 6520 6F66 2074 6865 2057 6573"            /*  lure of the Wes */
-	$"7420 496E 6469 6573 2063 616C 6C73 2E20"            /* t Indies calls.  */
-	$"556E 6461 756E 7465 642C 2079 6F75 2073"            /* Undaunted, you s */
-	$"6967 6E20 6F6E 2061 7320 6120 6A75 6E69"            /* ign on as a juni */
-	$"6F72 206F 6666 6963 6572 2C20 6F6E 2061"            /* or officer, on a */
-	$"2073 6869 7020 626F 756E 6420 666F 7220"            /*  ship bound for  */
-	$"7468 6520 4361 7269 6262 6561 6E2E 00"              /* the Caribbean.. */
-};
-
-/* text (\r = new line): */
-/*   You discover the captain is an evil pirate! Finally, his torture of innocent prisoners enrages you beyond reason. Sword in hand, you bravely face him on the quarterdeck while the crew looks on. */
-data 'CStr' (12, purgeable) {
-	$"596F 7520 6469 7363 6F76 6572 2074 6865"            /* You discover the */
-	$"2063 6170 7461 696E 2069 7320 616E 2065"            /*  captain is an e */
-	$"7669 6C20 7069 7261 7465 2120 4669 6E61"            /* vil pirate! Fina */
-	$"6C6C 792C 2068 6973 2074 6F72 7475 7265"            /* lly, his torture */
-	$"206F 6620 696E 6E6F 6365 6E74 2070 7269"            /*  of innocent pri */
-	$"736F 6E65 7273 2065 6E72 6167 6573 2079"            /* soners enrages y */
-	$"6F75 2062 6579 6F6E 6420 7265 6173 6F6E"            /* ou beyond reason */
-	$"2E20 5377 6F72 6420 696E 2068 616E 642C"            /* . Sword in hand, */
-	$"2079 6F75 2062 7261 7665 6C79 2066 6163"            /*  you bravely fac */
-	$"6520 6869 6D20 6F6E 2074 6865 2071 7561"            /* e him on the qua */
-	$"7274 6572 6465 636B 2077 6869 6C65 2074"            /* rterdeck while t */
-	$"6865 2063 7265 7720 6C6F 6F6B 7320 6F6E"            /* he crew looks on */
-	$"2E00"                                               /* .. */
-};
-
-/* text (\r = new line): */
-/*   Years ago your family was poor and starving. Your future lay in the New World, a land of opportunity and hope. Entering the Caribbean, a hurricane wrecks the ship. Clinging to a spar, you are rescued by the Spanish. */
-data 'CStr' (13, purgeable) {
-	$"5965 6172 7320 6167 6F20 796F 7572 2066"            /* Years ago your f */
-	$"616D 696C 7920 7761 7320 706F 6F72 2061"            /* amily was poor a */
-	$"6E64 2073 7461 7276 696E 672E 2059 6F75"            /* nd starving. You */
-	$"7220 6675 7475 7265 206C 6179 2069 6E20"            /* r future lay in  */
-	$"7468 6520 4E65 7720 576F 726C 642C 2061"            /* the New World, a */
-	$"206C 616E 6420 6F66 206F 7070 6F72 7475"            /*  land of opportu */
-	$"6E69 7479 2061 6E64 2068 6F70 652E 2045"            /* nity and hope. E */
-	$"6E74 6572 696E 6720 7468 6520 4361 7269"            /* ntering the Cari */
-	$"6262 6561 6E2C 2061 2068 7572 7269 6361"            /* bbean, a hurrica */
-	$"6E65 2077 7265 636B 7320 7468 6520 7368"            /* ne wrecks the sh */
-	$"6970 2E20 436C 696E 6769 6E67 2074 6F20"            /* ip. Clinging to  */
-	$"6120 7370 6172 2C20 796F 7520 6172 6520"            /* a spar, you are  */
-	$"7265 7363 7565 6420 6279 2074 6865 2053"            /* rescued by the S */
-	$"7061 6E69 7368 2E00"                                /* panish.. */
-};
-
-/* text (\r = new line): */
-/*   You are indentured to hard labor on a sugar plantation. One day you chance upon some smugglers in a far corner of the fields. They casually ask, “When does the %h arrive at %s in %u, Mr. %s?” */
-data 'CStr' (14, purgeable) {
-	$"596F 7520 6172 6520 696E 6465 6E74 7572"            /* You are indentur */
-	$"6564 2074 6F20 6861 7264 206C 6162 6F72"            /* ed to hard labor */
-	$"206F 6E20 6120 7375 6761 7220 706C 616E"            /*  on a sugar plan */
-	$"7461 7469 6F6E 2E20 4F6E 6520 6461 7920"            /* tation. One day  */
-	$"796F 7520 6368 616E 6365 2075 706F 6E20"            /* you chance upon  */
-	$"736F 6D65 2073 6D75 6767 6C65 7273 2069"            /* some smugglers i */
-	$"6E20 6120 6661 7220 636F 726E 6572 206F"            /* n a far corner o */
-	$"6620 7468 6520 6669 656C 6473 2E20 5468"            /* f the fields. Th */
-	$"6579 2063 6173 7561 6C6C 7920 6173 6B2C"            /* ey casually ask, */
-	$"20D2 5768 656E 2064 6F65 7320 7468 6520"            /*  “When does the  */
-	$"2568 2061 7272 6976 6520 6174 2025 7320"            /* %h arrive at %s  */
-	$"696E 2025 752C 204D 722E 2025 733F D300"            /* in %u, Mr. %s?”. */
-};
-
-/* text (\r = new line): */
-/*   Impressed by your knowledge, the smugglers elect you Captain on the spot. That night you lead the sturdy band in a sneak attack on a small ship riding at anchor! */
-data 'CStr' (15, purgeable) {
-	$"496D 7072 6573 7365 6420 6279 2079 6F75"            /* Impressed by you */
-	$"7220 6B6E 6F77 6C65 6467 652C 2074 6865"            /* r knowledge, the */
-	$"2073 6D75 6767 6C65 7273 2065 6C65 6374"            /*  smugglers elect */
-	$"2079 6F75 2043 6170 7461 696E 206F 6E20"            /*  you Captain on  */
-	$"7468 6520 7370 6F74 2E20 5468 6174 206E"            /* the spot. That n */
-	$"6967 6874 2079 6F75 206C 6561 6420 7468"            /* ight you lead th */
-	$"6520 7374 7572 6479 2062 616E 6420 696E"            /* e sturdy band in */
-	$"2061 2073 6E65 616B 2061 7474 6163 6B20"            /*  a sneak attack  */
-	$"6F6E 2061 2073 6D61 6C6C 2073 6869 7020"            /* on a small ship  */
-	$"7269 6469 6E67 2061 7420 616E 6368 6F72"            /* riding at anchor */
-	$"2100"                                               /* !. */
-};
-
-/* text (\r = new line): */
-/*   The smugglers sneer at your ignorance, but need a strong back to haul cargoes ashore. Eager to escape debt slavery, you join. But alas, your comrades have more surprises in store for you! */
-data 'CStr' (16, purgeable) {
-	$"5468 6520 736D 7567 676C 6572 7320 736E"            /* The smugglers sn */
-	$"6565 7220 6174 2079 6F75 7220 6967 6E6F"            /* eer at your igno */
-	$"7261 6E63 652C 2062 7574 206E 6565 6420"            /* rance, but need  */
-	$"6120 7374 726F 6E67 2062 6163 6B20 746F"            /* a strong back to */
-	$"2068 6175 6C20 6361 7267 6F65 7320 6173"            /*  haul cargoes as */
-	$"686F 7265 2E20 4561 6765 7220 746F 2065"            /* hore. Eager to e */
-	$"7363 6170 6520 6465 6274 2073 6C61 7665"            /* scape debt slave */
-	$"7279 2C20 796F 7520 6A6F 696E 2E20 4275"            /* ry, you join. Bu */
-	$"7420 616C 6173 2C20 796F 7572 2063 6F6D"            /* t alas, your com */
-	$"7261 6465 7320 6861 7665 206D 6F72 6520"            /* rades have more  */
-	$"7375 7270 7269 7365 7320 696E 2073 746F"            /* surprises in sto */
-	$"7265 2066 6F72 2079 6F75 2100"                      /* re for you!. */
-};
-
-/* text (\r = new line): */
-/*   You sail to a friendly port nearby. A family friend introduces you to the governor. He provides a “Letter of Marque” authorizing attacks on enemy ships. Now you are ready to seek your fame and fortune on the Spanish Main! */
-data 'CStr' (17, purgeable) {
-	$"596F 7520 7361 696C 2074 6F20 6120 6672"            /* You sail to a fr */
-	$"6965 6E64 6C79 2070 6F72 7420 6E65 6172"            /* iendly port near */
-	$"6279 2E20 4120 6661 6D69 6C79 2066 7269"            /* by. A family fri */
-	$"656E 6420 696E 7472 6F64 7563 6573 2079"            /* end introduces y */
-	$"6F75 2074 6F20 7468 6520 676F 7665 726E"            /* ou to the govern */
-	$"6F72 2E20 4865 2070 726F 7669 6465 7320"            /* or. He provides  */
-	$"6120 D24C 6574 7465 7220 6F66 204D 6172"            /* a “Letter of Mar */
-	$"7175 65D3 2061 7574 686F 7269 7A69 6E67"            /* que” authorizing */
-	$"2061 7474 6163 6B73 206F 6E20 656E 656D"            /*  attacks on enem */
-	$"7920 7368 6970 732E 204E 6F77 2079 6F75"            /* y ships. Now you */
-	$"2061 7265 2072 6561 6479 2074 6F20 7365"            /*  are ready to se */
-	$"656B 2079 6F75 7220 6661 6D65 2061 6E64"            /* ek your fame and */
-	$"2066 6F72 7475 6E65 206F 6E20 7468 6520"            /*  fortune on the  */
-	$"5370 616E 6973 6820 4D61 696E 2100"                 /* Spanish Main!. */
-};
-
-/* text (\r = new line): */
-/*   Young and poor, you seek your fortune in the New World. To purchase passage, you indenture yourself, binding you to work on a sugar plantation for five years as payment. But on the plantation your debts only grow. */
-data 'CStr' (18, purgeable) {
-	$"596F 756E 6720 616E 6420 706F 6F72 2C20"            /* Young and poor,  */
-	$"796F 7520 7365 656B 2079 6F75 7220 666F"            /* you seek your fo */
-	$"7274 756E 6520 696E 2074 6865 204E 6577"            /* rtune in the New */
-	$"2057 6F72 6C64 2E20 546F 2070 7572 6368"            /*  World. To purch */
-	$"6173 6520 7061 7373 6167 652C 2079 6F75"            /* ase passage, you */
-	$"2069 6E64 656E 7475 7265 2079 6F75 7273"            /*  indenture yours */
-	$"656C 662C 2062 696E 6469 6E67 2079 6F75"            /* elf, binding you */
-	$"2074 6F20 776F 726B 206F 6E20 6120 7375"            /*  to work on a su */
-	$"6761 7220 706C 616E 7461 7469 6F6E 2066"            /* gar plantation f */
-	$"6F72 2066 6976 6520 7965 6172 7320 6173"            /* or five years as */
-	$"2070 6179 6D65 6E74 2E20 4275 7420 6F6E"            /*  payment. But on */
-	$"2074 6865 2070 6C61 6E74 6174 696F 6E20"            /*  the plantation  */
-	$"796F 7572 2064 6562 7473 206F 6E6C 7920"            /* your debts only  */
-	$"6772 6F77 2E00"                                     /* grow.. */
-};
-
-/* text (\r = new line): */
-/*   You decide to escape this life of debt slavery. You ask some local seamen about joining the “brethren of the coast.” “Aye, mate,” they reply, “but do you know when the %h arrives at %s in %u, Mr. %s?” */
-data 'CStr' (19, purgeable) {
-	$"596F 7520 6465 6369 6465 2074 6F20 6573"            /* You decide to es */
-	$"6361 7065 2074 6869 7320 6C69 6665 206F"            /* cape this life o */
-	$"6620 6465 6274 2073 6C61 7665 7279 2E20"            /* f debt slavery.  */
-	$"596F 7520 6173 6B20 736F 6D65 206C 6F63"            /* You ask some loc */
-	$"616C 2073 6561 6D65 6E20 6162 6F75 7420"            /* al seamen about  */
-	$"6A6F 696E 696E 6720 7468 6520 D262 7265"            /* joining the “bre */
-	$"7468 7265 6E20 6F66 2074 6865 2063 6F61"            /* thren of the coa */
-	$"7374 2ED3 20D2 4179 652C 206D 6174 652C"            /* st.” “Aye, mate, */
-	$"D320 7468 6579 2072 6570 6C79 2C20 D262"            /* ” they reply, “b */
-	$"7574 2064 6F20 796F 7520 6B6E 6F77 2077"            /* ut do you know w */
-	$"6865 6E20 7468 6520 2568 2061 7272 6976"            /* hen the %h arriv */
-	$"6573 2061 7420 2573 2069 6E20 2575 2C20"            /* es at %s in %u,  */
-	$"4D72 2E20 2573 3FD3 00"                             /* Mr. %s?”. */
-};
-
-/* text (\r = new line): */
-/*   The seamen are really buccaneers! In need of knowledge, they invite you to join their party. But the voyage is unprofitable. The men decide new leadership is required. They nominate you to duel the captain for command of the ship! */
-data 'CStr' (20, purgeable) {
-	$"5468 6520 7365 616D 656E 2061 7265 2072"            /* The seamen are r */
-	$"6561 6C6C 7920 6275 6363 616E 6565 7273"            /* eally buccaneers */
-	$"2120 496E 206E 6565 6420 6F66 206B 6E6F"            /* ! In need of kno */
-	$"776C 6564 6765 2C20 7468 6579 2069 6E76"            /* wledge, they inv */
-	$"6974 6520 796F 7520 746F 206A 6F69 6E20"            /* ite you to join  */
-	$"7468 6569 7220 7061 7274 792E 2042 7574"            /* their party. But */
-	$"2074 6865 2076 6F79 6167 6520 6973 2075"            /*  the voyage is u */
-	$"6E70 726F 6669 7461 626C 652E 2054 6865"            /* nprofitable. The */
-	$"206D 656E 2064 6563 6964 6520 6E65 7720"            /*  men decide new  */
-	$"6C65 6164 6572 7368 6970 2069 7320 7265"            /* leadership is re */
-	$"7175 6972 6564 2E20 5468 6579 206E 6F6D"            /* quired. They nom */
-	$"696E 6174 6520 796F 7520 746F 2064 7565"            /* inate you to due */
-	$"6C20 7468 6520 6361 7074 6169 6E20 666F"            /* l the captain fo */
-	$"7220 636F 6D6D 616E 6420 6F66 2074 6865"            /* r command of the */
-	$"2073 6869 7021 00"                                  /*  ship!. */
-};
-
-/* text (\r = new line): */
-/*   You are happy living as an honest seamen, but your uncle gambles away all the family’s money. To help feed your starving mother you steal a piece of bread from the back door of an aristocrat’s mansion — and are caught! */
-data 'CStr' (21, purgeable) {
-	$"596F 7520 6172 6520 6861 7070 7920 6C69"            /* You are happy li */
-	$"7669 6E67 2061 7320 616E 2068 6F6E 6573"            /* ving as an hones */
-	$"7420 7365 616D 656E 2C20 6275 7420 796F"            /* t seamen, but yo */
-	$"7572 2075 6E63 6C65 2067 616D 626C 6573"            /* ur uncle gambles */
-	$"2061 7761 7920 616C 6C20 7468 6520 6661"            /*  away all the fa */
-	$"6D69 6C79 D573 206D 6F6E 6579 2E20 546F"            /* mily’s money. To */
-	$"2068 656C 7020 6665 6564 2079 6F75 7220"            /*  help feed your  */
-	$"7374 6172 7669 6E67 206D 6F74 6865 7220"            /* starving mother  */
-	$"796F 7520 7374 6561 6C20 6120 7069 6563"            /* you steal a piec */
-	$"6520 6F66 2062 7265 6164 2066 726F 6D20"            /* e of bread from  */
-	$"7468 6520 6261 636B 2064 6F6F 7220 6F66"            /* the back door of */
-	$"2061 6E20 6172 6973 746F 6372 6174 D573"            /*  an aristocrat’s */
-	$"206D 616E 7369 6F6E 20D1 2061 6E64 2061"            /*  mansion — and a */
-	$"7265 2063 6175 6768 7421 00"                        /* re caught!. */
-};
-
-/* text (\r = new line): */
-/*   After months waiting in a foul prison, the Judge hears your case. “You common scum don’t take the law seriously!” he snarls. “Transportation to the colonies for ten years hard labor will teach you some honest work!” */
-data 'CStr' (22, purgeable) {
-	$"4166 7465 7220 6D6F 6E74 6873 2077 6169"            /* After months wai */
-	$"7469 6E67 2069 6E20 6120 666F 756C 2070"            /* ting in a foul p */
-	$"7269 736F 6E2C 2074 6865 204A 7564 6765"            /* rison, the Judge */
-	$"2068 6561 7273 2079 6F75 7220 6361 7365"            /*  hears your case */
-	$"2E20 D259 6F75 2063 6F6D 6D6F 6E20 7363"            /* . “You common sc */
-	$"756D 2064 6F6E D574 2074 616B 6520 7468"            /* um don’t take th */
-	$"6520 6C61 7720 7365 7269 6F75 736C 7921"            /* e law seriously! */
-	$"D320 6865 2073 6E61 726C 732E 20D2 5472"            /* ” he snarls. “Tr */
-	$"616E 7370 6F72 7461 7469 6F6E 2074 6F20"            /* ansportation to  */
-	$"7468 6520 636F 6C6F 6E69 6573 2066 6F72"            /* the colonies for */
-	$"2074 656E 2079 6561 7273 2068 6172 6420"            /*  ten years hard  */
-	$"6C61 626F 7220 7769 6C6C 2074 6561 6368"            /* labor will teach */
-	$"2079 6F75 2073 6F6D 6520 686F 6E65 7374"            /*  you some honest */
-	$"2077 6F72 6B21 D300"                                /*  work!”. */
-};
-
-/* text (\r = new line): */
-/*   You and your sturdy band sail to a friendly port. There you arm and provision the ship. Your charismatic personality brings flocks of recruits from the taverns, each seeking new wealth on the Spanish Main! */
-data 'CStr' (23, purgeable) {
-	$"596F 7520 616E 6420 796F 7572 2073 7475"            /* You and your stu */
-	$"7264 7920 6261 6E64 2073 6169 6C20 746F"            /* rdy band sail to */
-	$"2061 2066 7269 656E 646C 7920 706F 7274"            /*  a friendly port */
-	$"2E20 5468 6572 6520 796F 7520 6172 6D20"            /* . There you arm  */
-	$"616E 6420 7072 6F76 6973 696F 6E20 7468"            /* and provision th */
-	$"6520 7368 6970 2E20 596F 7572 2063 6861"            /* e ship. Your cha */
-	$"7269 736D 6174 6963 2070 6572 736F 6E61"            /* rismatic persona */
-	$"6C69 7479 2062 7269 6E67 7320 666C 6F63"            /* lity brings floc */
-	$"6B73 206F 6620 7265 6372 7569 7473 2066"            /* ks of recruits f */
-	$"726F 6D20 7468 6520 7461 7665 726E 732C"            /* rom the taverns, */
-	$"2065 6163 6820 7365 656B 696E 6720 6E65"            /*  each seeking ne */
-	$"7720 7765 616C 7468 206F 6E20 7468 6520"            /* w wealth on the  */
-	$"5370 616E 6973 6820 4D61 696E 2100"                 /* Spanish Main!. */
-};
-
-/* text (\r = new line): */
-/*   The governor of San Juan pockets your gold and smiles. “It gives me great pleasure to award you this commission as ensign in the Costa Garda.” He laughs. “Now you can legally repay those foreign devils we’ve suffered from for too long.” */
-data 'CStr' (24, purgeable) {
-	$"5468 6520 676F 7665 726E 6F72 206F 6620"            /* The governor of  */
-	$"5361 6E20 4A75 616E 2070 6F63 6B65 7473"            /* San Juan pockets */
-	$"2079 6F75 7220 676F 6C64 2061 6E64 2073"            /*  your gold and s */
-	$"6D69 6C65 732E 20D2 4974 2067 6976 6573"            /* miles. “It gives */
-	$"206D 6520 6772 6561 7420 706C 6561 7375"            /*  me great pleasu */
-	$"7265 2074 6F20 6177 6172 6420 796F 7520"            /* re to award you  */
-	$"7468 6973 2063 6F6D 6D69 7373 696F 6E20"            /* this commission  */
-	$"6173 2065 6E73 6967 6E20 696E 2074 6865"            /* as ensign in the */
-	$"2043 6F73 7461 2047 6172 6461 2ED3 2048"            /*  Costa Garda.” H */
-	$"6520 6C61 7567 6873 2E20 D24E 6F77 2079"            /* e laughs. “Now y */
-	$"6F75 2063 616E 206C 6567 616C 6C79 2072"            /* ou can legally r */
-	$"6570 6179 2074 686F 7365 2066 6F72 6569"            /* epay those forei */
-	$"676E 2064 6576 696C 7320 7765 D576 6520"            /* gn devils we’ve  */
-	$"7375 6666 6572 6564 2066 726F 6D20 666F"            /* suffered from fo */
-	$"7220 746F 6F20 6C6F 6E67 2ED3 00"                   /* r too long.”. */
-};
-
-/* text (\r = new line): */
-/*   “Of course,” the governor continues, “you are obliged to protect our shipping too. But to be sure you know the difference, perhaps you will tell me when the %h arrives at %s in %u, Mr. %s?” */
-data 'CStr' (25, purgeable) {
-	$"D24F 6620 636F 7572 7365 2CD3 2074 6865"            /* “Of course,” the */
-	$"2067 6F76 6572 6E6F 7220 636F 6E74 696E"            /*  governor contin */
-	$"7565 732C 20D2 796F 7520 6172 6520 6F62"            /* ues, “you are ob */
-	$"6C69 6765 6420 746F 2070 726F 7465 6374"            /* liged to protect */
-	$"206F 7572 2073 6869 7070 696E 6720 746F"            /*  our shipping to */
-	$"6F2E 2042 7574 2074 6F20 6265 2073 7572"            /* o. But to be sur */
-	$"6520 796F 7520 6B6E 6F77 2074 6865 2064"            /* e you know the d */
-	$"6966 6665 7265 6E63 652C 2070 6572 6861"            /* ifference, perha */
-	$"7073 2079 6F75 2077 696C 6C20 7465 6C6C"            /* ps you will tell */
-	$"206D 6520 7768 656E 2074 6865 2025 6820"            /*  me when the %h  */
-	$"6172 7269 7665 7320 6174 2025 7320 696E"            /* arrives at %s in */
-	$"2025 752C 204D 722E 2025 733F D300"                 /*  %u, Mr. %s?”. */
-};
-
-/* text (\r = new line): */
-/*   On your first voyage a small convoy of enemy ships falls to your squadron. One enemy cuts grapples and starts away. “Take that ship,” your Captain yells, “and she’s yours!” Your party jumps aboard just in time! */
-data 'CStr' (26, purgeable) {
-	$"4F6E 2079 6F75 7220 6669 7273 7420 766F"            /* On your first vo */
-	$"7961 6765 2061 2073 6D61 6C6C 2063 6F6E"            /* yage a small con */
-	$"766F 7920 6F66 2065 6E65 6D79 2073 6869"            /* voy of enemy shi */
-	$"7073 2066 616C 6C73 2074 6F20 796F 7572"            /* ps falls to your */
-	$"2073 7175 6164 726F 6E2E 204F 6E65 2065"            /*  squadron. One e */
-	$"6E65 6D79 2063 7574 7320 6772 6170 706C"            /* nemy cuts grappl */
-	$"6573 2061 6E64 2073 7461 7274 7320 6177"            /* es and starts aw */
-	$"6179 2E20 D254 616B 6520 7468 6174 2073"            /* ay. “Take that s */
-	$"6869 702C D320 796F 7572 2043 6170 7461"            /* hip,” your Capta */
-	$"696E 2079 656C 6C73 2C20 D261 6E64 2073"            /* in yells, “and s */
-	$"6865 D573 2079 6F75 7273 21D3 2059 6F75"            /* he’s yours!” You */
-	$"7220 7061 7274 7920 6A75 6D70 7320 6162"            /* r party jumps ab */
-	$"6F61 7264 206A 7573 7420 696E 2074 696D"            /* oard just in tim */
-	$"6521 00"                                            /* e!. */
-};
-
-/* text (\r = new line): */
-/*   Victorious, you take the ship to a friendly port, where you repair, rearm, and provision it. With your promising reputation, finding a crew at the local tavern is no problem. In just a few weeks your sturdy band clamors to set sail! */
-data 'CStr' (27, purgeable) {
-	$"5669 6374 6F72 696F 7573 2C20 796F 7520"            /* Victorious, you  */
-	$"7461 6B65 2074 6865 2073 6869 7020 746F"            /* take the ship to */
-	$"2061 2066 7269 656E 646C 7920 706F 7274"            /*  a friendly port */
-	$"2C20 7768 6572 6520 796F 7520 7265 7061"            /* , where you repa */
-	$"6972 2C20 7265 6172 6D2C 2061 6E64 2070"            /* ir, rearm, and p */
-	$"726F 7669 7369 6F6E 2069 742E 2057 6974"            /* rovision it. Wit */
-	$"6820 796F 7572 2070 726F 6D69 7369 6E67"            /* h your promising */
-	$"2072 6570 7574 6174 696F 6E2C 2066 696E"            /*  reputation, fin */
-	$"6469 6E67 2061 2063 7265 7720 6174 2074"            /* ding a crew at t */
-	$"6865 206C 6F63 616C 2074 6176 6572 6E20"            /* he local tavern  */
-	$"6973 206E 6F20 7072 6F62 6C65 6D2E 2049"            /* is no problem. I */
-	$"6E20 6A75 7374 2061 2066 6577 2077 6565"            /* n just a few wee */
-	$"6B73 2079 6F75 7220 7374 7572 6479 2062"            /* ks your sturdy b */
-	$"616E 6420 636C 616D 6F72 7320 746F 2073"            /* and clamors to s */
-	$"6574 2073 6169 6C21 00"                             /* et sail!. */
-};
-
-/* text (\r = new line): */
-/*   Your answer is wrong! Distrustful of you, your commander assigns you to the place of greatest danger in the first battle. You must lead a leaky pinnace against a powerful warship manned by trained soldiers! */
-data 'CStr' (28, purgeable) {
-	$"596F 7572 2061 6E73 7765 7220 6973 2077"            /* Your answer is w */
-	$"726F 6E67 2120 4469 7374 7275 7374 6675"            /* rong! Distrustfu */
-	$"6C20 6F66 2079 6F75 2C20 796F 7572 2063"            /* l of you, your c */
-	$"6F6D 6D61 6E64 6572 2061 7373 6967 6E73"            /* ommander assigns */
-	$"2079 6F75 2074 6F20 7468 6520 706C 6163"            /*  you to the plac */
-	$"6520 6F66 2067 7265 6174 6573 7420 6461"            /* e of greatest da */
-	$"6E67 6572 2069 6E20 7468 6520 6669 7273"            /* nger in the firs */
-	$"7420 6261 7474 6C65 2E20 596F 7520 6D75"            /* t battle. You mu */
-	$"7374 206C 6561 6420 6120 6C65 616B 7920"            /* st lead a leaky  */
-	$"7069 6E6E 6163 6520 6167 6169 6E73 7420"            /* pinnace against  */
-	$"6120 706F 7765 7266 756C 2077 6172 7368"            /* a powerful warsh */
-	$"6970 206D 616E 6E65 6420 6279 2074 7261"            /* ip manned by tra */
-	$"696E 6564 2073 6F6C 6469 6572 7321 00"              /* ined soldiers!. */
-};
-
-/* text (\r = new line): */
-/*   Defeated and seriously wounded, you are put ashore to recover. From that day forth you are called “unlucky.” Credit for ships and stores is unavailable, and only the lowest, most desperate seamen sign with you. */
-data 'CStr' (29, purgeable) {
-	$"4465 6665 6174 6564 2061 6E64 2073 6572"            /* Defeated and ser */
-	$"696F 7573 6C79 2077 6F75 6E64 6564 2C20"            /* iously wounded,  */
-	$"796F 7520 6172 6520 7075 7420 6173 686F"            /* you are put asho */
-	$"7265 2074 6F20 7265 636F 7665 722E 2046"            /* re to recover. F */
-	$"726F 6D20 7468 6174 2064 6179 2066 6F72"            /* rom that day for */
-	$"7468 2079 6F75 2061 7265 2063 616C 6C65"            /* th you are calle */
-	$"6420 D275 6E6C 7563 6B79 2ED3 2043 7265"            /* d “unlucky.” Cre */
-	$"6469 7420 666F 7220 7368 6970 7320 616E"            /* dit for ships an */
-	$"6420 7374 6F72 6573 2069 7320 756E 6176"            /* d stores is unav */
-	$"6169 6C61 626C 652C 2061 6E64 206F 6E6C"            /* ailable, and onl */
-	$"7920 7468 6520 6C6F 7765 7374 2C20 6D6F"            /* y the lowest, mo */
-	$"7374 2064 6573 7065 7261 7465 2073 6561"            /* st desperate sea */
-	$"6D65 6E20 7369 676E 2077 6974 6820 796F"            /* men sign with yo */
-	$"752E 00"                                            /* u.. */
-};
-
-/* text (\r = new line): */
-/*   As a Protestant sea captain in Catholic France, you and your family are imprisoned by order of Cardinal Richelieu. Finally, an old friend of high station visits. You plead with him, “Let me leave France for the New World!” */
-data 'CStr' (31, purgeable) {
-	$"4173 2061 2050 726F 7465 7374 616E 7420"            /* As a Protestant  */
-	$"7365 6120 6361 7074 6169 6E20 696E 2043"            /* sea captain in C */
-	$"6174 686F 6C69 6320 4672 616E 6365 2C20"            /* atholic France,  */
-	$"796F 7520 616E 6420 796F 7572 2066 616D"            /* you and your fam */
-	$"696C 7920 6172 6520 696D 7072 6973 6F6E"            /* ily are imprison */
-	$"6564 2062 7920 6F72 6465 7220 6F66 2043"            /* ed by order of C */
-	$"6172 6469 6E61 6C20 5269 6368 656C 6965"            /* ardinal Richelie */
-	$"752E 2046 696E 616C 6C79 2C20 616E 206F"            /* u. Finally, an o */
-	$"6C64 2066 7269 656E 6420 6F66 2068 6967"            /* ld friend of hig */
-	$"6820 7374 6174 696F 6E20 7669 7369 7473"            /* h station visits */
-	$"2E20 596F 7520 706C 6561 6420 7769 7468"            /* . You plead with */
-	$"2068 696D 2C20 D24C 6574 206D 6520 6C65"            /*  him, “Let me le */
-	$"6176 6520 4672 616E 6365 2066 6F72 2074"            /* ave France for t */
-	$"6865 204E 6577 2057 6F72 6C64 21D3 00"              /* he New World!”. */
-};
-
-/* text (\r = new line): */
-/*   Years ago your family settled in the New World. Then a rich, grasping nobleman used a corrupt judge to seize the family lands and imprison you. You escape and begin a long search for your lost family. */
-data 'CStr' (32, purgeable) {
-	$"5965 6172 7320 6167 6F20 796F 7572 2066"            /* Years ago your f */
-	$"616D 696C 7920 7365 7474 6C65 6420 696E"            /* amily settled in */
-	$"2074 6865 204E 6577 2057 6F72 6C64 2E20"            /*  the New World.  */
-	$"5468 656E 2061 2072 6963 682C 2067 7261"            /* Then a rich, gra */
-	$"7370 696E 6720 6E6F 626C 656D 616E 2075"            /* sping nobleman u */
-	$"7365 6420 6120 636F 7272 7570 7420 6A75"            /* sed a corrupt ju */
-	$"6467 6520 746F 2073 6569 7A65 2074 6865"            /* dge to seize the */
-	$"2066 616D 696C 7920 6C61 6E64 7320 616E"            /*  family lands an */
-	$"6420 696D 7072 6973 6F6E 2079 6F75 2E20"            /* d imprison you.  */
-	$"596F 7520 6573 6361 7065 2061 6E64 2062"            /* You escape and b */
-	$"6567 696E 2061 206C 6F6E 6720 7365 6172"            /* egin a long sear */
-	$"6368 2066 6F72 2079 6F75 7220 6C6F 7374"            /* ch for your lost */
-	$"2066 616D 696C 792E 00"                             /*  family.. */
-};
-
-/* text (\r = new line): */
-/*   Finally, you encounter sailors in a portside tavern, down to their last few gold doubloons. “Mate,” they call, “help us refill our purses. Come tell us, when does the %h arrive at %s in %u, Mr. %s?” */
-data 'CStr' (33, purgeable) {
-	$"4669 6E61 6C6C 792C 2079 6F75 2065 6E63"            /* Finally, you enc */
-	$"6F75 6E74 6572 2073 6169 6C6F 7273 2069"            /* ounter sailors i */
-	$"6E20 6120 706F 7274 7369 6465 2074 6176"            /* n a portside tav */
-	$"6572 6E2C 2064 6F77 6E20 746F 2074 6865"            /* ern, down to the */
-	$"6972 206C 6173 7420 6665 7720 676F 6C64"            /* ir last few gold */
-	$"2064 6F75 626C 6F6F 6E73 2E20 D24D 6174"            /*  doubloons. “Mat */
-	$"652C D320 7468 6579 2063 616C 6C2C 20D2"            /* e,” they call, “ */
-	$"6865 6C70 2075 7320 7265 6669 6C6C 206F"            /* help us refill o */
-	$"7572 2070 7572 7365 732E 2043 6F6D 6520"            /* ur purses. Come  */
-	$"7465 6C6C 2075 732C 2077 6865 6E20 646F"            /* tell us, when do */
-	$"6573 2074 6865 2025 6820 6172 7269 7665"            /* es the %h arrive */
-	$"2061 7420 2573 2069 6E20 2575 2C20 4D72"            /*  at %s in %u, Mr */
-	$"2E20 2573 3FD3 00"                                  /* . %s?”. */
-};
-
-/* text (\r = new line): */
-/*   Your skill as a merchant captain is famous throughout Europe. The best traders employ you. Finally, an officer of the powerful West Indies Company approaches you with a proposition to command a voyage to the Indies. */
-data 'CStr' (34, purgeable) {
-	$"596F 7572 2073 6B69 6C6C 2061 7320 6120"            /* Your skill as a  */
-	$"6D65 7263 6861 6E74 2063 6170 7461 696E"            /* merchant captain */
-	$"2069 7320 6661 6D6F 7573 2074 6872 6F75"            /*  is famous throu */
-	$"6768 6F75 7420 4575 726F 7065 2E20 5468"            /* ghout Europe. Th */
-	$"6520 6265 7374 2074 7261 6465 7273 2065"            /* e best traders e */
-	$"6D70 6C6F 7920 796F 752E 2046 696E 616C"            /* mploy you. Final */
-	$"6C79 2C20 616E 206F 6666 6963 6572 206F"            /* ly, an officer o */
-	$"6620 7468 6520 706F 7765 7266 756C 2057"            /* f the powerful W */
-	$"6573 7420 496E 6469 6573 2043 6F6D 7061"            /* est Indies Compa */
-	$"6E79 2061 7070 726F 6163 6865 7320 796F"            /* ny approaches yo */
-	$"7520 7769 7468 2061 2070 726F 706F 7369"            /* u with a proposi */
-	$"7469 6F6E 2074 6F20 636F 6D6D 616E 6420"            /* tion to command  */
-	$"6120 766F 7961 6765 2074 6F20 7468 6520"            /* a voyage to the  */
-	$"496E 6469 6573 2E00"                                /* Indies.. */
-};
-
-/* text (\r = new line): */
-/*   A few months later your sturdy ship and crew are in the West Indies. You encounter a Spanish ship and hail them, only to find yourself boarded! “Foreign heretic scum aren’t permitted here,” says their leader, drawing his sword. */
-data 'CStr' (35, purgeable) {
-	$"4120 6665 7720 6D6F 6E74 6873 206C 6174"            /* A few months lat */
-	$"6572 2079 6F75 7220 7374 7572 6479 2073"            /* er your sturdy s */
-	$"6869 7020 616E 6420 6372 6577 2061 7265"            /* hip and crew are */
-	$"2069 6E20 7468 6520 5765 7374 2049 6E64"            /*  in the West Ind */
-	$"6965 732E 2059 6F75 2065 6E63 6F75 6E74"            /* ies. You encount */
-	$"6572 2061 2053 7061 6E69 7368 2073 6869"            /* er a Spanish shi */
-	$"7020 616E 6420 6861 696C 2074 6865 6D2C"            /* p and hail them, */
-	$"206F 6E6C 7920 746F 2066 696E 6420 796F"            /*  only to find yo */
-	$"7572 7365 6C66 2062 6F61 7264 6564 2120"            /* urself boarded!  */
-	$"D246 6F72 6569 676E 2068 6572 6574 6963"            /* “Foreign heretic */
-	$"2073 6375 6D20 6172 656E D574 2070 6572"            /*  scum aren’t per */
-	$"6D69 7474 6564 2068 6572 652C D320 7361"            /* mitted here,” sa */
-	$"7973 2074 6865 6972 206C 6561 6465 722C"            /* ys their leader, */
-	$"2064 7261 7769 6E67 2068 6973 2073 776F"            /*  drawing his swo */
-	$"7264 2E00"                                          /* rd.. */
-};
-
-/* text (\r = new line): */
-/*   Born into a family of sailors, you too wish to seek your fortune at sea. The current war offers many opportunities in the West Indies for an enterprising young man. The tales of old, wealthy privateer captains stir your blood. */
-data 'CStr' (36, purgeable) {
-	$"426F 726E 2069 6E74 6F20 6120 6661 6D69"            /* Born into a fami */
-	$"6C79 206F 6620 7361 696C 6F72 732C 2079"            /* ly of sailors, y */
-	$"6F75 2074 6F6F 2077 6973 6820 746F 2073"            /* ou too wish to s */
-	$"6565 6B20 796F 7572 2066 6F72 7475 6E65"            /* eek your fortune */
-	$"2061 7420 7365 612E 2054 6865 2063 7572"            /*  at sea. The cur */
-	$"7265 6E74 2077 6172 206F 6666 6572 7320"            /* rent war offers  */
-	$"6D61 6E79 206F 7070 6F72 7475 6E69 7469"            /* many opportuniti */
-	$"6573 2069 6E20 7468 6520 5765 7374 2049"            /* es in the West I */
-	$"6E64 6965 7320 666F 7220 616E 2065 6E74"            /* ndies for an ent */
-	$"6572 7072 6973 696E 6720 796F 756E 6720"            /* erprising young  */
-	$"6D61 6E2E 2054 6865 2074 616C 6573 206F"            /* man. The tales o */
-	$"6620 6F6C 642C 2077 6561 6C74 6879 2070"            /* f old, wealthy p */
-	$"7269 7661 7465 6572 2063 6170 7461 696E"            /* rivateer captain */
-	$"7320 7374 6972 2079 6F75 7220 626C 6F6F"            /* s stir your bloo */
-	$"642E 00"                                            /* d.. */
-};
-
-/* text (\r = new line): */
-/*   You decide to seek a life of adventure. In a seaside tavern you meet a famous captain. “I need recent news,” he says; “pray tell, when does the %h arrive at %s in %u, Mr. %s?” */
-data 'CStr' (37, purgeable) {
-	$"596F 7520 6465 6369 6465 2074 6F20 7365"            /* You decide to se */
-	$"656B 2061 206C 6966 6520 6F66 2061 6476"            /* ek a life of adv */
-	$"656E 7475 7265 2E20 496E 2061 2073 6561"            /* enture. In a sea */
-	$"7369 6465 2074 6176 6572 6E20 796F 7520"            /* side tavern you  */
-	$"6D65 6574 2061 2066 616D 6F75 7320 6361"            /* meet a famous ca */
-	$"7074 6169 6E2E 20D2 4920 6E65 6564 2072"            /* ptain. “I need r */
-	$"6563 656E 7420 6E65 7773 2CD3 2068 6520"            /* ecent news,” he  */
-	$"7361 7973 3B20 D270 7261 7920 7465 6C6C"            /* says; “pray tell */
-	$"2C20 7768 656E 2064 6F65 7320 7468 6520"            /* , when does the  */
-	$"2568 2061 7272 6976 6520 6174 2025 7320"            /* %h arrive at %s  */
-	$"696E 2025 752C 204D 722E 2025 733F D300"            /* in %u, Mr. %s?”. */
-};
-
-/* text (\r = new line): */
-/*   As a young man you fled your family’s debt slavery on a sugar plantation. You live among the buccaneers of the coast, learning to shoot, to handle a sword, to handle a ship. Most importantly, you learn bravery and leadership. */
-data 'CStr' (38, purgeable) {
-	$"4173 2061 2079 6F75 6E67 206D 616E 2079"            /* As a young man y */
-	$"6F75 2066 6C65 6420 796F 7572 2066 616D"            /* ou fled your fam */
-	$"696C 79D5 7320 6465 6274 2073 6C61 7665"            /* ily’s debt slave */
-	$"7279 206F 6E20 6120 7375 6761 7220 706C"            /* ry on a sugar pl */
-	$"616E 7461 7469 6F6E 2E20 596F 7520 6C69"            /* antation. You li */
-	$"7665 2061 6D6F 6E67 2074 6865 2062 7563"            /* ve among the buc */
-	$"6361 6E65 6572 7320 6F66 2074 6865 2063"            /* caneers of the c */
-	$"6F61 7374 2C20 6C65 6172 6E69 6E67 2074"            /* oast, learning t */
-	$"6F20 7368 6F6F 742C 2074 6F20 6861 6E64"            /* o shoot, to hand */
-	$"6C65 2061 2073 776F 7264 2C20 746F 2068"            /* le a sword, to h */
-	$"616E 646C 6520 6120 7368 6970 2E20 4D6F"            /* andle a ship. Mo */
-	$"7374 2069 6D70 6F72 7461 6E74 6C79 2C20"            /* st importantly,  */
-	$"796F 7520 6C65 6172 6E20 6272 6176 6572"            /* you learn braver */
-	$"7920 616E 6420 6C65 6164 6572 7368 6970"            /* y and leadership */
-	$"2E00"                                               /* .. */
-};
-
-/* text (\r = new line): */
-/*   You are born into a merchant sailor family, inheriting a ship. Alas, the new restrictive trade laws of England and France make most voyages unprofitable. Then you hear that enforcement of these regulations is lax in the Indies. */
-data 'CStr' (39, purgeable) {
-	$"596F 7520 6172 6520 626F 726E 2069 6E74"            /* You are born int */
-	$"6F20 6120 6D65 7263 6861 6E74 2073 6169"            /* o a merchant sai */
-	$"6C6F 7220 6661 6D69 6C79 2C20 696E 6865"            /* lor family, inhe */
-	$"7269 7469 6E67 2061 2073 6869 702E 2041"            /* riting a ship. A */
-	$"6C61 732C 2074 6865 206E 6577 2072 6573"            /* las, the new res */
-	$"7472 6963 7469 7665 2074 7261 6465 206C"            /* trictive trade l */
-	$"6177 7320 6F66 2045 6E67 6C61 6E64 2061"            /* aws of England a */
-	$"6E64 2046 7261 6E63 6520 6D61 6B65 206D"            /* nd France make m */
-	$"6F73 7420 766F 7961 6765 7320 756E 7072"            /* ost voyages unpr */
-	$"6F66 6974 6162 6C65 2E20 5468 656E 2079"            /* ofitable. Then y */
-	$"6F75 2068 6561 7220 7468 6174 2065 6E66"            /* ou hear that enf */
-	$"6F72 6365 6D65 6E74 206F 6620 7468 6573"            /* orcement of thes */
-	$"6520 7265 6775 6C61 7469 6F6E 7320 6973"            /* e regulations is */
-	$"206C 6178 2069 6E20 7468 6520 496E 6469"            /*  lax in the Indi */
-	$"6573 2E00"                                          /* es.. */
-};
-
-/* text (\r = new line): */
-/*   On the eve of a great expedition, the leader falls ill! You claim knowledge of the West Indies and volunteer to take command of the voyage. “If you are so smart,” a patron asks, “tell me when the %h arrives at %s in %u, Mr. %s!” */
-data 'CStr' (40, purgeable) {
-	$"4F6E 2074 6865 2065 7665 206F 6620 6120"            /* On the eve of a  */
-	$"6772 6561 7420 6578 7065 6469 7469 6F6E"            /* great expedition */
-	$"2C20 7468 6520 6C65 6164 6572 2066 616C"            /* , the leader fal */
-	$"6C73 2069 6C6C 2120 596F 7520 636C 6169"            /* ls ill! You clai */
-	$"6D20 6B6E 6F77 6C65 6467 6520 6F66 2074"            /* m knowledge of t */
-	$"6865 2057 6573 7420 496E 6469 6573 2061"            /* he West Indies a */
-	$"6E64 2076 6F6C 756E 7465 6572 2074 6F20"            /* nd volunteer to  */
-	$"7461 6B65 2063 6F6D 6D61 6E64 206F 6620"            /* take command of  */
-	$"7468 6520 766F 7961 6765 2E20 D249 6620"            /* the voyage. “If  */
-	$"796F 7520 6172 6520 736F 2073 6D61 7274"            /* you are so smart */
-	$"2CD3 2061 2070 6174 726F 6E20 6173 6B73"            /* ,” a patron asks */
-	$"2C20 D274 656C 6C20 6D65 2077 6865 6E20"            /* , “tell me when  */
-	$"7468 6520 2568 2061 7272 6976 6573 2061"            /* the %h arrives a */
-	$"7420 2573 2069 6E20 2575 2C20 4D72 2E20"            /* t %s in %u, Mr.  */
-	$"2573 21D3 00"                                       /* %s!”. */
-};
-
-/* text (\r = new line): */
-/*   You carefully consult your */
-/*   notes and reply: */
-data 'CStr' (41, locked, preload) {
-	$"596F 7520 6361 7265 6675 6C6C 7920 636F"            /* You carefully co */
-	$"6E73 756C 7420 796F 7572 0D6E 6F74 6573"            /* nsult your.notes */
-	$"2061 6E64 2072 6570 6C79 3A00"                      /*  and reply:. */
-};
-
-/* text (\r = new line): */
-/*   “To be more precise, it will arrive... */
-/*     early in the month.” */
-/*     late in the month.” */
-data 'CStr' (42, locked, preload) {
-	$"D254 6F20 6265 206D 6F72 6520 7072 6563"            /* “To be more prec */
-	$"6973 652C 2069 7420 7769 6C6C 2061 7272"            /* ise, it will arr */
-	$"6976 652E 2E2E 0D20 2065 6172 6C79 2069"            /* ive....  early i */
-	$"6E20 7468 6520 6D6F 6E74 682E D30D 2020"            /* n the month.”.   */
-	$"6C61 7465 2069 6E20 7468 6520 6D6F 6E74"            /* late in the mont */
-	$"682E D300"                                          /* h.”. */
-};
-
-/* text (\r = new line): */
-/*   Your grasp of Spanish affairs pleases your patron. Soon you are commanding a trim ship, westward bound. But below decks, a rival plots against you. One calm evening the challenger steps forward, sword in hand! */
-data 'CStr' (43, purgeable) {
-	$"596F 7572 2067 7261 7370 206F 6620 5370"            /* Your grasp of Sp */
-	$"616E 6973 6820 6166 6661 6972 7320 706C"            /* anish affairs pl */
-	$"6561 7365 7320 796F 7572 2070 6174 726F"            /* eases your patro */
-	$"6E2E 2053 6F6F 6E20 796F 7520 6172 6520"            /* n. Soon you are  */
-	$"636F 6D6D 616E 6469 6E67 2061 2074 7269"            /* commanding a tri */
-	$"6D20 7368 6970 2C20 7765 7374 7761 7264"            /* m ship, westward */
-	$"2062 6F75 6E64 2E20 4275 7420 6265 6C6F"            /*  bound. But belo */
-	$"7720 6465 636B 732C 2061 2072 6976 616C"            /* w decks, a rival */
-	$"2070 6C6F 7473 2061 6761 696E 7374 2079"            /*  plots against y */
-	$"6F75 2E20 4F6E 6520 6361 6C6D 2065 7665"            /* ou. One calm eve */
-	$"6E69 6E67 2074 6865 2063 6861 6C6C 656E"            /* ning the challen */
-	$"6765 7220 7374 6570 7320 666F 7277 6172"            /* ger steps forwar */
-	$"642C 2073 776F 7264 2069 6E20 6861 6E64"            /* d, sword in hand */
-	$"2100"                                               /* !. */
-};
-
-/* text (\r = new line): */
-/*   A few days later you encounter a Spanish ship. You hail them, only to find yourself boarded! “Foreign heretic scum aren’t permitted here,” says their leader, drawing his sword. */
-data 'CStr' (44, purgeable) {
-	$"4120 6665 7720 6461 7973 206C 6174 6572"            /* A few days later */
-	$"2079 6F75 2065 6E63 6F75 6E74 6572 2061"            /*  you encounter a */
-	$"2053 7061 6E69 7368 2073 6869 702E 2059"            /*  Spanish ship. Y */
-	$"6F75 2068 6169 6C20 7468 656D 2C20 6F6E"            /* ou hail them, on */
-	$"6C79 2074 6F20 6669 6E64 2079 6F75 7273"            /* ly to find yours */
-	$"656C 6620 626F 6172 6465 6421 20D2 466F"            /* elf boarded! “Fo */
-	$"7265 6967 6E20 6865 7265 7469 6320 7363"            /* reign heretic sc */
-	$"756D 2061 7265 6ED5 7420 7065 726D 6974"            /* um aren’t permit */
-	$"7465 6420 6865 7265 2CD3 2073 6179 7320"            /* ted here,” says  */
-	$"7468 6569 7220 6C65 6164 6572 2C20 6472"            /* their leader, dr */
-	$"6177 696E 6720 6869 7320 7377 6F72 642E"            /* awing his sword. */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   Silver Train */
-data 'CStr' (64, locked, preload) {
-	$"5369 6C76 6572 2054 7261 696E 00"                   /* Silver Train. */
-};
-
-/* text (\r = new line): */
-/*   Treasure Fleet */
-data 'CStr' (65, locked, preload) {
-	$"5472 6561 7375 7265 2046 6C65 6574 00"              /* Treasure Fleet. */
-};
-
-/* text (\r = new line): */
-/*   Incognito */
-data 'CStr' (66, locked, preload) {
-	$"496E 636F 676E 6974 6F00"                           /* Incognito. */
-};
-
-/* text (\r = new line): */
-/*   Continue */
-data 'CStr' (67, locked, preload) {
-	$"436F 6E74 696E 7565 00"                             /* Continue. */
-};
-
-/* text (\r = new line): */
-/*   a few */
-data 'CStr' (71, locked, preload) {
-	$"6120 6665 7700"                                     /* a few. */
-};
-
-/* text (\r = new line): */
-/*   many */
-data 'CStr' (72, locked, preload) {
-	$"6D61 6E79 00"                                       /* many. */
-};
-
-/* text (\r = new line): */
-/*   Welcome to Pirates!™ Return with us to the golden age of buccaneering on the Spanish Main. */
-/*   Do you wish to... */
-/*     start a new career? */
-/*     continue a saved game? */
-/*     command a famous expedition? */
-/*     view the Hall of Fame? */
-data 'CStr' (128, locked, preload) {
-	$"5765 6C63 6F6D 6520 746F 2050 6972 6174"            /* Welcome to Pirat */
-	$"6573 21AA 2052 6574 7572 6E20 7769 7468"            /* es!™ Return with */
-	$"2075 7320 746F 2074 6865 2067 6F6C 6465"            /*  us to the golde */
-	$"6E20 6167 6520 6F66 2062 7563 6361 6E65"            /* n age of buccane */
-	$"6572 696E 6720 6F6E 2074 6865 2053 7061"            /* ering on the Spa */
-	$"6E69 7368 204D 6169 6E2E 0D44 6F20 796F"            /* nish Main..Do yo */
-	$"7520 7769 7368 2074 6F2E 2E2E 0D20 2073"            /* u wish to....  s */
-	$"7461 7274 2061 206E 6577 2063 6172 6565"            /* tart a new caree */
-	$"723F 0D20 2063 6F6E 7469 6E75 6520 6120"            /* r?.  continue a  */
-	$"7361 7665 6420 6761 6D65 3F0D 2020 636F"            /* saved game?.  co */
-	$"6D6D 616E 6420 6120 6661 6D6F 7573 2065"            /* mmand a famous e */
-	$"7870 6564 6974 696F 6E3F 0D20 2076 6965"            /* xpedition?.  vie */
-	$"7720 7468 6520 4861 6C6C 206F 6620 4661"            /* w the Hall of Fa */
-	$"6D65 3F00"                                          /* me?. */
-};
-
-/* text (\r = new line): */
-/*   Select an expedition: */
-/*     Battle of San Juan de Ulúa */
-/*        (John Hawkins, 1569) */
-/*     The Silver Train Ambush */
-/*        (Francis Drake, 1573) */
-/*     The Treasure Fleet */
-/*        (Piet Heyn, 1628) */
-/*     The Sack of Maracaibo */
-/*        (L’Ollonais, 1666) */
-/*     The King’s Pirate */
-/*        (Henry Morgan, 1671) */
-/*     The Last Expedition */
-/*        (Baron de Pointis, 1697) */
-data 'CStr' (129, purgeable) {
-	$"5365 6C65 6374 2061 6E20 6578 7065 6469"            /* Select an expedi */
-	$"7469 6F6E 3A0D 2020 4261 7474 6C65 206F"            /* tion:.  Battle o */
-	$"6620 5361 6E20 4A75 616E 2064 6520 556C"            /* f San Juan de Ul */
-	$"9C61 0D20 2020 2020 284A 6F68 6E20 4861"            /* úa.     (John Ha */
-	$"776B 696E 732C 2031 3536 3929 0D20 2054"            /* wkins, 1569).  T */
-	$"6865 2053 696C 7665 7220 5472 6169 6E20"            /* he Silver Train  */
-	$"416D 6275 7368 0D20 2020 2020 2846 7261"            /* Ambush.     (Fra */
-	$"6E63 6973 2044 7261 6B65 2C20 3135 3733"            /* ncis Drake, 1573 */
-	$"290D 2020 5468 6520 5472 6561 7375 7265"            /* ).  The Treasure */
-	$"2046 6C65 6574 0D20 2020 2020 2850 6965"            /*  Fleet.     (Pie */
-	$"7420 4865 796E 2C20 3136 3238 290D 2020"            /* t Heyn, 1628).   */
-	$"5468 6520 5361 636B 206F 6620 4D61 7261"            /* The Sack of Mara */
-	$"6361 6962 6F0D 2020 2020 2028 4CD5 4F6C"            /* caibo.     (L’Ol */
-	$"6C6F 6E61 6973 2C20 3136 3636 290D 2020"            /* lonais, 1666).   */
-	$"5468 6520 4B69 6E67 D573 2050 6972 6174"            /* The King’s Pirat */
-	$"650D 2020 2020 2028 4865 6E72 7920 4D6F"            /* e.     (Henry Mo */
-	$"7267 616E 2C20 3136 3731 290D 2020 5468"            /* rgan, 1671).  Th */
-	$"6520 4C61 7374 2045 7870 6564 6974 696F"            /* e Last Expeditio */
-	$"6E0D 2020 2020 2028 4261 726F 6E20 6465"            /* n.     (Baron de */
-	$"2050 6F69 6E74 6973 2C20 3136 3937 2900"            /*  Pointis, 1697). */
-};
-
-/* text (\r = new line): */
-/*   Do you wish to select a special historical period? */
-/*     No, thanks */
-/*     Yes */
-data 'CStr' (130, locked, preload) {
-	$"446F 2079 6F75 2077 6973 6820 746F 2073"            /* Do you wish to s */
-	$"656C 6563 7420 6120 7370 6563 6961 6C20"            /* elect a special  */
-	$"6869 7374 6F72 6963 616C 2070 6572 696F"            /* historical perio */
-	$"643F 0D20 204E 6F2C 2074 6861 6E6B 730D"            /* d?.  No, thanks. */
-	$"2020 5965 7300"                                     /*   Yes. */
-};
-
-/* text (\r = new line): */
-/*   Select a time period: */
-/*     The Silver Empire (1560) */
-/*     Merchants and Smugglers (1600) */
-/*     The New Colonists (1620) */
-/*     War for Profit (1640) */
-/*     The Buccaneer Heroes (1660) */
-/*     Pirates’ Sunset (1680) */
-data 'CStr' (131, purgeable) {
-	$"5365 6C65 6374 2061 2074 696D 6520 7065"            /* Select a time pe */
-	$"7269 6F64 3A0D 2020 5468 6520 5369 6C76"            /* riod:.  The Silv */
-	$"6572 2045 6D70 6972 6520 2831 3536 3029"            /* er Empire (1560) */
-	$"0D20 204D 6572 6368 616E 7473 2061 6E64"            /* .  Merchants and */
-	$"2053 6D75 6767 6C65 7273 2028 3136 3030"            /*  Smugglers (1600 */
-	$"290D 2020 5468 6520 4E65 7720 436F 6C6F"            /* ).  The New Colo */
-	$"6E69 7374 7320 2831 3632 3029 0D20 2057"            /* nists (1620).  W */
-	$"6172 2066 6F72 2050 726F 6669 7420 2831"            /* ar for Profit (1 */
-	$"3634 3029 0D20 2054 6865 2042 7563 6361"            /* 640).  The Bucca */
-	$"6E65 6572 2048 6572 6F65 7320 2831 3636"            /* neer Heroes (166 */
-	$"3029 0D20 2050 6972 6174 6573 D520 5375"            /* 0).  Pirates’ Su */
-	$"6E73 6574 2028 3136 3830 2900"                      /* nset (1680). */
-};
-
-/* text (\r = new line): */
-/*   What is your family name */
-/*   (Smith, Jones, etc.)? */
-data 'CStr' (133, purgeable) {
-	$"5768 6174 2069 7320 796F 7572 2066 616D"            /* What is your fam */
-	$"696C 7920 6E61 6D65 0D28 536D 6974 682C"            /* ily name.(Smith, */
-	$"204A 6F6E 6573 2C20 6574 632E 293F 00"              /*  Jones, etc.)?. */
-};
-
-/* text (\r = new line): */
-/*   Mr. %s, which difficulty level will you choose? */
-/*     Apprentice */
-/*     Journeyman */
-/*     Adventurer */
-/*     Swashbuckler */
-data 'CStr' (134, locked, preload) {
-	$"4D72 2E20 2573 2C20 7768 6963 6820 6469"            /* Mr. %s, which di */
-	$"6666 6963 756C 7479 206C 6576 656C 2077"            /* fficulty level w */
-	$"696C 6C20 796F 7520 6368 6F6F 7365 3F0D"            /* ill you choose?. */
-	$"2020 4170 7072 656E 7469 6365 0D20 204A"            /*   Apprentice.  J */
-	$"6F75 726E 6579 6D61 6E0D 2020 4164 7665"            /* ourneyman.  Adve */
-	$"6E74 7572 6572 0D20 2053 7761 7368 6275"            /* nturer.  Swashbu */
-	$"636B 6C65 7200"                                     /* ckler. */
-};
-
-/* text (\r = new line): */
-/*   Which special ability do you have? */
-/*     Skill at fencing */
-/*     Skill at navigation */
-/*     Skill at gunnery */
-/*     Wit and charm */
-/*     Skill at medicine */
-data 'CStr' (135, locked, preload) {
-	$"5768 6963 6820 7370 6563 6961 6C20 6162"            /* Which special ab */
-	$"696C 6974 7920 646F 2079 6F75 2068 6176"            /* ility do you hav */
-	$"653F 0D20 2053 6B69 6C6C 2061 7420 6665"            /* e?.  Skill at fe */
-	$"6E63 696E 670D 2020 536B 696C 6C20 6174"            /* ncing.  Skill at */
-	$"206E 6176 6967 6174 696F 6E0D 2020 536B"            /*  navigation.  Sk */
-	$"696C 6C20 6174 2067 756E 6E65 7279 0D20"            /* ill at gunnery.  */
-	$"2057 6974 2061 6E64 2063 6861 726D 0D20"            /*  Wit and charm.  */
-	$"2053 6B69 6C6C 2061 7420 6D65 6469 6369"            /*  Skill at medici */
-	$"6E65 00"                                            /* ne. */
-};
-
-/* text (\r = new line): */
-/*   The sailing master takes you aside. “Here in %s, you’ll probably be wantin’ to see the %s$0 governor and visit a tavern or two. The men’ll be anxious for plunder and adventure, so we needn’t be sightseein’ for too long. */
-/*    */
-data 'CStr' (136, purgeable) {
-	$"5468 6520 7361 696C 696E 6720 6D61 7374"            /* The sailing mast */
-	$"6572 2074 616B 6573 2079 6F75 2061 7369"            /* er takes you asi */
-	$"6465 2E20 D248 6572 6520 696E 2025 732C"            /* de. “Here in %s, */
-	$"2079 6F75 D56C 6C20 7072 6F62 6162 6C79"            /*  you’ll probably */
-	$"2062 6520 7761 6E74 696E D520 746F 2073"            /*  be wantin’ to s */
-	$"6565 2074 6865 2025 7324 3020 676F 7665"            /* ee the %s$0 gove */
-	$"726E 6F72 2061 6E64 2076 6973 6974 2061"            /* rnor and visit a */
-	$"2074 6176 6572 6E20 6F72 2074 776F 2E20"            /*  tavern or two.  */
-	$"5468 6520 6D65 6ED5 6C6C 2062 6520 616E"            /* The men’ll be an */
-	$"7869 6F75 7320 666F 7220 706C 756E 6465"            /* xious for plunde */
-	$"7220 616E 6420 6164 7665 6E74 7572 652C"            /* r and adventure, */
-	$"2073 6F20 7765 206E 6565 646E D574 2062"            /*  so we needn’t b */
-	$"6520 7369 6768 7473 6565 696E D520 666F"            /* e sightseein’ fo */
-	$"7220 746F 6F20 6C6F 6E67 2E0D 00"                   /* r too long... */
-};
-
-/* text (\r = new line): */
-/*   “The closest %s$0 city is %s, which lies %h days to the %s%s. */
-/*    */
-data 'CStr' (137, purgeable) {
-	$"D254 6865 2063 6C6F 7365 7374 2025 7324"            /* “The closest %s$ */
-	$"3020 6369 7479 2069 7320 2573 2C20 7768"            /* 0 city is %s, wh */
-	$"6963 6820 6C69 6573 2025 6820 6461 7973"            /* ich lies %h days */
-	$"2074 6F20 7468 6520 2573 2573 2E0D 00"              /*  to the %s%s... */
-};
-
-/* text (\r = new line): */
-/*   Are you sure you want to %h? */
-/*     Yes */
-/*     No */
-data 'CStr' (144, locked, preload) {
-	$"4172 6520 796F 7520 7375 7265 2079 6F75"            /* Are you sure you */
-	$"2077 616E 7420 746F 2025 683F 0D20 2059"            /*  want to %h?.  Y */
-	$"6573 0D20 204E 6F00"                                /* es.  No. */
-};
-
-/* text (\r = new line): */
-/*   The lure of the sea is strong, and you may still have a few good years left in you. Will you... */
-/*     remain in retirement? */
-/*     return to the pirate life? */
-data 'CStr' (192, locked, preload) {
-	$"5468 6520 6C75 7265 206F 6620 7468 6520"            /* The lure of the  */
-	$"7365 6120 6973 2073 7472 6F6E 672C 2061"            /* sea is strong, a */
-	$"6E64 2079 6F75 206D 6179 2073 7469 6C6C"            /* nd you may still */
-	$"2068 6176 6520 6120 6665 7720 676F 6F64"            /*  have a few good */
-	$"2079 6561 7273 206C 6566 7420 696E 2079"            /*  years left in y */
-	$"6F75 2E20 5769 6C6C 2079 6F75 2E2E 2E0D"            /* ou. Will you.... */
-	$"2020 7265 6D61 696E 2069 6E20 7265 7469"            /*   remain in reti */
-	$"7265 6D65 6E74 3F0D 2020 7265 7475 726E"            /* rement?.  return */
-	$"2074 6F20 7468 6520 7069 7261 7465 206C"            /*  to the pirate l */
-	$"6966 653F 00"                                       /* ife?. */
-};
-
-/* text (\r = new line): */
-/*   Do you wish to have your exploits recorded in the Pirate Hall of Fame? */
-/*     Yes */
-/*     No */
-data 'CStr' (193, locked, preload) {
-	$"446F 2079 6F75 2077 6973 6820 746F 2068"            /* Do you wish to h */
-	$"6176 6520 796F 7572 2065 7870 6C6F 6974"            /* ave your exploit */
-	$"7320 7265 636F 7264 6564 2069 6E20 7468"            /* s recorded in th */
-	$"6520 5069 7261 7465 2048 616C 6C20 6F66"            /* e Pirate Hall of */
-	$"2046 616D 653F 0D20 2059 6573 0D20 204E"            /*  Fame?.  Yes.  N */
-	$"6F00"                                               /* o. */
-};
-
-/* text (\r = new line): */
-/*   The Further Adventures */
-/*   of the Pirate %s... */
-data 'CStr' (194, locked, preload) {
-	$"5468 6520 4675 7274 6865 7220 4164 7665"            /* The Further Adve */
-	$"6E74 7572 6573 0D6F 6620 7468 6520 5069"            /* ntures.of the Pi */
-	$"7261 7465 2025 732E 2E2E 00"                        /* rate %s.... */
-};
-
-/* text (\r = new line): */
-/*   %s%h, making you %s member of your community. */
-data 'CStr' (195, locked, preload) {
-	$"2573 2568 2C20 6D61 6B69 6E67 2079 6F75"            /* %s%h, making you */
-	$"2025 7320 6D65 6D62 6572 206F 6620 796F"            /*  %s member of yo */
-	$"7572 2063 6F6D 6D75 6E69 7479 2E00"                 /* ur community.. */
-};
-
-/* text (\r = new line): */
-/*   You retired from privateering at the age of %d. */
-/*    */
-data 'CStr' (196, locked, preload) {
-	$"596F 7520 7265 7469 7265 6420 6672 6F6D"            /* You retired from */
-	$"2070 7269 7661 7465 6572 696E 6720 6174"            /*  privateering at */
-	$"2074 6865 2061 6765 206F 6620 2564 2E0D"            /*  the age of %d.. */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   You succeeded in rescuing %s member%s of your family. */
-/*    */
-data 'CStr' (197, locked, preload) {
-	$"596F 7520 7375 6363 6565 6465 6420 696E"            /* You succeeded in */
-	$"2072 6573 6375 696E 6720 2573 206D 656D"            /*  rescuing %s mem */
-	$"6265 7225 7320 6F66 2079 6F75 7220 6661"            /* ber%s of your fa */
-	$"6D69 6C79 2E0D 00"                                  /* mily... */
-};
-
-/* text (\r = new line): */
-/*   You were wounded %h. */
-/*    */
-data 'CStr' (198, locked, preload) {
-	$"596F 7520 7765 7265 2077 6F75 6E64 6564"            /* You were wounded */
-	$"2025 682E 0D00"                                     /*  %h... */
-};
-
-/* text (\r = new line): */
-/*   Pirate points: %d/100 */
-data 'CStr' (199, locked, preload) {
-	$"5069 7261 7465 2070 6F69 6E74 733A 2025"            /* Pirate points: % */
-	$"642F 3130 3000"                                     /* d/100. */
-};
-
-/* text (\r = new line): */
-/*   Do you wish to play another game of Pirates? */
-/*     Yes */
-/*     No */
-data 'CStr' (200, locked, preload) {
-	$"446F 2079 6F75 2077 6973 6820 746F 2070"            /* Do you wish to p */
-	$"6C61 7920 616E 6F74 6865 7220 6761 6D65"            /* lay another game */
-	$"206F 6620 5069 7261 7465 733F 0D20 2059"            /*  of Pirates?.  Y */
-	$"6573 0D20 204E 6F00"                                /* es.  No. */
-};
-
-/* text (\r = new line): */
-/*   Thank you and goodbye. */
-data 'CStr' (201, locked, preload) {
-	$"5468 616E 6B20 796F 7520 616E 6420 676F"            /* Thank you and go */
-	$"6F64 6279 652E 00"                                  /* odbye.. */
-};
-
-/* text (\r = new line): */
-/*   Which nationality will you choose? */
-/*    */
-data 'CStr' (254, locked, preload) {
-	$"5768 6963 6820 6E61 7469 6F6E 616C 6974"            /* Which nationalit */
-	$"7920 7769 6C6C 2079 6F75 2063 686F 6F73"            /* y will you choos */
-	$"653F 0D00"                                          /* e?.. */
-};
-
-/* text (\r = new line): */
-/*     Click to continue...   */
-data 'CStr' (255, locked, preload) {
-	$"2020 436C 6963 6B20 746F 2063 6F6E 7469"            /*   Click to conti */
-	$"6E75 652E 2E2E 2020 00"                             /* nue...  . */
-};
-
-/* text (\r = new line): */
-/*   Hides */
-data 'CStr' (75, locked, preload) {
-	$"4869 6465 7300"                                     /* Hides. */
-};
-
-/* text (\r = new line): */
-/*   Tobacco */
-data 'CStr' (76, locked, preload) {
-	$"546F 6261 6363 6F00"                                /* Tobacco. */
-};
-
-/* text (\r = new line): */
-/*   Sugar */
-data 'CStr' (77, locked, preload) {
-	$"5375 6761 7200"                                     /* Sugar. */
-};
-
-/* text (\r = new line): */
-/*     %s %s */
-/*    */
-data 'CStr' (78, locked, preload) {
-	$"2020 2573 2025 730D 00"                             /*   %s %s.. */
-};
-
-/* text (\r = new line): */
-/*   (married) */
-data 'CStr' (79, locked, preload) {
-	$"286D 6172 7269 6564 2900"                           /* (married). */
-};
-
-/* text (\r = new line): */
-/*   Ships: */
-/*    */
-data 'CStr' (80, locked, preload) {
-	$"5368 6970 733A 0D00"                                /* Ships:.. */
-};
-
-/* text (\r = new line): */
-/*     %s %d   */
-/*    */
-data 'CStr' (85, locked, preload) {
-	$"2020 2573 2025 6420 200D 00"                        /*   %s %d  .. */
-};
-
-/* text (\r = new line): */
-/*   Not enough gold! */
-/*    */
-data 'CStr' (86, locked, preload) {
-	$"4E6F 7420 656E 6F75 6768 2067 6F6C 6421"            /* Not enough gold! */
-	$"0D00"                                               /* .. */
-};
-
-/* text (\r = new line): */
-/*   divide the plunder */
-data 'CStr' (87, locked, preload) {
-	$"6469 7669 6465 2074 6865 2070 6C75 6E64"            /* divide the plund */
-	$"6572 00"                                            /* er. */
-};
-
-/* text (\r = new line): */
-/*   end the game */
-data 'CStr' (88, locked, preload) {
-	$"656E 6420 7468 6520 6761 6D65 00"                   /* end the game. */
-};
-
-/* text (\r = new line): */
-/*     advance to %s level? */
-/*    */
-data 'CStr' (89, locked, preload) {
-	$"2020 6164 7661 6E63 6520 746F 2025 7320"            /*   advance to %s  */
-	$"6C65 7665 6C3F 0D00"                                /* level?.. */
-};
-
-/* text (\r = new line): */
-/*   %s in %s (%u) */
-/*   %s; %u0 gold pieces. */
-data 'CStr' (90, locked, preload) {
-	$"2573 2069 6E20 2573 2028 2575 290D 2573"            /* %s in %s (%u).%s */
-	$"3B20 2575 3020 676F 6C64 2070 6965 6365"            /* ; %u0 gold piece */
-	$"732E 00"                                            /* s.. */
-};
-
-/* text (\r = new line): */
-/*   %n and  */
-data 'CStr' (94, locked, preload) {
-	$"256E 2061 6E64 2000"                                /* %n and . */
-};
-
-/* text (\r = new line): */
-/*   Latitude: 00°N */
-data 'CStr' (95, locked, preload) {
-	$"4C61 7469 7475 6465 3A20 3030 A14E 00"              /* Latitude: 00°N. */
-};
-
-/* text (\r = new line): */
-/*   Dead reckoning longitude: %u°W */
-data 'CStr' (96, locked, preload) {
-	$"4465 6164 2072 6563 6B6F 6E69 6E67 206C"            /* Dead reckoning l */
-	$"6F6E 6769 7475 6465 3A20 2575 A157 00"              /* ongitude: %u°W. */
-};
-
-/* text (\r = new line): */
-/*   -hunter */
-data 'CStr' (104, locked, preload) {
-	$"2D68 756E 7465 7200"                                /* -hunter. */
-};
-
-/* text (\r = new line): */
-/*   %s %u, %u */
-/*     Continue travels */
-/*     Party status */
-/*     Personal status */
-/*     Ship’s log */
-/*     Maps */
-/*     Cities */
-/*     Take sun sight */
-/*     %s */
-data 'CStr' (138, locked, preload) {
-	$"2573 2025 752C 2025 750D 2020 436F 6E74"            /* %s %u, %u.  Cont */
-	$"696E 7565 2074 7261 7665 6C73 0D20 2050"            /* inue travels.  P */
-	$"6172 7479 2073 7461 7475 730D 2020 5065"            /* arty status.  Pe */
-	$"7273 6F6E 616C 2073 7461 7475 730D 2020"            /* rsonal status.   */
-	$"5368 6970 D573 206C 6F67 0D20 204D 6170"            /* Ship’s log.  Map */
-	$"730D 2020 4369 7469 6573 0D20 2054 616B"            /* s.  Cities.  Tak */
-	$"6520 7375 6E20 7369 6768 740D 2020 2573"            /* e sun sight.  %s */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   %s’s party */
-/*     Crew:  %u men */
-/*     Cannon:  %u */
-/*     $5Gold:  %u0 pieces */
-/*     $2Food:  %u days */
-/*     $0Crew is %s */
-/*     $1Goods:  %u tons */
-/*     $3%h:  %u tons$0 */
-data 'CStr' (139, locked, preload) {
-	$"2573 D573 2070 6172 7479 0D20 2043 7265"            /* %s’s party.  Cre */
-	$"773A 2020 2575 206D 656E 0D20 2043 616E"            /* w:  %u men.  Can */
-	$"6E6F 6E3A 2020 2575 0D20 2024 3547 6F6C"            /* non:  %u.  $5Gol */
-	$"643A 2020 2575 3020 7069 6563 6573 0D20"            /* d:  %u0 pieces.  */
-	$"2024 3246 6F6F 643A 2020 2575 2064 6179"            /*  $2Food:  %u day */
-	$"730D 2020 2430 4372 6577 2069 7320 2573"            /* s.  $0Crew is %s */
-	$"0D20 2024 3147 6F6F 6473 3A20 2025 7520"            /* .  $1Goods:  %u  */
-	$"746F 6E73 0D20 2024 3325 683A 2020 2575"            /* tons.  $3%h:  %u */
-	$"2074 6F6E 7324 3000"                                /*  tons$0. */
-};
-
-/* text (\r = new line): */
-/*   Personal status:  %h */
-/*   %h  $0Age:  %u, %s health */
-/*     $5Wealth:  %u0 gold pieces */
-/*     $2Land:  %u acres */
-/*     $0Reputation: */
-/*       $1%s %s$0 */
-data 'CStr' (140, locked, preload) {
-	$"5065 7273 6F6E 616C 2073 7461 7475 733A"            /* Personal status: */
-	$"2020 2568 0D25 6820 2024 3041 6765 3A20"            /*   %h.%h  $0Age:  */
-	$"2025 752C 2025 7320 6865 616C 7468 0D20"            /*  %u, %s health.  */
-	$"2024 3557 6561 6C74 683A 2020 2575 3020"            /*  $5Wealth:  %u0  */
-	$"676F 6C64 2070 6965 6365 730D 2020 2432"            /* gold pieces.  $2 */
-	$"4C61 6E64 3A20 2025 7520 6163 7265 730D"            /* Land:  %u acres. */
-	$"2020 2430 5265 7075 7461 7469 6F6E 3A0D"            /*   $0Reputation:. */
-	$"2020 2020 2431 2573 2025 7324 3000"                 /*     $1%s %s$0. */
-};
-
-/* text (\r = new line): */
-/*   %s is bustling with activity. What will you do? */
-/*     Visit the governor */
-/*     Visit a tavern */
-/*     Trade with a merchant */
-/*     Divide up the plunder */
-/*     Check information */
-/*     Leave town */
-data 'CStr' (141, locked, preload) {
-	$"2573 2069 7320 6275 7374 6C69 6E67 2077"            /* %s is bustling w */
-	$"6974 6820 6163 7469 7669 7479 2E20 5768"            /* ith activity. Wh */
-	$"6174 2077 696C 6C20 796F 7520 646F 3F0D"            /* at will you do?. */
-	$"2020 5669 7369 7420 7468 6520 676F 7665"            /*   Visit the gove */
-	$"726E 6F72 0D20 2056 6973 6974 2061 2074"            /* rnor.  Visit a t */
-	$"6176 6572 6E0D 2020 5472 6164 6520 7769"            /* avern.  Trade wi */
-	$"7468 2061 206D 6572 6368 616E 740D 2020"            /* th a merchant.   */
-	$"4469 7669 6465 2075 7020 7468 6520 706C"            /* Divide up the pl */
-	$"756E 6465 720D 2020 4368 6563 6B20 696E"            /* under.  Check in */
-	$"666F 726D 6174 696F 6E0D 2020 4C65 6176"            /* formation.  Leav */
-	$"6520 746F 776E 00"                                  /* e town. */
-};
-
-/* text (\r = new line): */
-/*   %n left for %s a few months ago. */
-data 'CStr' (142, locked, preload) {
-	$"256E 206C 6566 7420 666F 7220 2573 2061"            /* %n left for %s a */
-	$"2066 6577 206D 6F6E 7468 7320 6167 6F2E"            /*  few months ago. */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   %n is now in %s. */
-data 'CStr' (143, locked, preload) {
-	$"256E 2069 7320 6E6F 7720 696E 2025 732E"            /* %n is now in %s. */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   Roll call reveals that %d crew members have deserted. */
-data 'CStr' (145, locked, preload) {
-	$"526F 6C6C 2063 616C 6C20 7265 7665 616C"            /* Roll call reveal */
-	$"7320 7468 6174 2025 6420 6372 6577 206D"            /* s that %d crew m */
-	$"656D 6265 7273 2068 6176 6520 6465 7365"            /* embers have dese */
-	$"7274 6564 2E00"                                     /* rted.. */
-};
-
-/* text (\r = new line): */
-/*   %n jumps overboard and escapes! */
-data 'CStr' (146, locked, preload) {
-	$"256E 206A 756D 7073 206F 7665 7262 6F61"            /* %n jumps overboa */
-	$"7264 2061 6E64 2065 7363 6170 6573 2100"            /* rd and escapes!. */
-};
-
-/* text (\r = new line): */
-/*   “We do not trade with pirates!” */
-data 'CStr' (147, locked, preload) {
-	$"D257 6520 646F 206E 6F74 2074 7261 6465"            /* “We do not trade */
-	$"2077 6974 6820 7069 7261 7465 7321 D300"            /*  with pirates!”. */
-};
-
-/* text (\r = new line): */
-/*   Your crew is too small to man all your ships! Which one will you abandon? */
-/*    */
-data 'CStr' (148, locked, preload) {
-	$"596F 7572 2063 7265 7720 6973 2074 6F6F"            /* Your crew is too */
-	$"2073 6D61 6C6C 2074 6F20 6D61 6E20 616C"            /*  small to man al */
-	$"6C20 796F 7572 2073 6869 7073 2120 5768"            /* l your ships! Wh */
-	$"6963 6820 6F6E 6520 7769 6C6C 2079 6F75"            /* ich one will you */
-	$"2061 6261 6E64 6F6E 3F0D 00"                        /*  abandon?.. */
-};
-
-/* text (\r = new line): */
-/*   You have more cargo than will fit in your hold! You must throw some overboard! */
-data 'CStr' (149, locked, preload) {
-	$"596F 7520 6861 7665 206D 6F72 6520 6361"            /* You have more ca */
-	$"7267 6F20 7468 616E 2077 696C 6C20 6669"            /* rgo than will fi */
-	$"7420 696E 2079 6F75 7220 686F 6C64 2120"            /* t in your hold!  */
-	$"596F 7520 6D75 7374 2074 6872 6F77 2073"            /* You must throw s */
-	$"6F6D 6520 6F76 6572 626F 6172 6421 00"              /* ome overboard!. */
-};
-
-/* text (\r = new line): */
-/*   You have arrived at the lovely */
-/*   %s of %s. */
-/*   %hThe %s$0 flag flies over the town. */
-/*   %h */
-data 'CStr' (150, locked, preload) {
-	$"596F 7520 6861 7665 2061 7272 6976 6564"            /* You have arrived */
-	$"2061 7420 7468 6520 6C6F 7665 6C79 0D25"            /*  at the lovely.% */
-	$"7320 6F66 2025 732E 0D25 6854 6865 2025"            /* s of %s..%hThe % */
-	$"7324 3020 666C 6167 2066 6C69 6573 206F"            /* s$0 flag flies o */
-	$"7665 7220 7468 6520 746F 776E 2E0D 2568"            /* ver the town..%h */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   What will you do? */
-/*     %s */
-/*     Attack the town */
-/*     Sneak into town */
-/*     Leave town */
-data 'CStr' (151, locked, preload) {
-	$"5768 6174 2077 696C 6C20 796F 7520 646F"            /* What will you do */
-	$"3F0D 2020 2573 0D20 2041 7474 6163 6B20"            /* ?.  %s.  Attack  */
-	$"7468 6520 746F 776E 0D20 2053 6E65 616B"            /* the town.  Sneak */
-	$"2069 6E74 6F20 746F 776E 0D20 204C 6561"            /*  into town.  Lea */
-	$"7665 2074 6F77 6E00"                                /* ve town. */
-};
-
-/* text (\r = new line): */
-/*   As you approach the town, the fort opens fire! */
-data 'CStr' (152, locked, preload) {
-	$"4173 2079 6F75 2061 7070 726F 6163 6820"            /* As you approach  */
-	$"7468 6520 746F 776E 2C20 7468 6520 666F"            /* the town, the fo */
-	$"7274 206F 7065 6E73 2066 6972 6521 00"              /* rt opens fire!. */
-};
-
-/* text (\r = new line): */
-/*   One of your ships is sunk! */
-data 'CStr' (153, locked, preload) {
-	$"4F6E 6520 6F66 2079 6F75 7220 7368 6970"            /* One of your ship */
-	$"7320 6973 2073 756E 6B21 00"                        /* s is sunk!. */
-};
-
-/* text (\r = new line): */
-/*   “Sail ho!” The lookout reports a sail on the horizon. %hShall we... */
-/*     investigate? */
-/*     continue our voyage? */
-data 'CStr' (154, locked, preload) {
-	$"D253 6169 6C20 686F 21D3 2054 6865 206C"            /* “Sail ho!” The l */
-	$"6F6F 6B6F 7574 2072 6570 6F72 7473 2061"            /* ookout reports a */
-	$"2073 6169 6C20 6F6E 2074 6865 2068 6F72"            /*  sail on the hor */
-	$"697A 6F6E 2E20 2568 5368 616C 6C20 7765"            /* izon. %hShall we */
-	$"2E2E 2E0D 2020 696E 7665 7374 6967 6174"            /* ....  investigat */
-	$"653F 0D20 2063 6F6E 7469 6E75 6520 6F75"            /* e?.  continue ou */
-	$"7220 766F 7961 6765 3F00"                           /* r voyage?. */
-};
-
-/* text (\r = new line): */
-/*   “We’re in %s waters,” the master reminds you.  */
-data 'CStr' (155, locked, preload) {
-	$"D257 65D5 7265 2069 6E20 2573 2077 6174"            /* “We’re in %s wat */
-	$"6572 732C D320 7468 6520 6D61 7374 6572"            /* ers,” the master */
-	$"2072 656D 696E 6473 2079 6F75 2E20 00"              /*  reminds you. . */
-};
-
-/* text (\r = new line): */
-/*   She looks like %s, captain.  Shall we... */
-/*     investigate? */
-/*     sail away? */
-data 'CStr' (156, locked, preload) {
-	$"5368 6520 6C6F 6F6B 7320 6C69 6B65 2025"            /* She looks like % */
-	$"732C 2063 6170 7461 696E 2E20 2053 6861"            /* s, captain.  Sha */
-	$"6C6C 2077 652E 2E2E 0D20 2069 6E76 6573"            /* ll we....  inves */
-	$"7469 6761 7465 3F0D 2020 7361 696C 2061"            /* tigate?.  sail a */
-	$"7761 793F 00"                                       /* way?. */
-};
-
-/* text (\r = new line): */
-/*   “Arrgh! It’s the %s pirate%h, %n! He’s chasing us, captain!” */
-data 'CStr' (157, locked, preload) {
-	$"D241 7272 6768 2120 4974 D573 2074 6865"            /* “Arrgh! It’s the */
-	$"2025 7320 7069 7261 7465 2568 2C20 256E"            /*  %s pirate%h, %n */
-	$"2120 4865 D573 2063 6861 7369 6E67 2075"            /* ! He’s chasing u */
-	$"732C 2063 6170 7461 696E 21D3 00"                   /* s, captain!”. */
-};
-
-/* text (\r = new line): */
-/*   She’s flying %s colors, Captain. Shall we... */
-/*     close for battle? */
-/*     hail for news? */
-/*     sail away? */
-data 'CStr' (158, locked, preload) {
-	$"5368 65D5 7320 666C 7969 6E67 2025 7320"            /* She’s flying %s  */
-	$"636F 6C6F 7273 2C20 4361 7074 6169 6E2E"            /* colors, Captain. */
-	$"2053 6861 6C6C 2077 652E 2E2E 0D20 2063"            /*  Shall we....  c */
-	$"6C6F 7365 2066 6F72 2062 6174 746C 653F"            /* lose for battle? */
-	$"0D20 2068 6169 6C20 666F 7220 6E65 7773"            /* .  hail for news */
-	$"3F0D 2020 7361 696C 2061 7761 793F 00"              /* ?.  sail away?. */
-};
-
-/* text (\r = new line): */
-/*   We have %d men and %d cannon ready for battle. Winds are %s. Which ship will you command? */
-/*   %h */
-data 'CStr' (159, locked, preload) {
-	$"5765 2068 6176 6520 2564 206D 656E 2061"            /* We have %d men a */
-	$"6E64 2025 6420 6361 6E6E 6F6E 2072 6561"            /* nd %d cannon rea */
-	$"6479 2066 6F72 2062 6174 746C 652E 2057"            /* dy for battle. W */
-	$"696E 6473 2061 7265 2025 732E 2057 6869"            /* inds are %s. Whi */
-	$"6368 2073 6869 7020 7769 6C6C 2079 6F75"            /* ch ship will you */
-	$"2063 6F6D 6D61 6E64 3F0D 2568 00"                   /*  command?.%h. */
-};
-
-/* text (\r = new line): */
-/*   Which weapon will you use? */
-/*     Rapier */
-/*     Longsword */
-/*     Cutlass */
-data 'CStr' (160, locked, preload) {
-	$"5768 6963 6820 7765 6170 6F6E 2077 696C"            /* Which weapon wil */
-	$"6C20 796F 7520 7573 653F 0D20 2052 6170"            /* l you use?.  Rap */
-	$"6965 720D 2020 4C6F 6E67 7377 6F72 640D"            /* ier.  Longsword. */
-	$"2020 4375 746C 6173 7300"                           /*   Cutlass. */
-};
-
-/* text (\r = new line): */
-/*   Captain, we have only %d days food left! */
-data 'CStr' (161, locked, preload) {
-	$"4361 7074 6169 6E2C 2077 6520 6861 7665"            /* Captain, we have */
-	$"206F 6E6C 7920 2564 2064 6179 7320 666F"            /*  only %d days fo */
-	$"6F64 206C 6566 7421 00"                             /* od left!. */
-};
-
-/* text (\r = new line): */
-/*   The tavernkeeper listens with interest as you describe %s. */
-data 'CStr' (162, locked, preload) {
-	$"5468 6520 7461 7665 726E 6B65 6570 6572"            /* The tavernkeeper */
-	$"206C 6973 7465 6E73 2077 6974 6820 696E"            /*  listens with in */
-	$"7465 7265 7374 2061 7320 796F 7520 6465"            /* terest as you de */
-	$"7363 7269 6265 2025 732E 00"                        /* scribe %s.. */
-};
-
-/* text (\r = new line): */
-/*   “He’s overtaking us, captain!  We’ll have to fight!” */
-data 'CStr' (163, locked, preload) {
-	$"D248 65D5 7320 6F76 6572 7461 6B69 6E67"            /* “He’s overtaking */
-	$"2075 732C 2063 6170 7461 696E 2120 2057"            /*  us, captain!  W */
-	$"65D5 6C6C 2068 6176 6520 746F 2066 6967"            /* e’ll have to fig */
-	$"6874 21D3 00"                                       /* ht!”. */
-};
-
-/* text (\r = new line): */
-/*   You do not have enough crewmen to man your last ship, so regretfully you abandon it. */
-data 'CStr' (164, locked, preload) {
-	$"596F 7520 646F 206E 6F74 2068 6176 6520"            /* You do not have  */
-	$"656E 6F75 6768 2063 7265 776D 656E 2074"            /* enough crewmen t */
-	$"6F20 6D61 6E20 796F 7572 206C 6173 7420"            /* o man your last  */
-	$"7368 6970 2C20 736F 2072 6567 7265 7466"            /* ship, so regretf */
-	$"756C 6C79 2079 6F75 2061 6261 6E64 6F6E"            /* ully you abandon */
-	$"2069 742E 00"                                       /*  it.. */
-};
-
-/* text (\r = new line): */
-/*   Select the ships you want to leave behind: */
-/*     Continue */
-/*    */
-data 'CStr' (165, locked, preload) {
-	$"5365 6C65 6374 2074 6865 2073 6869 7073"            /* Select the ships */
-	$"2079 6F75 2077 616E 7420 746F 206C 6561"            /*  you want to lea */
-	$"7665 2062 6568 696E 643A 0D20 2043 6F6E"            /* ve behind:.  Con */
-	$"7469 6E75 650D 00"                                  /* tinue.. */
-};
-
-/* text (\r = new line): */
-/*   “We don’t have enough room in our main holds now,” says the sailing master. “You’ll have to leave more cargo behind.” */
-data 'CStr' (166, locked, preload) {
-	$"D257 6520 646F 6ED5 7420 6861 7665 2065"            /* “We don’t have e */
-	$"6E6F 7567 6820 726F 6F6D 2069 6E20 6F75"            /* nough room in ou */
-	$"7220 6D61 696E 2068 6F6C 6473 206E 6F77"            /* r main holds now */
-	$"2CD3 2073 6179 7320 7468 6520 7361 696C"            /* ,” says the sail */
-	$"696E 6720 6D61 7374 6572 2E20 D259 6F75"            /* ing master. “You */
-	$"D56C 6C20 6861 7665 2074 6F20 6C65 6176"            /* ’ll have to leav */
-	$"6520 6D6F 7265 2063 6172 676F 2062 6568"            /* e more cargo beh */
-	$"696E 642E D300"                                     /* ind.”. */
-};
-
-/* text (\r = new line): */
-/*   You do not have enough lieutenants to command all of your ships! Which one will you abandon? */
-/*    */
-data 'CStr' (167, locked, preload) {
-	$"596F 7520 646F 206E 6F74 2068 6176 6520"            /* You do not have  */
-	$"656E 6F75 6768 206C 6965 7574 656E 616E"            /* enough lieutenan */
-	$"7473 2074 6F20 636F 6D6D 616E 6420 616C"            /* ts to command al */
-	$"6C20 6F66 2079 6F75 7220 7368 6970 7321"            /* l of your ships! */
-	$"2057 6869 6368 206F 6E65 2077 696C 6C20"            /*  Which one will  */
-	$"796F 7520 6162 616E 646F 6E3F 0D00"                 /* you abandon?.. */
-};
-
-/* text (\r = new line): */
-/*   You spot the evil Spaniard %n sneaking out a back entrance. He draws his sword as you rush after him! */
-data 'CStr' (256, locked, preload) {
-	$"596F 7520 7370 6F74 2074 6865 2065 7669"            /* You spot the evi */
-	$"6C20 5370 616E 6961 7264 2025 6E20 736E"            /* l Spaniard %n sn */
-	$"6561 6B69 6E67 206F 7574 2061 2062 6163"            /* eaking out a bac */
-	$"6B20 656E 7472 616E 6365 2E20 4865 2064"            /* k entrance. He d */
-	$"7261 7773 2068 6973 2073 776F 7264 2061"            /* raws his sword a */
-	$"7320 796F 7520 7275 7368 2061 6674 6572"            /* s you rush after */
-	$"2068 696D 2100"                                     /*  him!. */
-};
-
-/* text (\r = new line): */
-/*   “You are a skilled and able swordsman. I will tell you what I know. Your %s is held captive on a remote plantation. This map may help you on your quest.” */
-data 'CStr' (257, locked, preload) {
-	$"D259 6F75 2061 7265 2061 2073 6B69 6C6C"            /* “You are a skill */
-	$"6564 2061 6E64 2061 626C 6520 7377 6F72"            /* ed and able swor */
-	$"6473 6D61 6E2E 2049 2077 696C 6C20 7465"            /* dsman. I will te */
-	$"6C6C 2079 6F75 2077 6861 7420 4920 6B6E"            /* ll you what I kn */
-	$"6F77 2E20 596F 7572 2025 7320 6973 2068"            /* ow. Your %s is h */
-	$"656C 6420 6361 7074 6976 6520 6F6E 2061"            /* eld captive on a */
-	$"2072 656D 6F74 6520 706C 616E 7461 7469"            /*  remote plantati */
-	$"6F6E 2E20 5468 6973 206D 6170 206D 6179"            /* on. This map may */
-	$"2068 656C 7020 796F 7520 6F6E 2079 6F75"            /*  help you on you */
-	$"7220 7175 6573 742E D300"                           /* r quest.”. */
-};
-
-/* text (\r = new line): */
-/*   “So you have brought me that despicable pirate, %n,” the governor observes. “The king will be very pleased at this news.” */
-data 'CStr' (258, locked, preload) {
-	$"D253 6F20 796F 7520 6861 7665 2062 726F"            /* “So you have bro */
-	$"7567 6874 206D 6520 7468 6174 2064 6573"            /* ught me that des */
-	$"7069 6361 626C 6520 7069 7261 7465 2C20"            /* picable pirate,  */
-	$"256E 2CD3 2074 6865 2067 6F76 6572 6E6F"            /* %n,” the governo */
-	$"7220 6F62 7365 7276 6573 2E20 D254 6865"            /* r observes. “The */
-	$"206B 696E 6720 7769 6C6C 2062 6520 7665"            /*  king will be ve */
-	$"7279 2070 6C65 6173 6564 2061 7420 7468"            /* ry pleased at th */
-	$"6973 206E 6577 732E D300"                           /* is news.”. */
-};
-
-/* text (\r = new line): */
-/*   The governor presents you with an elaborately written proclamation. “In recognition of your brave and loyal service to the %s$0 crown, I do gladly confer upon you the title of %s!” */
-data 'CStr' (259, locked, preload) {
-	$"5468 6520 676F 7665 726E 6F72 2070 7265"            /* The governor pre */
-	$"7365 6E74 7320 796F 7520 7769 7468 2061"            /* sents you with a */
-	$"6E20 656C 6162 6F72 6174 656C 7920 7772"            /* n elaborately wr */
-	$"6974 7465 6E20 7072 6F63 6C61 6D61 7469"            /* itten proclamati */
-	$"6F6E 2E20 D249 6E20 7265 636F 676E 6974"            /* on. “In recognit */
-	$"696F 6E20 6F66 2079 6F75 7220 6272 6176"            /* ion of your brav */
-	$"6520 616E 6420 6C6F 7961 6C20 7365 7276"            /* e and loyal serv */
-	$"6963 6520 746F 2074 6865 2025 7324 3020"            /* ice to the %s$0  */
-	$"6372 6F77 6E2C 2049 2064 6F20 676C 6164"            /* crown, I do glad */
-	$"6C79 2063 6F6E 6665 7220 7570 6F6E 2079"            /* ly confer upon y */
-	$"6F75 2074 6865 2074 6974 6C65 206F 6620"            /* ou the title of  */
-	$"2573 21D3 00"                                       /* %s!”. */
-};
-
-/* text (\r = new line): */
-/*   “I shall also grant you %u acres of land in recognition of your noble deeds,” the governor adds. */
-data 'CStr' (260, locked, preload) {
-	$"D249 2073 6861 6C6C 2061 6C73 6F20 6772"            /* “I shall also gr */
-	$"616E 7420 796F 7520 2575 2061 6372 6573"            /* ant you %u acres */
-	$"206F 6620 6C61 6E64 2069 6E20 7265 636F"            /*  of land in reco */
-	$"676E 6974 696F 6E20 6F66 2079 6F75 7220"            /* gnition of your  */
-	$"6E6F 626C 6520 6465 6564 732C D320 7468"            /* noble deeds,” th */
-	$"6520 676F 7665 726E 6F72 2061 6464 732E"            /* e governor adds. */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   “%n’s family will pay a ransom of %u0 gold pieces for his safe return,” the governor informs you. */
-/*     Take the gold */
-/*     Wait for a better offer */
-data 'CStr' (261, locked, preload) {
-	$"D225 6ED5 7320 6661 6D69 6C79 2077 696C"            /* “%n’s family wil */
-	$"6C20 7061 7920 6120 7261 6E73 6F6D 206F"            /* l pay a ransom o */
-	$"6620 2575 3020 676F 6C64 2070 6965 6365"            /* f %u0 gold piece */
-	$"7320 666F 7220 6869 7320 7361 6665 2072"            /* s for his safe r */
-	$"6574 7572 6E2C D320 7468 6520 676F 7665"            /* eturn,” the gove */
-	$"726E 6F72 2069 6E66 6F72 6D73 2079 6F75"            /* rnor informs you */
-	$"2E0D 2020 5461 6B65 2074 6865 2067 6F6C"            /* ..  Take the gol */
-	$"640D 2020 5761 6974 2066 6F72 2061 2062"            /* d.  Wait for a b */
-	$"6574 7465 7220 6F66 6665 7200"                      /* etter offer. */
-};
-
-/* text (\r = new line): */
-/*   “I have recently had news of your long-lost %s,” the governor says. “The evil Spaniard %n knows your %s’s whereabouts!” */
-data 'CStr' (262, locked, preload) {
-	$"D249 2068 6176 6520 7265 6365 6E74 6C79"            /* “I have recently */
-	$"2068 6164 206E 6577 7320 6F66 2079 6F75"            /*  had news of you */
-	$"7220 6C6F 6E67 2D6C 6F73 7420 2573 2CD3"            /* r long-lost %s,” */
-	$"2074 6865 2067 6F76 6572 6E6F 7220 7361"            /*  the governor sa */
-	$"7973 2E20 D254 6865 2065 7669 6C20 5370"            /* ys. “The evil Sp */
-	$"616E 6961 7264 2025 6E20 6B6E 6F77 7320"            /* aniard %n knows  */
-	$"796F 7572 2025 73D5 7320 7768 6572 6561"            /* your %s’s wherea */
-	$"626F 7574 7321 D300"                                /* bouts!”. */
-};
-
-/* text (\r = new line): */
-/*   “He was last seen in the city of %s,” the governor adds. */
-data 'CStr' (263, locked, preload) {
-	$"D248 6520 7761 7320 6C61 7374 2073 6565"            /* “He was last see */
-	$"6E20 696E 2074 6865 2063 6974 7920 6F66"            /* n in the city of */
-	$"2025 732C D320 7468 6520 676F 7665 726E"            /*  %s,” the govern */
-	$"6F72 2061 6464 732E 00"                             /* or adds.. */
-};
-
-/* text (\r = new line): */
-/*   Your lieutenant confronts you on the quarterdeck. “Captain, ye’re a skulker and a coward. I am taking this ship to search for plunder and Spanish gold!” You draw your sword and attack the mutinous lieutenant. */
-data 'CStr' (264, locked, preload) {
-	$"596F 7572 206C 6965 7574 656E 616E 7420"            /* Your lieutenant  */
-	$"636F 6E66 726F 6E74 7320 796F 7520 6F6E"            /* confronts you on */
-	$"2074 6865 2071 7561 7274 6572 6465 636B"            /*  the quarterdeck */
-	$"2E20 D243 6170 7461 696E 2C20 7965 D572"            /* . “Captain, ye’r */
-	$"6520 6120 736B 756C 6B65 7220 616E 6420"            /* e a skulker and  */
-	$"6120 636F 7761 7264 2E20 4920 616D 2074"            /* a coward. I am t */
-	$"616B 696E 6720 7468 6973 2073 6869 7020"            /* aking this ship  */
-	$"746F 2073 6561 7263 6820 666F 7220 706C"            /* to search for pl */
-	$"756E 6465 7220 616E 6420 5370 616E 6973"            /* under and Spanis */
-	$"6820 676F 6C64 21D3 2059 6F75 2064 7261"            /* h gold!” You dra */
-	$"7720 796F 7572 2073 776F 7264 2061 6E64"            /* w your sword and */
-	$"2061 7474 6163 6B20 7468 6520 6D75 7469"            /*  attack the muti */
-	$"6E6F 7573 206C 6965 7574 656E 616E 742E"            /* nous lieutenant. */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   The sailing master warns you, “The men be growin’ restless, Cap’n. If ye don’t find us plunder soon, methinks they’ll mutiny!” */
-data 'CStr' (265, locked, preload) {
-	$"5468 6520 7361 696C 696E 6720 6D61 7374"            /* The sailing mast */
-	$"6572 2077 6172 6E73 2079 6F75 2C20 D254"            /* er warns you, “T */
-	$"6865 206D 656E 2062 6520 6772 6F77 696E"            /* he men be growin */
-	$"D520 7265 7374 6C65 7373 2C20 4361 70D5"            /* ’ restless, Cap’ */
-	$"6E2E 2049 6620 7965 2064 6F6E D574 2066"            /* n. If ye don’t f */
-	$"696E 6420 7573 2070 6C75 6E64 6572 2073"            /* ind us plunder s */
-	$"6F6F 6E2C 206D 6574 6869 6E6B 7320 7468"            /* oon, methinks th */
-	$"6579 D56C 6C20 6D75 7469 6E79 21D3 00"              /* ey’ll mutiny!”. */
-};
-
-/* text (\r = new line): */
-/*   The governor introduces you to his young daughter. She is presently being courted by %n, but she seems interested in you! Do you... */
-/*     make pleasant conversation? */
-/*     propose marriage? */
-data 'CStr' (266, locked, preload) {
-	$"5468 6520 676F 7665 726E 6F72 2069 6E74"            /* The governor int */
-	$"726F 6475 6365 7320 796F 7520 746F 2068"            /* roduces you to h */
-	$"6973 2079 6F75 6E67 2064 6175 6768 7465"            /* is young daughte */
-	$"722E 2053 6865 2069 7320 7072 6573 656E"            /* r. She is presen */
-	$"746C 7920 6265 696E 6720 636F 7572 7465"            /* tly being courte */
-	$"6420 6279 2025 6E2C 2062 7574 2073 6865"            /* d by %n, but she */
-	$"2073 6565 6D73 2069 6E74 6572 6573 7465"            /*  seems intereste */
-	$"6420 696E 2079 6F75 2120 446F 2079 6F75"            /* d in you! Do you */
-	$"2E2E 2E0D 2020 6D61 6B65 2070 6C65 6173"            /* ....  make pleas */
-	$"616E 7420 636F 6E76 6572 7361 7469 6F6E"            /* ant conversation */
-	$"3F0D 2020 7072 6F70 6F73 6520 6D61 7272"            /* ?.  propose marr */
-	$"6961 6765 3F00"                                     /* iage?. */
-};
-
-/* text (\r = new line): */
-/*   “Well! What cheek! Hrmmmph! Just what kind of a lady do you take me for? You are but a poor, unknown, %s ship’s captain, and I am a lady of beauty and refinement,” she exclaims. */
-data 'CStr' (267, locked, preload) {
-	$"D257 656C 6C21 2057 6861 7420 6368 6565"            /* “Well! What chee */
-	$"6B21 2048 726D 6D6D 7068 2120 4A75 7374"            /* k! Hrmmmph! Just */
-	$"2077 6861 7420 6B69 6E64 206F 6620 6120"            /*  what kind of a  */
-	$"6C61 6479 2064 6F20 796F 7520 7461 6B65"            /* lady do you take */
-	$"206D 6520 666F 723F 2059 6F75 2061 7265"            /*  me for? You are */
-	$"2062 7574 2061 2070 6F6F 722C 2075 6E6B"            /*  but a poor, unk */
-	$"6E6F 776E 2C20 2573 2073 6869 70D5 7320"            /* nown, %s ship’s  */
-	$"6361 7074 6169 6E2C 2061 6E64 2049 2061"            /* captain, and I a */
-	$"6D20 6120 6C61 6479 206F 6620 6265 6175"            /* m a lady of beau */
-	$"7479 2061 6E64 2072 6566 696E 656D 656E"            /* ty and refinemen */
-	$"742C D320 7368 6520 6578 636C 6169 6D73"            /* t,” she exclaims */
-	$"2E00"                                               /* .. */
-};
-
-/* text (\r = new line): */
-/*   “Oh! That’s so very nice,” she replies, “but my suitor is a wealthy and very distinguished man. Perhaps when you also have distinguished yourself, we can speak of this again.” */
-data 'CStr' (268, locked, preload) {
-	$"D24F 6821 2054 6861 74D5 7320 736F 2076"            /* “Oh! That’s so v */
-	$"6572 7920 6E69 6365 2CD3 2073 6865 2072"            /* ery nice,” she r */
-	$"6570 6C69 6573 2C20 D262 7574 206D 7920"            /* eplies, “but my  */
-	$"7375 6974 6F72 2069 7320 6120 7765 616C"            /* suitor is a weal */
-	$"7468 7920 616E 6420 7665 7279 2064 6973"            /* thy and very dis */
-	$"7469 6E67 7569 7368 6564 206D 616E 2E20"            /* tinguished man.  */
-	$"5065 7268 6170 7320 7768 656E 2079 6F75"            /* Perhaps when you */
-	$"2061 6C73 6F20 6861 7665 2064 6973 7469"            /*  also have disti */
-	$"6E67 7569 7368 6564 2079 6F75 7273 656C"            /* nguished yoursel */
-	$"662C 2077 6520 6361 6E20 7370 6561 6B20"            /* f, we can speak  */
-	$"6F66 2074 6869 7320 6167 6169 6E2E D300"            /* of this again.”. */
-};
-
-/* text (\r = new line): */
-/*   “You have captured my heart, %s %s. Would that I could be your bride. My suitor, however, is a very jealous man. He will likely challenge you to a duel!” */
-/*     Fight the duel */
-/*     Retract your proposal */
-data 'CStr' (269, locked, preload) {
-	$"D259 6F75 2068 6176 6520 6361 7074 7572"            /* “You have captur */
-	$"6564 206D 7920 6865 6172 742C 2025 7320"            /* ed my heart, %s  */
-	$"2573 2E20 576F 756C 6420 7468 6174 2049"            /* %s. Would that I */
-	$"2063 6F75 6C64 2062 6520 796F 7572 2062"            /*  could be your b */
-	$"7269 6465 2E20 4D79 2073 7569 746F 722C"            /* ride. My suitor, */
-	$"2068 6F77 6576 6572 2C20 6973 2061 2076"            /*  however, is a v */
-	$"6572 7920 6A65 616C 6F75 7320 6D61 6E2E"            /* ery jealous man. */
-	$"2048 6520 7769 6C6C 206C 696B 656C 7920"            /*  He will likely  */
-	$"6368 616C 6C65 6E67 6520 796F 7520 746F"            /* challenge you to */
-	$"2061 2064 7565 6C21 D30D 2020 4669 6768"            /*  a duel!”.  Figh */
-	$"7420 7468 6520 6475 656C 0D20 2052 6574"            /* t the duel.  Ret */
-	$"7261 6374 2079 6F75 7220 7072 6F70 6F73"            /* ract your propos */
-	$"616C 00"                                            /* al. */
-};
-
-/* text (\r = new line): */
-/*   Amid merriment and celebration you and your lovely bride are married. */
-data 'CStr' (270, locked, preload) {
-	$"416D 6964 206D 6572 7269 6D65 6E74 2061"            /* Amid merriment a */
-	$"6E64 2063 656C 6562 7261 7469 6F6E 2079"            /* nd celebration y */
-	$"6F75 2061 6E64 2079 6F75 7220 6C6F 7665"            /* ou and your love */
-	$"6C79 2062 7269 6465 2061 7265 206D 6172"            /* ly bride are mar */
-	$"7269 6564 2E00"                                     /* ried.. */
-};
-
-/* text (\r = new line): */
-/*   The governor’s daughter is overwhelmed by your charm and wit. She agrees to gather information for you at the governor’s house. */
-data 'CStr' (271, locked, preload) {
-	$"5468 6520 676F 7665 726E 6F72 D573 2064"            /* The governor’s d */
-	$"6175 6768 7465 7220 6973 206F 7665 7277"            /* aughter is overw */
-	$"6865 6C6D 6564 2062 7920 796F 7572 2063"            /* helmed by your c */
-	$"6861 726D 2061 6E64 2077 6974 2E20 5368"            /* harm and wit. Sh */
-	$"6520 6167 7265 6573 2074 6F20 6761 7468"            /* e agrees to gath */
-	$"6572 2069 6E66 6F72 6D61 7469 6F6E 2066"            /* er information f */
-	$"6F72 2079 6F75 2061 7420 7468 6520 676F"            /* or you at the go */
-	$"7665 726E 6F72 D573 2068 6F75 7365 2E00"            /* vernor’s house.. */
-};
-
-/* text (\r = new line): */
-/*   Over a delicious dinner, the governor offers you %s$0 Letter of Marque for %u0 pieces of gold. Will you pay? */
-/*     Yes */
-/*     No */
-data 'CStr' (272, locked, preload) {
-	$"4F76 6572 2061 2064 656C 6963 696F 7573"            /* Over a delicious */
-	$"2064 696E 6E65 722C 2074 6865 2067 6F76"            /*  dinner, the gov */
-	$"6572 6E6F 7220 6F66 6665 7273 2079 6F75"            /* ernor offers you */
-	$"2025 7324 3020 4C65 7474 6572 206F 6620"            /*  %s$0 Letter of  */
-	$"4D61 7271 7565 2066 6F72 2025 7530 2070"            /* Marque for %u0 p */
-	$"6965 6365 7320 6F66 2067 6F6C 642E 2057"            /* ieces of gold. W */
-	$"696C 6C20 796F 7520 7061 793F 0D20 2059"            /* ill you pay?.  Y */
-	$"6573 0D20 204E 6F00"                                /* es.  No. */
-};
-
-/* text (\r = new line): */
-/*   “Though you have offended the %s$0 crown, we may forgive your piratical offenses for %u0 pieces of gold.” Will you pay? */
-/*     Yes */
-/*     No */
-data 'CStr' (273, locked, preload) {
-	$"D254 686F 7567 6820 796F 7520 6861 7665"            /* “Though you have */
-	$"206F 6666 656E 6465 6420 7468 6520 2573"            /*  offended the %s */
-	$"2430 2063 726F 776E 2C20 7765 206D 6179"            /* $0 crown, we may */
-	$"2066 6F72 6769 7665 2079 6F75 7220 7069"            /*  forgive your pi */
-	$"7261 7469 6361 6C20 6F66 6665 6E73 6573"            /* ratical offenses */
-	$"2066 6F72 2025 7530 2070 6965 6365 7320"            /*  for %u0 pieces  */
-	$"6F66 2067 6F6C 642E D320 5769 6C6C 2079"            /* of gold.” Will y */
-	$"6F75 2070 6179 3F0D 2020 5965 730D 2020"            /* ou pay?.  Yes.   */
-	$"4E6F 00"                                            /* No. */
-};
-
-/* text (\r = new line): */
-/*   You converse with the governor about various issues. */
-data 'CStr' (274, locked, preload) {
-	$"596F 7520 636F 6E76 6572 7365 2077 6974"            /* You converse wit */
-	$"6820 7468 6520 676F 7665 726E 6F72 2061"            /* h the governor a */
-	$"626F 7574 2076 6172 696F 7573 2069 7373"            /* bout various iss */
-	$"7565 732E 00"                                       /* ues.. */
-};
-
-/* text (\r = new line): */
-/*   Nothing happens at the tavern. */
-data 'CStr' (275, locked, preload) {
-	$"4E6F 7468 696E 6720 6861 7070 656E 7320"            /* Nothing happens  */
-	$"6174 2074 6865 2074 6176 6572 6E2E 00"              /* at the tavern.. */
-};
-
-/* text (\r = new line): */
-/*   “Look! It’s that %s sea-dog: %s %s!” A rowdy group of %d men asks to join your crew. Do you... */
-/*     sign them up? */
-/*     turn them away? */
-data 'CStr' (276, locked, preload) {
-	$"D24C 6F6F 6B21 2049 74D5 7320 7468 6174"            /* “Look! It’s that */
-	$"2025 7320 7365 612D 646F 673A 2025 7320"            /*  %s sea-dog: %s  */
-	$"2573 21D3 2041 2072 6F77 6479 2067 726F"            /* %s!” A rowdy gro */
-	$"7570 206F 6620 2564 206D 656E 2061 736B"            /* up of %d men ask */
-	$"7320 746F 206A 6F69 6E20 796F 7572 2063"            /* s to join your c */
-	$"7265 772E 2044 6F20 796F 752E 2E2E 0D20"            /* rew. Do you....  */
-	$"2073 6967 6E20 7468 656D 2075 703F 0D20"            /*  sign them up?.  */
-	$"2074 7572 6E20 7468 656D 2061 7761 793F"            /*  turn them away? */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   A traveller from %s offers to sell you information for %u0 gold pieces. Do you agree? */
-/*     Yes */
-/*     No */
-data 'CStr' (277, locked, preload) {
-	$"4120 7472 6176 656C 6C65 7220 6672 6F6D"            /* A traveller from */
-	$"2025 7320 6F66 6665 7273 2074 6F20 7365"            /*  %s offers to se */
-	$"6C6C 2079 6F75 2069 6E66 6F72 6D61 7469"            /* ll you informati */
-	$"6F6E 2066 6F72 2025 7530 2067 6F6C 6420"            /* on for %u0 gold  */
-	$"7069 6563 6573 2E20 446F 2079 6F75 2061"            /* pieces. Do you a */
-	$"6772 6565 3F0D 2020 5965 730D 2020 4E6F"            /* gree?.  Yes.  No */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   In a dark corner of the tavern, a scruffy pirate offers to sell you part of an old treasure map for 500 gold pieces. */
-/*     Buy the map */
-/*     No, thanks */
-data 'CStr' (278, locked, preload) {
-	$"496E 2061 2064 6172 6B20 636F 726E 6572"            /* In a dark corner */
-	$"206F 6620 7468 6520 7461 7665 726E 2C20"            /*  of the tavern,  */
-	$"6120 7363 7275 6666 7920 7069 7261 7465"            /* a scruffy pirate */
-	$"206F 6666 6572 7320 746F 2073 656C 6C20"            /*  offers to sell  */
-	$"796F 7520 7061 7274 206F 6620 616E 206F"            /* you part of an o */
-	$"6C64 2074 7265 6173 7572 6520 6D61 7020"            /* ld treasure map  */
-	$"666F 7220 3530 3020 676F 6C64 2070 6965"            /* for 500 gold pie */
-	$"6365 732E 0D20 2042 7579 2074 6865 206D"            /* ces..  Buy the m */
-	$"6170 0D20 204E 6F2C 2074 6861 6E6B 7300"            /* ap.  No, thanks. */
-};
-
-/* text (\r = new line): */
-/*   The %s are quite familiar with recent comings and goings of prominent persons of %s. Do you wish to inquire about... */
-/*   %h  no one? */
-data 'CStr' (279, locked, preload) {
-	$"5468 6520 2573 2061 7265 2071 7569 7465"            /* The %s are quite */
-	$"2066 616D 696C 6961 7220 7769 7468 2072"            /*  familiar with r */
-	$"6563 656E 7420 636F 6D69 6E67 7320 616E"            /* ecent comings an */
-	$"6420 676F 696E 6773 206F 6620 7072 6F6D"            /* d goings of prom */
-	$"696E 656E 7420 7065 7273 6F6E 7320 6F66"            /* inent persons of */
-	$"2025 732E 2044 6F20 796F 7520 7769 7368"            /*  %s. Do you wish */
-	$"2074 6F20 696E 7175 6972 6520 6162 6F75"            /*  to inquire abou */
-	$"742E 2E2E 0D25 6820 206E 6F20 6F6E 653F"            /* t....%h  no one? */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   Amid great anticipation, the plunder is counted and divided. Each crew member’s share comes to %u0 gold pieces. Most of the crew feels quite %s with their portion. */
-data 'CStr' (280, locked, preload) {
-	$"416D 6964 2067 7265 6174 2061 6E74 6963"            /* Amid great antic */
-	$"6970 6174 696F 6E2C 2074 6865 2070 6C75"            /* ipation, the plu */
-	$"6E64 6572 2069 7320 636F 756E 7465 6420"            /* nder is counted  */
-	$"616E 6420 6469 7669 6465 642E 2045 6163"            /* and divided. Eac */
-	$"6820 6372 6577 206D 656D 6265 72D5 7320"            /* h crew member’s  */
-	$"7368 6172 6520 636F 6D65 7320 746F 2025"            /* share comes to % */
-	$"7530 2067 6F6C 6420 7069 6563 6573 2E20"            /* u0 gold pieces.  */
-	$"4D6F 7374 206F 6620 7468 6520 6372 6577"            /* Most of the crew */
-	$"2066 6565 6C73 2071 7569 7465 2025 7320"            /*  feels quite %s  */
-	$"7769 7468 2074 6865 6972 2070 6F72 7469"            /* with their porti */
-	$"6F6E 2E00"                                          /* on.. */
-};
-
-/* text (\r = new line): */
-/*   As captain (%s) of the the party, you receive %d officer’s portions, totaling %u0 gold pieces. */
-data 'CStr' (281, locked, preload) {
-	$"4173 2063 6170 7461 696E 2028 2573 2920"            /* As captain (%s)  */
-	$"6F66 2074 6865 2074 6865 2070 6172 7479"            /* of the the party */
-	$"2C20 796F 7520 7265 6365 6976 6520 2564"            /* , you receive %d */
-	$"206F 6666 6963 6572 D573 2070 6F72 7469"            /*  officer’s porti */
-	$"6F6E 732C 2074 6F74 616C 696E 6720 2575"            /* ons, totaling %u */
-	$"3020 676F 6C64 2070 6965 6365 732E 00"              /* 0 gold pieces.. */
-};
-
-/* text (\r = new line): */
-/*   The crew swaggers off to squander their hard-won gold. The local taverns resound to the din of drunken sea-chanteys! Do you... */
-/*     plan another expedition? */
-/*     retire from privateering? */
-/*    */
-data 'CStr' (282, locked, preload) {
-	$"5468 6520 6372 6577 2073 7761 6767 6572"            /* The crew swagger */
-	$"7320 6F66 6620 746F 2073 7175 616E 6465"            /* s off to squande */
-	$"7220 7468 6569 7220 6861 7264 2D77 6F6E"            /* r their hard-won */
-	$"2067 6F6C 642E 2054 6865 206C 6F63 616C"            /*  gold. The local */
-	$"2074 6176 6572 6E73 2072 6573 6F75 6E64"            /*  taverns resound */
-	$"2074 6F20 7468 6520 6469 6E20 6F66 2064"            /*  to the din of d */
-	$"7275 6E6B 656E 2073 6561 2D63 6861 6E74"            /* runken sea-chant */
-	$"6579 7321 2044 6F20 796F 752E 2E2E 0D20"            /* eys! Do you....  */
-	$"2070 6C61 6E20 616E 6F74 6865 7220 6578"            /*  plan another ex */
-	$"7065 6469 7469 6F6E 3F0D 2020 7265 7469"            /* pedition?.  reti */
-	$"7265 2066 726F 6D20 7072 6976 6174 6565"            /* re from privatee */
-	$"7269 6E67 3F0D 00"                                  /* ring?.. */
-};
-
-/* text (\r = new line): */
-/*   Your ship is careened and refitted; provisions are collected and stowed. News of your expedition spreads among the islands. Small groups of hardy men return to join your band. */
-data 'CStr' (283, locked, preload) {
-	$"596F 7572 2073 6869 7020 6973 2063 6172"            /* Your ship is car */
-	$"6565 6E65 6420 616E 6420 7265 6669 7474"            /* eened and refitt */
-	$"6564 3B20 7072 6F76 6973 696F 6E73 2061"            /* ed; provisions a */
-	$"7265 2063 6F6C 6C65 6374 6564 2061 6E64"            /* re collected and */
-	$"2073 746F 7765 642E 204E 6577 7320 6F66"            /*  stowed. News of */
-	$"2079 6F75 7220 6578 7065 6469 7469 6F6E"            /*  your expedition */
-	$"2073 7072 6561 6473 2061 6D6F 6E67 2074"            /*  spreads among t */
-	$"6865 2069 736C 616E 6473 2E20 536D 616C"            /* he islands. Smal */
-	$"6C20 6772 6F75 7073 206F 6620 6861 7264"            /* l groups of hard */
-	$"7920 6D65 6E20 7265 7475 726E 2074 6F20"            /* y men return to  */
-	$"6A6F 696E 2079 6F75 7220 6261 6E64 2E00"            /* join your band.. */
-};
-
-/* text (\r = new line): */
-/*   The crew rushes off to squander their hard-won gold. The local taverns resound with the clamor of drunken sailors! Your adventure on the Spanish Main is complete. */
-data 'CStr' (284, locked, preload) {
-	$"5468 6520 6372 6577 2072 7573 6865 7320"            /* The crew rushes  */
-	$"6F66 6620 746F 2073 7175 616E 6465 7220"            /* off to squander  */
-	$"7468 6569 7220 6861 7264 2D77 6F6E 2067"            /* their hard-won g */
-	$"6F6C 642E 2054 6865 206C 6F63 616C 2074"            /* old. The local t */
-	$"6176 6572 6E73 2072 6573 6F75 6E64 2077"            /* averns resound w */
-	$"6974 6820 7468 6520 636C 616D 6F72 206F"            /* ith the clamor o */
-	$"6620 6472 756E 6B65 6E20 7361 696C 6F72"            /* f drunken sailor */
-	$"7321 2059 6F75 7220 6164 7665 6E74 7572"            /* s! Your adventur */
-	$"6520 6F6E 2074 6865 2053 7061 6E69 7368"            /* e on the Spanish */
-	$"204D 6169 6E20 6973 2063 6F6D 706C 6574"            /*  Main is complet */
-	$"652E 00"                                            /* e.. */
-};
-
-/* text (\r = new line): */
-/*   Your crew scatters to the winds. Advancing age and old battle wounds combine to sap your strength. Your ship’s officers sign on with a younger, more active captain. You reluctantly decide it is time to retire. */
-data 'CStr' (285, locked, preload) {
-	$"596F 7572 2063 7265 7720 7363 6174 7465"            /* Your crew scatte */
-	$"7273 2074 6F20 7468 6520 7769 6E64 732E"            /* rs to the winds. */
-	$"2041 6476 616E 6369 6E67 2061 6765 2061"            /*  Advancing age a */
-	$"6E64 206F 6C64 2062 6174 746C 6520 776F"            /* nd old battle wo */
-	$"756E 6473 2063 6F6D 6269 6E65 2074 6F20"            /* unds combine to  */
-	$"7361 7020 796F 7572 2073 7472 656E 6774"            /* sap your strengt */
-	$"682E 2059 6F75 7220 7368 6970 D573 206F"            /* h. Your ship’s o */
-	$"6666 6963 6572 7320 7369 676E 206F 6E20"            /* fficers sign on  */
-	$"7769 7468 2061 2079 6F75 6E67 6572 2C20"            /* with a younger,  */
-	$"6D6F 7265 2061 6374 6976 6520 6361 7074"            /* more active capt */
-	$"6169 6E2E 2059 6F75 2072 656C 7563 7461"            /* ain. You relucta */
-	$"6E74 6C79 2064 6563 6964 6520 6974 2069"            /* ntly decide it i */
-	$"7320 7469 6D65 2074 6F20 7265 7469 7265"            /* s time to retire */
-	$"2E00"                                               /* .. */
-};
-
-/* text (\r = new line): */
-/*   With your last ship gone, you are washed ashore on an uncharted island. The local Indians feed you and help you to regain your strength. Many months pass... */
-data 'CStr' (286, locked, preload) {
-	$"5769 7468 2079 6F75 7220 6C61 7374 2073"            /* With your last s */
-	$"6869 7020 676F 6E65 2C20 796F 7520 6172"            /* hip gone, you ar */
-	$"6520 7761 7368 6564 2061 7368 6F72 6520"            /* e washed ashore  */
-	$"6F6E 2061 6E20 756E 6368 6172 7465 6420"            /* on an uncharted  */
-	$"6973 6C61 6E64 2E20 5468 6520 6C6F 6361"            /* island. The loca */
-	$"6C20 496E 6469 616E 7320 6665 6564 2079"            /* l Indians feed y */
-	$"6F75 2061 6E64 2068 656C 7020 796F 7520"            /* ou and help you  */
-	$"746F 2072 6567 6169 6E20 796F 7572 2073"            /* to regain your s */
-	$"7472 656E 6774 682E 204D 616E 7920 6D6F"            /* trength. Many mo */
-	$"6E74 6873 2070 6173 732E 2E2E 00"                   /* nths pass.... */
-};
-
-/* text (\r = new line): */
-/*   One day, a small ship arrives at the island to resupply. You recognize some of your former crew members! They agree to take you back as %s captain. */
-data 'CStr' (287, locked, preload) {
-	$"4F6E 6520 6461 792C 2061 2073 6D61 6C6C"            /* One day, a small */
-	$"2073 6869 7020 6172 7269 7665 7320 6174"            /*  ship arrives at */
-	$"2074 6865 2069 736C 616E 6420 746F 2072"            /*  the island to r */
-	$"6573 7570 706C 792E 2059 6F75 2072 6563"            /* esupply. You rec */
-	$"6F67 6E69 7A65 2073 6F6D 6520 6F66 2079"            /* ognize some of y */
-	$"6F75 7220 666F 726D 6572 2063 7265 7720"            /* our former crew  */
-	$"6D65 6D62 6572 7321 2054 6865 7920 6167"            /* members! They ag */
-	$"7265 6520 746F 2074 616B 6520 796F 7520"            /* ree to take you  */
-	$"6261 636B 2061 7320 2573 2063 6170 7461"            /* back as %s capta */
-	$"696E 2E00"                                          /* in.. */
-};
-
-/* text (\r = new line): */
-/*   As you sneak into town, you are recognized by one of the governor’s guards. “Halt, you cowardly pirate scum!” he cries. */
-data 'CStr' (288, locked, preload) {
-	$"4173 2079 6F75 2073 6E65 616B 2069 6E74"            /* As you sneak int */
-	$"6F20 746F 776E 2C20 796F 7520 6172 6520"            /* o town, you are  */
-	$"7265 636F 676E 697A 6564 2062 7920 6F6E"            /* recognized by on */
-	$"6520 6F66 2074 6865 2067 6F76 6572 6E6F"            /* e of the governo */
-	$"72D5 7320 6775 6172 6473 2E20 D248 616C"            /* r’s guards. “Hal */
-	$"742C 2079 6F75 2063 6F77 6172 646C 7920"            /* t, you cowardly  */
-	$"7069 7261 7465 2073 6375 6D21 D320 6865"            /* pirate scum!” he */
-	$"2063 7269 6573 2E00"                                /*  cries.. */
-};
-
-/* text (\r = new line): */
-/*   Captain, we’ve captured %ha %d gun %s of %d tons. We have space for %d tons in the hold. Shall we keep her? */
-/*     Yes, send a prize crew */
-/*     No, plunder and sink her */
-data 'CStr' (289, locked, preload) {
-	$"4361 7074 6169 6E2C 2077 65D5 7665 2063"            /* Captain, we’ve c */
-	$"6170 7475 7265 6420 2568 6120 2564 2067"            /* aptured %ha %d g */
-	$"756E 2025 7320 6F66 2025 6420 746F 6E73"            /* un %s of %d tons */
-	$"2E20 5765 2068 6176 6520 7370 6163 6520"            /* . We have space  */
-	$"666F 7220 2564 2074 6F6E 7320 696E 2074"            /* for %d tons in t */
-	$"6865 2068 6F6C 642E 2053 6861 6C6C 2077"            /* he hold. Shall w */
-	$"6520 6B65 6570 2068 6572 3F0D 2020 5965"            /* e keep her?.  Ye */
-	$"732C 2073 656E 6420 6120 7072 697A 6520"            /* s, send a prize  */
-	$"6372 6577 0D20 204E 6F2C 2070 6C75 6E64"            /* crew.  No, plund */
-	$"6572 2061 6E64 2073 696E 6B20 6865 7200"            /* er and sink her. */
-};
-
-/* text (\r = new line): */
-/*   “I have information which may be of value to you,” %n says. Do you... */
-/*     ask about the treasure fleet? */
-/*     ask about the silver train? */
-/*     hold him for ransom? */
-data 'CStr' (290, locked, preload) {
-	$"D249 2068 6176 6520 696E 666F 726D 6174"            /* “I have informat */
-	$"696F 6E20 7768 6963 6820 6D61 7920 6265"            /* ion which may be */
-	$"206F 6620 7661 6C75 6520 746F 2079 6F75"            /*  of value to you */
-	$"2CD3 2025 6E20 7361 7973 2E20 446F 2079"            /* ,” %n says. Do y */
-	$"6F75 2E2E 2E0D 2020 6173 6B20 6162 6F75"            /* ou....  ask abou */
-	$"7420 7468 6520 7472 6561 7375 7265 2066"            /* t the treasure f */
-	$"6C65 6574 3F0D 2020 6173 6B20 6162 6F75"            /* leet?.  ask abou */
-	$"7420 7468 6520 7369 6C76 6572 2074 7261"            /* t the silver tra */
-	$"696E 3F0D 2020 686F 6C64 2068 696D 2066"            /* in?.  hold him f */
-	$"6F72 2072 616E 736F 6D3F 00"                        /* or ransom?. */
-};
-
-/* text (\r = new line): */
-/*   Captain, %d sailors wish to join our crew. */
-/*     Take them */
-/*     Leave them */
-data 'CStr' (291, locked, preload) {
-	$"4361 7074 6169 6E2C 2025 6420 7361 696C"            /* Captain, %d sail */
-	$"6F72 7320 7769 7368 2074 6F20 6A6F 696E"            /* ors wish to join */
-	$"206F 7572 2063 7265 772E 0D20 2054 616B"            /*  our crew..  Tak */
-	$"6520 7468 656D 0D20 204C 6561 7665 2074"            /* e them.  Leave t */
-	$"6865 6D00"                                          /* hem. */
-};
-
-/* text (\r = new line): */
-/*   Your ship is holed in a dozen places, and gradually sinks beneath the waves. */
-data 'CStr' (292, locked, preload) {
-	$"596F 7572 2073 6869 7020 6973 2068 6F6C"            /* Your ship is hol */
-	$"6564 2069 6E20 6120 646F 7A65 6E20 706C"            /* ed in a dozen pl */
-	$"6163 6573 2C20 616E 6420 6772 6164 7561"            /* aces, and gradua */
-	$"6C6C 7920 7369 6E6B 7320 6265 6E65 6174"            /* lly sinks beneat */
-	$"6820 7468 6520 7761 7665 732E 00"                   /* h the waves.. */
-};
-
-/* text (\r = new line): */
-/*   The enemy ship catches fire, and is destroyed as the flames reach the gunpowder magazine. */
-data 'CStr' (293, locked, preload) {
-	$"5468 6520 656E 656D 7920 7368 6970 2063"            /* The enemy ship c */
-	$"6174 6368 6573 2066 6972 652C 2061 6E64"            /* atches fire, and */
-	$"2069 7320 6465 7374 726F 7965 6420 6173"            /*  is destroyed as */
-	$"2074 6865 2066 6C61 6D65 7320 7265 6163"            /*  the flames reac */
-	$"6820 7468 6520 6775 6E70 6F77 6465 7220"            /* h the gunpowder  */
-	$"6D61 6761 7A69 6E65 2E00"                           /* magazine.. */
-};
-
-/* text (\r = new line): */
-/*   After a long chase, the sun sets, ending the battle. */
-data 'CStr' (294, locked, preload) {
-	$"4166 7465 7220 6120 6C6F 6E67 2063 6861"            /* After a long cha */
-	$"7365 2C20 7468 6520 7375 6E20 7365 7473"            /* se, the sun sets */
-	$"2C20 656E 6469 6E67 2074 6865 2062 6174"            /* , ending the bat */
-	$"746C 652E 00"                                       /* tle.. */
-};
-
-/* text (\r = new line): */
-/*   As you approach the enemy ship, a white banner shoots to the top of the mast.  “They’ve struck their colors, captain!” the crew cheers. */
-data 'CStr' (295, locked, preload) {
-	$"4173 2079 6F75 2061 7070 726F 6163 6820"            /* As you approach  */
-	$"7468 6520 656E 656D 7920 7368 6970 2C20"            /* the enemy ship,  */
-	$"6120 7768 6974 6520 6261 6E6E 6572 2073"            /* a white banner s */
-	$"686F 6F74 7320 746F 2074 6865 2074 6F70"            /* hoots to the top */
-	$"206F 6620 7468 6520 6D61 7374 2E20 20D2"            /*  of the mast.  “ */
-	$"5468 6579 D576 6520 7374 7275 636B 2074"            /* They’ve struck t */
-	$"6865 6972 2063 6F6C 6F72 732C 2063 6170"            /* heir colors, cap */
-	$"7461 696E 21D3 2074 6865 2063 7265 7720"            /* tain!” the crew  */
-	$"6368 6565 7273 2E00"                                /* cheers.. */
-};
-
-/* text (\r = new line): */
-/*   The two ships crash together. Through the smoke, you spot %s approaching. */
-data 'CStr' (298, locked, preload) {
-	$"5468 6520 7477 6F20 7368 6970 7320 6372"            /* The two ships cr */
-	$"6173 6820 746F 6765 7468 6572 2E20 5468"            /* ash together. Th */
-	$"726F 7567 6820 7468 6520 736D 6F6B 652C"            /* rough the smoke, */
-	$"2079 6F75 2073 706F 7420 2573 2061 7070"            /*  you spot %s app */
-	$"726F 6163 6869 6E67 2E00"                           /* roaching.. */
-};
-
-/* text (\r = new line): */
-/*   As you flee the battle, the undamaged enemy ship overtakes a slow sailing %s from your fleet and captures it! */
-data 'CStr' (299, locked, preload) {
-	$"4173 2079 6F75 2066 6C65 6520 7468 6520"            /* As you flee the  */
-	$"6261 7474 6C65 2C20 7468 6520 756E 6461"            /* battle, the unda */
-	$"6D61 6765 6420 656E 656D 7920 7368 6970"            /* maged enemy ship */
-	$"206F 7665 7274 616B 6573 2061 2073 6C6F"            /*  overtakes a slo */
-	$"7720 7361 696C 696E 6720 2573 2066 726F"            /* w sailing %s fro */
-	$"6D20 796F 7572 2066 6C65 6574 2061 6E64"            /* m your fleet and */
-	$"2063 6170 7475 7265 7320 6974 2100"                 /*  captures it!. */
-};
-
-/* text (\r = new line): */
-/*   You beach your ship far from the fort; your men refuse to march, and return to their ships. */
-data 'CStr' (300, locked, preload) {
-	$"596F 7520 6265 6163 6820 796F 7572 2073"            /* You beach your s */
-	$"6869 7020 6661 7220 6672 6F6D 2074 6865"            /* hip far from the */
-	$"2066 6F72 743B 2079 6F75 7220 6D65 6E20"            /*  fort; your men  */
-	$"7265 6675 7365 2074 6F20 6D61 7263 682C"            /* refuse to march, */
-	$"2061 6E64 2072 6574 7572 6E20 746F 2074"            /*  and return to t */
-	$"6865 6972 2073 6869 7073 2E00"                      /* heir ships.. */
-};
-
-/* text (\r = new line): */
-/*   You have disgraced yourself in personal combat! Your reputation is ruined! It will take many brave deeds to cleanse this blot on your honor. */
-data 'CStr' (301, locked, preload) {
-	$"596F 7520 6861 7665 2064 6973 6772 6163"            /* You have disgrac */
-	$"6564 2079 6F75 7273 656C 6620 696E 2070"            /* ed yourself in p */
-	$"6572 736F 6E61 6C20 636F 6D62 6174 2120"            /* ersonal combat!  */
-	$"596F 7572 2072 6570 7574 6174 696F 6E20"            /* Your reputation  */
-	$"6973 2072 7569 6E65 6421 2049 7420 7769"            /* is ruined! It wi */
-	$"6C6C 2074 616B 6520 6D61 6E79 2062 7261"            /* ll take many bra */
-	$"7665 2064 6565 6473 2074 6F20 636C 6561"            /* ve deeds to clea */
-	$"6E73 6520 7468 6973 2062 6C6F 7420 6F6E"            /* nse this blot on */
-	$"2079 6F75 7220 686F 6E6F 722E 00"                   /*  your honor.. */
-};
-
-/* text (\r = new line): */
-/*   Your men flee in panic as the tide of battle turns against them. You bravely fight on and are wounded. You are imprisoned in %s. Months pass as you await your fate... */
-data 'CStr' (302, locked, preload) {
-	$"596F 7572 206D 656E 2066 6C65 6520 696E"            /* Your men flee in */
-	$"2070 616E 6963 2061 7320 7468 6520 7469"            /*  panic as the ti */
-	$"6465 206F 6620 6261 7474 6C65 2074 7572"            /* de of battle tur */
-	$"6E73 2061 6761 696E 7374 2074 6865 6D2E"            /* ns against them. */
-	$"2059 6F75 2062 7261 7665 6C79 2066 6967"            /*  You bravely fig */
-	$"6874 206F 6E20 616E 6420 6172 6520 776F"            /* ht on and are wo */
-	$"756E 6465 642E 2059 6F75 2061 7265 2069"            /* unded. You are i */
-	$"6D70 7269 736F 6E65 6420 696E 2025 732E"            /* mprisoned in %s. */
-	$"204D 6F6E 7468 7320 7061 7373 2061 7320"            /*  Months pass as  */
-	$"796F 7520 6177 6169 7420 796F 7572 2066"            /* you await your f */
-	$"6174 652E 2E2E 00"                                  /* ate.... */
-};
-
-/* text (\r = new line): */
-/*   The months pass quickly as you search for a way out of your predicament. Fortunately, you are still young and healthy. */
-data 'CStr' (303, locked, preload) {
-	$"5468 6520 6D6F 6E74 6873 2070 6173 7320"            /* The months pass  */
-	$"7175 6963 6B6C 7920 6173 2079 6F75 2073"            /* quickly as you s */
-	$"6561 7263 6820 666F 7220 6120 7761 7920"            /* earch for a way  */
-	$"6F75 7420 6F66 2079 6F75 7220 7072 6564"            /* out of your pred */
-	$"6963 616D 656E 742E 2046 6F72 7475 6E61"            /* icament. Fortuna */
-	$"7465 6C79 2C20 796F 7520 6172 6520 7374"            /* tely, you are st */
-	$"696C 6C20 796F 756E 6720 616E 6420 6865"            /* ill young and he */
-	$"616C 7468 792E 00"                                  /* althy.. */
-};
-
-/* text (\r = new line): */
-/*   The passing months take their toll on your spirits and vitality. There is much yet to be done, and little time to waste. */
-data 'CStr' (304, locked, preload) {
-	$"5468 6520 7061 7373 696E 6720 6D6F 6E74"            /* The passing mont */
-	$"6873 2074 616B 6520 7468 6569 7220 746F"            /* hs take their to */
-	$"6C6C 206F 6E20 796F 7572 2073 7069 7269"            /* ll on your spiri */
-	$"7473 2061 6E64 2076 6974 616C 6974 792E"            /* ts and vitality. */
-	$"2054 6865 7265 2069 7320 6D75 6368 2079"            /*  There is much y */
-	$"6574 2074 6F20 6265 2064 6F6E 652C 2061"            /* et to be done, a */
-	$"6E64 206C 6974 746C 6520 7469 6D65 2074"            /* nd little time t */
-	$"6F20 7761 7374 652E 00"                             /* o waste.. */
-};
-
-/* text (\r = new line): */
-/*   The months pass slowly, with frequent periods of discouragement and illness. Perhaps it is time to quit this life and settle down. */
-data 'CStr' (305, locked, preload) {
-	$"5468 6520 6D6F 6E74 6873 2070 6173 7320"            /* The months pass  */
-	$"736C 6F77 6C79 2C20 7769 7468 2066 7265"            /* slowly, with fre */
-	$"7175 656E 7420 7065 7269 6F64 7320 6F66"            /* quent periods of */
-	$"2064 6973 636F 7572 6167 656D 656E 7420"            /*  discouragement  */
-	$"616E 6420 696C 6C6E 6573 732E 2050 6572"            /* and illness. Per */
-	$"6861 7073 2069 7420 6973 2074 696D 6520"            /* haps it is time  */
-	$"746F 2071 7569 7420 7468 6973 206C 6966"            /* to quit this lif */
-	$"6520 616E 6420 7365 7474 6C65 2064 6F77"            /* e and settle dow */
-	$"6E2E 00"                                            /* n.. */
-};
-
-/* text (\r = new line): */
-/*   Each month seems an eternity; advancing age and old battle wounds combine to sap your strength. Perhaps you can complete one more voyage... */
-data 'CStr' (306, locked, preload) {
-	$"4561 6368 206D 6F6E 7468 2073 6565 6D73"            /* Each month seems */
-	$"2061 6E20 6574 6572 6E69 7479 3B20 6164"            /*  an eternity; ad */
-	$"7661 6E63 696E 6720 6167 6520 616E 6420"            /* vancing age and  */
-	$"6F6C 6420 6261 7474 6C65 2077 6F75 6E64"            /* old battle wound */
-	$"7320 636F 6D62 696E 6520 746F 2073 6170"            /* s combine to sap */
-	$"2079 6F75 7220 7374 7265 6E67 7468 2E20"            /*  your strength.  */
-	$"5065 7268 6170 7320 796F 7520 6361 6E20"            /* Perhaps you can  */
-	$"636F 6D70 6C65 7465 206F 6E65 206D 6F72"            /* complete one mor */
-	$"6520 766F 7961 6765 2E2E 2E00"                      /* e voyage.... */
-};
-
-/* text (\r = new line): */
-/*   The crew is starving! A surly group steals a boat and deserts, taking a portion of the plunder. */
-data 'CStr' (307, locked, preload) {
-	$"5468 6520 6372 6577 2069 7320 7374 6172"            /* The crew is star */
-	$"7669 6E67 2120 4120 7375 726C 7920 6772"            /* ving! A surly gr */
-	$"6F75 7020 7374 6561 6C73 2061 2062 6F61"            /* oup steals a boa */
-	$"7420 616E 6420 6465 7365 7274 732C 2074"            /* t and deserts, t */
-	$"616B 696E 6720 6120 706F 7274 696F 6E20"            /* aking a portion  */
-	$"6F66 2074 6865 2070 6C75 6E64 6572 2E00"            /* of the plunder.. */
-};
-
-/* text (\r = new line): */
-/*   With a jarring crash, one of your ships grinds onto a shallow reef and rapidly fills with water! */
-data 'CStr' (308, locked, preload) {
-	$"5769 7468 2061 206A 6172 7269 6E67 2063"            /* With a jarring c */
-	$"7261 7368 2C20 6F6E 6520 6F66 2079 6F75"            /* rash, one of you */
-	$"7220 7368 6970 7320 6772 696E 6473 206F"            /* r ships grinds o */
-	$"6E74 6F20 6120 7368 616C 6C6F 7720 7265"            /* nto a shallow re */
-	$"6566 2061 6E64 2072 6170 6964 6C79 2066"            /* ef and rapidly f */
-	$"696C 6C73 2077 6974 6820 7761 7465 7221"            /* ills with water! */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   Your digging uncovers a chest of solid oak! Opening the box, you find %u0 gleaming pieces of gold and silver. */
-data 'CStr' (309, locked, preload) {
-	$"596F 7572 2064 6967 6769 6E67 2075 6E63"            /* Your digging unc */
-	$"6F76 6572 7320 6120 6368 6573 7420 6F66"            /* overs a chest of */
-	$"2073 6F6C 6964 206F 616B 2120 4F70 656E"            /*  solid oak! Open */
-	$"696E 6720 7468 6520 626F 782C 2079 6F75"            /* ing the box, you */
-	$"2066 696E 6420 2575 3020 676C 6561 6D69"            /*  find %u0 gleami */
-	$"6E67 2070 6965 6365 7320 6F66 2067 6F6C"            /* ng pieces of gol */
-	$"6420 616E 6420 7369 6C76 6572 2E00"                 /* d and silver.. */
-};
-
-/* text (\r = new line): */
-/*   Your %s is rescued! After years of searching, you are reunited at last. “I have a mysterious and exciting tale to tell,” your %s exclaims. */
-data 'CStr' (310, locked, preload) {
-	$"596F 7572 2025 7320 6973 2072 6573 6375"            /* Your %s is rescu */
-	$"6564 2120 4166 7465 7220 7965 6172 7320"            /* ed! After years  */
-	$"6F66 2073 6561 7263 6869 6E67 2C20 796F"            /* of searching, yo */
-	$"7520 6172 6520 7265 756E 6974 6564 2061"            /* u are reunited a */
-	$"7420 6C61 7374 2E20 D249 2068 6176 6520"            /* t last. “I have  */
-	$"6120 6D79 7374 6572 696F 7573 2061 6E64"            /* a mysterious and */
-	$"2065 7863 6974 696E 6720 7461 6C65 2074"            /*  exciting tale t */
-	$"6F20 7465 6C6C 2CD3 2079 6F75 7220 2573"            /* o tell,” your %s */
-	$"2065 7863 6C61 696D 732E 00"                        /*  exclaims.. */
-};
-
-/* text (\r = new line): */
-/*   You have found the lost Inca treasure! Riches beyond your wildest dreams are laid before you! A hundred thousand gold pieces are collected and carried aboard your ship. */
-data 'CStr' (311, locked, preload) {
-	$"596F 7520 6861 7665 2066 6F75 6E64 2074"            /* You have found t */
-	$"6865 206C 6F73 7420 496E 6361 2074 7265"            /* he lost Inca tre */
-	$"6173 7572 6521 2052 6963 6865 7320 6265"            /* asure! Riches be */
-	$"796F 6E64 2079 6F75 7220 7769 6C64 6573"            /* yond your wildes */
-	$"7420 6472 6561 6D73 2061 7265 206C 6169"            /* t dreams are lai */
-	$"6420 6265 666F 7265 2079 6F75 2120 4120"            /* d before you! A  */
-	$"6875 6E64 7265 6420 7468 6F75 7361 6E64"            /* hundred thousand */
-	$"2067 6F6C 6420 7069 6563 6573 2061 7265"            /*  gold pieces are */
-	$"2063 6F6C 6C65 6374 6564 2061 6E64 2063"            /*  collected and c */
-	$"6172 7269 6564 2061 626F 6172 6420 796F"            /* arried aboard yo */
-	$"7572 2073 6869 702E 00"                             /* ur ship.. */
-};
-
-/* text (\r = new line): */
-/*   You have captured the royal Spanish treasure fleet! A flood of gold and jewels pours into the hold of your ship. */
-data 'CStr' (312, locked, preload) {
-	$"596F 7520 6861 7665 2063 6170 7475 7265"            /* You have capture */
-	$"6420 7468 6520 726F 7961 6C20 5370 616E"            /* d the royal Span */
-	$"6973 6820 7472 6561 7375 7265 2066 6C65"            /* ish treasure fle */
-	$"6574 2120 4120 666C 6F6F 6420 6F66 2067"            /* et! A flood of g */
-	$"6F6C 6420 616E 6420 6A65 7765 6C73 2070"            /* old and jewels p */
-	$"6F75 7273 2069 6E74 6F20 7468 6520 686F"            /* ours into the ho */
-	$"6C64 206F 6620 796F 7572 2073 6869 702E"            /* ld of your ship. */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   You have captured the silver train, bearing a fortune in silver from the mines of Peru! The crew sings lustily as they haul it aboard. */
-data 'CStr' (313, locked, preload) {
-	$"596F 7520 6861 7665 2063 6170 7475 7265"            /* You have capture */
-	$"6420 7468 6520 7369 6C76 6572 2074 7261"            /* d the silver tra */
-	$"696E 2C20 6265 6172 696E 6720 6120 666F"            /* in, bearing a fo */
-	$"7274 756E 6520 696E 2073 696C 7665 7220"            /* rtune in silver  */
-	$"6672 6F6D 2074 6865 206D 696E 6573 206F"            /* from the mines o */
-	$"6620 5065 7275 2120 5468 6520 6372 6577"            /* f Peru! The crew */
-	$"2073 696E 6773 206C 7573 7469 6C79 2061"            /*  sings lustily a */
-	$"7320 7468 6579 2068 6175 6C20 6974 2061"            /* s they haul it a */
-	$"626F 6172 642E 00"                                  /* board.. */
-};
-
-/* text (\r = new line): */
-/*   “Many years ago, the Spanish plundered the ancient Inca capital. While transporting the great riches to Spain, a treasure galleon foundered and sank. By luck and craft, I acquired part of a map to this incredible treasure.” */
-data 'CStr' (314, locked, preload) {
-	$"D24D 616E 7920 7965 6172 7320 6167 6F2C"            /* “Many years ago, */
-	$"2074 6865 2053 7061 6E69 7368 2070 6C75"            /*  the Spanish plu */
-	$"6E64 6572 6564 2074 6865 2061 6E63 6965"            /* ndered the ancie */
-	$"6E74 2049 6E63 6120 6361 7069 7461 6C2E"            /* nt Inca capital. */
-	$"2057 6869 6C65 2074 7261 6E73 706F 7274"            /*  While transport */
-	$"696E 6720 7468 6520 6772 6561 7420 7269"            /* ing the great ri */
-	$"6368 6573 2074 6F20 5370 6169 6E2C 2061"            /* ches to Spain, a */
-	$"2074 7265 6173 7572 6520 6761 6C6C 656F"            /*  treasure galleo */
-	$"6E20 666F 756E 6465 7265 6420 616E 6420"            /* n foundered and  */
-	$"7361 6E6B 2E20 4279 206C 7563 6B20 616E"            /* sank. By luck an */
-	$"6420 6372 6166 742C 2049 2061 6371 7569"            /* d craft, I acqui */
-	$"7265 6420 7061 7274 206F 6620 6120 6D61"            /* red part of a ma */
-	$"7020 746F 2074 6869 7320 696E 6372 6564"            /* p to this incred */
-	$"6962 6C65 2074 7265 6173 7572 652E D300"            /* ible treasure.”. */
-};
-
-/* text (\r = new line): */
-/*   After three days of fruitless digging, the search is called off. There is no treasure here. */
-data 'CStr' (315, locked, preload) {
-	$"4166 7465 7220 7468 7265 6520 6461 7973"            /* After three days */
-	$"206F 6620 6672 7569 746C 6573 7320 6469"            /*  of fruitless di */
-	$"6767 696E 672C 2074 6865 2073 6561 7263"            /* gging, the searc */
-	$"6820 6973 2063 616C 6C65 6420 6F66 662E"            /* h is called off. */
-	$"2054 6865 7265 2069 7320 6E6F 2074 7265"            /*  There is no tre */
-	$"6173 7572 6520 6865 7265 2E00"                      /* asure here.. */
-};
-
-/* text (\r = new line): */
-/*   Your former comrades take pity on you, and trade you for a nobleman they have captured. They agree to take you back as %s captain. */
-data 'CStr' (316, locked, preload) {
-	$"596F 7572 2066 6F72 6D65 7220 636F 6D72"            /* Your former comr */
-	$"6164 6573 2074 616B 6520 7069 7479 206F"            /* ades take pity o */
-	$"6E20 796F 752C 2061 6E64 2074 7261 6465"            /* n you, and trade */
-	$"2079 6F75 2066 6F72 2061 206E 6F62 6C65"            /*  you for a noble */
-	$"6D61 6E20 7468 6579 2068 6176 6520 6361"            /* man they have ca */
-	$"7074 7572 6564 2E20 5468 6579 2061 6772"            /* ptured. They agr */
-	$"6565 2074 6F20 7461 6B65 2079 6F75 2062"            /* ee to take you b */
-	$"6163 6B20 6173 2025 7320 6361 7074 6169"            /* ack as %s captai */
-	$"6E2E 00"                                            /* n.. */
-};
-
-/* text (\r = new line): */
-/*   Your men are scattered and exhausted. The attack on %s has failed. */
-data 'CStr' (317, locked, preload) {
-	$"596F 7572 206D 656E 2061 7265 2073 6361"            /* Your men are sca */
-	$"7474 6572 6564 2061 6E64 2065 7868 6175"            /* ttered and exhau */
-	$"7374 6564 2E20 5468 6520 6174 7461 636B"            /* sted. The attack */
-	$"206F 6E20 2573 2068 6173 2066 6169 6C65"            /*  on %s has faile */
-	$"642E 00"                                            /* d.. */
-};
-
-/* text (\r = new line): */
-/*   Your men scale the walls of the fort. As the battle rages, the fort’s commander attacks you with his sword. */
-data 'CStr' (318, locked, preload) {
-	$"596F 7572 206D 656E 2073 6361 6C65 2074"            /* Your men scale t */
-	$"6865 2077 616C 6C73 206F 6620 7468 6520"            /* he walls of the  */
-	$"666F 7274 2E20 4173 2074 6865 2062 6174"            /* fort. As the bat */
-	$"746C 6520 7261 6765 732C 2074 6865 2066"            /* tle rages, the f */
-	$"6F72 74D5 7320 636F 6D6D 616E 6465 7220"            /* ort’s commander  */
-	$"6174 7461 636B 7320 796F 7520 7769 7468"            /* attacks you with */
-	$"2068 6973 2073 776F 7264 2E00"                      /*  his sword.. */
-};
-
-/* text (\r = new line): */
-/*   The once-proud town of %s is at your mercy as the remainder of the garrison flees. Your crew begins to round up gold and valuables. */
-data 'CStr' (319, locked, preload) {
-	$"5468 6520 6F6E 6365 2D70 726F 7564 2074"            /* The once-proud t */
-	$"6F77 6E20 6F66 2025 7320 6973 2061 7420"            /* own of %s is at  */
-	$"796F 7572 206D 6572 6379 2061 7320 7468"            /* your mercy as th */
-	$"6520 7265 6D61 696E 6465 7220 6F66 2074"            /* e remainder of t */
-	$"6865 2067 6172 7269 736F 6E20 666C 6565"            /* he garrison flee */
-	$"732E 2059 6F75 7220 6372 6577 2062 6567"            /* s. Your crew beg */
-	$"696E 7320 746F 2072 6F75 6E64 2075 7020"            /* ins to round up  */
-	$"676F 6C64 2061 6E64 2076 616C 7561 626C"            /* gold and valuabl */
-	$"6573 2E00"                                          /* es.. */
-};
-
-/* text (\r = new line): */
-/*   The local governor flees at the sight of your victorious mob. You may install a new governor. Shall he be... */
-/*     Spanish? */
-/*     English? */
-/*     French? */
-/*     Dutch? */
-data 'CStr' (320, locked, preload) {
-	$"5468 6520 6C6F 6361 6C20 676F 7665 726E"            /* The local govern */
-	$"6F72 2066 6C65 6573 2061 7420 7468 6520"            /* or flees at the  */
-	$"7369 6768 7420 6F66 2079 6F75 7220 7669"            /* sight of your vi */
-	$"6374 6F72 696F 7573 206D 6F62 2E20 596F"            /* ctorious mob. Yo */
-	$"7520 6D61 7920 696E 7374 616C 6C20 6120"            /* u may install a  */
-	$"6E65 7720 676F 7665 726E 6F72 2E20 5368"            /* new governor. Sh */
-	$"616C 6C20 6865 2062 652E 2E2E 0D20 2053"            /* all he be....  S */
-	$"7061 6E69 7368 3F0D 2020 456E 676C 6973"            /* panish?.  Englis */
-	$"683F 0D20 2046 7265 6E63 683F 0D20 2044"            /* h?.  French?.  D */
-	$"7574 6368 3F00"                                     /* utch?. */
-};
-
-/* text (\r = new line): */
-/*   The town has had warning of your party’s approach. %s of their gold has been hidden away. */
-data 'CStr' (321, locked, preload) {
-	$"5468 6520 746F 776E 2068 6173 2068 6164"            /* The town has had */
-	$"2077 6172 6E69 6E67 206F 6620 796F 7572"            /*  warning of your */
-	$"2070 6172 7479 D573 2061 7070 726F 6163"            /*  party’s approac */
-	$"682E 2025 7320 6F66 2074 6865 6972 2067"            /* h. %s of their g */
-	$"6F6C 6420 6861 7320 6265 656E 2068 6964"            /* old has been hid */
-	$"6465 6E20 6177 6179 2E00"                           /* den away.. */
-};
-
-/* text (\r = new line): */
-/*   An accurate salvo of cannon fire from the fort drives you back to the open sea. */
-data 'CStr' (322, locked, preload) {
-	$"416E 2061 6363 7572 6174 6520 7361 6C76"            /* An accurate salv */
-	$"6F20 6F66 2063 616E 6E6F 6E20 6669 7265"            /* o of cannon fire */
-	$"2066 726F 6D20 7468 6520 666F 7274 2064"            /*  from the fort d */
-	$"7269 7665 7320 796F 7520 6261 636B 2074"            /* rives you back t */
-	$"6F20 7468 6520 6F70 656E 2073 6561 2E00"            /* o the open sea.. */
-};
-
-/* text (\r = new line): */
-/*   Your ship sails out of range of the enemy; the battle is over. */
-data 'CStr' (323, locked, preload) {
-	$"596F 7572 2073 6869 7020 7361 696C 7320"            /* Your ship sails  */
-	$"6F75 7420 6F66 2072 616E 6765 206F 6620"            /* out of range of  */
-	$"7468 6520 656E 656D 793B 2074 6865 2062"            /* the enemy; the b */
-	$"6174 746C 6520 6973 206F 7665 722E 00"              /* attle is over.. */
-};
-
-/* text (\r = new line): */
-/*   Using full sails and skillful seamanship, the enemy vessel pulls out of range. */
-data 'CStr' (324, locked, preload) {
-	$"5573 696E 6720 6675 6C6C 2073 6169 6C73"            /* Using full sails */
-	$"2061 6E64 2073 6B69 6C6C 6675 6C20 7365"            /*  and skillful se */
-	$"616D 616E 7368 6970 2C20 7468 6520 656E"            /* amanship, the en */
-	$"656D 7920 7665 7373 656C 2070 756C 6C73"            /* emy vessel pulls */
-	$"206F 7574 206F 6620 7261 6E67 652E 00"              /*  out of range.. */
-};
-
-/* text (\r = new line): */
-/*   “I am disappointed that you have failed to complete the mission I gave to you,” the governor says. */
-data 'CStr' (325, locked, preload) {
-	$"D249 2061 6D20 6469 7361 7070 6F69 6E74"            /* “I am disappoint */
-	$"6564 2074 6861 7420 796F 7520 6861 7665"            /* ed that you have */
-	$"2066 6169 6C65 6420 746F 2063 6F6D 706C"            /*  failed to compl */
-	$"6574 6520 7468 6520 6D69 7373 696F 6E20"            /* ete the mission  */
-	$"4920 6761 7665 2074 6F20 796F 752C D320"            /* I gave to you,”  */
-	$"7468 6520 676F 7665 726E 6F72 2073 6179"            /* the governor say */
-	$"732E 00"                                            /* s.. */
-};
-
-/* text (\r = new line): */
-/*   “I have an urgent mission for you,” the governor says. Do you... */
-/*     accept the mission? */
-/*     decline the mission? */
-data 'CStr' (326, locked, preload) {
-	$"D249 2068 6176 6520 616E 2075 7267 656E"            /* “I have an urgen */
-	$"7420 6D69 7373 696F 6E20 666F 7220 796F"            /* t mission for yo */
-	$"752C D320 7468 6520 676F 7665 726E 6F72"            /* u,” the governor */
-	$"2073 6179 732E 2044 6F20 796F 752E 2E2E"            /*  says. Do you... */
-	$"0D20 2061 6363 6570 7420 7468 6520 6D69"            /* .  accept the mi */
-	$"7373 696F 6E3F 0D20 2064 6563 6C69 6E65"            /* ssion?.  decline */
-	$"2074 6865 206D 6973 7369 6F6E 3F00"                 /*  the mission?. */
-};
-
-/* text (\r = new line): */
-/*   “You must deliver this letter to my cousin who lives in the city of %s.  Please hurry.” */
-data 'CStr' (327, locked, preload) {
-	$"D259 6F75 206D 7573 7420 6465 6C69 7665"            /* “You must delive */
-	$"7220 7468 6973 206C 6574 7465 7220 746F"            /* r this letter to */
-	$"206D 7920 636F 7573 696E 2077 686F 206C"            /*  my cousin who l */
-	$"6976 6573 2069 6E20 7468 6520 6369 7479"            /* ives in the city */
-	$"206F 6620 2573 2E20 2050 6C65 6173 6520"            /*  of %s.  Please  */
-	$"6875 7272 792E D300"                                /* hurry.”. */
-};
-
-/* text (\r = new line): */
-/*   “You must deliver these secret documents to my half-brother, who is acting as a spy for our king in the city of %s. His future depends upon your haste.” */
-data 'CStr' (328, locked, preload) {
-	$"D259 6F75 206D 7573 7420 6465 6C69 7665"            /* “You must delive */
-	$"7220 7468 6573 6520 7365 6372 6574 2064"            /* r these secret d */
-	$"6F63 756D 656E 7473 2074 6F20 6D79 2068"            /* ocuments to my h */
-	$"616C 662D 6272 6F74 6865 722C 2077 686F"            /* alf-brother, who */
-	$"2069 7320 6163 7469 6E67 2061 7320 6120"            /*  is acting as a  */
-	$"7370 7920 666F 7220 6F75 7220 6B69 6E67"            /* spy for our king */
-	$"2069 6E20 7468 6520 6369 7479 206F 6620"            /*  in the city of  */
-	$"2573 2E20 4869 7320 6675 7475 7265 2064"            /* %s. His future d */
-	$"6570 656E 6473 2075 706F 6E20 796F 7572"            /* epends upon your */
-	$"2068 6173 7465 2ED3 00"                             /*  haste.”. */
-};
-
-/* text (\r = new line): */
-/*   “The pirate %n is again roaming the seas off the coast of %s.  You must capture him and his band of cutthroats.” */
-data 'CStr' (329, locked, preload) {
-	$"D254 6865 2070 6972 6174 6520 256E 2069"            /* “The pirate %n i */
-	$"7320 6167 6169 6E20 726F 616D 696E 6720"            /* s again roaming  */
-	$"7468 6520 7365 6173 206F 6666 2074 6865"            /* the seas off the */
-	$"2063 6F61 7374 206F 6620 2573 2E20 2059"            /*  coast of %s.  Y */
-	$"6F75 206D 7573 7420 6361 7074 7572 6520"            /* ou must capture  */
-	$"6869 6D20 616E 6420 6869 7320 6261 6E64"            /* him and his band */
-	$"206F 6620 6375 7474 6872 6F61 7473 2ED3"            /*  of cutthroats.” */
-	$"00"                                                 /* . */
-};
-
-/* text (\r = new line): */
-/*   “My son is held captive by our king’s enemies in the city of %s.  I charge you to capture the town and free my son!” */
-data 'CStr' (330, locked, preload) {
-	$"D24D 7920 736F 6E20 6973 2068 656C 6420"            /* “My son is held  */
-	$"6361 7074 6976 6520 6279 206F 7572 206B"            /* captive by our k */
-	$"696E 67D5 7320 656E 656D 6965 7320 696E"            /* ing’s enemies in */
-	$"2074 6865 2063 6974 7920 6F66 2025 732E"            /*  the city of %s. */
-	$"2020 4920 6368 6172 6765 2079 6F75 2074"            /*   I charge you t */
-	$"6F20 6361 7074 7572 6520 7468 6520 746F"            /* o capture the to */
-	$"776E 2061 6E64 2066 7265 6520 6D79 2073"            /* wn and free my s */
-	$"6F6E 21D3 00"                                       /* on!”. */
-};
-
-/* text (\r = new line): */
-/*   The cousin of the governor of %s accepts the letter you have brought him.  “The governor will surely reward you for this service, ” he adds with a smile. */
-data 'CStr' (331, locked, preload) {
-	$"5468 6520 636F 7573 696E 206F 6620 7468"            /* The cousin of th */
-	$"6520 676F 7665 726E 6F72 206F 6620 2573"            /* e governor of %s */
-	$"2061 6363 6570 7473 2074 6865 206C 6574"            /*  accepts the let */
-	$"7465 7220 796F 7520 6861 7665 2062 726F"            /* ter you have bro */
-	$"7567 6874 2068 696D 2E20 20D2 5468 6520"            /* ught him.  “The  */
-	$"676F 7665 726E 6F72 2077 696C 6C20 7375"            /* governor will su */
-	$"7265 6C79 2072 6577 6172 6420 796F 7520"            /* rely reward you  */
-	$"666F 7220 7468 6973 2073 6572 7669 6365"            /* for this service */
-	$"2C20 D320 6865 2061 6464 7320 7769 7468"            /* , ” he adds with */
-	$"2061 2073 6D69 6C65 2E00"                           /*  a smile.. */
-};
-
-/* text (\r = new line): */
-/*   The half-brother of the governor of %s quietly accepts the secret documents you have brought him. “The king will be greatly pleased by your efforts,” he whispers. */
-data 'CStr' (332, locked, preload) {
-	$"5468 6520 6861 6C66 2D62 726F 7468 6572"            /* The half-brother */
-	$"206F 6620 7468 6520 676F 7665 726E 6F72"            /*  of the governor */
-	$"206F 6620 2573 2071 7569 6574 6C79 2061"            /*  of %s quietly a */
-	$"6363 6570 7473 2074 6865 2073 6563 7265"            /* ccepts the secre */
-	$"7420 646F 6375 6D65 6E74 7320 796F 7520"            /* t documents you  */
-	$"6861 7665 2062 726F 7567 6874 2068 696D"            /* have brought him */
-	$"2E20 D254 6865 206B 696E 6720 7769 6C6C"            /* . “The king will */
-	$"2062 6520 6772 6561 746C 7920 706C 6561"            /*  be greatly plea */
-	$"7365 6420 6279 2079 6F75 7220 6566 666F"            /* sed by your effo */
-	$"7274 732C D320 6865 2077 6869 7370 6572"            /* rts,” he whisper */
-	$"732E 00"                                            /* s.. */
-};
-
-/* text (\r = new line): */
-/*   The governor of %s will be greatly pleased by your capture of the evil pirate %n and his crew. */
-data 'CStr' (333, locked, preload) {
-	$"5468 6520 676F 7665 726E 6F72 206F 6620"            /* The governor of  */
-	$"2573 2077 696C 6C20 6265 2067 7265 6174"            /* %s will be great */
-	$"6C79 2070 6C65 6173 6564 2062 7920 796F"            /* ly pleased by yo */
-	$"7572 2063 6170 7475 7265 206F 6620 7468"            /* ur capture of th */
-	$"6520 6576 696C 2070 6972 6174 6520 256E"            /* e evil pirate %n */
-	$"2061 6E64 2068 6973 2063 7265 772E 00"              /*  and his crew.. */
-};
-
-/* text (\r = new line): */
-/*   The son of the governor of %s is freed from his dark prison cell.  “My father will reward you handsomely for this noble deed,” he cries. */
-data 'CStr' (334, locked, preload) {
-	$"5468 6520 736F 6E20 6F66 2074 6865 2067"            /* The son of the g */
-	$"6F76 6572 6E6F 7220 6F66 2025 7320 6973"            /* overnor of %s is */
-	$"2066 7265 6564 2066 726F 6D20 6869 7320"            /*  freed from his  */
-	$"6461 726B 2070 7269 736F 6E20 6365 6C6C"            /* dark prison cell */
-	$"2E20 20D2 4D79 2066 6174 6865 7220 7769"            /* .  “My father wi */
-	$"6C6C 2072 6577 6172 6420 796F 7520 6861"            /* ll reward you ha */
-	$"6E64 736F 6D65 6C79 2066 6F72 2074 6869"            /* ndsomely for thi */
-	$"7320 6E6F 626C 6520 6465 6564 2CD3 2068"            /* s noble deed,” h */
-	$"6520 6372 6965 732E 00"                             /* e cries.. */
-};
-
-/* text (\r = new line): */
-/*   “I am greatly pleased that you have fulfilled the mission I gave you,” the governor says. “Your service will be remembered.” */
-data 'CStr' (335, locked, preload) {
-	$"D249 2061 6D20 6772 6561 746C 7920 706C"            /* “I am greatly pl */
-	$"6561 7365 6420 7468 6174 2079 6F75 2068"            /* eased that you h */
-	$"6176 6520 6675 6C66 696C 6C65 6420 7468"            /* ave fulfilled th */
-	$"6520 6D69 7373 696F 6E20 4920 6761 7665"            /* e mission I gave */
-	$"2079 6F75 2CD3 2074 6865 2067 6F76 6572"            /*  you,” the gover */
-	$"6E6F 7220 7361 7973 2E20 D259 6F75 7220"            /* nor says. “Your  */
-	$"7365 7276 6963 6520 7769 6C6C 2062 6520"            /* service will be  */
-	$"7265 6D65 6D62 6572 6564 2ED3 00"                   /* remembered.”. */
-};
-
-/* text (\r = new line): */
-/*   The sailing master warns you, “We’ve been sailin’ for many a month, cap’n. The men are anxious to be dividin’ up the plunder.” */
-data 'CStr' (336, locked, preload) {
-	$"5468 6520 7361 696C 696E 6720 6D61 7374"            /* The sailing mast */
-	$"6572 2077 6172 6E73 2079 6F75 2C20 D257"            /* er warns you, “W */
-	$"65D5 7665 2062 6565 6E20 7361 696C 696E"            /* e’ve been sailin */
-	$"D520 666F 7220 6D61 6E79 2061 206D 6F6E"            /* ’ for many a mon */
-	$"7468 2C20 6361 70D5 6E2E 2054 6865 206D"            /* th, cap’n. The m */
-	$"656E 2061 7265 2061 6E78 696F 7573 2074"            /* en are anxious t */
-	$"6F20 6265 2064 6976 6964 696E D520 7570"            /* o be dividin’ up */
-	$"2074 6865 2070 6C75 6E64 6572 2ED3 00"              /*  the plunder.”. */
-};
-
-/* text (\r = new line): */
-/*   As you and your men enter the town, you encounter an armed band of citizens. The leader steps forward, brandishing his sword. */
-data 'CStr' (337, locked, preload) {
-	$"4173 2079 6F75 2061 6E64 2079 6F75 7220"            /* As you and your  */
-	$"6D65 6E20 656E 7465 7220 7468 6520 746F"            /* men enter the to */
-	$"776E 2C20 796F 7520 656E 636F 756E 7465"            /* wn, you encounte */
-	$"7220 616E 2061 726D 6564 2062 616E 6420"            /* r an armed band  */
-	$"6F66 2063 6974 697A 656E 732E 2054 6865"            /* of citizens. The */
-	$"206C 6561 6465 7220 7374 6570 7320 666F"            /*  leader steps fo */
-	$"7277 6172 642C 2062 7261 6E64 6973 6869"            /* rward, brandishi */
-	$"6E67 2068 6973 2073 776F 7264 2E00"                 /* ng his sword.. */
-};
-
-/* 10 strings: */
-/*   0: Mr. */
-/*   1: Ensign */
-/*   2: Captain */
-/*   3: Major */
-/*   4: Colonel */
-/*   5: Admiral */
-/*   6: Baron */
-/*   7: Count */
-/*   8: Marquis */
-/*   9: Duke */
-data 'CSt#' (4, locked, preload) {
-	$"000A 4D72 2E00 456E 7369 676E 0043 6170"            /* ..Mr..Ensign.Cap */
-	$"7461 696E 004D 616A 6F72 0043 6F6C 6F6E"            /* tain.Major.Colon */
-	$"656C 0041 646D 6972 616C 0042 6172 6F6E"            /* el.Admiral.Baron */
-	$"0043 6F75 6E74 004D 6172 7175 6973 0044"            /* .Count.Marquis.D */
-	$"756B 6500"                                          /* uke. */
-};
-
-/* 6 strings: */
-/*   0: cowardly */
-/*   1: promising */
-/*   2: well known */
-/*   3: famous */
-/*   4: notorious */
-/*   5: infamous */
-data 'CSt#' (6, locked, preload) {
-	$"0006 636F 7761 7264 6C79 0070 726F 6D69"            /* ..cowardly.promi */
-	$"7369 6E67 0077 656C 6C20 6B6E 6F77 6E00"            /* sing.well known. */
-	$"6661 6D6F 7573 006E 6F74 6F72 696F 7573"            /* famous.notorious */
-	$"0069 6E66 616D 6F75 7300"                           /* .infamous. */
-};
-
-/* 5 strings: */
-/*   0: apprentice */
-/*   1: journeyman */
-/*   2: adventurer */
-/*   3: swashbuckler */
-/*   4: apprentice */
-data 'CSt#' (7, locked, preload) {
-	$"0005 6170 7072 656E 7469 6365 006A 6F75"            /* ..apprentice.jou */
-	$"726E 6579 6D61 6E00 6164 7665 6E74 7572"            /* rneyman.adventur */
-	$"6572 0073 7761 7368 6275 636B 6C65 7200"            /* er.swashbuckler. */
-	$"6170 7072 656E 7469 6365 00"                        /* apprentice. */
-};
-
-/* 4 strings: */
-/*   0: fine */
-/*   1: good */
-/*   2: fair */
-/*   3: poor */
-data 'CSt#' (8, locked, preload) {
-	$"0004 6669 6E65 0067 6F6F 6400 6661 6972"            /* ..fine.good.fair */
-	$"0070 6F6F 7200"                                     /* .poor. */
-};
-
-/* 6 strings: */
-/*   0: $3Spanish */
-/*   1: $4English */
-/*   2: $1French */
-/*   3: $2Dutch */
-/*   4: $0pirate */
-/*   5: $0unknown */
-data 'CSt#' (9, locked, preload) {
-	$"0006 2433 5370 616E 6973 6800 2434 456E"            /* ..$3Spanish.$4En */
-	$"676C 6973 6800 2431 4672 656E 6368 0024"            /* glish.$1French.$ */
-	$"3244 7574 6368 0024 3070 6972 6174 6500"            /* 2Dutch.$0pirate. */
-	$"2430 756E 6B6E 6F77 6E00"                           /* $0unknown. */
-};
-
-/* 4 strings: */
-/*   0: angry */
-/*   1: unhappy */
-/*   2: pleased */
-/*   3: happy */
-data 'CSt#' (10, locked, preload) {
-	$"0004 616E 6772 7900 756E 6861 7070 7900"            /* ..angry.unhappy. */
-	$"706C 6561 7365 6400 6861 7070 7900"                 /* pleased.happy. */
-};
-
-/* 4 strings: */
-/*   0: $3Spain */
-/*   1: $4England */
-/*   2: $1France */
-/*   3: $2Holland */
-data 'CSt#' (12, locked, preload) {
-	$"0004 2433 5370 6169 6E00 2434 456E 676C"            /* ..$3Spain.$4Engl */
-	$"616E 6400 2431 4672 616E 6365 0024 3248"            /* and.$1France.$2H */
-	$"6F6C 6C61 6E64 00"                                  /* olland. */
-};
-
-/* 4 strings: */
-/*   0: sister */
-/*   1: father */
-/*   2: mother */
-/*   3: uncle */
-data 'CSt#' (13, locked, preload) {
-	$"0004 7369 7374 6572 0066 6174 6865 7200"            /* ..sister.father. */
-	$"6D6F 7468 6572 0075 6E63 6C65 00"                   /* mother.uncle. */
-};
-
-/* 6 strings: */
-/*   0: s */
-/*   1: One */
-/*   2: Two */
-/*   3: Three */
-/*   4: Four */
-/*   5: Five */
-data 'CSt#' (15, locked, preload) {
-	$"0006 7300 4F6E 6500 5477 6F00 5468 7265"            /* ..s.One.Two.Thre */
-	$"6500 466F 7572 0046 6976 6500"                      /* e.Four.Five. */
-};
-
-/* 5 strings: */
-/*   0: a $3Spanish */
-/*   1: an $4English */
-/*   2: a $1French */
-/*   3: a $2Dutch */
-/*   4: a pirate */
-data 'CSt#' (16, locked, preload) {
-	$"0005 6120 2433 5370 616E 6973 6800 616E"            /* ..a $3Spanish.an */
-	$"2024 3445 6E67 6C69 7368 0061 2024 3146"            /*  $4English.a $1F */
-	$"7265 6E63 6800 6120 2432 4475 7463 6800"            /* rench.a $2Dutch. */
-	$"6120 7069 7261 7465 00"                             /* a pirate. */
-};
-
-/* 5 strings: */
-/*   0: an apprentice */
-/*   1: a journeyman */
-/*   2: an adventurer */
-/*   3: a swashbuckler */
-/*   4: an apprentice */
-data 'CSt#' (17, locked, preload) {
-	$"0005 616E 2061 7070 7265 6E74 6963 6500"            /* ..an apprentice. */
-	$"6120 6A6F 7572 6E65 796D 616E 0061 6E20"            /* a journeyman.an  */
-	$"6164 7665 6E74 7572 6572 0061 2073 7761"            /* adventurer.a swa */
-	$"7368 6275 636B 6C65 7200 616E 2061 7070"            /* shbuckler.an app */
-	$"7265 6E74 6963 6500"                                /* rentice. */
-};
-
-/* 5 strings: */
-/*   0: Guard */
-/*   1: Suitor */
-/*   2: Mutineer */
-/*   3: Enemy captain */
-/*   4: Captain */
-data 'CSt#' (24, locked, preload) {
-	$"0005 4775 6172 6400 5375 6974 6F72 004D"            /* ..Guard.Suitor.M */
-	$"7574 696E 6565 7200 456E 656D 7920 6361"            /* utineer.Enemy ca */
-	$"7074 6169 6E00 4361 7074 6169 6E00"                 /* ptain.Captain. */
-};
-
-/* 4 strings: */
-/*   0: north */
-/*   1: south */
-/*   2: east */
-/*   3: west */
-data 'CSt#' (27, locked, preload) {
-	$"0004 6E6F 7274 6800 736F 7574 6800 6561"            /* ..north.south.ea */
-	$"7374 0077 6573 7400"                                /* st.west. */
-};
-
-/* 12 strings: */
-/*   0: “January” */
-/*   1: “February” */
-/*   2: “March” */
-/*   3: “April” */
-/*   4: “May” */
-/*   5: “June” */
-/*   6: “July” */
-/*   7: “August” */
-/*   8: “September” */
-/*   9: “October” */
-/*   10: “November” */
-/*   11: “December” */
-data 'CSt#' (31, locked, preload) {
-	$"000C D24A 616E 7561 7279 D300 D246 6562"            /* ..“January”.“Feb */
-	$"7275 6172 79D3 00D2 4D61 7263 68D3 00D2"            /* ruary”.“March”.“ */
-	$"4170 7269 6CD3 00D2 4D61 79D3 00D2 4A75"            /* April”.“May”.“Ju */
-	$"6E65 D300 D24A 756C 79D3 00D2 4175 6775"            /* ne”.“July”.“Augu */
-	$"7374 D300 D253 6570 7465 6D62 6572 D300"            /* st”.“September”. */
-	$"D24F 6374 6F62 6572 D300 D24E 6F76 656D"            /* “October”.“Novem */
-	$"6265 72D3 00D2 4465 6365 6D62 6572 D300"            /* ber”.“December”. */
-};
-
-/* 6 strings: */
-/*   0: %s vs. %s%s */
-/*   1: Force: */
-/*   2: Morale: */
-/*   3:      men */
-/*   4: the ship */
-/*   5: Weapon: */
-data 'CSt#' (139, locked, preload) {
-	$"0006 2573 2076 732E 2025 7325 7300 466F"            /* ..%s vs. %s%s.Fo */
-	$"7263 653A 004D 6F72 616C 653A 00CA CACA"            /* rce:.Morale:.    */
-	$"CA20 6D65 6E00 7468 6520 7368 6970 0057"            /*   men.the ship.W */
-	$"6561 706F 6E3A 00"                                  /* eapon:. */
-};
-
-/* 12 strings: */
-/*   0: You failed to achieve a rank */
-/*   1: You achieved the title of  */
-/*   2: %s$0 %s */
-/*   3:  and %s$0 %s */
-/*   4: an undistinguished */
-/*   5: a little-known */
-/*   6: an average */
-/*   7: a creditable */
-/*   8: a well respected */
-/*   9: a greatly admired */
-/*   10: a very important */
-/*   11: an extremely important */
-data 'CSt#' (256, locked, preload) {
-	$"000C 596F 7520 6661 696C 6564 2074 6F20"            /* ..You failed to  */
-	$"6163 6869 6576 6520 6120 7261 6E6B 0059"            /* achieve a rank.Y */
-	$"6F75 2061 6368 6965 7665 6420 7468 6520"            /* ou achieved the  */
-	$"7469 746C 6520 6F66 2000 2573 2430 2025"            /* title of .%s$0 % */
-	$"7300 2061 6E64 2025 7324 3020 2573 0061"            /* s. and %s$0 %s.a */
-	$"6E20 756E 6469 7374 696E 6775 6973 6865"            /* n undistinguishe */
-	$"6400 6120 6C69 7474 6C65 2D6B 6E6F 776E"            /* d.a little-known */
-	$"0061 6E20 6176 6572 6167 6500 6120 6372"            /* .an average.a cr */
-	$"6564 6974 6162 6C65 0061 2077 656C 6C20"            /* editable.a well  */
-	$"7265 7370 6563 7465 6400 6120 6772 6561"            /* respected.a grea */
-	$"746C 7920 6164 6D69 7265 6400 6120 7665"            /* tly admired.a ve */
-	$"7279 2069 6D70 6F72 7461 6E74 0061 6E20"            /* ry important.an  */
-	$"6578 7472 656D 656C 7920 696D 706F 7274"            /* extremely import */
-	$"616E 7400"                                          /* ant. */
-};
-
-/* 9 strings: */
-/*   0: You accumulated the sum of %u0 gold pieces %hduring your career, making you %s. */
-/*   1: and %u acres of land  */
-/*   2: a penniless pauper */
-/*   3: a very poor man */
-/*   4: a man of average wealth */
-/*   5: a somewhat prosperous man */
-/*   6: a rather wealthy man */
-/*   7: a very wealthy man */
-/*   8: an extremely wealthy man */
-data 'CSt#' (257, locked, preload) {
-	$"0009 596F 7520 6163 6375 6D75 6C61 7465"            /* ..You accumulate */
-	$"6420 7468 6520 7375 6D20 6F66 2025 7530"            /* d the sum of %u0 */
-	$"2067 6F6C 6420 7069 6563 6573 2025 6864"            /*  gold pieces %hd */
-	$"7572 696E 6720 796F 7572 2063 6172 6565"            /* uring your caree */
-	$"722C 206D 616B 696E 6720 796F 7520 2573"            /* r, making you %s */
-	$"2E00 616E 6420 2575 2061 6372 6573 206F"            /* ..and %u acres o */
-	$"6620 6C61 6E64 2000 6120 7065 6E6E 696C"            /* f land .a pennil */
-	$"6573 7320 7061 7570 6572 0061 2076 6572"            /* ess pauper.a ver */
-	$"7920 706F 6F72 206D 616E 0061 206D 616E"            /* y poor man.a man */
-	$"206F 6620 6176 6572 6167 6520 7765 616C"            /*  of average weal */
-	$"7468 0061 2073 6F6D 6577 6861 7420 7072"            /* th.a somewhat pr */
-	$"6F73 7065 726F 7573 206D 616E 0061 2072"            /* osperous man.a r */
-	$"6174 6865 7220 7765 616C 7468 7920 6D61"            /* ather wealthy ma */
-	$"6E00 6120 7665 7279 2077 6561 6C74 6879"            /* n.a very wealthy */
-	$"206D 616E 0061 6E20 6578 7472 656D 656C"            /*  man.an extremel */
-	$"7920 7765 616C 7468 7920 6D61 6E00"                 /* y wealthy man. */
-};
-
-/* 9 strings: */
-/*   0: Your exploits on the high seas leave you with a reputation as %s captain. */
-/*   1: Your share of the expedition’s plunder is %u0 gold pieces. Your performance in this voyage leaves you with a reputation as %s captain. */
-/*   2: a cautious and cowardly */
-/*   3: a quiet and cautious */
-/*   4: a competent and active */
-/*   5: an active and daring */
-/*   6: a daring and bold */
-/*   7: a bold and fearless */
-/*   8: a brave, bold, and fearless */
-data 'CSt#' (258, locked, preload) {
-	$"0009 596F 7572 2065 7870 6C6F 6974 7320"            /* ..Your exploits  */
-	$"6F6E 2074 6865 2068 6967 6820 7365 6173"            /* on the high seas */
-	$"206C 6561 7665 2079 6F75 2077 6974 6820"            /*  leave you with  */
-	$"6120 7265 7075 7461 7469 6F6E 2061 7320"            /* a reputation as  */
-	$"2573 2063 6170 7461 696E 2E00 596F 7572"            /* %s captain..Your */
-	$"2073 6861 7265 206F 6620 7468 6520 6578"            /*  share of the ex */
-	$"7065 6469 7469 6F6E D573 2070 6C75 6E64"            /* pedition’s plund */
-	$"6572 2069 7320 2575 3020 676F 6C64 2070"            /* er is %u0 gold p */
-	$"6965 6365 732E 2059 6F75 7220 7065 7266"            /* ieces. Your perf */
-	$"6F72 6D61 6E63 6520 696E 2074 6869 7320"            /* ormance in this  */
-	$"766F 7961 6765 206C 6561 7665 7320 796F"            /* voyage leaves yo */
-	$"7520 7769 7468 2061 2072 6570 7574 6174"            /* u with a reputat */
-	$"696F 6E20 6173 2025 7320 6361 7074 6169"            /* ion as %s captai */
-	$"6E2E 0061 2063 6175 7469 6F75 7320 616E"            /* n..a cautious an */
-	$"6420 636F 7761 7264 6C79 0061 2071 7569"            /* d cowardly.a qui */
-	$"6574 2061 6E64 2063 6175 7469 6F75 7300"            /* et and cautious. */
-	$"6120 636F 6D70 6574 656E 7420 616E 6420"            /* a competent and  */
-	$"6163 7469 7665 0061 6E20 6163 7469 7665"            /* active.an active */
-	$"2061 6E64 2064 6172 696E 6700 6120 6461"            /*  and daring.a da */
-	$"7269 6E67 2061 6E64 2062 6F6C 6400 6120"            /* ring and bold.a  */
-	$"626F 6C64 2061 6E64 2066 6561 726C 6573"            /* bold and fearles */
-	$"7300 6120 6272 6176 652C 2062 6F6C 642C"            /* s.a brave, bold, */
-	$"2061 6E64 2066 6561 726C 6573 7300"                 /*  and fearless. */
-};
-
-/* 6 strings: */
-/*   0: You were unable to find a bride.. */
-/*   1: Your bride is %s.. */
-/*   2: a shrewish and pestersome creature */
-/*   3: a friendly and attractive wench */
-/*   4: a lovely and cheerful girl */
-/*   5: an exciting and beautiful woman */
-data 'CSt#' (259, locked, preload) {
-	$"0006 596F 7520 7765 7265 2075 6E61 626C"            /* ..You were unabl */
-	$"6520 746F 2066 696E 6420 6120 6272 6964"            /* e to find a brid */
-	$"652E 0D00 596F 7572 2062 7269 6465 2069"            /* e...Your bride i */
-	$"7320 2573 2E0D 0061 2073 6872 6577 6973"            /* s %s...a shrewis */
-	$"6820 616E 6420 7065 7374 6572 736F 6D65"            /* h and pestersome */
-	$"2063 7265 6174 7572 6500 6120 6672 6965"            /*  creature.a frie */
-	$"6E64 6C79 2061 6E64 2061 7474 7261 6374"            /* ndly and attract */
-	$"6976 6520 7765 6E63 6800 6120 6C6F 7665"            /* ive wench.a love */
-	$"6C79 2061 6E64 2063 6865 6572 6675 6C20"            /* ly and cheerful  */
-	$"6769 726C 0061 6E20 6578 6369 7469 6E67"            /* girl.an exciting */
-	$"2061 6E64 2062 6561 7574 6966 756C 2077"            /*  and beautiful w */
-	$"6F6D 616E 00"                                       /* oman. */
-};
-
-/* 7 strings: */
-/*   0: In the course of your travels, you become %s.. */
-/*   1: sad and bitter */
-/*   2: lonely and quiet */
-/*   3: quiet and contented */
-/*   4: contented and cheerful */
-/*   5: cheerful and happy */
-/*   6: happy and fun-loving */
-data 'CSt#' (260, locked, preload) {
-	$"0007 496E 2074 6865 2063 6F75 7273 6520"            /* ..In the course  */
-	$"6F66 2079 6F75 7220 7472 6176 656C 732C"            /* of your travels, */
-	$"2079 6F75 2062 6563 6F6D 6520 2573 2E0D"            /*  you become %s.. */
-	$"0073 6164 2061 6E64 2062 6974 7465 7200"            /* .sad and bitter. */
-	$"6C6F 6E65 6C79 2061 6E64 2071 7569 6574"            /* lonely and quiet */
-	$"0071 7569 6574 2061 6E64 2063 6F6E 7465"            /* .quiet and conte */
-	$"6E74 6564 0063 6F6E 7465 6E74 6564 2061"            /* nted.contented a */
-	$"6E64 2063 6865 6572 6675 6C00 6368 6565"            /* nd cheerful.chee */
-	$"7266 756C 2061 6E64 2068 6170 7079 0068"            /* rful and happy.h */
-	$"6170 7079 2061 6E64 2066 756E 2D6C 6F76"            /* appy and fun-lov */
-	$"696E 6700"                                          /* ing. */
-};
-
-/* 6 strings: */
-/*   0: Your pirating days are at an end. As a result of your seafaring exploits, you become a %s%s. */
-/*   1:  (baron) */
-/*   2:  (count) */
-/*   3:  (marquis) */
-/*   4:  (duke) */
-/*   5:  (prince) */
-data 'CSt#' (261, locked, preload) {
-	$"0006 596F 7572 2070 6972 6174 696E 6720"            /* ..Your pirating  */
-	$"6461 7973 2061 7265 2061 7420 616E 2065"            /* days are at an e */
-	$"6E64 2E20 4173 2061 2072 6573 756C 7420"            /* nd. As a result  */
-	$"6F66 2079 6F75 7220 7365 6166 6172 696E"            /* of your seafarin */
-	$"6720 6578 706C 6F69 7473 2C20 796F 7520"            /* g exploits, you  */
-	$"6265 636F 6D65 2061 2025 7325 732E 0020"            /* become a %s%s..  */
-	$"2862 6172 6F6E 2900 2028 636F 756E 7429"            /* (baron). (count) */
-	$"0020 286D 6172 7175 6973 2900 2028 6475"            /* . (marquis). (du */
-	$"6B65 2900 2028 7072 696E 6365 2900"                 /* ke). (prince). */
-};
-
-/* 24 strings: */
-/*   0: King’s advisor */
-/*   1: Governor */
-/*   2: Lt. governor */
-/*   3: Fleet admiral */
-/*   4: Rich banker */
-/*   5: Plantation owner */
-/*   6: Wealthy merchant */
-/*   7: General */
-/*   8: Sugar planter */
-/*   9: Merchant captain */
-/*   10: Council member */
-/*   11: Colonel */
-/*   12: Shop owner */
-/*   13: Major */
-/*   14: Tavernkeeper */
-/*   15: Sailing master */
-/*   16: Sergeant */
-/*   17: Bartender */
-/*   18: Sailor */
-/*   19: Farm hand */
-/*   20: Rogue */
-/*   21: Scoundrel */
-/*   22: Pauper */
-/*   23: Beggar */
-data 'CSt#' (262, locked, preload) {
-	$"0018 4B69 6E67 D573 2061 6476 6973 6F72"            /* ..King’s advisor */
-	$"0047 6F76 6572 6E6F 7200 4C74 2E20 676F"            /* .Governor.Lt. go */
-	$"7665 726E 6F72 0046 6C65 6574 2061 646D"            /* vernor.Fleet adm */
-	$"6972 616C 0052 6963 6820 6261 6E6B 6572"            /* iral.Rich banker */
-	$"0050 6C61 6E74 6174 696F 6E20 6F77 6E65"            /* .Plantation owne */
-	$"7200 5765 616C 7468 7920 6D65 7263 6861"            /* r.Wealthy mercha */
-	$"6E74 0047 656E 6572 616C 0053 7567 6172"            /* nt.General.Sugar */
-	$"2070 6C61 6E74 6572 004D 6572 6368 616E"            /*  planter.Merchan */
-	$"7420 6361 7074 6169 6E00 436F 756E 6369"            /* t captain.Counci */
-	$"6C20 6D65 6D62 6572 0043 6F6C 6F6E 656C"            /* l member.Colonel */
-	$"0053 686F 7020 6F77 6E65 7200 4D61 6A6F"            /* .Shop owner.Majo */
-	$"7200 5461 7665 726E 6B65 6570 6572 0053"            /* r.Tavernkeeper.S */
-	$"6169 6C69 6E67 206D 6173 7465 7200 5365"            /* ailing master.Se */
-	$"7267 6561 6E74 0042 6172 7465 6E64 6572"            /* rgeant.Bartender */
-	$"0053 6169 6C6F 7200 4661 726D 2068 616E"            /* .Sailor.Farm han */
-	$"6400 526F 6775 6500 5363 6F75 6E64 7265"            /* d.Rogue.Scoundre */
-	$"6C00 5061 7570 6572 0042 6567 6761 7200"            /* l.Pauper.Beggar. */
-};
-
-/* 16 strings: */
-/*   0: Montalban */
-/*   1: Delgado */
-/*   2: Vasquez */
-/*   3: La Mancha */
-/*   4: Fielding */
-/*   5: Moodyford */
-/*   6: Holcroft */
-/*   7: Thatcher */
-/*   8: Raynale */
-/*   9: de Coligny */
-/*   10: le Crozat */
-/*   11: Galoise */
-/*   12: vaan Ryhn */
-/*   13: Ruyters */
-/*   14: Tromper */
-/*   15: de Vranck */
-data 'CSt#' (0, locked, preload) {
-	$"0010 4D6F 6E74 616C 6261 6E00 4465 6C67"            /* ..Montalban.Delg */
-	$"6164 6F00 5661 7371 7565 7A00 4C61 204D"            /* ado.Vasquez.La M */
-	$"616E 6368 6100 4669 656C 6469 6E67 004D"            /* ancha.Fielding.M */
-	$"6F6F 6479 666F 7264 0048 6F6C 6372 6F66"            /* oodyford.Holcrof */
-	$"7400 5468 6174 6368 6572 0052 6179 6E61"            /* t.Thatcher.Rayna */
-	$"6C65 0064 6520 436F 6C69 676E 7900 6C65"            /* le.de Coligny.le */
-	$"2043 726F 7A61 7400 4761 6C6F 6973 6500"            /*  Crozat.Galoise. */
-	$"7661 616E 2052 7968 6E00 5275 7974 6572"            /* vaan Ryhn.Ruyter */
-	$"7300 5472 6F6D 7065 7200 6465 2056 7261"            /* s.Tromper.de Vra */
-	$"6E63 6B00"                                          /* nck. */
-};
-
-/* 16 strings: */
-/*   0: de Silva */
-/*   1: Almagro */
-/*   2: Delgado */
-/*   3: Orgonez */
-/*   4: Culliford */
-/*   5: Roberts */
-/*   6: Alexander */
-/*   7: Gilford */
-/*   8: Carriere */
-/*   9: Ribault */
-/*   10: le Grand */
-/*   11: Olonais */
-/*   12: de Graff */
-/*   13: Brugmans */
-/*   14: van Hudde */
-/*   15: Haakles */
-data 'CSt#' (1, locked, preload) {
-	$"0010 6465 2053 696C 7661 0041 6C6D 6167"            /* ..de Silva.Almag */
-	$"726F 0044 656C 6761 646F 004F 7267 6F6E"            /* ro.Delgado.Orgon */
-	$"657A 0043 756C 6C69 666F 7264 0052 6F62"            /* ez.Culliford.Rob */
-	$"6572 7473 0041 6C65 7861 6E64 6572 0047"            /* erts.Alexander.G */
-	$"696C 666F 7264 0043 6172 7269 6572 6500"            /* ilford.Carriere. */
-	$"5269 6261 756C 7400 6C65 2047 7261 6E64"            /* Ribault.le Grand */
-	$"004F 6C6F 6E61 6973 0064 6520 4772 6166"            /* .Olonais.de Graf */
-	$"6600 4272 7567 6D61 6E73 0076 616E 2048"            /* f.Brugmans.van H */
-	$"7564 6465 0048 6161 6B6C 6573 00"                   /* udde.Haakles. */
-};
-
-/* 16 strings: */
-/*   0: de Loyola */
-/*   1: de Nieva */
-/*   2: Alvarado */
-/*   3: Sanchez */
-/*   4: Rackham */
-/*   5: Howards */
-/*   6: Randolph */
-/*   7: Glatsby */
-/*   8: Desmaret */
-/*   9: de Lavale */
-/*   10: du Clarion */
-/*   11: la Salle */
-/*   12: der Wee */
-/*   13: van Neck */
-/*   14: Houtman */
-/*   15: de Vries */
-data 'CSt#' (2, locked, preload) {
-	$"0010 6465 204C 6F79 6F6C 6100 6465 204E"            /* ..de Loyola.de N */
-	$"6965 7661 0041 6C76 6172 6164 6F00 5361"            /* ieva.Alvarado.Sa */
-	$"6E63 6865 7A00 5261 636B 6861 6D00 486F"            /* nchez.Rackham.Ho */
-	$"7761 7264 7300 5261 6E64 6F6C 7068 0047"            /* wards.Randolph.G */
-	$"6C61 7473 6279 0044 6573 6D61 7265 7400"            /* latsby.Desmaret. */
-	$"6465 204C 6176 616C 6500 6475 2043 6C61"            /* de Lavale.du Cla */
-	$"7269 6F6E 006C 6120 5361 6C6C 6500 6465"            /* rion.la Salle.de */
-	$"7220 5765 6500 7661 6E20 4E65 636B 0048"            /* r Wee.van Neck.H */
-	$"6F75 746D 616E 0064 6520 5672 6965 7300"            /* outman.de Vries. */
-};
-
-/* 16 strings: */
-/*   0: de Toledo */
-/*   1: Valdez */
-/*   2: Mendoza */
-/*   3: Enriquez */
-/*   4: Clinton */
-/*   5: Wilsons */
-/*   6: O'Gilby */
-/*   7: Thornbill */
-/*   8: Fenelon */
-/*   9: du Tertre */
-/*   10: de Ville */
-/*   11: Roberval */
-/*   12: Huyghen */
-/*   13: de Witt */
-/*   14: Bruegel */
-/*   15: van Rapp */
-data 'CSt#' (3, locked, preload) {
-	$"0010 6465 2054 6F6C 6564 6F00 5661 6C64"            /* ..de Toledo.Vald */
-	$"657A 004D 656E 646F 7A61 0045 6E72 6971"            /* ez.Mendoza.Enriq */
-	$"7565 7A00 436C 696E 746F 6E00 5769 6C73"            /* uez.Clinton.Wils */
-	$"6F6E 7300 4F27 4769 6C62 7900 5468 6F72"            /* ons.O'Gilby.Thor */
-	$"6E62 696C 6C00 4665 6E65 6C6F 6E00 6475"            /* nbill.Fenelon.du */
-	$"2054 6572 7472 6500 6465 2056 696C 6C65"            /*  Tertre.de Ville */
-	$"0052 6F62 6572 7661 6C00 4875 7967 6865"            /* .Roberval.Huyghe */
-	$"6E00 6465 2057 6974 7400 4272 7565 6765"            /* n.de Witt.Bruege */
-	$"6C00 7661 6E20 5261 7070 00"                        /* l.van Rapp. */
-};
-
-/* 12 strings: */
-/*   0: Jan */
-/*   1: Feb */
-/*   2: Mar */
-/*   3: Apr */
-/*   4: May */
-/*   5: Jun */
-/*   6: Jul */
-/*   7: Aug */
-/*   8: Sep */
-/*   9: Oct */
-/*   10: Nov */
-/*   11: Dec */
-data 'CSt#' (5, locked, preload) {
-	$"000C 4A61 6E00 4665 6200 4D61 7200 4170"            /* ..Jan.Feb.Mar.Ap */
-	$"7200 4D61 7900 4A75 6E00 4A75 6C00 4175"            /* r.May.Jun.Jul.Au */
-	$"6700 5365 7000 4F63 7400 4E6F 7600 4465"            /* g.Sep.Oct.Nov.De */
-	$"6300"                                               /* c. */
-};
-
-/* 11 strings: */
-/*   0: Pinnace */
-/*   1: Sloop */
-/*   2: Barque */
-/*   3: Cargo fluyt */
-/*   4: Merchantman */
-/*   5: Frigate */
-/*   6: War galleon */
-/*   7: Galleon */
-/*   8: Fast galleon */
-/*   9: Fort */
-/*   10:  (damaged) */
-data 'CSt#' (11, locked, preload) {
-	$"000B 5069 6E6E 6163 6500 536C 6F6F 7000"            /* ..Pinnace.Sloop. */
-	$"4261 7271 7565 0043 6172 676F 2066 6C75"            /* Barque.Cargo flu */
-	$"7974 004D 6572 6368 616E 746D 616E 0046"            /* yt.Merchantman.F */
-	$"7269 6761 7465 0057 6172 2067 616C 6C65"            /* rigate.War galle */
-	$"6F6E 0047 616C 6C65 6F6E 0046 6173 7420"            /* on.Galleon.Fast  */
-	$"6761 6C6C 656F 6E00 466F 7274 0020 2864"            /* galleon.Fort. (d */
-	$"616D 6167 6564 2900"                                /* amaged). */
-};
-
-/* 4 strings: */
-/*   0: struggling */
-/*   1: surviving */
-/*   2: prospering */
-/*   3: wealthy */
-data 'CSt#' (14, locked, preload) {
-	$"0004 7374 7275 6767 6C69 6E67 0073 7572"            /* ..struggling.sur */
-	$"7669 7669 6E67 0070 726F 7370 6572 696E"            /* viving.prosperin */
-	$"6700 7765 616C 7468 7900"                           /* g.wealthy. */
-};
-
-/* 12 strings: */
-/*   0: Price */
-/*   1: Gold */
-/*   2: Food */
-/*   3: Goods */
-/*   4: Cannon */
-/*   5: Space in hold:  */
-/*   6:  gold pieces plundered! */
-/*   7:  */
-/*   8: pieces */
-/*   9: tons */
-/*   10: days */
-/*   11: Men */
-data 'CSt#' (18, locked, preload) {
-	$"000C 5072 6963 6500 476F 6C64 0046 6F6F"            /* ..Price.Gold.Foo */
-	$"6400 476F 6F64 7300 4361 6E6E 6F6E 0053"            /* d.Goods.Cannon.S */
-	$"7061 6365 2069 6E20 686F 6C64 3A20 0020"            /* pace in hold: .  */
-	$"676F 6C64 2070 6965 6365 7320 706C 756E"            /* gold pieces plun */
-	$"6465 7265 6421 0000 7069 6563 6573 0074"            /* dered!..pieces.t */
-	$"6F6E 7300 6461 7973 004D 656E 00"                   /* ons.days.Men. */
-};
-
-/* 9 strings: */
-/*   0: a pinnace */
-/*   1: a sloop */
-/*   2: a barque */
-/*   3: a cargo fluyt */
-/*   4: a merchantman */
-/*   5: a frigate */
-/*   6: a war galleon */
-/*   7: a galleon */
-/*   8: a fast galleon */
-data 'CSt#' (19, locked, preload) {
-	$"0009 6120 7069 6E6E 6163 6500 6120 736C"            /* ..a pinnace.a sl */
-	$"6F6F 7000 6120 6261 7271 7565 0061 2063"            /* oop.a barque.a c */
-	$"6172 676F 2066 6C75 7974 0061 206D 6572"            /* argo fluyt.a mer */
-	$"6368 616E 746D 616E 0061 2066 7269 6761"            /* chantman.a friga */
-	$"7465 0061 2077 6172 2067 616C 6C65 6F6E"            /* te.a war galleon */
-	$"0061 2067 616C 6C65 6F6E 0061 2066 6173"            /* .a galleon.a fas */
-	$"7420 6761 6C6C 656F 6E00"                           /* t galleon. */
-};
-
-/* 3 strings: */
-/*   0: once */
-/*   1: twice */
-/*   2: %s times */
-data 'CSt#' (20, locked, preload) {
-	$"0003 6F6E 6365 0074 7769 6365 0025 7320"            /* ..once.twice.%s  */
-	$"7469 6D65 7300"                                     /* times. */
-};
-
-/* 3 strings: */
-/*   0: light */
-/*   1: medium */
-/*   2: strong */
-data 'CSt#' (21, locked, preload) {
-	$"0003 6C69 6768 7400 6D65 6469 756D 0073"            /* ..light.medium.s */
-	$"7472 6F6E 6700"                                     /* trong. */
-};
-
-/* 16 strings: */
-/*   0: S */
-/*   1: SSW */
-/*   2: SW */
-/*   3: WSW */
-/*   4: W */
-/*   5: WNW */
-/*   6: NW */
-/*   7: NNW */
-/*   8: N */
-/*   9: NNE */
-/*   10: NE */
-/*   11: ENE */
-/*   12: E */
-/*   13: ESE */
-/*   14: SE */
-/*   15: SSE */
-data 'CSt#' (22, locked, preload) {
-	$"0010 5300 5353 5700 5357 0057 5357 0057"            /* ..S.SSW.SW.WSW.W */
-	$"0057 4E57 004E 5700 4E4E 5700 4E00 4E4E"            /* .WNW.NW.NNW.N.NN */
-	$"4500 4E45 0045 4E45 0045 0045 5345 0053"            /* E.NE.ENE.E.ESE.S */
-	$"4500 5353 4500"                                     /* E.SSE. */
-};
-
-/* 3 strings: */
-/*   0: Sail damage */
-/*   1: Lost a mast */
-/*   2: Hull leaking */
-data 'CSt#' (23, locked, preload) {
-	$"0003 5361 696C 2064 616D 6167 6500 4C6F"            /* ..Sail damage.Lo */
-	$"7374 2061 206D 6173 7400 4875 6C6C 206C"            /* st a mast.Hull l */
-	$"6561 6B69 6E67 00"                                  /* eaking. */
-};
-
-/* 6 strings: */
-/*   0: Panic */
-/*   1: Shaken */
-/*   2: Angry */
-/*   3: Firm */
-/*   4: Strong */
-/*   5: Wild */
-data 'CSt#' (25, locked, preload) {
-	$"0006 5061 6E69 6300 5368 616B 656E 0041"            /* ..Panic.Shaken.A */
-	$"6E67 7279 0046 6972 6D00 5374 726F 6E67"            /* ngry.Firm.Strong */
-	$"0057 696C 6400"                                     /* .Wild. */
-};
-
-/* 3 strings: */
-/*   0: Some */
-/*   1: Much */
-/*   2: Most */
-data 'CSt#' (26, locked, preload) {
-	$"0003 536F 6D65 004D 7563 6800 4D6F 7374"            /* ..Some.Much.Most */
-	$"00"                                                 /* . */
-};
-
-/* 4 strings: */
-/*   0: citizens */
-/*   1: patrons */
-/*   2: travellers */
-/*   3: crewmen */
-data 'CSt#' (28, locked, preload) {
-	$"0004 6369 7469 7A65 6E73 0070 6174 726F"            /* ..citizens.patro */
-	$"6E73 0074 7261 7665 6C6C 6572 7300 6372"            /* ns.travellers.cr */
-	$"6577 6D65 6E00"                                     /* ewmen. */
-};
-
-/* 5 strings: */
-/*   0: Merchant */
-/*   1: Overboard */
-/*   2: Leave behind */
-/*   3: Town */
-/*   4: Main party */
-data 'CSt#' (29, locked, preload) {
-	$"0005 4D65 7263 6861 6E74 004F 7665 7262"            /* ..Merchant.Overb */
-	$"6F61 7264 004C 6561 7665 2062 6568 696E"            /* oard.Leave behin */
-	$"6400 546F 776E 004D 6169 6E20 7061 7274"            /* d.Town.Main part */
-	$"7900"                                               /* y. */
-};
-
-/* 4 strings: */
-/*   0: Ship’s log:. */
-/*   1: Tavern news:. */
-/*   2: Ship’s news:. */
-/*   3:   (no entries). */
-data 'CSt#' (30, locked, preload) {
-	$"0004 5368 6970 D573 206C 6F67 3A0D 0054"            /* ..Ship’s log:..T */
-	$"6176 6572 6E20 6E65 7773 3A0D 0053 6869"            /* avern news:..Shi */
-	$"70D5 7320 6E65 7773 3A0D 0020 2028 6E6F"            /* p’s news:..  (no */
-	$"2065 6E74 7269 6573 290D 00"                        /*  entries).. */
-};
-
-/* 3 strings: */
-/*   0: Rapier */
-/*   1: Longsword */
-/*   2: Cutlass */
-data 'CSt#' (32, locked, preload) {
-	$"0003 5261 7069 6572 004C 6F6E 6773 776F"            /* ..Rapier.Longswo */
-	$"7264 0043 7574 6C61 7373 00"                        /* rd.Cutlass. */
-};
-
-/* 4 strings: */
-/*   0: Search */
-/*   1: Save game */
-/*   2: Divide party */
-/*   3: Join party */
-data 'CSt#' (33, locked, preload) {
-	$"0004 5365 6172 6368 0053 6176 6520 6761"            /* ..Search.Save ga */
-	$"6D65 0044 6976 6964 6520 7061 7274 7900"            /* me.Divide party. */
-	$"4A6F 696E 2070 6172 7479 00"                        /* Join party. */
-};
-
-/* 37 strings: */
-/*   0: %s %d:  %s. */
-/*   1: Visited %s. */
-/*   2: Titled as %s$0 %s. */
-/*   3: Plundered %s. */
-/*   4: Captured %s$0 %s. */
-/*   5: Sank %s$0 %s. */
-/*   6: Engaged %s$0 %s. */
-/*   7: Found the lost Inca treasure! */
-/*   8: Found buried treasure! */
-/*   9: %s in %s. */
-/*   10: %s$0 offers pirate amnesty! */
-/*   11: Indians attack %s. */
-/*   12: New gold mine at %s. */
-/*   13: Malaria strikes %s. */
-/*   14: New governor in %s. */
-/*   15: Pirates plunder %s. */
-/*   16: %s$0 at war with %s$0. */
-/*   17: %s$0 and %s$0 make peace. */
-/*   18: %s$0 allies with %s$0. */
-/*   19: %s$0 captures %s. */
-/*   20: Treasure fleet in %s. */
-/*   21: Silver train in %s. */
-/*   22: Captured %s for %s$0. */
-/*   23: Failed to capture %s. */
-/*   24: Captured the treasure fleet! */
-/*   25: Captured the silver train! */
-/*   26: Rescued my %s. */
-/*   27:  */
-/*   28: Accepted letter for %s. */
-/*   29: Accepted papers for %s. */
-/*   30: Pirate %n off %s. */
-/*   31: Accepted rescue mission to %s. */
-/*   32: Delivered letter to %s. */
-/*   33: Delivered papers to %s. */
-/*   34: Captured the pirate %n. */
-/*   35: Rescued prisoner from %s. */
-/*   36: Governor displeased by failure. */
-data 'CSt#' (128, locked, preload) {
-	$"0025 2573 2025 643A 2020 2573 0D00 5669"            /* .%%s %d:  %s..Vi */
-	$"7369 7465 6420 2573 2E00 5469 746C 6564"            /* sited %s..Titled */
-	$"2061 7320 2573 2430 2025 732E 0050 6C75"            /*  as %s$0 %s..Plu */
-	$"6E64 6572 6564 2025 732E 0043 6170 7475"            /* ndered %s..Captu */
-	$"7265 6420 2573 2430 2025 732E 0053 616E"            /* red %s$0 %s..San */
-	$"6B20 2573 2430 2025 732E 0045 6E67 6167"            /* k %s$0 %s..Engag */
-	$"6564 2025 7324 3020 2573 2E00 466F 756E"            /* ed %s$0 %s..Foun */
-	$"6420 7468 6520 6C6F 7374 2049 6E63 6120"            /* d the lost Inca  */
-	$"7472 6561 7375 7265 2100 466F 756E 6420"            /* treasure!.Found  */
-	$"6275 7269 6564 2074 7265 6173 7572 6521"            /* buried treasure! */
-	$"0025 7320 696E 2025 732E 0025 7324 3020"            /* .%s in %s..%s$0  */
-	$"6F66 6665 7273 2070 6972 6174 6520 616D"            /* offers pirate am */
-	$"6E65 7374 7921 0049 6E64 6961 6E73 2061"            /* nesty!.Indians a */
-	$"7474 6163 6B20 2573 2E00 4E65 7720 676F"            /* ttack %s..New go */
-	$"6C64 206D 696E 6520 6174 2025 732E 004D"            /* ld mine at %s..M */
-	$"616C 6172 6961 2073 7472 696B 6573 2025"            /* alaria strikes % */
-	$"732E 004E 6577 2067 6F76 6572 6E6F 7220"            /* s..New governor  */
-	$"696E 2025 732E 0050 6972 6174 6573 2070"            /* in %s..Pirates p */
-	$"6C75 6E64 6572 2025 732E 0025 7324 3020"            /* lunder %s..%s$0  */
-	$"6174 2077 6172 2077 6974 6820 2573 2430"            /* at war with %s$0 */
-	$"2E00 2573 2430 2061 6E64 2025 7324 3020"            /* ..%s$0 and %s$0  */
-	$"6D61 6B65 2070 6561 6365 2E00 2573 2430"            /* make peace..%s$0 */
-	$"2061 6C6C 6965 7320 7769 7468 2025 7324"            /*  allies with %s$ */
-	$"302E 0025 7324 3020 6361 7074 7572 6573"            /* 0..%s$0 captures */
-	$"2025 732E 0054 7265 6173 7572 6520 666C"            /*  %s..Treasure fl */
-	$"6565 7420 696E 2025 732E 0053 696C 7665"            /* eet in %s..Silve */
-	$"7220 7472 6169 6E20 696E 2025 732E 0043"            /* r train in %s..C */
-	$"6170 7475 7265 6420 2573 2066 6F72 2025"            /* aptured %s for % */
-	$"7324 302E 0046 6169 6C65 6420 746F 2063"            /* s$0..Failed to c */
-	$"6170 7475 7265 2025 732E 0043 6170 7475"            /* apture %s..Captu */
-	$"7265 6420 7468 6520 7472 6561 7375 7265"            /* red the treasure */
-	$"2066 6C65 6574 2100 4361 7074 7572 6564"            /*  fleet!.Captured */
-	$"2074 6865 2073 696C 7665 7220 7472 6169"            /*  the silver trai */
-	$"6E21 0052 6573 6375 6564 206D 7920 2573"            /* n!.Rescued my %s */
-	$"2E00 0041 6363 6570 7465 6420 6C65 7474"            /* ...Accepted lett */
-	$"6572 2066 6F72 2025 732E 0041 6363 6570"            /* er for %s..Accep */
-	$"7465 6420 7061 7065 7273 2066 6F72 2025"            /* ted papers for % */
-	$"732E 0050 6972 6174 6520 256E 206F 6666"            /* s..Pirate %n off */
-	$"2025 732E 0041 6363 6570 7465 6420 7265"            /*  %s..Accepted re */
-	$"7363 7565 206D 6973 7369 6F6E 2074 6F20"            /* scue mission to  */
-	$"2573 2E00 4465 6C69 7665 7265 6420 6C65"            /* %s..Delivered le */
-	$"7474 6572 2074 6F20 2573 2E00 4465 6C69"            /* tter to %s..Deli */
-	$"7665 7265 6420 7061 7065 7273 2074 6F20"            /* vered papers to  */
-	$"2573 2E00 4361 7074 7572 6564 2074 6865"            /* %s..Captured the */
-	$"2070 6972 6174 6520 256E 2E00 5265 7363"            /*  pirate %n..Resc */
-	$"7565 6420 7072 6973 6F6E 6572 2066 726F"            /* ued prisoner fro */
-	$"6D20 2573 2E00 476F 7665 726E 6F72 2064"            /* m %s..Governor d */
-	$"6973 706C 6561 7365 6420 6279 2066 6169"            /* ispleased by fai */
-	$"6C75 7265 2E00"                                     /* lure.. */
-};
-
-/* 4 strings: */
-/*   0: Letter of Marque */
-/*   1: (no title) */
-/*   2: wary */
-/*   3: hostile */
-data 'CSt#' (129, locked, preload) {
-	$"0004 4C65 7474 6572 206F 6620 4D61 7271"            /* ..Letter of Marq */
-	$"7565 0028 6E6F 2074 6974 6C65 2900 7761"            /* ue.(no title).wa */
-	$"7279 0068 6F73 7469 6C65 00"                        /* ry.hostile. */
-};
-
-/* 4 strings: */
-/*   0: Prisoners:. */
-/*   1:   %n (hunter). */
-/*   2:   %n (pirate). */
-/*   3: Ships:. */
-data 'CSt#' (130, locked, preload) {
-	$"0004 5072 6973 6F6E 6572 733A 0D00 2020"            /* ..Prisoners:..   */
-	$"256E 2028 6875 6E74 6572 290D 0020 2025"            /* %n (hunter)..  % */
-	$"6E20 2870 6972 6174 6529 0D00 5368 6970"            /* n (pirate)..Ship */
-	$"733A 0D00"                                          /* s:.. */
-};
-
-/* 4 strings: */
-/*   0: %c %s.  (%s$0).%h  %d soldiers.  %d citizens.%h  %s. */
-/*   1: %s.  $0(no info). */
-/*   2:   %s fort%s. */
-/*   3:   %u,000 gold. */
-data 'CSt#' (131, locked, preload) {
-	$"0004 2563 2025 730D 2020 2825 7324 3029"            /* ..%c %s.  (%s$0) */
-	$"0D25 6820 2025 6420 736F 6C64 6965 7273"            /* .%h  %d soldiers */
-	$"0D20 2025 6420 6369 7469 7A65 6E73 0D25"            /* .  %d citizens.% */
-	$"6820 2025 730D 0025 730D 2020 2430 286E"            /* h  %s..%s.  $0(n */
-	$"6F20 696E 666F 290D 0020 2025 7320 666F"            /* o info)..  %s fo */
-	$"7274 2573 0D00 2020 2575 2C30 3030 2067"            /* rt%s..  %u,000 g */
-	$"6F6C 640D 00"                                       /* old.. */
-};
-
-/* 3 strings: */
-/*   0: City Information */
-/*   1: Select a city: */
-/*   2:  */
-data 'CSt#' (132, locked, preload) {
-	$"0003 4369 7479 2049 6E66 6F72 6D61 7469"            /* ..City Informati */
-	$"6F6E 0053 656C 6563 7420 6120 6369 7479"            /* on.Select a city */
-	$"3A00 00"                                            /* :.. */
-};
-
-/* 9 strings: */
-/*   0: “My dear %s %s */
-/*   1: , we are $2allied$0 with the  */
-/*   2: , %swe are at $4war$0 with the  */
-/*   3: %s$0 */
-/*   4: %s$0 and the %s$0 */
-/*   5: %s$0, the %s$0, and the %s$0 */
-/*   6: . $0I charge you to seek out and destroy our enemy’s ships and towns!” */
-/*   7: and  */
-/*   8: .”. */
-data 'CSt#' (133, locked, preload) {
-	$"0009 D24D 7920 6465 6172 2025 7320 2573"            /* ..“My dear %s %s */
-	$"002C 2077 6520 6172 6520 2432 616C 6C69"            /* ., we are $2alli */
-	$"6564 2430 2077 6974 6820 7468 6520 002C"            /* ed$0 with the ., */
-	$"2025 7377 6520 6172 6520 6174 2024 3477"            /*  %swe are at $4w */
-	$"6172 2430 2077 6974 6820 7468 6520 0025"            /* ar$0 with the .% */
-	$"7324 3000 2573 2430 2061 6E64 2074 6865"            /* s$0.%s$0 and the */
-	$"2025 7324 3000 2573 2430 2C20 7468 6520"            /*  %s$0.%s$0, the  */
-	$"2573 2430 2C20 616E 6420 7468 6520 2573"            /* %s$0, and the %s */
-	$"2430 002E 2024 3049 2063 6861 7267 6520"            /* $0.. $0I charge  */
-	$"796F 7520 746F 2073 6565 6B20 6F75 7420"            /* you to seek out  */
-	$"616E 6420 6465 7374 726F 7920 6F75 7220"            /* and destroy our  */
-	$"656E 656D 79D5 7320 7368 6970 7320 616E"            /* enemy’s ships an */
-	$"6420 746F 776E 7321 D300 616E 6420 002E"            /* d towns!”.and .. */
-	$"D30D 00"                                            /* ”.. */
-};
-
-/* 3 strings: */
-/*   0: After dinner, you visit your %s. “I’ve made note of the latest news and gossip at the governor’s house,” she says. “Look...” */
-/*   1: informant */
-/*   2: wife */
-data 'CSt#' (134, locked, preload) {
-	$"0003 4166 7465 7220 6469 6E6E 6572 2C20"            /* ..After dinner,  */
-	$"796F 7520 7669 7369 7420 796F 7572 2025"            /* you visit your % */
-	$"732E 20D2 49D5 7665 206D 6164 6520 6E6F"            /* s. “I’ve made no */
-	$"7465 206F 6620 7468 6520 6C61 7465 7374"            /* te of the latest */
-	$"206E 6577 7320 616E 6420 676F 7373 6970"            /*  news and gossip */
-	$"2061 7420 7468 6520 676F 7665 726E 6F72"            /*  at the governor */
-	$"D573 2068 6F75 7365 2CD3 2073 6865 2073"            /* ’s house,” she s */
-	$"6179 732E 20D2 4C6F 6F6B 2E2E 2ED3 0069"            /* ays. “Look...”.i */
-	$"6E66 6F72 6D61 6E74 0077 6966 6500"                 /* nformant.wife. */
-};
-
-/* 3 strings: */
-/*   0: The %h is in %s. */
-/*   1: Spain */
-/*   2: Peru */
-data 'CSt#' (135, locked, preload) {
-	$"0003 5468 6520 2568 2069 7320 696E 2025"            /* ..The %h is in % */
-	$"732E 0053 7061 696E 0050 6572 7500"                 /* s..Spain.Peru. */
-};
-
-/* 7 strings: */
-/*   0: Would you care to sell any ships?. */
-/*   1: Would you like any ships repaired?. */
-/*   2:   No, thanks. */
-/*   3:   %s%s: %u0 gold pieces. */
-/*   4:   %s (no damage). */
-/*   5:   Ship sold  . */
-/*   6:   Ship repaired  . */
-data 'CSt#' (136, locked, preload) {
-	$"0007 576F 756C 6420 796F 7520 6361 7265"            /* ..Would you care */
-	$"2074 6F20 7365 6C6C 2061 6E79 2073 6869"            /*  to sell any shi */
-	$"7073 3F0D 0057 6F75 6C64 2079 6F75 206C"            /* ps?..Would you l */
-	$"696B 6520 616E 7920 7368 6970 7320 7265"            /* ike any ships re */
-	$"7061 6972 6564 3F0D 0020 204E 6F2C 2074"            /* paired?..  No, t */
-	$"6861 6E6B 730D 0020 2025 7325 733A 2025"            /* hanks..  %s%s: % */
-	$"7530 2067 6F6C 6420 7069 6563 6573 0D00"            /* u0 gold pieces.. */
-	$"2020 2573 2028 6E6F 2064 616D 6167 6529"            /*   %s (no damage) */
-	$"0D00 2020 5368 6970 2073 6F6C 6420 200D"            /* ..  Ship sold  . */
-	$"0020 2053 6869 7020 7265 7061 6972 6564"            /* .  Ship repaired */
-	$"2020 0D00"                                          /*   .. */
-};
-
-/* 10 strings: */
-/*   0: One fort guards the harbor entrance.. */
-/*   1: %s forts guard the harbor entrance.. */
-/*   2: The treasure fleet is in the harbor!. */
-/*   3: The silver train is in town!. */
-/*   4: Sail into the harbor */
-/*   5: March into town */
-/*   6: inland village */
-/*   7: seaside town */
-/*   8: One fort guards the approach to the town.. */
-/*   9: %s forts guard the approach to the town.. */
-data 'CSt#' (137, locked, preload) {
-	$"000A 4F6E 6520 666F 7274 2067 7561 7264"            /* ..One fort guard */
-	$"7320 7468 6520 6861 7262 6F72 2065 6E74"            /* s the harbor ent */
-	$"7261 6E63 652E 0D00 2573 2066 6F72 7473"            /* rance...%s forts */
-	$"2067 7561 7264 2074 6865 2068 6172 626F"            /*  guard the harbo */
-	$"7220 656E 7472 616E 6365 2E0D 0054 6865"            /* r entrance...The */
-	$"2074 7265 6173 7572 6520 666C 6565 7420"            /*  treasure fleet  */
-	$"6973 2069 6E20 7468 6520 6861 7262 6F72"            /* is in the harbor */
-	$"210D 0054 6865 2073 696C 7665 7220 7472"            /* !..The silver tr */
-	$"6169 6E20 6973 2069 6E20 746F 776E 210D"            /* ain is in town!. */
-	$"0053 6169 6C20 696E 746F 2074 6865 2068"            /* .Sail into the h */
-	$"6172 626F 7200 4D61 7263 6820 696E 746F"            /* arbor.March into */
-	$"2074 6F77 6E00 696E 6C61 6E64 2076 696C"            /*  town.inland vil */
-	$"6C61 6765 0073 6561 7369 6465 2074 6F77"            /* lage.seaside tow */
-	$"6E00 4F6E 6520 666F 7274 2067 7561 7264"            /* n.One fort guard */
-	$"7320 7468 6520 6170 7072 6F61 6368 2074"            /* s the approach t */
-	$"6F20 7468 6520 746F 776E 2E0D 0025 7320"            /* o the town...%s  */
-	$"666F 7274 7320 6775 6172 6420 7468 6520"            /* forts guard the  */
-	$"6170 7072 6F61 6368 2074 6F20 7468 6520"            /* approach to the  */
-	$"746F 776E 2E0D 00"                                  /* town... */
-};
-
-/* 11 strings: */
-/*   0: Reloading */
-/*   1: Guns loaded */
-/*   2: Battle sails */
-/*   3: Full sails */
-/*   4: Raising sail */
-/*   5: Lowering sail */
-/*   6: No damage */
-/*   7: the enemy captain */
-/*   8: %s winds */
-/*   9: from the %s */
-/*   10:    guns,     men */
-data 'CSt#' (138, locked, preload) {
-	$"000B 5265 6C6F 6164 696E 6700 4775 6E73"            /* ..Reloading.Guns */
-	$"206C 6F61 6465 6400 4261 7474 6C65 2073"            /*  loaded.Battle s */
-	$"6169 6C73 0046 756C 6C20 7361 696C 7300"            /* ails.Full sails. */
-	$"5261 6973 696E 6720 7361 696C 004C 6F77"            /* Raising sail.Low */
-	$"6572 696E 6720 7361 696C 004E 6F20 6461"            /* ering sail.No da */
-	$"6D61 6765 0074 6865 2065 6E65 6D79 2063"            /* mage.the enemy c */
-	$"6170 7461 696E 0025 7320 7769 6E64 7300"            /* aptain.%s winds. */
-	$"6672 6F6D 2074 6865 2025 7300 CACA 2067"            /* from the %s.   g */
-	$"756E 732C 20CA CACA 206D 656E 00"                   /* uns,     men. */
-};
-
-/* 5 strings: */
-/*   0: Pirate treasure map */
-/*   1: Map to lost %s */
-/*   2: Map to lost Inca treasure */
-/*   3: (missing) */
-/*   4: .Somewhere near %s */
-data 'CSt#' (140, locked, preload) {
-	$"0005 5069 7261 7465 2074 7265 6173 7572"            /* ..Pirate treasur */
-	$"6520 6D61 7000 4D61 7020 746F 206C 6F73"            /* e map.Map to los */
-	$"7420 2573 004D 6170 2074 6F20 6C6F 7374"            /* t %s.Map to lost */
-	$"2049 6E63 6120 7472 6561 7375 7265 0028"            /*  Inca treasure.( */
-	$"6D69 7373 696E 6729 000D 536F 6D65 7768"            /* missing)..Somewh */
-	$"6572 6520 6E65 6172 2025 7300"                      /* ere near %s. */
-};
-
-/* 10 strings: */
-/*   0: clear */
-/*   1: cover */
-/*   2: swamp */
-/*   3: water */
-/*   4:  */
-/*   5:     men,     muskets */
-/*   6: Pirate party */
-/*   7: Defenders */
-/*   8: Terrain: */
-/*   9: Morale: */
-data 'CSt#' (141, locked, preload) {
-	$"000A 636C 6561 7200 636F 7665 7200 7377"            /* ..clear.cover.sw */
-	$"616D 7000 7761 7465 7200 00CA CACA 206D"            /* amp.water..    m */
-	$"656E 2C20 CACA CA20 6D75 736B 6574 7300"            /* en,     muskets. */
-	$"5069 7261 7465 2070 6172 7479 0044 6566"            /* Pirate party.Def */
-	$"656E 6465 7273 0054 6572 7261 696E 3A00"            /* enders.Terrain:. */
-	$"4D6F 7261 6C65 3A00"                                /* Morale:. */
-};
-
-/* 27 strings: */
-/*   0: your promising plans */
-/*   1: your recent visit to %s */
-/*   2: your pride at being made %s$0 %s */
-/*   3: your gleeful men as they plundered %s */
-/*   4: your bold capture of %s$0 %s */
-/*   5: your masterful sinking of %s$0 %s */
-/*   6: your heroic engagement of %s$0 %s */
-/*   7: your discovery of the lost Inca treasure */
-/*   8: your discovery of buried treasure */
-/*   9:  */
-/*   10:  */
-/*   11:  */
-/*   12:  */
-/*   13:  */
-/*   14:  */
-/*   15:  */
-/*   16:  */
-/*   17:  */
-/*   18:  */
-/*   19:  */
-/*   20:  */
-/*   21:  */
-/*   22: your capture of %s for the %s$0 crown */
-/*   23: your failed attack on %s */
-/*   24: your daring capture of the treasure fleet */
-/*   25: your daring capture of the silver train */
-/*   26: the thrilling rescue of your %s */
-data 'CSt#' (142, locked, preload) {
-	$"001B 796F 7572 2070 726F 6D69 7369 6E67"            /* ..your promising */
-	$"2070 6C61 6E73 0079 6F75 7220 7265 6365"            /*  plans.your rece */
-	$"6E74 2076 6973 6974 2074 6F20 2573 0079"            /* nt visit to %s.y */
-	$"6F75 7220 7072 6964 6520 6174 2062 6569"            /* our pride at bei */
-	$"6E67 206D 6164 6520 2573 2430 2025 7300"            /* ng made %s$0 %s. */
-	$"796F 7572 2067 6C65 6566 756C 206D 656E"            /* your gleeful men */
-	$"2061 7320 7468 6579 2070 6C75 6E64 6572"            /*  as they plunder */
-	$"6564 2025 7300 796F 7572 2062 6F6C 6420"            /* ed %s.your bold  */
-	$"6361 7074 7572 6520 6F66 2025 7324 3020"            /* capture of %s$0  */
-	$"2573 0079 6F75 7220 6D61 7374 6572 6675"            /* %s.your masterfu */
-	$"6C20 7369 6E6B 696E 6720 6F66 2025 7324"            /* l sinking of %s$ */
-	$"3020 2573 0079 6F75 7220 6865 726F 6963"            /* 0 %s.your heroic */
-	$"2065 6E67 6167 656D 656E 7420 6F66 2025"            /*  engagement of % */
-	$"7324 3020 2573 0079 6F75 7220 6469 7363"            /* s$0 %s.your disc */
-	$"6F76 6572 7920 6F66 2074 6865 206C 6F73"            /* overy of the los */
-	$"7420 496E 6361 2074 7265 6173 7572 6500"            /* t Inca treasure. */
-	$"796F 7572 2064 6973 636F 7665 7279 206F"            /* your discovery o */
-	$"6620 6275 7269 6564 2074 7265 6173 7572"            /* f buried treasur */
-	$"6500 0000 0000 0000 0000 0000 0000 0079"            /* e..............y */
-	$"6F75 7220 6361 7074 7572 6520 6F66 2025"            /* our capture of % */
-	$"7320 666F 7220 7468 6520 2573 2430 2063"            /* s for the %s$0 c */
-	$"726F 776E 0079 6F75 7220 6661 696C 6564"            /* rown.your failed */
-	$"2061 7474 6163 6B20 6F6E 2025 7300 796F"            /*  attack on %s.yo */
-	$"7572 2064 6172 696E 6720 6361 7074 7572"            /* ur daring captur */
-	$"6520 6F66 2074 6865 2074 7265 6173 7572"            /* e of the treasur */
-	$"6520 666C 6565 7400 796F 7572 2064 6172"            /* e fleet.your dar */
-	$"696E 6720 6361 7074 7572 6520 6F66 2074"            /* ing capture of t */
-	$"6865 2073 696C 7665 7220 7472 6169 6E00"            /* he silver train. */
-	$"7468 6520 7468 7269 6C6C 696E 6720 7265"            /* the thrilling re */
-	$"7363 7565 206F 6620 796F 7572 2025 7300"            /* scue of your %s. */
-};
-
-/* starting setup: English Seahawk */
-data 'Char' (1, purgeable) {
-	$"456E 676C 6973 6820 5365 6168 6177 6B00"            /* English Seahawk. */
-	$"0000 0000 009C 1401 0064 1432 0000 000E"            /* .....ú...d.2.... */
-	$"0205 0000 0000 0000 0000 000A 0000 0000"            /* ................ */
-	$"0200 0000 00FF FF00 FF00 0000 FF00 0000"            /* .....ˇˇ.ˇ...ˇ... */
-	$"0000 0000 94AC 94AC 94AC 94AC 0000 0000"            /* ....î¨î¨î¨î¨.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: French Corsair */
-data 'Char' (2, purgeable) {
-	$"4672 656E 6368 2043 6F72 7361 6972 0000"            /* French Corsair.. */
-	$"0000 0000 0050 0602 0190 1E00 0000 0008"            /* .....P...ê...... */
-	$"0202 0000 0000 0000 0000 0000 0200 0000"            /* ................ */
-	$"0000 0000 00FF FF00 FF00 0000 FF00 0000"            /* .....ˇˇ.ˇ...ˇ... */
-	$"0000 0000 4132 4204 4B22 4204 0000 0000"            /* ....A2B.K"B..... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: Dutch Privateer */
-data 'Char' (3, purgeable) {
-	$"4475 7463 6820 5072 6976 6174 6565 7200"            /* Dutch Privateer. */
-	$"0000 0000 00AF 1603 0190 1400 0000 000C"            /* .....Ø...ê...... */
-	$"0105 0000 0000 0000 0000 0000 0002 0000"            /* ................ */
-	$"0000 0000 0000 00FF 0000 0001 0000 0000"            /* .......ˇ........ */
-	$"FF01 0000 739F 4132 739F 94AC 0000 0000"            /* ˇ...süA2süî¨.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: English Explorer */
-data 'Char' (4, purgeable) {
-	$"456E 676C 6973 6820 4578 706C 6F72 6572"            /* English Explorer */
-	$"0000 0000 0050 0801 00C8 141E 0000 000A"            /* .....P...»...... */
-	$"0104 0000 0000 0000 0000 0001 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 0001 0000 0000"            /* ................ */
-	$"0001 0000 94AC 94AC 94AC 94AC 0000 0000"            /* ....î¨î¨î¨î¨.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: French Adventurer */
-data 'Char' (5, purgeable) {
-	$"4672 656E 6368 2041 6476 656E 7475 7265"            /* French Adventure */
-	$"7200 0000 0028 0802 01F4 0A0A 0000 0006"            /* r....(...Ù...... */
-	$"0202 0000 0000 0000 0000 0000 0100 0000"            /* ................ */
-	$"0000 0000 0000 FF00 0000 0001 FF00 0000"            /* ......ˇ.....ˇ... */
-	$"0001 0000 94AC 94AC 5533 4B22 0000 0000"            /* ....î¨î¨U3K".... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: Dutch Trader */
-data 'Char' (6, purgeable) {
-	$"4475 7463 6820 5472 6164 6572 0000 0000"            /* Dutch Trader.... */
-	$"0000 0000 0014 0603 0320 1419 0000 0008"            /* ......... ...... */
-	$"0103 0000 0000 0000 0000 0101 0101 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 0001 0000 0000"            /* ................ */
-	$"0001 0000 94AC 94AC 94AC 94AC 0000 0000"            /* ....î¨î¨î¨î¨.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: Spanish Renegade */
-data 'Char' (7, purgeable) {
-	$"5370 616E 6973 6820 5265 6E65 6761 6465"            /* Spanish Renegade */
-	$"0000 0000 003C 0600 0064 0A00 0000 0002"            /* .....<...d...... */
-	$"0100 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 FF00 0000 0000 FF00 0000"            /* ......ˇ.....ˇ... */
-	$"0000 0000 47B7 7CAC 7F66 4B50 0000 0000"            /* ....G∑|¨.fKP.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: English Adventurer */
-data 'Char' (8, purgeable) {
-	$"456E 676C 6973 6820 4164 7665 6E74 7572"            /* English Adventur */
-	$"6572 0000 0028 0A01 0190 1200 0000 0006"            /* er...(...ê...... */
-	$"0102 0000 0000 0000 0000 0002 0000 0000"            /* ................ */
-	$"0000 0000 00FF 0000 FF00 0001 0000 0000"            /* .....ˇ..ˇ....... */
-	$"0001 0000 9B92 5533 8D71 9B92 0000 0000"            /* ....õíU3çqõí.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: French Huguenot */
-data 'Char' (9, purgeable) {
-	$"4672 656E 6368 2048 7567 7565 6E6F 7400"            /* French Huguenot. */
-	$"0000 0000 0038 0802 01C2 0C0A 0000 0006"            /* .....8...¬...... */
-	$"0102 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 00FF 0000 FF00 00FF 0000"            /* .......ˇ..ˇ..ˇ.. */
-	$"FF00 0000 8C6F 8C6F 635A 6369 0000 0000"            /* ˇ...åoåocZci.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: French Privateer */
-data 'Char' (10, purgeable) {
-	$"4672 656E 6368 2050 7269 7661 7465 6572"            /* French Privateer */
-	$"0000 0000 0030 0A02 012C 0C00 0000 0004"            /* .....0...,...... */
-	$"0200 0000 0000 0000 0000 0000 0200 0000"            /* ................ */
-	$"0000 0000 0000 FFFF 0000 0001 FF00 0000"            /* ......ˇˇ....ˇ... */
-	$"FF01 0000 635A 6369 9179 9486 0000 0000"            /* ˇ...cZciëyîÜ.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: Dutch Adventurer */
-data 'Char' (11, purgeable) {
-	$"4475 7463 6820 4164 7665 6E74 7572 6572"            /* Dutch Adventurer */
-	$"0000 0000 0028 0803 0190 0F0F 0000 0004"            /* .....(...ê...... */
-	$"0101 0000 0000 0000 0000 0000 0001 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 FF00 00FF 0000"            /* ..........ˇ..ˇ.. */
-	$"0000 0000 739F 739F 8D6C 8B69 0000 0000"            /* ....süsüçlãi.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: English Buccaneer */
-data 'Char' (12, purgeable) {
-	$"456E 676C 6973 6820 4275 6363 616E 6565"            /* English Buccanee */
-	$"7200 0000 0028 0801 00C8 0E00 0000 0004"            /* r....(...»...... */
-	$"0101 0000 0000 0000 0000 0002 0000 0000"            /* ................ */
-	$"0000 0000 00FF 0000 FF00 00FF 0000 0000"            /* .....ˇ..ˇ..ˇ.... */
-	$"00FF 0000 536F 536F 8C6F 9B92 0000 0000"            /* .ˇ..SoSoåoõí.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: French Buccaneer */
-data 'Char' (13, purgeable) {
-	$"4672 656E 6368 2042 7563 6361 6E65 6572"            /* French Buccaneer */
-	$"0000 0000 0030 0802 0064 0D00 0000 0004"            /* .....0...d...... */
-	$"0101 0000 0000 0000 0000 0000 0200 0000"            /* ................ */
-	$"0000 0000 00FF FF00 FF00 FF00 FFFF 0000"            /* .....ˇˇ.ˇ.ˇ.ˇˇ.. */
-	$"0000 0000 635A 6369 9179 9486 0000 0000"            /* ....cZciëyîÜ.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: Dutch Adventurer */
-data 'Char' (14, purgeable) {
-	$"4475 7463 6820 4164 7665 6E74 7572 6572"            /* Dutch Adventurer */
-	$"0000 0000 0028 0603 00C8 1400 0000 0004"            /* .....(...»...... */
-	$"0101 0000 0000 0000 0000 0000 0002 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 00FF 0000 0000"            /* ...........ˇ.... */
-	$"00FF 0000 739F 739F 8D6C 8B69 0000 0000"            /* .ˇ..süsüçlãi.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: English Pirate */
-data 'Char' (15, purgeable) {
-	$"456E 676C 6973 6820 5069 7261 7465 0000"            /* English Pirate.. */
-	$"0000 0000 0038 0801 0064 0C00 0000 0004"            /* .....8...d...... */
-	$"0101 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 5030 5030 5030 5030 0000 0000"            /* ....P0P0P0P0.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: Spanish Costa Garda */
-data 'Char' (16, purgeable) {
-	$"5370 616E 6973 6820 436F 7374 6120 4761"            /* Spanish Costa Ga */
-	$"7264 6100 0032 0800 00C8 0C00 0000 0004"            /* rda..2...»...... */
-	$"0101 0000 0000 0000 0000 0400 0000 0001"            /* ................ */
-	$"0000 0000 0000 FF00 0000 0000 FF00 0000"            /* ......ˇ.....ˇ... */
-	$"0000 0000 7F66 7F66 7F66 7F66 0000 0000"            /* .....f.f.f.f.... */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: John Hawkins */
-data 'Char' (17, purgeable) {
-	$"4A6F 686E 2048 6177 6B69 6E73 0000 0000"            /* John Hawkins.... */
-	$"0000 0000 0134 2401 01F4 4BF0 0000 0022"            /* .....4$..ÙK..." */
-	$"0607 0400 0000 0000 0000 FA04 0000 0000"            /* ..........˙..... */
-	$"0200 0000 00FF FF00 FF00 0000 FF00 0000"            /* .....ˇˇ.ˇ...ˇ... */
-	$"0000 0000 94A6 94A6 94A6 94A6 0000 0CA9"            /* ....î¶î¶î¶î¶...© */
-	$"0003"                                               /* .. */
-};
-
-/* starting setup: Francis Drake */
-data 'Char' (18, purgeable) {
-	$"4672 616E 6369 7320 4472 616B 6500 0000"            /* Francis Drake... */
-	$"0000 0000 0049 1201 00FA 1E00 0000 000C"            /* .....I...˙...... */
-	$"0204 0000 0000 0000 0000 FA06 0000 0000"            /* ..........˙..... */
-	$"0200 0000 00FF 0000 FF00 0000 0000 0000"            /* .....ˇ..ˇ....... */
-	$"0000 0000 54BA 54BA 54BA 54BA 0000 1194"            /* ....T∫T∫T∫T∫...î */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: Piet Heyn */
-data 'Char' (19, purgeable) {
-	$"5069 6574 2048 6579 6E00 0000 0000 0000"            /* Piet Heyn....... */
-	$"0000 0000 02BC 3003 01F4 C800 0000 0038"            /* .....º0..Ù»....8 */
-	$"0605 0505 0501 0100 0000 FA00 001E 0000"            /* ..........˙..... */
-	$"0000 0500 00FF FFFF FF00 0001 FF00 0000"            /* .....ˇˇˇˇ...ˇ... */
-	$"FF01 0000 423A 423A 423A 423A 0003 0B5A"            /* ˇ...B:B:B:B:...Z */
-	$"0001"                                               /* .. */
-};
-
-/* starting setup: L’Ollonais */
-data 'Char' (20, purgeable) {
-	$"4CD5 4F6C 6C6F 6E61 6973 0000 0000 0000"            /* L’Ollonais...... */
-	$"0000 0000 0190 0A02 012C 3C00 0000 000E"            /* .....ê...,<..... */
-	$"0601 0000 0000 0000 0000 FA00 0100 0000"            /* ..........˙..... */
-	$"0000 0000 0000 FF00 0000 FFFF FFFF 0001"            /* ......ˇ...ˇˇˇˇ.. */
-	$"00FF 0100 645A 645A 645A 645A 0005 08CB"            /* .ˇ..dZdZdZdZ...À */
-	$"0003"                                               /* .. */
-};
-
-/* starting setup: Henry Morgan */
-data 'Char' (21, purgeable) {
-	$"4865 6E72 7920 4D6F 7267 616E 0000 0000"            /* Henry Morgan.... */
-	$"0000 0000 0258 1E01 012C 3C00 0000 0030"            /* .....X...,<....0 */
-	$"0705 0404 0201 0100 0000 FA22 0200 0000"            /* ..........˙".... */
-	$"0500 0000 00FF FF00 FF00 0000 FF00 0000"            /* .....ˇˇ.ˇ...ˇ... */
-	$"0000 0000 606E 606E 606E 606E 0005 0EFA"            /* ....`n`n`n`n...˙ */
-	$"0000"                                               /* .. */
-};
-
-/* starting setup: De Pointis */
-data 'Char' (22, purgeable) {
-	$"4465 2050 6F69 6E74 6973 0000 0000 0000"            /* De Pointis...... */
-	$"0000 0000 04B0 2802 00FA C800 0000 0040"            /* .....∞(..˙»....@ */
-	$"0605 0505 0505 0100 0000 FA00 2800 0000"            /* ..........˙.(... */
-	$"0006 0000 0000 FF00 0000 FF00 FFFF 0000"            /* ......ˇ...ˇ.ˇˇ.. */
-	$"0000 0000 606E 606E 606E 606E 0006 184F"            /* ....`n`n`n`n...O */
-	$"0003"                                               /* .. */
-};
-
-/* the towns of an era: 16 treasure-fleet stops, 16 silver-train stops, 32 records of 28 bytes: */
-/*   Borburata, Campeche, Cartagena, Coro, Cumaná, Eleuthera, Florida Keys, Gibraltar */
-/*   Gran Granada, Grand Bahama, Havana, Isabella, Maracaibo, Margarita, Nassau, Nombre de Dios */
-/*   Panama, Pto. Cabello, Pto. Príncipe, Rio de Hacha, San Juan, Santo Domingo, Santiago, Santiago Vega */
-/*   Santa Marta, St. Augustine, Trinidad, Vera Cruz, Villa Hermosa, Yaguana, Florida Channel, Florida Channel */
-data 'City' (0, purgeable) {
-	$"0411 0C13 0F02 0201 1B1B 0A16 161E 1F00"            /* ................ */
-	$"0400 1103 070C 1318 0210 1010 0F0F 0F00"            /* ................ */
-	$"0020 007D AD00 0112 150A 6400 0000 426F"            /* . .}≠.....d...Bo */
-	$"7262 7572 6174 6100 0000 0000 0000 101A"            /* rburata......... */
-	$"5A00 0119 1E28 9600 0000 4361 6D70 6563"            /* Z....(ñ...Campec */
-	$"6865 0000 0000 0000 0000 0059 B200 0428"            /* he.........Y≤..( */
-	$"2D28 B400 0000 4361 7274 6167 656E 6100"            /* -(¥...Cartagena. */
-	$"0000 0000 0000 0071 A500 000A 0D0A 5A00"            /* .......q•.....Z. */
-	$"0000 436F 726F 0000 0000 0000 0000 0000"            /* ..Coro.......... */
-	$"0000 1089 AC00 0114 1019 9600 0000 4375"            /* ...â¨.....ñ...Cu */
-	$"6D61 6E87 0000 0000 0000 0000 0000 2055"            /* maná.......... U */
-	$"3201 0001 0100 0A00 0000 456C 6575 7468"            /* 2.........Eleuth */
-	$"6572 6100 0000 0000 0000 2041 3102 0001"            /* era....... A1... */
-	$"0200 0F00 0000 466C 6F72 6964 6120 4B65"            /* ......Florida Ke */
-	$"7973 0000 0000 016C B700 0005 1000 4600"            /* ys.....l∑.....F. */
-	$"0000 4769 6272 616C 7461 7200 0000 0000"            /* ..Gibraltar..... */
-	$"0000 402C A000 0019 120F 5A00 0000 4772"            /* ..@,†.....Z...Gr */
-	$"616E 2047 7261 6E61 6461 0000 0000 204B"            /* an Granada.... K */
-	$"2102 0001 0200 0A00 0000 4772 616E 6420"            /* !.........Grand  */
-	$"4261 6861 6D61 0000 0000 183C 4000 0319"            /* Bahama.....<@... */
-	$"1432 8200 0000 4861 7661 6E61 0000 0000"            /* .2Ç...Havana.... */
-	$"0000 0000 0000 016B 5D00 0005 0A00 4600"            /* .......k].....F. */
-	$"0000 4973 6162 656C 6C61 0000 0000 0000"            /* ..Isabella...... */
-	$"0000 1069 AE00 010C 0C0F 8200 0000 4D61"            /* ...iÆ.....Ç...Ma */
-	$"7261 6361 6962 6F00 0000 0000 0000 008B"            /* racaibo........ã */
-	$"A700 010D 0819 5A00 0000 4D61 7267 6172"            /* ß.....Z...Margar */
-	$"6974 6100 0000 0000 0000 2050 2F01 0001"            /* ita....... P/... */
-	$"0100 0A00 0000 4E61 7373 6175 0000 0000"            /* ......Nassau.... */
-	$"0000 0000 0000 0048 B800 010C 0D0F 6E00"            /* .......H∏.....n. */
-	$"0000 4E6F 6D62 7265 2064 6520 4469 6F73"            /* ..Nombre de Dios */
-	$"0000 1047 BD00 0119 3232 C800 0000 5061"            /* ...GΩ...22»...Pa */
-	$"6E61 6D61 0000 0000 0000 0000 0000 0579"            /* nama...........y */
-	$"AE00 0108 0A0A 5000 0000 5074 6F2E 2043"            /* Æ.....P...Pto. C */
-	$"6162 656C 6C6F 0000 0000 444E 4F00 010C"            /* abello....DNO... */
-	$"190F 8200 0000 5074 6F2E 2050 7292 6E63"            /* ..Ç...Pto. Prínc */
-	$"6970 6500 0000 0063 A600 0110 161E 9600"            /* ipe....c¶.....ñ. */
-	$"0000 5269 6F20 6465 2048 6163 6861 0000"            /* ..Rio de Hacha.. */
-	$"0000 187F 6700 031E 2006 AA00 0000 5361"            /* ....g... .™...Sa */
-	$"6E20 4A75 616E 0000 0000 0000 0000 186F"            /* n Juan.........o */
-	$"6800 0432 280A B400 0000 5361 6E74 6F20"            /* h..2(.¥...Santo  */
-	$"446F 6D69 6E67 6F00 0000 1856 5B00 032D"            /* Domingo....V[..- */
-	$"325A C800 0000 5361 6E74 6961 676F 0000"            /* 2Z»...Santiago.. */
-	$"0000 0000 0000 0553 6E00 0002 0600 2800"            /* .......Sn.....(. */
-	$"0000 5361 6E74 6961 676F 2056 6567 6100"            /* ..Santiago Vega. */
-	$"0000 045E A800 0108 120C 5A00 0000 5361"            /* ...^®.....Z...Sa */
-	$"6E74 6120 4D61 7274 6100 0000 0000 2041"            /* nta Marta..... A */
-	$"0402 000F 0600 1900 0000 5374 2E20 4175"            /* ..........St. Au */
-	$"6775 7374 696E 6500 0000 2295 AC00 0001"            /* gustine..."ï¨... */
-	$"0500 2800 0000 5472 696E 6964 6164 0000"            /* ..(...Trinidad.. */
-	$"0000 0000 0000 1004 5C00 0223 1E32 AA00"            /* ........\..#.2™. */
-	$"0000 5665 7261 2043 7275 7A00 0000 0000"            /* ..Vera Cruz..... */
-	$"0000 4011 6800 0014 1414 5A00 0000 5669"            /* ..@.h.....Z...Vi */
-	$"6C6C 6120 4865 726D 6F73 6100 0000 0166"            /* lla Hermosa....f */
-	$"6700 0003 0800 3200 0000 5961 6775 616E"            /* g.....2...Yaguan */
-	$"6100 0000 0000 0000 0000 0043 3300 0000"            /* a..........C3... */
-	$"0000 FA00 0000 466C 6F72 6964 6120 4368"            /* ..˙...Florida Ch */
-	$"616E 6E65 6C00 0047 2100 0000 0000 E600"            /* annel..G!.....Ê. */
-	$"0000 466C 6F72 6964 6120 4368 616E 6E65"            /* ..Florida Channe */
-	$"6C00"                                               /* l. */
-};
-
-/* the towns of an era: 16 treasure-fleet stops, 16 silver-train stops, 32 records of 28 bytes: */
-/*   Campeche, Caracas, Cartagena, Coro, Cumaná, Eleuthera, Gibraltar, Gran Granada */
-/*   Grand Bahama, Grenada, Havana, La Vega, Maracaibo, Margarita, Panama, Pto. Bello */
-/*   Pto. Cabello, Pto. Príncipe, Rio de Hacha, San Juan, Santa Marta, Santiago, Santiago Vega, Santo Domingo */
-/*   St. Augustine, St. Lucia, St. Thomé, Trinidad, Vera Cruz, Villa Hermosa, Florida Channel, Florida Channel */
-data 'City' (2, purgeable) {
-	$"0401 0C12 140F 0202 001C 1C0A 0A1E 1F00"            /* ................ */
-	$"1A04 0110 0306 0C12 1402 0E0E 0E0F 0F00"            /* ................ */
-	$"0020 101A 5A00 0116 1C1E 8C00 0000 4361"            /* . ..Z.....å...Ca */
-	$"6D70 6563 6865 0000 0000 0000 0000 107D"            /* mpeche.........} */
-	$"AD00 011E 1905 6E00 0000 4361 7261 6361"            /* ≠.....n...Caraca */
-	$"7300 0000 0000 0000 0000 0059 B200 0428"            /* s..........Y≤..( */
-	$"2E32 BE00 0000 4361 7274 6167 656E 6100"            /* .2æ...Cartagena. */
-	$"0000 0000 0000 0171 A500 0008 0900 4600"            /* .......q•.....F. */
-	$"0000 436F 726F 0000 0000 0000 0000 0000"            /* ..Coro.......... */
-	$"0000 1089 AC00 0114 120F 5500 0000 4375"            /* ...â¨.....U...Cu */
-	$"6D61 6E87 0000 0000 0000 0000 0000 2055"            /* maná.......... U */
-	$"3202 0005 0200 0F00 0000 456C 6575 7468"            /* 2.........Eleuth */
-	$"6572 6100 0000 0000 0000 016C B700 0006"            /* era........l∑... */
-	$"1000 5000 0000 4769 6272 616C 7461 7200"            /* ..P...Gibraltar. */
-	$"0000 0000 0000 502C A000 0017 161E 8200"            /* ......P,†.....Ç. */
-	$"0000 4772 616E 2047 7261 6E61 6461 0000"            /* ..Gran Granada.. */
-	$"0000 204B 2102 0005 0200 0F00 0000 4772"            /* .. K!.........Gr */
-	$"616E 6420 4261 6861 6D61 0000 0000 2094"            /* and Bahama.... î */
-	$"9D01 0001 0300 0A00 0000 4772 656E 6164"            /* ù.........Grenad */
-	$"6100 0000 0000 0000 0000 183C 4000 0432"            /* a..........<@..2 */
-	$"3C32 C800 0000 4861 7661 6E61 0000 0000"            /* <2»...Havana.... */
-	$"0000 0000 0000 056B 5D00 0005 0200 3700"            /* .......k].....7. */
-	$"0000 4C61 2056 6567 6100 0000 0000 0000"            /* ..La Vega....... */
-	$"0000 1069 AE00 010D 110A 8200 0000 4D61"            /* ...iÆ.....Ç...Ma */
-	$"7261 6361 6962 6F00 0000 0000 0000 008B"            /* racaibo........ã */
-	$"A700 000B 090A 4B00 0000 4D61 7267 6172"            /* ß.....K...Margar */
-	$"6974 6100 0000 0000 0000 1047 BD00 0119"            /* ita........GΩ... */
-	$"3246 D200 0000 5061 6E61 6D61 0000 0000"            /* 2F“...Panama.... */
-	$"0000 0000 0000 0046 B800 020F 0C0A 6400"            /* .......F∏.....d. */
-	$"0000 5074 6F2E 2042 656C 6C6F 0000 0000"            /* ..Pto. Bello.... */
-	$"0000 0579 AE00 0108 0A00 4600 0000 5074"            /* ...yÆ.....F...Pt */
-	$"6F2E 2043 6162 656C 6C6F 0000 0000 444E"            /* o. Cabello....DN */
-	$"4F00 010C 170F 8200 0000 5074 6F2E 2050"            /* O.....Ç...Pto. P */
-	$"7292 6E63 6970 6500 0000 1163 A600 0114"            /* ríncipe....c¶... */
-	$"191E 8C00 0000 5269 6F20 6465 2048 6163"            /* ..å...Rio de Hac */
-	$"6861 0000 0000 187F 6700 031C 1A06 A000"            /* ha......g.....†. */
-	$"0000 5361 6E20 4A75 616E 0000 0000 0000"            /* ..San Juan...... */
-	$"0000 055E A800 0109 120A 5A00 0000 5361"            /* ...^®.....Z...Sa */
-	$"6E74 6120 4D61 7274 6100 0000 0000 1856"            /* nta Marta......V */
-	$"5B00 0328 2D5A AA00 0000 5361 6E74 6961"            /* [..(-Z™...Santia */
-	$"676F 0000 0000 0000 0000 0453 6E00 0002"            /* go.........Sn... */
-	$"0600 3200 0000 5361 6E74 6961 676F 2056"            /* ..2...Santiago V */
-	$"6567 6100 0000 186F 6800 0428 2A0A AA00"            /* ega....oh..(*.™. */
-	$"0000 5361 6E74 6F20 446F 6D69 6E67 6F00"            /* ..Santo Domingo. */
-	$"0000 2041 0400 010A 0600 3200 0000 5374"            /* .. A......2...St */
-	$"2E20 4175 6775 7374 696E 6500 0000 2095"            /* . Augustine... ï */
-	$"8A01 0001 0300 0A00 0000 5374 2E20 4C75"            /* ä.........St. Lu */
-	$"6369 6100 0000 0000 0000 4492 BB00 0004"            /* cia.......Díª... */
-	$"0200 1E00 0000 5374 2E20 5468 6F6D 8E00"            /* ......St. Thomé. */
-	$"0000 0000 0000 2A95 AC00 0003 0B00 3200"            /* ......*ï¨.....2. */
-	$"0000 5472 696E 6964 6164 0000 0000 0000"            /* ..Trinidad...... */
-	$"0000 1004 5C00 021E 1C2D A000 0000 5665"            /* ....\....-†...Ve */
-	$"7261 2043 7275 7A00 0000 0000 0000 5011"            /* ra Cruz.......P. */
-	$"6800 0012 1514 7800 0000 5669 6C6C 6120"            /* h.....x...Villa  */
-	$"4865 726D 6F73 6100 0000 0043 3300 0000"            /* Hermosa....C3... */
-	$"0000 F000 0000 466C 6F72 6964 6120 4368"            /* .....Florida Ch */
-	$"616E 6E65 6C00 0047 2100 0000 0000 DC00"            /* annel..G!.....‹. */
-	$"0000 466C 6F72 6964 6120 4368 616E 6E65"            /* ..Florida Channe */
-	$"6C00"                                               /* l. */
-};
-
-/* the towns of an era: 16 treasure-fleet stops, 16 silver-train stops, 38 records of 28 bytes: */
-/*   Barbados, Campeche, Caracas, Cartagena, Coro, Cumaná, Curaçao, Eleuthera */
-/*   Florida Keys, Gran Granada, Grand Bahama, Gibraltar, Havana, La Vega, Maracaibo, Margarita */
-/*   Nevis, Panama, Petit-Goâve, Providence, Pto. Bello, Pto. Cabello, Pto. Príncipe, Rio de Hacha */
-/*   San Juan, Santo Domingo, Santa Marta, Santiago, Santiago Vega, St. Augustine, St. Christophe, St. Thomé */
-/*   Tortuga, Trinidad, Vera Cruz, Villa Hermosa, Florida Channel, Florida Channel */
-data 'City' (3, purgeable) {
-	$"020E 171A 1414 0303 0122 220C 0C24 2500"            /* .........""..$%. */
-	$"1F05 0215 0B0E 171A 0311 1111 1414 1400"            /* ................ */
-	$"0026 089C 9201 0107 1202 4100 0000 4261"            /* .&.úí.....A...Ba */
-	$"7262 6164 6F73 0000 0000 0000 0000 101A"            /* rbados.......... */
-	$"5A00 0114 191E 8200 0000 4361 6D70 6563"            /* Z.....Ç...Campec */
-	$"6865 0000 0000 0000 0000 017D AD00 0119"            /* he.........}≠... */
-	$"1605 6400 0000 4361 7261 6361 7300 0000"            /* ..d...Caracas... */
-	$"0000 0000 0000 1059 B200 0428 2D32 BE00"            /* .......Y≤..(-2æ. */
-	$"0000 4361 7274 6167 656E 6100 0000 0000"            /* ..Cartagena..... */
-	$"0000 0171 A500 0007 0700 3C00 0000 436F"            /* ...q•.....<...Co */
-	$"726F 0000 0000 0000 0000 0000 0000 1089"            /* ro.............â */
-	$"AC00 0113 110F 5000 0000 4375 6D61 6E87"            /* ¨.....P...Cumaná */
-	$"0000 0000 0000 0000 0000 0A74 9F03 0109"            /* ...........tü... */
-	$"0800 6400 0000 4375 7261 8D61 6F00 0000"            /* ..d...Curaçao... */
-	$"0000 0000 0000 0055 3201 0004 0300 0F00"            /* .......U2....... */
-	$"0000 456C 6575 7468 6572 6100 0000 0000"            /* ..Eleuthera..... */
-	$"0000 2041 3103 0003 0100 0A00 0000 466C"            /* .. A1.........Fl */
-	$"6F72 6964 6120 4B65 7973 0000 0000 502C"            /* orida Keys....P, */
-	$"A000 0012 151C 8200 0000 4772 616E 2047"            /* †.....Ç...Gran G */
-	$"7261 6E61 6461 0000 0000 204B 2103 0003"            /* ranada.... K!... */
-	$"0100 0A00 0000 4772 616E 6420 4261 6861"            /* ......Grand Baha */
-	$"6D61 0000 0000 016C B700 0005 0F00 4B00"            /* ma.....l∑.....K. */
-	$"0000 4769 6272 616C 7461 7200 0000 0000"            /* ..Gibraltar..... */
-	$"0000 183C 4000 042C 3A46 BE00 0000 4861"            /* ...<@..,:Fæ...Ha */
-	$"7661 6E61 0000 0000 0000 0000 0000 046B"            /* vana...........k */
-	$"5D00 0001 0300 3700 0000 4C61 2056 6567"            /* ].....7...La Veg */
-	$"6100 0000 0000 0000 0000 1069 AE00 010E"            /* a..........iÆ... */
-	$"110C 8200 0000 4D61 7261 6361 6962 6F00"            /* ..Ç...Maracaibo. */
-	$"0000 0000 0000 008B A700 0009 090A 3C00"            /* .......ãß.....<. */
-	$"0000 4D61 7267 6172 6974 6100 0000 0000"            /* ..Margarita..... */
-	$"0000 008E 7101 0004 0500 2800 0000 4E65"            /* ...éq.....(...Ne */
-	$"7669 7300 0000 0000 0000 0000 0000 1047"            /* vis............G */
-	$"BD00 011E 374B D200 0000 5061 6E61 6D61"            /* Ω...7K“...Panama */
-	$"0000 0000 0000 0000 0000 0063 6A02 0005"            /* ...........cj... */
-	$"0300 1900 0000 5065 7469 742D 476F 8976"            /* ......Petit-Goâv */
-	$"6500 0000 0000 003F 9601 0108 0702 4100"            /* e......?ñ.....A. */
-	$"0000 5072 6F76 6964 656E 6365 0000 0000"            /* ..Providence.... */
-	$"0000 1046 B800 0210 1112 8200 0000 5074"            /* ...F∏.....Ç...Pt */
-	$"6F2E 2042 656C 6C6F 0000 0000 0000 0579"            /* o. Bello.......y */
-	$"AE00 0107 0900 4600 0000 5074 6F2E 2043"            /* Æ.....F...Pto. C */
-	$"6162 656C 6C6F 0000 0000 444E 4F00 020D"            /* abello....DNO... */
-	$"160A 7800 0000 5074 6F2E 2050 7292 6E63"            /* ..x...Pto. Prínc */
-	$"6970 6500 0000 0163 A600 0114 1419 8200"            /* ipe....c¶.....Ç. */
-	$"0000 5269 6F20 6465 2048 6163 6861 0000"            /* ..Rio de Hacha.. */
-	$"0000 187F 6700 031B 1C05 9600 0000 5361"            /* ....g.....ñ...Sa */
-	$"6E20 4A75 616E 0000 0000 0000 0000 186F"            /* n Juan.........o */
-	$"6800 0321 2609 A000 0000 5361 6E74 6F20"            /* h..!&.†...Santo  */
-	$"446F 6D69 6E67 6F00 0000 055E A800 0109"            /* Domingo....^®... */
-	$"100A 5A00 0000 5361 6E74 6120 4D61 7274"            /* ..Z...Santa Mart */
-	$"6100 0000 0000 1856 5B00 0324 2A3C A000"            /* a......V[..$*<†. */
-	$"0000 5361 6E74 6961 676F 0000 0000 0000"            /* ..Santiago...... */
-	$"0000 0453 6E00 0003 0700 3C00 0000 5361"            /* ...Sn.....<...Sa */
-	$"6E74 6961 676F 2056 6567 6100 0000 2041"            /* ntiago Vega... A */
-	$"0400 0108 0800 2D00 0000 5374 2E20 4175"            /* ......-...St. Au */
-	$"6775 7374 696E 6500 0000 008D 6F02 0004"            /* gustine....ço... */
-	$"0900 4600 0000 5374 2E20 4368 7269 7374"            /* ..F...St. Christ */
-	$"6F70 6865 0000 4492 BB00 0002 0500 2800"            /* ophe..Díª.....(. */
-	$"0000 5374 2E20 5468 6F6D 8E00 0000 0000"            /* ..St. Thomé..... */
-	$"0000 0063 5B02 0007 0300 1E00 0000 546F"            /* ...c[.........To */
-	$"7274 7567 6100 0000 0000 0000 0000 0A95"            /* rtuga..........ï */
-	$"AC00 0002 0800 4600 0000 5472 696E 6964"            /* ¨.....F...Trinid */
-	$"6164 0000 0000 0000 0000 1004 5C00 0319"            /* ad..........\... */
-	$"1A28 9600 0000 5665 7261 2043 7275 7A00"            /* .(ñ...Vera Cruz. */
-	$"0000 0000 0000 5011 6800 0010 1214 6E00"            /* ......P.h.....n. */
-	$"0000 5669 6C6C 6120 4865 726D 6F73 6100"            /* ..Villa Hermosa. */
-	$"0000 0043 3300 0000 0000 E600 0000 466C"            /* ...C3.....Ê...Fl */
-	$"6F72 6964 6120 4368 616E 6E65 6C00 0047"            /* orida Channel..G */
-	$"2100 0000 0000 D200 0000 466C 6F72 6964"            /* !.....“...Florid */
-	$"6120 4368 616E 6E65 6C00"                           /* a Channel. */
-};
-
-/* the towns of an era: 16 treasure-fleet stops, 16 silver-train stops, 41 records of 28 bytes: */
-/*   Antigua, Barbados, Bermuda, Campeche, Caracas, Cartagena, Curaçao, Cumaná */
-/*   Eleuthera, Florida Keys, Gran Granada, Guadeloupe, Gibraltar, Havana, La Vega, Maracaibo */
-/*   Margarita, Martinique, Montserrat, Nevis, Panama, Petit-Goâve, Pto. Bello, Pto. Príncipe */
-/*   Rio de Hacha, San Juan, Santa Catalina, Santa Marta, Santiago, Santiago Vega, Santo Domingo, St. Augustine */
-/*   St. Eustatius, St. Kitts, St. Martin, Tortuga, Trinidad, Vera Cruz, Villa Hermosa, Florida Channel */
-/*   Florida Channel */
-data 'City' (4, purgeable) {
-	$"040F 181B 1616 0505 0325 250D 0D27 2800"            /* .........%%..'(. */
-	$"0704 0C0F 1818 1B05 0514 1414 1616 1600"            /* ................ */
-	$"0029 0091 7201 0002 0600 2D00 0000 416E"            /* .).ër.....-...An */
-	$"7469 6775 6100 0000 0000 0000 0000 0A9C"            /* tigua..........ú */
-	$"9201 0212 1E0C 8200 0000 4261 7262 6164"            /* í.....Ç...Barbad */
-	$"6F73 0000 0000 0000 0000 2083 0301 0003"            /* os........ É.... */
-	$"0600 3200 0000 4265 726D 7564 6100 0000"            /* ..2...Bermuda... */
-	$"0000 0000 0000 101A 5A00 0216 1419 7D00"            /* ........Z.....}. */
-	$"0000 4361 6D70 6563 6865 0000 0000 0000"            /* ..Campeche...... */
-	$"0000 107D AD00 0214 190A 7800 0000 4361"            /* ...}≠.....x...Ca */
-	$"7261 6361 7300 0000 0000 0000 0000 1059"            /* racas..........Y */
-	$"B200 0428 3232 BE00 0000 4361 7274 6167"            /* ≤..(22æ...Cartag */
-	$"656E 6100 0000 0000 0000 0A74 9F03 0214"            /* ena........tü... */
-	$"1508 8C00 0000 4375 7261 8D61 6F00 0000"            /* ..å...Curaçao... */
-	$"0000 0000 0000 0089 AC00 0214 140A 5A00"            /* .......â¨.....Z. */
-	$"0000 4375 6D61 6E87 0000 0000 0000 0000"            /* ..Cumaná........ */
-	$"0000 0055 3201 0005 0600 1E00 0000 456C"            /* ...U2.........El */
-	$"6575 7468 6572 6100 0000 0000 0000 2041"            /* euthera....... A */
-	$"3102 0001 0100 0A00 0000 466C 6F72 6964"            /* 1.........Florid */
-	$"6120 4B65 7973 0000 0000 502C A000 0016"            /* a Keys....P,†... */
-	$"1419 8200 0000 4772 616E 2047 7261 6E61"            /* ..Ç...Gran Grana */
-	$"6461 0000 0000 0892 7902 010A 0C02 5F00"            /* da.....íy....._. */
-	$"0000 4775 6164 656C 6F75 7065 0000 0000"            /* ..Guadeloupe.... */
-	$"0000 016C B700 0006 1100 5500 0000 4769"            /* ...l∑.....U...Gi */
-	$"6272 616C 7461 7200 0000 0000 0000 183C"            /* braltar........< */
-	$"4000 042A 4041 CD00 0000 4861 7661 6E61"            /* @..*@AÕ...Havana */
-	$"0000 0000 0000 0000 0000 046B 5D00 0004"            /* ...........k]... */
-	$"0600 2800 0000 4C61 2056 6567 6100 0000"            /* ..(...La Vega... */
-	$"0000 0000 0000 1069 AE00 0214 140F 7D00"            /* .......iÆ.....}. */
-	$"0000 4D61 7261 6361 6962 6F00 0000 0000"            /* ..Maracaibo..... */
-	$"0000 008B A700 0009 0806 4600 0000 4D61"            /* ...ãß.....F...Ma */
-	$"7267 6172 6974 6100 0000 0000 0000 0895"            /* rgarita........ï */
-	$"8602 010A 0C02 5F00 0000 4D61 7274 696E"            /* Ü....._...Martin */
-	$"6971 7565 0000 0000 0000 0090 7401 0002"            /* ique.......êt... */
-	$"0600 2D00 0000 4D6F 6E74 7365 7272 6174"            /* ..-...Montserrat */
-	$"0000 0000 0000 008E 7101 010B 1300 5A00"            /* .......éq.....Z. */
-	$"0000 4E65 7669 7300 0000 0000 0000 0000"            /* ..Nevis......... */
-	$"0000 1047 BD00 0123 374B D200 0000 5061"            /* ...GΩ..#7K“...Pa */
-	$"6E61 6D61 0000 0000 0000 0000 0000 0063"            /* nama...........c */
-	$"6A02 0007 0302 3C00 0000 5065 7469 742D"            /* j.....<...Petit- */
-	$"476F 8976 6500 0000 0000 1046 B800 0219"            /* Goâve......F∏... */
-	$"1914 8200 0000 5074 6F2E 2042 656C 6C6F"            /* ..Ç...Pto. Bello */
-	$"0000 0000 0000 404E 4F00 0210 190A 8200"            /* ......@NO.....Ç. */
-	$"0000 5074 6F2E 2050 7292 6E63 6970 6500"            /* ..Pto. Príncipe. */
-	$"0000 0163 A600 0110 1314 6900 0000 5269"            /* ...c¶.....i...Ri */
-	$"6F20 6465 2048 6163 6861 0000 0000 187F"            /* o de Hacha...... */
-	$"6700 031A 1B05 7800 0000 5361 6E20 4A75"            /* g.....x...San Ju */
-	$"616E 0000 0000 0000 0000 003F 9600 020E"            /* an.........?ñ... */
-	$"0800 3200 0000 5361 6E74 6120 4361 7461"            /* ..2...Santa Cata */
-	$"6C69 6E61 0000 065E A800 000A 110A 5500"            /* lina...^®.....U. */
-	$"0000 5361 6E74 6120 4D61 7274 6100 0000"            /* ..Santa Marta... */
-	$"0000 1856 5B00 0323 2D32 AA00 0000 5361"            /* ...V[..#-2™...Sa */
-	$"6E74 6961 676F 0000 0000 0000 0000 0453"            /* ntiago.........S */
-	$"6E00 0005 0900 4600 0000 5361 6E74 6961"            /* n.....F...Santia */
-	$"676F 2056 6567 6100 0000 186F 6800 031D"            /* go Vega....oh... */
-	$"2209 8200 0000 5361 6E74 6F20 446F 6D69"            /* ".Ç...Santo Domi */
-	$"6E67 6F00 0000 0041 0400 0107 0700 2800"            /* ngo....A......(. */
-	$"0000 5374 2E20 4175 6775 7374 696E 6500"            /* ..St. Augustine. */
-	$"0000 028D 6D03 010B 0F07 7800 0000 5374"            /* ...çm.....x...St */
-	$"2E20 4575 7374 6174 6975 7300 0000 088D"            /* . Eustatius....ç */
-	$"6F01 020E 1704 6E00 0000 5374 2E20 4B69"            /* o.....n...St. Ki */
-	$"7474 7300 0000 0000 0000 008C 6903 0007"            /* tts........åi... */
-	$"0800 4100 0000 5374 2E20 4D61 7274 696E"            /* ..A...St. Martin */
-	$"0000 0000 0000 0063 5B02 020F 1008 5F00"            /* .......c[....._. */
-	$"0000 546F 7274 7567 6100 0000 0000 0000"            /* ..Tortuga....... */
-	$"0000 0095 AC00 0004 0A00 5000 0000 5472"            /* ...ï¨.....P...Tr */
-	$"696E 6964 6164 0000 0000 0000 0000 1004"            /* inidad.......... */
-	$"5C00 0319 1928 8C00 0000 5665 7261 2043"            /* \....(å...Vera C */
-	$"7275 7A00 0000 0000 0000 5011 6800 0012"            /* ruz.......P.h... */
-	$"0F12 6E00 0000 5669 6C6C 6120 4865 726D"            /* ..n...Villa Herm */
-	$"6F73 6100 0000 0043 3300 0000 0000 DC00"            /* osa....C3.....‹. */
-	$"0000 466C 6F72 6964 6120 4368 616E 6E65"            /* ..Florida Channe */
-	$"6C00 0047 2100 0000 0000 C800 0000 466C"            /* l..G!.....»...Fl */
-	$"6F72 6964 6120 4368 616E 6E65 6C00"                 /* orida Channel. */
-};
-
-/* the towns of an era: 16 treasure-fleet stops, 16 silver-train stops, 41 records of 28 bytes: */
-/*   Antigua, Barbados, Bermuda, Campeche, Caracas, Cartagena, Cumaná, Curaçao */
-/*   Eleuthera, Gran Granada, Gibraltar, Guadeloupe, Havana, Léogâne, Maracaibo, Margarita */
-/*   Martinique, Montserrat, Nevis, Panama, Petit-Goâve, Port-de-Paix, Port Royale, Pto. Bello */
-/*   Pto. Príncipe, Rio de Hacha, San Juan, Santa Catalina, Santa Marta, Santiago, Santo Domingo, St. Augustine */
-/*   St. Eustatius, St. Kitts, St. Martin, Tortuga, Trinidad, Vera Cruz, Villa Hermosa, Florida Channel */
-/*   Florida Channel */
-data 'City' (5, purgeable) {
-	$"040E 191C 1717 0505 0325 250C 0C27 2800"            /* .........%%..'(. */
-	$"0604 0A0E 1919 1C05 0513 1313 1717 1700"            /* ................ */
-	$"0029 0091 7201 0006 0C02 5000 0000 416E"            /* .).ër.....P...An */
-	$"7469 6775 6100 0000 0000 0000 0000 089C"            /* tigua..........ú */
-	$"9201 020F 1D12 9600 0000 4261 7262 6164"            /* í.....ñ...Barbad */
-	$"6F73 0000 0000 0000 0000 2083 0301 0003"            /* os........ É.... */
-	$"0701 4600 0000 4265 726D 7564 6100 0000"            /* ..F...Bermuda... */
-	$"0000 0000 0000 101A 5A00 0319 1414 7800"            /* ........Z.....x. */
-	$"0000 4361 6D70 6563 6865 0000 0000 0000"            /* ..Campeche...... */
-	$"0000 107D AD00 0219 1C0C 7800 0000 4361"            /* ...}≠.....x...Ca */
-	$"7261 6361 7300 0000 0000 0000 0000 1059"            /* racas..........Y */
-	$"B200 0428 3237 B400 0000 4361 7274 6167"            /* ≤..(27¥...Cartag */
-	$"656E 6100 0000 0000 0000 0A89 AC00 0212"            /* ena........â¨... */
-	$"150A 5500 0000 4375 6D61 6E87 0000 0000"            /* ..U...Cumaná.... */
-	$"0000 0000 0000 0074 9F03 0212 160F 9600"            /* .......tü.....ñ. */
-	$"0000 4375 7261 8D61 6F00 0000 0000 0000"            /* ..Curaçao....... */
-	$"0000 2055 3201 0002 0601 2300 0000 456C"            /* .. U2.....#...El */
-	$"6575 7468 6572 6100 0000 0000 0000 502C"            /* euthera.......P, */
-	$"A000 0014 1419 8200 0000 4772 616E 2047"            /* †.....Ç...Gran G */
-	$"7261 6E61 6461 0000 0000 016C B700 0005"            /* ranada.....l∑... */
-	$"0E01 5000 0000 4769 6272 616C 7461 7200"            /* ..P...Gibraltar. */
-	$"0000 0000 0000 0892 7902 0210 130A 6E00"            /* .......íy.....n. */
-	$"0000 4775 6164 656C 6F75 7065 0000 0000"            /* ..Guadeloupe.... */
-	$"0000 183C 4000 042D 413C C300 0000 4861"            /* ...<@..-A<√...Ha */
-	$"7661 6E61 0000 0000 0000 0000 0000 0064"            /* vana...........d */
-	$"6802 0006 0802 3C00 0000 4C8E 6F67 896E"            /* h.....<...Léogân */
-	$"6500 0000 0000 0000 0000 1069 AE00 020C"            /* e..........iÆ... */
-	$"120F 8200 0000 4D61 7261 6361 6962 6F00"            /* ..Ç...Maracaibo. */
-	$"0000 0000 0000 008B A700 0008 0906 4B00"            /* .......ãß.....K. */
-	$"0000 4D61 7267 6172 6974 6100 0000 0000"            /* ..Margarita..... */
-	$"0000 0895 8602 0210 130A 6E00 0000 4D61"            /* ...ïÜ.....n...Ma */
-	$"7274 696E 6971 7565 0000 0000 0000 0090"            /* rtinique.......ê */
-	$"7401 0106 0C02 5000 0000 4D6F 6E74 7365"            /* t.....P...Montse */
-	$"7272 6174 0000 0000 0000 008E 7101 0108"            /* rrat.......éq... */
-	$"1402 6E00 0000 4E65 7669 7300 0000 0000"            /* ..n...Nevis..... */
-	$"0000 0000 0000 1047 BD00 0128 3C50 C800"            /* .......GΩ..(<P». */
-	$"0000 5061 6E61 6D61 0000 0000 0000 0000"            /* ..Panama........ */
-	$"0000 0063 6A02 0008 0D05 5A00 0000 5065"            /* ...cj.....Z...Pe */
-	$"7469 742D 476F 8976 6500 0000 0000 0463"            /* tit-Goâve......c */
-	$"5D02 0109 1008 6E00 0000 506F 7274 2D64"            /* ].....n...Port-d */
-	$"652D 5061 6978 0000 0000 0053 6E01 0108"            /* e-Paix.....Sn... */
-	$"0F04 6E00 0000 506F 7274 2052 6F79 616C"            /* ..n...Port Royal */
-	$"6500 0000 0000 1046 B800 0219 190F 7800"            /* e......F∏.....x. */
-	$"0000 5074 6F2E 2042 656C 6C6F 0000 0000"            /* ..Pto. Bello.... */
-	$"0000 444E 4F00 0216 1E0A 8200 0000 5074"            /* ..DNO.....Ç...Pt */
-	$"6F2E 2050 7292 6E63 6970 6500 0000 0163"            /* o. Príncipe....c */
-	$"A600 010C 1212 6400 0000 5269 6F20 6465"            /* ¶.....d...Rio de */
-	$"2048 6163 6861 0000 0000 107F 6700 0319"            /*  Hacha......g... */
-	$"1804 6E00 0000 5361 6E20 4A75 616E 0000"            /* ..n...San Juan.. */
-	$"0000 0000 0000 203F 9600 0107 0600 2800"            /* ...... ?ñ.....(. */
-	$"0000 5361 6E74 6120 4361 7461 6C69 6E61"            /* ..Santa Catalina */
-	$"0000 055E A800 0108 100A 5000 0000 5361"            /* ...^®.....P...Sa */
-	$"6E74 6120 4D61 7274 6100 0000 0000 1856"            /* nta Marta......V */
-	$"5B00 031E 2828 AA00 0000 5361 6E74 6961"            /* [...((™...Santia */
-	$"676F 0000 0000 0000 0000 106F 6800 031C"            /* go.........oh... */
-	$"1F08 7800 0000 5361 6E74 6F20 446F 6D69"            /* ..x...Santo Domi */
-	$"6E67 6F00 0000 2041 0400 0108 0A00 3700"            /* ngo... A......7. */
-	$"0000 5374 2E20 4175 6775 7374 696E 6500"            /* ..St. Augustine. */
-	$"0000 0A8D 6D03 0208 0F0C A000 0000 5374"            /* ...çm.....†...St */
-	$"2E20 4575 7374 6174 6975 7300 0000 088D"            /* . Eustatius....ç */
-	$"6F01 020A 1906 8200 0000 5374 2E20 4B69"            /* o.....Ç...St. Ki */
-	$"7474 7300 0000 0000 0000 008C 6903 0106"            /* tts........åi... */
-	$"0D03 6400 0000 5374 2E20 4D61 7274 696E"            /* ..d...St. Martin */
-	$"0000 0000 0000 0063 5B02 0107 0D05 5A00"            /* .......c[.....Z. */
-	$"0000 546F 7274 7567 6100 0000 0000 0000"            /* ..Tortuga....... */
-	$"0000 0095 AC00 0005 0A00 5000 0000 5472"            /* ...ï¨.....P...Tr */
-	$"696E 6964 6164 0000 0000 0000 0000 1004"            /* inidad.......... */
-	$"5C00 041E 1923 8200 0000 5665 7261 2043"            /* \....#Ç...Vera C */
-	$"7275 7A00 0000 0000 0000 5011 6800 000F"            /* ruz.......P.h... */
-	$"100F 6400 0000 5669 6C6C 6120 4865 726D"            /* ..d...Villa Herm */
-	$"6F73 6100 0000 0043 3300 0000 0000 C800"            /* osa....C3.....». */
-	$"0000 466C 6F72 6964 6120 4368 616E 6E65"            /* ..Florida Channe */
-	$"6C00 0047 2100 0000 0000 AA00 0000 466C"            /* l..G!.....™...Fl */
-	$"6F72 6964 6120 4368 616E 6E65 6C00"                 /* orida Channel. */
-};
-
-/* the towns of an era: 16 treasure-fleet stops, 16 silver-train stops, 41 records of 28 bytes: */
-/*   Antigua, Barbados, Belize, Bermuda, Campeche, Caracas, Cartagena, Cumaná */
-/*   Curaçao, Eleuthera, Gran Granada, Guadeloupe, Léogâne, Havana, Maracaibo, Margarita */
-/*   Martinique, Montserrat, Nassau, Nevis, Panama, Petit-Goâve, Port-de-Paix, Port Royale */
-/*   Pto. Bello, Pto. Príncipe, Rio de Hacha, San Juan, Santa Marta, Santiago, Santo Domingo, St. Augustine */
-/*   St. Eustatius, St. Kitts, St. Martin, Tortuga, Trinidad, Vera Cruz, Villa Hermosa, Florida Channel */
-/*   Florida Channel */
-data 'City' (6, purgeable) {
-	$"051A 1C18 1806 0604 2525 0D0D 0D27 2800"            /* ........%%...'(. */
-	$"0705 050E 0E1A 1C06 0614 1414 1818 1800"            /* ................ */
-	$"0029 0091 7201 0006 0F02 6E00 0000 416E"            /* .).ër.....n...An */
-	$"7469 6775 6100 0000 0000 0000 0000 0A9C"            /* tigua..........ú */
-	$"9201 0312 1B0F 9B00 0000 4261 7262 6164"            /* í.....õ...Barbad */
-	$"6F73 0000 0000 0000 0000 0022 6F01 0002"            /* os........."o... */
-	$"0A00 3200 0000 4265 6C69 7A65 0000 0000"            /* ..2...Belize.... */
-	$"0000 0000 0000 0083 0301 0003 0802 4B00"            /* .......É......K. */
-	$"0000 4265 726D 7564 6100 0000 0000 0000"            /* ..Bermuda....... */
-	$"0000 101A 5A00 0318 1514 6E00 0000 4361"            /* ....Z.....n...Ca */
-	$"6D70 6563 6865 0000 0000 0000 0000 107D"            /* mpeche.........} */
-	$"AD00 0219 1E0A 6E00 0000 4361 7261 6361"            /* ≠.....n...Caraca */
-	$"7300 0000 0000 0000 0000 1059 B200 0423"            /* s..........Y≤..# */
-	$"283C A000 0000 4361 7274 6167 656E 6100"            /* (<†...Cartagena. */
-	$"0000 0000 0000 0089 AC00 0210 1508 5000"            /* .......â¨.....P. */
-	$"0000 4375 6D61 6E87 0000 0000 0000 0000"            /* ..Cumaná........ */
-	$"0000 0A74 9F03 0310 1414 9600 0000 4375"            /* ...tü.....ñ...Cu */
-	$"7261 8D61 6F00 0000 0000 0000 0000 0055"            /* raçao..........U */
-	$"3201 0004 0702 2800 0000 456C 6575 7468"            /* 2.....(...Eleuth */
-	$"6572 6100 0000 0000 0000 502C A000 0012"            /* era.......P,†... */
-	$"1219 6E00 0000 4772 616E 2047 7261 6E61"            /* ..n...Gran Grana */
-	$"6461 0000 0000 0A92 7902 0314 170A 8C00"            /* da.....íy.....å. */
-	$"0000 4775 6164 656C 6F75 7065 0000 0000"            /* ..Guadeloupe.... */
-	$"0000 0064 6802 020B 1203 6400 0000 4C8E"            /* ...dh.....d...Lé */
-	$"6F67 896E 6500 0000 0000 0000 0000 183C"            /* ogâne..........< */
-	$"4000 0428 3C3C C800 0000 4861 7661 6E61"            /* @..(<<»...Havana */
-	$"0000 0000 0000 0000 0000 1069 AE00 030F"            /* ...........iÆ... */
-	$"0F00 6400 0000 4D61 7261 6361 6962 6F00"            /* ..d...Maracaibo. */
-	$"0000 0000 0000 008B A700 0106 0904 4600"            /* .......ãß.....F. */
-	$"0000 4D61 7267 6172 6974 6100 0000 0000"            /* ..Margarita..... */
-	$"0000 0A95 8602 0314 170A 8C00 0000 4D61"            /* ...ïÜ.....å...Ma */
-	$"7274 696E 6971 7565 0000 0000 0000 0090"            /* rtinique.......ê */
-	$"7401 0106 0F00 6E00 0000 4D6F 6E74 7365"            /* t.....n...Montse */
-	$"7272 6174 0000 0000 0000 0050 2F01 0105"            /* rrat.......P/... */
-	$"0704 3200 0000 4E61 7373 6175 0000 0000"            /* ..2...Nassau.... */
-	$"0000 0000 0000 0A8E 7101 010A 1202 7800"            /* .......éq.....x. */
-	$"0000 4E65 7669 7300 0000 0000 0000 0000"            /* ..Nevis......... */
-	$"0000 1047 BD00 022D 3232 AA00 0000 5061"            /* ...GΩ..-22™...Pa */
-	$"6E61 6D61 0000 0000 0000 0000 0000 0063"            /* nama...........c */
-	$"6A02 000A 0F04 4600 0000 5065 7469 742D"            /* j.....F...Petit- */
-	$"476F 8976 6500 0000 0000 1463 5D02 020F"            /* Goâve......c]... */
-	$"140A 7800 0000 506F 7274 2D64 652D 5061"            /* ..x...Port-de-Pa */
-	$"6978 0000 0000 0053 6E01 020C 1916 B400"            /* ix.....Sn.....¥. */
-	$"0000 506F 7274 2052 6F79 616C 6500 0000"            /* ..Port Royale... */
-	$"0000 1046 B800 0219 140A 6400 0000 5074"            /* ...F∏.....d...Pt */
-	$"6F2E 2042 656C 6C6F 0000 0000 0000 444E"            /* o. Bello......DN */
-	$"4F00 0216 1E0A 8200 0000 5074 6F2E 2050"            /* O.....Ç...Pto. P */
-	$"7292 6E63 6970 6500 0000 0063 A600 010C"            /* ríncipe....c¶... */
-	$"1204 5000 0000 5269 6F20 6465 2048 6163"            /* ..P...Rio de Hac */
-	$"6861 0000 0000 007F 6700 031A 1704 5A00"            /* ha......g.....Z. */
-	$"0000 5361 6E20 4A75 616E 0000 0000 0000"            /* ..San Juan...... */
-	$"0000 045E A800 0107 0C00 3C00 0000 5361"            /* ...^®.....<...Sa */
-	$"6E74 6120 4D61 7274 6100 0000 0000 0056"            /* nta Marta......V */
-	$"5B00 021E 2823 A000 0000 5361 6E74 6961"            /* [...(#†...Santia */
-	$"676F 0000 0000 0000 0000 006F 6800 031E"            /* go.........oh... */
-	$"1E08 6400 0000 5361 6E74 6F20 446F 6D69"            /* ..d...Santo Domi */
-	$"6E67 6F00 0000 2041 0400 0209 0B01 3C00"            /* ngo... A......<. */
-	$"0000 5374 2E20 4175 6775 7374 696E 6500"            /* ..St. Augustine. */
-	$"0000 028D 6D03 0106 0E0A 7800 0000 5374"            /* ...çm.....x...St */
-	$"2E20 4575 7374 6174 6975 7300 0000 0A8D"            /* . Eustatius....ç */
-	$"6F01 010C 1808 8C00 0000 5374 2E20 4B69"            /* o.....å...St. Ki */
-	$"7474 7300 0000 0000 0000 008C 6903 0105"            /* tts........åi... */
-	$"0C04 6E00 0000 5374 2E20 4D61 7274 696E"            /* ..n...St. Martin */
-	$"0000 0000 0000 0063 5B02 0108 0F0A 3C00"            /* .......c[.....<. */
-	$"0000 546F 7274 7567 6100 0000 0000 0000"            /* ..Tortuga....... */
-	$"0000 0095 AC00 0005 0A00 5500 0000 5472"            /* ...ï¨.....U...Tr */
-	$"696E 6964 6164 0000 0000 0000 0000 1004"            /* inidad.......... */
-	$"5C00 041C 1A23 7800 0000 5665 7261 2043"            /* \....#x...Vera C */
-	$"7275 7A00 0000 0000 0000 5011 6800 000E"            /* ruz.......P.h... */
-	$"0F0F 5000 0000 5669 6C6C 6120 4865 726D"            /* ..P...Villa Herm */
-	$"6F73 6100 0000 0043 3300 0000 0000 9600"            /* osa....C3.....ñ. */
-	$"0000 466C 6F72 6964 6120 4368 616E 6E65"            /* ..Florida Channe */
-	$"6C00 0047 2100 0000 0000 6E00 0000 466C"            /* l..G!.....n...Fl */
-	$"6F72 6964 6120 4368 616E 6E65 6C00"                 /* orida Channel. */
+#include "PiratesTypes.r"
+
+resource 'CStr' (1, purgeable) {
+	"Through long, hard work, you become a merchant captain. Full of "
+	"ambition, you cast covetous eyes on the vast wealth of the Spanish "
+	"Main. The final step is an audience at court for royal approval."
+};
+
+resource 'CStr' (2, purgeable) {
+	"\0xD2My loyal Captain,\0xD3 says your patron, \0xD2I can finance this voyage. "  /* “My loyal Captain,” says your patron, “I can finance this voyage.  */
+	"However, I must be assured you are the right man for the task. Do you "
+	"know when the %h arrives at %s in %u, Mr. %s?\0xD3"                            /* know when the %h arrives at %s in %u, Mr. %s?” */
+};
+
+resource 'CStr' (3, purgeable) {
+	"Your vast knowledge encourages your patron. In a few months you are "
+	"running before the trade winds with a fast, powerful warship beneath "
+	"your feet. \0xD2Land ho!\0xD3 cries the lookout. You have made landfall in the "  /* your feet. “Land ho!” cries the lookout. You have made landfall in the  */
+	"West Indies!"
+};
+
+resource 'CStr' (4, purgeable) {
+	"Discouraged by the error, your patron\0xD5s support is minimal. At sea, "      /* Discouraged by the error, your patron’s support is minimal. At sea,  */
+	"your ignorance becomes plain to the officers and crew. They are less "
+	"forgiving. One day you awake to the worst fears of a ship\0xD5s captain: "     /* forgiving. One day you awake to the worst fears of a ship’s captain:  */
+	"mutiny!"
+};
+
+resource 'CStr' (5, purgeable) {
+	"Defeated, you and a few supporters are put in a small, leaky boat. "
+	"Taunts, jeers, and laughter ring out across the water as you sail away, "
+	"your face flushed with shame."
+};
+
+resource 'CStr' (6, purgeable) {
+	"You have gotten off to a rather unpromising start in your career. "
+	"Perhaps you should start over, paying heed to your Silver Train and "
+	"Treasure Fleet notes this time.  Will you...\n"
+	"  start over?\n"
+	"  continue an unpromising career?"
+};
+
+resource 'CStr' (7, purgeable) {
+	"One night, playing cards in a tavern, you overhear an old sea captain. "
+	"\0xD2Mates, the Spanish conquered Peru years ago. Some of the treasure "       /* “Mates, the Spanish conquered Peru years ago. Some of the treasure  */
+	"never reached Spain. A fortune in Incan gold awaits a bold man in the "
+	"Caribbean!\0xD3"                                                               /* Caribbean!” */
+};
+
+resource 'CStr' (8, purgeable) {
+	"Inspired by the tale, you seek support for a voyage from aristocratic "
+	"friends. \0xD2What do you know of the West Indies?\0xD3 they demand. \0xD2Do you "  /* friends. “What do you know of the West Indies?” they demand. “Do you  */
+	"know when the %h arrives at %s in %u, Mr. %s?\0xD3"                            /* know when the %h arrives at %s in %u, Mr. %s?” */
+};
+
+resource 'CStr' (9, purgeable) {
+	"Your correct answer wins powerful support. Soon you have a royal "
+	"charter for a new colony in the Indies. But the land is poor, the "
+	"colonists are discouraged. \0xD2Turn back,\0xD3 they demand. You must face "   /* colonists are discouraged. “Turn back,” they demand. You must face  */
+	"their leader, sword in hand!"
+};
+
+resource 'CStr' (10, purgeable) {
+	"Victorious, you and your friends put the malcontents ashore. Now it\0xD5s "    /* Victorious, you and your friends put the malcontents ashore. Now it’s  */
+	"time to set course for adventure, fame, and fortune along the fabled "
+	"Spanish Main!"
+};
+
+resource 'CStr' (11, purgeable) {
+	"Dismayed by your ignorance, your supporters withdraw. Still, the lure "
+	"of the West Indies calls. Undaunted, you sign on as a junior officer, "
+	"on a ship bound for the Caribbean."
+};
+
+resource 'CStr' (12, purgeable) {
+	"You discover the captain is an evil pirate! Finally, his torture of "
+	"innocent prisoners enrages you beyond reason. Sword in hand, you "
+	"bravely face him on the quarterdeck while the crew looks on."
+};
+
+resource 'CStr' (13, purgeable) {
+	"Years ago your family was poor and starving. Your future lay in the New "
+	"World, a land of opportunity and hope. Entering the Caribbean, a "
+	"hurricane wrecks the ship. Clinging to a spar, you are rescued by the "
+	"Spanish."
+};
+
+resource 'CStr' (14, purgeable) {
+	"You are indentured to hard labor on a sugar plantation. One day you "
+	"chance upon some smugglers in a far corner of the fields. They casually "
+	"ask, \0xD2When does the %h arrive at %s in %u, Mr. %s?\0xD3"                   /* ask, “When does the %h arrive at %s in %u, Mr. %s?” */
+};
+
+resource 'CStr' (15, purgeable) {
+	"Impressed by your knowledge, the smugglers elect you Captain on the "
+	"spot. That night you lead the sturdy band in a sneak attack on a small "
+	"ship riding at anchor!"
+};
+
+resource 'CStr' (16, purgeable) {
+	"The smugglers sneer at your ignorance, but need a strong back to haul "
+	"cargoes ashore. Eager to escape debt slavery, you join. But alas, your "
+	"comrades have more surprises in store for you!"
+};
+
+resource 'CStr' (17, purgeable) {
+	"You sail to a friendly port nearby. A family friend introduces you to "
+	"the governor. He provides a \0xD2Letter of Marque\0xD3 authorizing attacks on "  /* the governor. He provides a “Letter of Marque” authorizing attacks on  */
+	"enemy ships. Now you are ready to seek your fame and fortune on the "
+	"Spanish Main!"
+};
+
+resource 'CStr' (18, purgeable) {
+	"Young and poor, you seek your fortune in the New World. To purchase "
+	"passage, you indenture yourself, binding you to work on a sugar "
+	"plantation for five years as payment. But on the plantation your debts "
+	"only grow."
+};
+
+resource 'CStr' (19, purgeable) {
+	"You decide to escape this life of debt slavery. You ask some local "
+	"seamen about joining the \0xD2brethren of the coast.\0xD3 \0xD2Aye, mate,\0xD3 they "  /* seamen about joining the “brethren of the coast.” “Aye, mate,” they  */
+	"reply, \0xD2but do you know when the %h arrives at %s in %u, Mr. %s?\0xD3"     /* reply, “but do you know when the %h arrives at %s in %u, Mr. %s?” */
+};
+
+resource 'CStr' (20, purgeable) {
+	"The seamen are really buccaneers! In need of knowledge, they invite you "
+	"to join their party. But the voyage is unprofitable. The men decide new "
+	"leadership is required. They nominate you to duel the captain for "
+	"command of the ship!"
+};
+
+resource 'CStr' (21, purgeable) {
+	"You are happy living as an honest seamen, but your uncle gambles away "
+	"all the family\0xD5s money. To help feed your starving mother you steal a "    /* all the family’s money. To help feed your starving mother you steal a  */
+	"piece of bread from the back door of an aristocrat\0xD5s mansion \0xD1 and are "  /* piece of bread from the back door of an aristocrat’s mansion — and are  */
+	"caught!"
+};
+
+resource 'CStr' (22, purgeable) {
+	"After months waiting in a foul prison, the Judge hears your case. \0xD2You "   /* After months waiting in a foul prison, the Judge hears your case. “You  */
+	"common scum don\0xD5t take the law seriously!\0xD3 he snarls. \0xD2Transportation "  /* common scum don’t take the law seriously!” he snarls. “Transportation  */
+	"to the colonies for ten years hard labor will teach you some honest "
+	"work!\0xD3"                                                                    /* work!” */
+};
+
+resource 'CStr' (23, purgeable) {
+	"You and your sturdy band sail to a friendly port. There you arm and "
+	"provision the ship. Your charismatic personality brings flocks of "
+	"recruits from the taverns, each seeking new wealth on the Spanish Main!"
+};
+
+resource 'CStr' (24, purgeable) {
+	"The governor of San Juan pockets your gold and smiles. \0xD2It gives me "      /* The governor of San Juan pockets your gold and smiles. “It gives me  */
+	"great pleasure to award you this commission as ensign in the Costa "
+	"Garda.\0xD3 He laughs. \0xD2Now you can legally repay those foreign devils "   /* Garda.” He laughs. “Now you can legally repay those foreign devils  */
+	"we\0xD5ve suffered from for too long.\0xD3"                                    /* we’ve suffered from for too long.” */
+};
+
+resource 'CStr' (25, purgeable) {
+	"\0xD2Of course,\0xD3 the governor continues, \0xD2you are obliged to protect our "  /* “Of course,” the governor continues, “you are obliged to protect our  */
+	"shipping too. But to be sure you know the difference, perhaps you will "
+	"tell me when the %h arrives at %s in %u, Mr. %s?\0xD3"                         /* tell me when the %h arrives at %s in %u, Mr. %s?” */
+};
+
+resource 'CStr' (26, purgeable) {
+	"On your first voyage a small convoy of enemy ships falls to your "
+	"squadron. One enemy cuts grapples and starts away. \0xD2Take that ship,\0xD3 "  /* squadron. One enemy cuts grapples and starts away. “Take that ship,”  */
+	"your Captain yells, \0xD2and she\0xD5s yours!\0xD3 Your party jumps aboard just in "  /* your Captain yells, “and she’s yours!” Your party jumps aboard just in  */
+	"time!"
+};
+
+resource 'CStr' (27, purgeable) {
+	"Victorious, you take the ship to a friendly port, where you repair, "
+	"rearm, and provision it. With your promising reputation, finding a crew "
+	"at the local tavern is no problem. In just a few weeks your sturdy band "
+	"clamors to set sail!"
+};
+
+resource 'CStr' (28, purgeable) {
+	"Your answer is wrong! Distrustful of you, your commander assigns you to "
+	"the place of greatest danger in the first battle. You must lead a leaky "
+	"pinnace against a powerful warship manned by trained soldiers!"
+};
+
+resource 'CStr' (29, purgeable) {
+	"Defeated and seriously wounded, you are put ashore to recover. From "
+	"that day forth you are called \0xD2unlucky.\0xD3 Credit for ships and stores is "  /* that day forth you are called “unlucky.” Credit for ships and stores is  */
+	"unavailable, and only the lowest, most desperate seamen sign with you."
+};
+
+resource 'CStr' (31, purgeable) {
+	"As a Protestant sea captain in Catholic France, you and your family are "
+	"imprisoned by order of Cardinal Richelieu. Finally, an old friend of "
+	"high station visits. You plead with him, \0xD2Let me leave France for the "    /* high station visits. You plead with him, “Let me leave France for the  */
+	"New World!\0xD3"                                                               /* New World!” */
+};
+
+resource 'CStr' (32, purgeable) {
+	"Years ago your family settled in the New World. Then a rich, grasping "
+	"nobleman used a corrupt judge to seize the family lands and imprison "
+	"you. You escape and begin a long search for your lost family."
+};
+
+resource 'CStr' (33, purgeable) {
+	"Finally, you encounter sailors in a portside tavern, down to their last "
+	"few gold doubloons. \0xD2Mate,\0xD3 they call, \0xD2help us refill our purses. Come "  /* few gold doubloons. “Mate,” they call, “help us refill our purses. Come  */
+	"tell us, when does the %h arrive at %s in %u, Mr. %s?\0xD3"                    /* tell us, when does the %h arrive at %s in %u, Mr. %s?” */
+};
+
+resource 'CStr' (34, purgeable) {
+	"Your skill as a merchant captain is famous throughout Europe. The best "
+	"traders employ you. Finally, an officer of the powerful West Indies "
+	"Company approaches you with a proposition to command a voyage to the "
+	"Indies."
+};
+
+resource 'CStr' (35, purgeable) {
+	"A few months later your sturdy ship and crew are in the West Indies. "
+	"You encounter a Spanish ship and hail them, only to find yourself "
+	"boarded! \0xD2Foreign heretic scum aren\0xD5t permitted here,\0xD3 says their "  /* boarded! “Foreign heretic scum aren’t permitted here,” says their  */
+	"leader, drawing his sword."
+};
+
+resource 'CStr' (36, purgeable) {
+	"Born into a family of sailors, you too wish to seek your fortune at "
+	"sea. The current war offers many opportunities in the West Indies for "
+	"an enterprising young man. The tales of old, wealthy privateer captains "
+	"stir your blood."
+};
+
+resource 'CStr' (37, purgeable) {
+	"You decide to seek a life of adventure. In a seaside tavern you meet a "
+	"famous captain. \0xD2I need recent news,\0xD3 he says; \0xD2pray tell, when does "  /* famous captain. “I need recent news,” he says; “pray tell, when does  */
+	"the %h arrive at %s in %u, Mr. %s?\0xD3"                                       /* the %h arrive at %s in %u, Mr. %s?” */
+};
+
+resource 'CStr' (38, purgeable) {
+	"As a young man you fled your family\0xD5s debt slavery on a sugar "            /* As a young man you fled your family’s debt slavery on a sugar  */
+	"plantation. You live among the buccaneers of the coast, learning to "
+	"shoot, to handle a sword, to handle a ship. Most importantly, you learn "
+	"bravery and leadership."
+};
+
+resource 'CStr' (39, purgeable) {
+	"You are born into a merchant sailor family, inheriting a ship. Alas, "
+	"the new restrictive trade laws of England and France make most voyages "
+	"unprofitable. Then you hear that enforcement of these regulations is "
+	"lax in the Indies."
+};
+
+resource 'CStr' (40, purgeable) {
+	"On the eve of a great expedition, the leader falls ill! You claim "
+	"knowledge of the West Indies and volunteer to take command of the "
+	"voyage. \0xD2If you are so smart,\0xD3 a patron asks, \0xD2tell me when the %h "  /* voyage. “If you are so smart,” a patron asks, “tell me when the %h  */
+	"arrives at %s in %u, Mr. %s!\0xD3"                                             /* arrives at %s in %u, Mr. %s!” */
+};
+
+resource 'CStr' (41, locked, preload) {
+	"You carefully consult your\n"
+	"notes and reply:"
+};
+
+resource 'CStr' (42, locked, preload) {
+	"\0xD2To be more precise, it will arrive...\n"                                  /* “To be more precise, it will arrive... */
+	"  early in the month.\0xD3\n"                                                  /*   early in the month.” */
+	"  late in the month.\0xD3"                                                     /*   late in the month.” */
+};
+
+resource 'CStr' (43, purgeable) {
+	"Your grasp of Spanish affairs pleases your patron. Soon you are "
+	"commanding a trim ship, westward bound. But below decks, a rival plots "
+	"against you. One calm evening the challenger steps forward, sword in "
+	"hand!"
+};
+
+resource 'CStr' (44, purgeable) {
+	"A few days later you encounter a Spanish ship. You hail them, only to "
+	"find yourself boarded! \0xD2Foreign heretic scum aren\0xD5t permitted here,\0xD3 "  /* find yourself boarded! “Foreign heretic scum aren’t permitted here,”  */
+	"says their leader, drawing his sword."
+};
+
+resource 'CStr' (64, locked, preload) {
+	"Silver Train"
+};
+
+resource 'CStr' (65, locked, preload) {
+	"Treasure Fleet"
+};
+
+resource 'CStr' (66, locked, preload) {
+	"Incognito"
+};
+
+resource 'CStr' (67, locked, preload) {
+	"Continue"
+};
+
+resource 'CStr' (71, locked, preload) {
+	"a few"
+};
+
+resource 'CStr' (72, locked, preload) {
+	"many"
+};
+
+resource 'CStr' (128, locked, preload) {
+	"Welcome to Pirates!\0xAA Return with us to the golden age of buccaneering "    /* Welcome to Pirates!™ Return with us to the golden age of buccaneering  */
+	"on the Spanish Main.\n"
+	"Do you wish to...\n"
+	"  start a new career?\n"
+	"  continue a saved game?\n"
+	"  command a famous expedition?\n"
+	"  view the Hall of Fame?"
+};
+
+resource 'CStr' (129, purgeable) {
+	"Select an expedition:\n"
+	"  Battle of San Juan de Ul\0x9Ca\n"                                            /*   Battle of San Juan de Ulúa */
+	"     (John Hawkins, 1569)\n"
+	"  The Silver Train Ambush\n"
+	"     (Francis Drake, 1573)\n"
+	"  The Treasure Fleet\n"
+	"     (Piet Heyn, 1628)\n"
+	"  The Sack of Maracaibo\n"
+	"     (L\0xD5Ollonais, 1666)\n"                                                 /*      (L’Ollonais, 1666) */
+	"  The King\0xD5s Pirate\n"                                                     /*   The King’s Pirate */
+	"     (Henry Morgan, 1671)\n"
+	"  The Last Expedition\n"
+	"     (Baron de Pointis, 1697)"
+};
+
+resource 'CStr' (130, locked, preload) {
+	"Do you wish to select a special historical period?\n"
+	"  No, thanks\n"
+	"  Yes"
+};
+
+resource 'CStr' (131, purgeable) {
+	"Select a time period:\n"
+	"  The Silver Empire (1560)\n"
+	"  Merchants and Smugglers (1600)\n"
+	"  The New Colonists (1620)\n"
+	"  War for Profit (1640)\n"
+	"  The Buccaneer Heroes (1660)\n"
+	"  Pirates\0xD5 Sunset (1680)"                                                  /*   Pirates’ Sunset (1680) */
+};
+
+resource 'CStr' (133, purgeable) {
+	"What is your family name\n"
+	"(Smith, Jones, etc.)?"
+};
+
+resource 'CStr' (134, locked, preload) {
+	"Mr. %s, which difficulty level will you choose?\n"
+	"  Apprentice\n"
+	"  Journeyman\n"
+	"  Adventurer\n"
+	"  Swashbuckler"
+};
+
+resource 'CStr' (135, locked, preload) {
+	"Which special ability do you have?\n"
+	"  Skill at fencing\n"
+	"  Skill at navigation\n"
+	"  Skill at gunnery\n"
+	"  Wit and charm\n"
+	"  Skill at medicine"
+};
+
+resource 'CStr' (136, purgeable) {
+	"The sailing master takes you aside. \0xD2Here in %s, you\0xD5ll probably be "  /* The sailing master takes you aside. “Here in %s, you’ll probably be  */
+	"wantin\0xD5 to see the %s$0 governor and visit a tavern or two. The men\0xD5ll "  /* wantin’ to see the %s$0 governor and visit a tavern or two. The men’ll  */
+	"be anxious for plunder and adventure, so we needn\0xD5t be sightseein\0xD5 for "  /* be anxious for plunder and adventure, so we needn’t be sightseein’ for  */
+	"too long.\n"
+	""
+};
+
+resource 'CStr' (137, purgeable) {
+	"\0xD2The closest %s$0 city is %s, which lies %h days to the %s%s.\n"           /* “The closest %s$0 city is %s, which lies %h days to the %s%s. */
+	""
+};
+
+resource 'CStr' (144, locked, preload) {
+	"Are you sure you want to %h?\n"
+	"  Yes\n"
+	"  No"
+};
+
+resource 'CStr' (192, locked, preload) {
+	"The lure of the sea is strong, and you may still have a few good years "
+	"left in you. Will you...\n"
+	"  remain in retirement?\n"
+	"  return to the pirate life?"
+};
+
+resource 'CStr' (193, locked, preload) {
+	"Do you wish to have your exploits recorded in the Pirate Hall of Fame?\n"
+	"  Yes\n"
+	"  No"
+};
+
+resource 'CStr' (194, locked, preload) {
+	"The Further Adventures\n"
+	"of the Pirate %s..."
+};
+
+resource 'CStr' (195, locked, preload) {
+	"%s%h, making you %s member of your community."
+};
+
+resource 'CStr' (196, locked, preload) {
+	"You retired from privateering at the age of %d.\n"
+	""
+};
+
+resource 'CStr' (197, locked, preload) {
+	"You succeeded in rescuing %s member%s of your family.\n"
+	""
+};
+
+resource 'CStr' (198, locked, preload) {
+	"You were wounded %h.\n"
+	""
+};
+
+resource 'CStr' (199, locked, preload) {
+	"Pirate points: %d/100"
+};
+
+resource 'CStr' (200, locked, preload) {
+	"Do you wish to play another game of Pirates?\n"
+	"  Yes\n"
+	"  No"
+};
+
+resource 'CStr' (201, locked, preload) {
+	"Thank you and goodbye."
+};
+
+resource 'CStr' (254, locked, preload) {
+	"Which nationality will you choose?\n"
+	""
+};
+
+resource 'CStr' (255, locked, preload) {
+	"  Click to continue...  "
+};
+
+resource 'CStr' (75, locked, preload) {
+	"Hides"
+};
+
+resource 'CStr' (76, locked, preload) {
+	"Tobacco"
+};
+
+resource 'CStr' (77, locked, preload) {
+	"Sugar"
+};
+
+resource 'CStr' (78, locked, preload) {
+	"  %s %s\n"
+	""
+};
+
+resource 'CStr' (79, locked, preload) {
+	"(married)"
+};
+
+resource 'CStr' (80, locked, preload) {
+	"Ships:\n"
+	""
+};
+
+resource 'CStr' (85, locked, preload) {
+	"  %s %d  \n"
+	""
+};
+
+resource 'CStr' (86, locked, preload) {
+	"Not enough gold!\n"
+	""
+};
+
+resource 'CStr' (87, locked, preload) {
+	"divide the plunder"
+};
+
+resource 'CStr' (88, locked, preload) {
+	"end the game"
+};
+
+resource 'CStr' (89, locked, preload) {
+	"  advance to %s level?\n"
+	""
+};
+
+resource 'CStr' (90, locked, preload) {
+	"%s in %s (%u)\n"
+	"%s; %u0 gold pieces."
+};
+
+resource 'CStr' (94, locked, preload) {
+	"%n and "
+};
+
+resource 'CStr' (95, locked, preload) {
+	"Latitude: 00\0xA1N"                                                            /* Latitude: 00°N */
+};
+
+resource 'CStr' (96, locked, preload) {
+	"Dead reckoning longitude: %u\0xA1W"                                            /* Dead reckoning longitude: %u°W */
+};
+
+resource 'CStr' (104, locked, preload) {
+	"-hunter"
+};
+
+resource 'CStr' (138, locked, preload) {
+	"%s %u, %u\n"
+	"  Continue travels\n"
+	"  Party status\n"
+	"  Personal status\n"
+	"  Ship\0xD5s log\n"                                                            /*   Ship’s log */
+	"  Maps\n"
+	"  Cities\n"
+	"  Take sun sight\n"
+	"  %s"
+};
+
+resource 'CStr' (139, locked, preload) {
+	"%s\0xD5s party\n"                                                              /* %s’s party */
+	"  Crew:  %u men\n"
+	"  Cannon:  %u\n"
+	"  $5Gold:  %u0 pieces\n"
+	"  $2Food:  %u days\n"
+	"  $0Crew is %s\n"
+	"  $1Goods:  %u tons\n"
+	"  $3%h:  %u tons$0"
+};
+
+resource 'CStr' (140, locked, preload) {
+	"Personal status:  %h\n"
+	"%h  $0Age:  %u, %s health\n"
+	"  $5Wealth:  %u0 gold pieces\n"
+	"  $2Land:  %u acres\n"
+	"  $0Reputation:\n"
+	"    $1%s %s$0"
+};
+
+resource 'CStr' (141, locked, preload) {
+	"%s is bustling with activity. What will you do?\n"
+	"  Visit the governor\n"
+	"  Visit a tavern\n"
+	"  Trade with a merchant\n"
+	"  Divide up the plunder\n"
+	"  Check information\n"
+	"  Leave town"
+};
+
+resource 'CStr' (142, locked, preload) {
+	"%n left for %s a few months ago."
+};
+
+resource 'CStr' (143, locked, preload) {
+	"%n is now in %s."
+};
+
+resource 'CStr' (145, locked, preload) {
+	"Roll call reveals that %d crew members have deserted."
+};
+
+resource 'CStr' (146, locked, preload) {
+	"%n jumps overboard and escapes!"
+};
+
+resource 'CStr' (147, locked, preload) {
+	"\0xD2We do not trade with pirates!\0xD3"                                       /* “We do not trade with pirates!” */
+};
+
+resource 'CStr' (148, locked, preload) {
+	"Your crew is too small to man all your ships! Which one will you "
+	"abandon?\n"
+	""
+};
+
+resource 'CStr' (149, locked, preload) {
+	"You have more cargo than will fit in your hold! You must throw some "
+	"overboard!"
+};
+
+resource 'CStr' (150, locked, preload) {
+	"You have arrived at the lovely\n"
+	"%s of %s.\n"
+	"%hThe %s$0 flag flies over the town.\n"
+	"%h"
+};
+
+resource 'CStr' (151, locked, preload) {
+	"What will you do?\n"
+	"  %s\n"
+	"  Attack the town\n"
+	"  Sneak into town\n"
+	"  Leave town"
+};
+
+resource 'CStr' (152, locked, preload) {
+	"As you approach the town, the fort opens fire!"
+};
+
+resource 'CStr' (153, locked, preload) {
+	"One of your ships is sunk!"
+};
+
+resource 'CStr' (154, locked, preload) {
+	"\0xD2Sail ho!\0xD3 The lookout reports a sail on the horizon. %hShall we...\n"  /* “Sail ho!” The lookout reports a sail on the horizon. %hShall we... */
+	"  investigate?\n"
+	"  continue our voyage?"
+};
+
+resource 'CStr' (155, locked, preload) {
+	"\0xD2We\0xD5re in %s waters,\0xD3 the master reminds you. "                    /* “We’re in %s waters,” the master reminds you.  */
+};
+
+resource 'CStr' (156, locked, preload) {
+	"She looks like %s, captain.  Shall we...\n"
+	"  investigate?\n"
+	"  sail away?"
+};
+
+resource 'CStr' (157, locked, preload) {
+	"\0xD2Arrgh! It\0xD5s the %s pirate%h, %n! He\0xD5s chasing us, captain!\0xD3"  /* “Arrgh! It’s the %s pirate%h, %n! He’s chasing us, captain!” */
+};
+
+resource 'CStr' (158, locked, preload) {
+	"She\0xD5s flying %s colors, Captain. Shall we...\n"                            /* She’s flying %s colors, Captain. Shall we... */
+	"  close for battle?\n"
+	"  hail for news?\n"
+	"  sail away?"
+};
+
+resource 'CStr' (159, locked, preload) {
+	"We have %d men and %d cannon ready for battle. Winds are %s. Which ship "
+	"will you command?\n"
+	"%h"
+};
+
+resource 'CStr' (160, locked, preload) {
+	"Which weapon will you use?\n"
+	"  Rapier\n"
+	"  Longsword\n"
+	"  Cutlass"
+};
+
+resource 'CStr' (161, locked, preload) {
+	"Captain, we have only %d days food left!"
+};
+
+resource 'CStr' (162, locked, preload) {
+	"The tavernkeeper listens with interest as you describe %s."
+};
+
+resource 'CStr' (163, locked, preload) {
+	"\0xD2He\0xD5s overtaking us, captain!  We\0xD5ll have to fight!\0xD3"          /* “He’s overtaking us, captain!  We’ll have to fight!” */
+};
+
+resource 'CStr' (164, locked, preload) {
+	"You do not have enough crewmen to man your last ship, so regretfully "
+	"you abandon it."
+};
+
+resource 'CStr' (165, locked, preload) {
+	"Select the ships you want to leave behind:\n"
+	"  Continue\n"
+	""
+};
+
+resource 'CStr' (166, locked, preload) {
+	"\0xD2We don\0xD5t have enough room in our main holds now,\0xD3 says the sailing "  /* “We don’t have enough room in our main holds now,” says the sailing  */
+	"master. \0xD2You\0xD5ll have to leave more cargo behind.\0xD3"                 /* master. “You’ll have to leave more cargo behind.” */
+};
+
+resource 'CStr' (167, locked, preload) {
+	"You do not have enough lieutenants to command all of your ships! Which "
+	"one will you abandon?\n"
+	""
+};
+
+resource 'CStr' (256, locked, preload) {
+	"You spot the evil Spaniard %n sneaking out a back entrance. He draws "
+	"his sword as you rush after him!"
+};
+
+resource 'CStr' (257, locked, preload) {
+	"\0xD2You are a skilled and able swordsman. I will tell you what I know. "      /* “You are a skilled and able swordsman. I will tell you what I know.  */
+	"Your %s is held captive on a remote plantation. This map may help you "
+	"on your quest.\0xD3"                                                           /* on your quest.” */
+};
+
+resource 'CStr' (258, locked, preload) {
+	"\0xD2So you have brought me that despicable pirate, %n,\0xD3 the governor "    /* “So you have brought me that despicable pirate, %n,” the governor  */
+	"observes. \0xD2The king will be very pleased at this news.\0xD3"               /* observes. “The king will be very pleased at this news.” */
+};
+
+resource 'CStr' (259, locked, preload) {
+	"The governor presents you with an elaborately written proclamation. \0xD2In "  /* The governor presents you with an elaborately written proclamation. “In  */
+	"recognition of your brave and loyal service to the %s$0 crown, I do "
+	"gladly confer upon you the title of %s!\0xD3"                                  /* gladly confer upon you the title of %s!” */
+};
+
+resource 'CStr' (260, locked, preload) {
+	"\0xD2I shall also grant you %u acres of land in recognition of your noble "    /* “I shall also grant you %u acres of land in recognition of your noble  */
+	"deeds,\0xD3 the governor adds."                                                /* deeds,” the governor adds. */
+};
+
+resource 'CStr' (261, locked, preload) {
+	"\0xD2%n\0xD5s family will pay a ransom of %u0 gold pieces for his safe return,\0xD3 "  /* “%n’s family will pay a ransom of %u0 gold pieces for his safe return,”  */
+	"the governor informs you.\n"
+	"  Take the gold\n"
+	"  Wait for a better offer"
+};
+
+resource 'CStr' (262, locked, preload) {
+	"\0xD2I have recently had news of your long-lost %s,\0xD3 the governor says. "  /* “I have recently had news of your long-lost %s,” the governor says.  */
+	"\0xD2The evil Spaniard %n knows your %s\0xD5s whereabouts!\0xD3"               /* “The evil Spaniard %n knows your %s’s whereabouts!” */
+};
+
+resource 'CStr' (263, locked, preload) {
+	"\0xD2He was last seen in the city of %s,\0xD3 the governor adds."              /* “He was last seen in the city of %s,” the governor adds. */
+};
+
+resource 'CStr' (264, locked, preload) {
+	"Your lieutenant confronts you on the quarterdeck. \0xD2Captain, ye\0xD5re a "  /* Your lieutenant confronts you on the quarterdeck. “Captain, ye’re a  */
+	"skulker and a coward. I am taking this ship to search for plunder and "
+	"Spanish gold!\0xD3 You draw your sword and attack the mutinous lieutenant."    /* Spanish gold!” You draw your sword and attack the mutinous lieutenant. */
+};
+
+resource 'CStr' (265, locked, preload) {
+	"The sailing master warns you, \0xD2The men be growin\0xD5 restless, Cap\0xD5n. If "  /* The sailing master warns you, “The men be growin’ restless, Cap’n. If  */
+	"ye don\0xD5t find us plunder soon, methinks they\0xD5ll mutiny!\0xD3"          /* ye don’t find us plunder soon, methinks they’ll mutiny!” */
+};
+
+resource 'CStr' (266, locked, preload) {
+	"The governor introduces you to his young daughter. She is presently "
+	"being courted by %n, but she seems interested in you! Do you...\n"
+	"  make pleasant conversation?\n"
+	"  propose marriage?"
+};
+
+resource 'CStr' (267, locked, preload) {
+	"\0xD2Well! What cheek! Hrmmmph! Just what kind of a lady do you take me "      /* “Well! What cheek! Hrmmmph! Just what kind of a lady do you take me  */
+	"for? You are but a poor, unknown, %s ship\0xD5s captain, and I am a lady of "  /* for? You are but a poor, unknown, %s ship’s captain, and I am a lady of  */
+	"beauty and refinement,\0xD3 she exclaims."                                     /* beauty and refinement,” she exclaims. */
+};
+
+resource 'CStr' (268, locked, preload) {
+	"\0xD2Oh! That\0xD5s so very nice,\0xD3 she replies, \0xD2but my suitor is a wealthy and "  /* “Oh! That’s so very nice,” she replies, “but my suitor is a wealthy and  */
+	"very distinguished man. Perhaps when you also have distinguished "
+	"yourself, we can speak of this again.\0xD3"                                    /* yourself, we can speak of this again.” */
+};
+
+resource 'CStr' (269, locked, preload) {
+	"\0xD2You have captured my heart, %s %s. Would that I could be your bride. "    /* “You have captured my heart, %s %s. Would that I could be your bride.  */
+	"My suitor, however, is a very jealous man. He will likely challenge you "
+	"to a duel!\0xD3\n"                                                             /* to a duel!” */
+	"  Fight the duel\n"
+	"  Retract your proposal"
+};
+
+resource 'CStr' (270, locked, preload) {
+	"Amid merriment and celebration you and your lovely bride are married."
+};
+
+resource 'CStr' (271, locked, preload) {
+	"The governor\0xD5s daughter is overwhelmed by your charm and wit. She "        /* The governor’s daughter is overwhelmed by your charm and wit. She  */
+	"agrees to gather information for you at the governor\0xD5s house."             /* agrees to gather information for you at the governor’s house. */
+};
+
+resource 'CStr' (272, locked, preload) {
+	"Over a delicious dinner, the governor offers you %s$0 Letter of Marque "
+	"for %u0 pieces of gold. Will you pay?\n"
+	"  Yes\n"
+	"  No"
+};
+
+resource 'CStr' (273, locked, preload) {
+	"\0xD2Though you have offended the %s$0 crown, we may forgive your piratical "  /* “Though you have offended the %s$0 crown, we may forgive your piratical  */
+	"offenses for %u0 pieces of gold.\0xD3 Will you pay?\n"                         /* offenses for %u0 pieces of gold.” Will you pay? */
+	"  Yes\n"
+	"  No"
+};
+
+resource 'CStr' (274, locked, preload) {
+	"You converse with the governor about various issues."
+};
+
+resource 'CStr' (275, locked, preload) {
+	"Nothing happens at the tavern."
+};
+
+resource 'CStr' (276, locked, preload) {
+	"\0xD2Look! It\0xD5s that %s sea-dog: %s %s!\0xD3 A rowdy group of %d men asks to "  /* “Look! It’s that %s sea-dog: %s %s!” A rowdy group of %d men asks to  */
+	"join your crew. Do you...\n"
+	"  sign them up?\n"
+	"  turn them away?"
+};
+
+resource 'CStr' (277, locked, preload) {
+	"A traveller from %s offers to sell you information for %u0 gold pieces. "
+	"Do you agree?\n"
+	"  Yes\n"
+	"  No"
+};
+
+resource 'CStr' (278, locked, preload) {
+	"In a dark corner of the tavern, a scruffy pirate offers to sell you "
+	"part of an old treasure map for 500 gold pieces.\n"
+	"  Buy the map\n"
+	"  No, thanks"
+};
+
+resource 'CStr' (279, locked, preload) {
+	"The %s are quite familiar with recent comings and goings of prominent "
+	"persons of %s. Do you wish to inquire about...\n"
+	"%h  no one?"
+};
+
+resource 'CStr' (280, locked, preload) {
+	"Amid great anticipation, the plunder is counted and divided. Each crew "
+	"member\0xD5s share comes to %u0 gold pieces. Most of the crew feels quite "    /* member’s share comes to %u0 gold pieces. Most of the crew feels quite  */
+	"%s with their portion."
+};
+
+resource 'CStr' (281, locked, preload) {
+	"As captain (%s) of the the party, you receive %d officer\0xD5s portions, "     /* As captain (%s) of the the party, you receive %d officer’s portions,  */
+	"totaling %u0 gold pieces."
+};
+
+resource 'CStr' (282, locked, preload) {
+	"The crew swaggers off to squander their hard-won gold. The local "
+	"taverns resound to the din of drunken sea-chanteys! Do you...\n"
+	"  plan another expedition?\n"
+	"  retire from privateering?\n"
+	""
+};
+
+resource 'CStr' (283, locked, preload) {
+	"Your ship is careened and refitted; provisions are collected and "
+	"stowed. News of your expedition spreads among the islands. Small groups "
+	"of hardy men return to join your band."
+};
+
+resource 'CStr' (284, locked, preload) {
+	"The crew rushes off to squander their hard-won gold. The local taverns "
+	"resound with the clamor of drunken sailors! Your adventure on the "
+	"Spanish Main is complete."
+};
+
+resource 'CStr' (285, locked, preload) {
+	"Your crew scatters to the winds. Advancing age and old battle wounds "
+	"combine to sap your strength. Your ship\0xD5s officers sign on with a "        /* combine to sap your strength. Your ship’s officers sign on with a  */
+	"younger, more active captain. You reluctantly decide it is time to "
+	"retire."
+};
+
+resource 'CStr' (286, locked, preload) {
+	"With your last ship gone, you are washed ashore on an uncharted island. "
+	"The local Indians feed you and help you to regain your strength. Many "
+	"months pass..."
+};
+
+resource 'CStr' (287, locked, preload) {
+	"One day, a small ship arrives at the island to resupply. You recognize "
+	"some of your former crew members! They agree to take you back as %s "
+	"captain."
+};
+
+resource 'CStr' (288, locked, preload) {
+	"As you sneak into town, you are recognized by one of the governor\0xD5s "      /* As you sneak into town, you are recognized by one of the governor’s  */
+	"guards. \0xD2Halt, you cowardly pirate scum!\0xD3 he cries."                   /* guards. “Halt, you cowardly pirate scum!” he cries. */
+};
+
+resource 'CStr' (289, locked, preload) {
+	"Captain, we\0xD5ve captured %ha %d gun %s of %d tons. We have space for %d "   /* Captain, we’ve captured %ha %d gun %s of %d tons. We have space for %d  */
+	"tons in the hold. Shall we keep her?\n"
+	"  Yes, send a prize crew\n"
+	"  No, plunder and sink her"
+};
+
+resource 'CStr' (290, locked, preload) {
+	"\0xD2I have information which may be of value to you,\0xD3 %n says. Do you...\n"  /* “I have information which may be of value to you,” %n says. Do you... */
+	"  ask about the treasure fleet?\n"
+	"  ask about the silver train?\n"
+	"  hold him for ransom?"
+};
+
+resource 'CStr' (291, locked, preload) {
+	"Captain, %d sailors wish to join our crew.\n"
+	"  Take them\n"
+	"  Leave them"
+};
+
+resource 'CStr' (292, locked, preload) {
+	"Your ship is holed in a dozen places, and gradually sinks beneath the "
+	"waves."
+};
+
+resource 'CStr' (293, locked, preload) {
+	"The enemy ship catches fire, and is destroyed as the flames reach the "
+	"gunpowder magazine."
+};
+
+resource 'CStr' (294, locked, preload) {
+	"After a long chase, the sun sets, ending the battle."
+};
+
+resource 'CStr' (295, locked, preload) {
+	"As you approach the enemy ship, a white banner shoots to the top of the "
+	"mast.  \0xD2They\0xD5ve struck their colors, captain!\0xD3 the crew cheers."   /* mast.  “They’ve struck their colors, captain!” the crew cheers. */
+};
+
+resource 'CStr' (298, locked, preload) {
+	"The two ships crash together. Through the smoke, you spot %s "
+	"approaching."
+};
+
+resource 'CStr' (299, locked, preload) {
+	"As you flee the battle, the undamaged enemy ship overtakes a slow "
+	"sailing %s from your fleet and captures it!"
+};
+
+resource 'CStr' (300, locked, preload) {
+	"You beach your ship far from the fort; your men refuse to march, and "
+	"return to their ships."
+};
+
+resource 'CStr' (301, locked, preload) {
+	"You have disgraced yourself in personal combat! Your reputation is "
+	"ruined! It will take many brave deeds to cleanse this blot on your "
+	"honor."
+};
+
+resource 'CStr' (302, locked, preload) {
+	"Your men flee in panic as the tide of battle turns against them. You "
+	"bravely fight on and are wounded. You are imprisoned in %s. Months pass "
+	"as you await your fate..."
+};
+
+resource 'CStr' (303, locked, preload) {
+	"The months pass quickly as you search for a way out of your "
+	"predicament. Fortunately, you are still young and healthy."
+};
+
+resource 'CStr' (304, locked, preload) {
+	"The passing months take their toll on your spirits and vitality. There "
+	"is much yet to be done, and little time to waste."
+};
+
+resource 'CStr' (305, locked, preload) {
+	"The months pass slowly, with frequent periods of discouragement and "
+	"illness. Perhaps it is time to quit this life and settle down."
+};
+
+resource 'CStr' (306, locked, preload) {
+	"Each month seems an eternity; advancing age and old battle wounds "
+	"combine to sap your strength. Perhaps you can complete one more "
+	"voyage..."
+};
+
+resource 'CStr' (307, locked, preload) {
+	"The crew is starving! A surly group steals a boat and deserts, taking a "
+	"portion of the plunder."
+};
+
+resource 'CStr' (308, locked, preload) {
+	"With a jarring crash, one of your ships grinds onto a shallow reef and "
+	"rapidly fills with water!"
+};
+
+resource 'CStr' (309, locked, preload) {
+	"Your digging uncovers a chest of solid oak! Opening the box, you find "
+	"%u0 gleaming pieces of gold and silver."
+};
+
+resource 'CStr' (310, locked, preload) {
+	"Your %s is rescued! After years of searching, you are reunited at last. "
+	"\0xD2I have a mysterious and exciting tale to tell,\0xD3 your %s exclaims."    /* “I have a mysterious and exciting tale to tell,” your %s exclaims. */
+};
+
+resource 'CStr' (311, locked, preload) {
+	"You have found the lost Inca treasure! Riches beyond your wildest "
+	"dreams are laid before you! A hundred thousand gold pieces are "
+	"collected and carried aboard your ship."
+};
+
+resource 'CStr' (312, locked, preload) {
+	"You have captured the royal Spanish treasure fleet! A flood of gold and "
+	"jewels pours into the hold of your ship."
+};
+
+resource 'CStr' (313, locked, preload) {
+	"You have captured the silver train, bearing a fortune in silver from "
+	"the mines of Peru! The crew sings lustily as they haul it aboard."
+};
+
+resource 'CStr' (314, locked, preload) {
+	"\0xD2Many years ago, the Spanish plundered the ancient Inca capital. While "   /* “Many years ago, the Spanish plundered the ancient Inca capital. While  */
+	"transporting the great riches to Spain, a treasure galleon foundered "
+	"and sank. By luck and craft, I acquired part of a map to this "
+	"incredible treasure.\0xD3"                                                     /* incredible treasure.” */
+};
+
+resource 'CStr' (315, locked, preload) {
+	"After three days of fruitless digging, the search is called off. There "
+	"is no treasure here."
+};
+
+resource 'CStr' (316, locked, preload) {
+	"Your former comrades take pity on you, and trade you for a nobleman "
+	"they have captured. They agree to take you back as %s captain."
+};
+
+resource 'CStr' (317, locked, preload) {
+	"Your men are scattered and exhausted. The attack on %s has failed."
+};
+
+resource 'CStr' (318, locked, preload) {
+	"Your men scale the walls of the fort. As the battle rages, the fort\0xD5s "    /* Your men scale the walls of the fort. As the battle rages, the fort’s  */
+	"commander attacks you with his sword."
+};
+
+resource 'CStr' (319, locked, preload) {
+	"The once-proud town of %s is at your mercy as the remainder of the "
+	"garrison flees. Your crew begins to round up gold and valuables."
+};
+
+resource 'CStr' (320, locked, preload) {
+	"The local governor flees at the sight of your victorious mob. You may "
+	"install a new governor. Shall he be...\n"
+	"  Spanish?\n"
+	"  English?\n"
+	"  French?\n"
+	"  Dutch?"
+};
+
+resource 'CStr' (321, locked, preload) {
+	"The town has had warning of your party\0xD5s approach. %s of their gold has "  /* The town has had warning of your party’s approach. %s of their gold has  */
+	"been hidden away."
+};
+
+resource 'CStr' (322, locked, preload) {
+	"An accurate salvo of cannon fire from the fort drives you back to the "
+	"open sea."
+};
+
+resource 'CStr' (323, locked, preload) {
+	"Your ship sails out of range of the enemy; the battle is over."
+};
+
+resource 'CStr' (324, locked, preload) {
+	"Using full sails and skillful seamanship, the enemy vessel pulls out of "
+	"range."
+};
+
+resource 'CStr' (325, locked, preload) {
+	"\0xD2I am disappointed that you have failed to complete the mission I gave "   /* “I am disappointed that you have failed to complete the mission I gave  */
+	"to you,\0xD3 the governor says."                                               /* to you,” the governor says. */
+};
+
+resource 'CStr' (326, locked, preload) {
+	"\0xD2I have an urgent mission for you,\0xD3 the governor says. Do you...\n"    /* “I have an urgent mission for you,” the governor says. Do you... */
+	"  accept the mission?\n"
+	"  decline the mission?"
+};
+
+resource 'CStr' (327, locked, preload) {
+	"\0xD2You must deliver this letter to my cousin who lives in the city of %s. "  /* “You must deliver this letter to my cousin who lives in the city of %s.  */
+	" Please hurry.\0xD3"                                                           /*  Please hurry.” */
+};
+
+resource 'CStr' (328, locked, preload) {
+	"\0xD2You must deliver these secret documents to my half-brother, who is "      /* “You must deliver these secret documents to my half-brother, who is  */
+	"acting as a spy for our king in the city of %s. His future depends upon "
+	"your haste.\0xD3"                                                              /* your haste.” */
+};
+
+resource 'CStr' (329, locked, preload) {
+	"\0xD2The pirate %n is again roaming the seas off the coast of %s.  You must "  /* “The pirate %n is again roaming the seas off the coast of %s.  You must  */
+	"capture him and his band of cutthroats.\0xD3"                                  /* capture him and his band of cutthroats.” */
+};
+
+resource 'CStr' (330, locked, preload) {
+	"\0xD2My son is held captive by our king\0xD5s enemies in the city of %s.  I "  /* “My son is held captive by our king’s enemies in the city of %s.  I  */
+	"charge you to capture the town and free my son!\0xD3"                          /* charge you to capture the town and free my son!” */
+};
+
+resource 'CStr' (331, locked, preload) {
+	"The cousin of the governor of %s accepts the letter you have brought "
+	"him.  \0xD2The governor will surely reward you for this service, \0xD3 he adds "  /* him.  “The governor will surely reward you for this service, ” he adds  */
+	"with a smile."
+};
+
+resource 'CStr' (332, locked, preload) {
+	"The half-brother of the governor of %s quietly accepts the secret "
+	"documents you have brought him. \0xD2The king will be greatly pleased by "     /* documents you have brought him. “The king will be greatly pleased by  */
+	"your efforts,\0xD3 he whispers."                                               /* your efforts,” he whispers. */
+};
+
+resource 'CStr' (333, locked, preload) {
+	"The governor of %s will be greatly pleased by your capture of the evil "
+	"pirate %n and his crew."
+};
+
+resource 'CStr' (334, locked, preload) {
+	"The son of the governor of %s is freed from his dark prison cell.  \0xD2My "   /* The son of the governor of %s is freed from his dark prison cell.  “My  */
+	"father will reward you handsomely for this noble deed,\0xD3 he cries."         /* father will reward you handsomely for this noble deed,” he cries. */
+};
+
+resource 'CStr' (335, locked, preload) {
+	"\0xD2I am greatly pleased that you have fulfilled the mission I gave you,\0xD3 "  /* “I am greatly pleased that you have fulfilled the mission I gave you,”  */
+	"the governor says. \0xD2Your service will be remembered.\0xD3"                 /* the governor says. “Your service will be remembered.” */
+};
+
+resource 'CStr' (336, locked, preload) {
+	"The sailing master warns you, \0xD2We\0xD5ve been sailin\0xD5 for many a month, "  /* The sailing master warns you, “We’ve been sailin’ for many a month,  */
+	"cap\0xD5n. The men are anxious to be dividin\0xD5 up the plunder.\0xD3"        /* cap’n. The men are anxious to be dividin’ up the plunder.” */
+};
+
+resource 'CStr' (337, locked, preload) {
+	"As you and your men enter the town, you encounter an armed band of "
+	"citizens. The leader steps forward, brandishing his sword."
+};
+
+resource 'CSt#' (4, locked, preload) {
+	{	/* 10 strings */
+		/* 0 */ "Mr.";
+		/* 1 */ "Ensign";
+		/* 2 */ "Captain";
+		/* 3 */ "Major";
+		/* 4 */ "Colonel";
+		/* 5 */ "Admiral";
+		/* 6 */ "Baron";
+		/* 7 */ "Count";
+		/* 8 */ "Marquis";
+		/* 9 */ "Duke"
+	}
+};
+
+resource 'CSt#' (6, locked, preload) {
+	{	/* 6 strings */
+		/* 0 */ "cowardly";
+		/* 1 */ "promising";
+		/* 2 */ "well known";
+		/* 3 */ "famous";
+		/* 4 */ "notorious";
+		/* 5 */ "infamous"
+	}
+};
+
+resource 'CSt#' (7, locked, preload) {
+	{	/* 5 strings */
+		/* 0 */ "apprentice";
+		/* 1 */ "journeyman";
+		/* 2 */ "adventurer";
+		/* 3 */ "swashbuckler";
+		/* 4 */ "apprentice"
+	}
+};
+
+resource 'CSt#' (8, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "fine";
+		/* 1 */ "good";
+		/* 2 */ "fair";
+		/* 3 */ "poor"
+	}
+};
+
+resource 'CSt#' (9, locked, preload) {
+	{	/* 6 strings */
+		/* 0 */ "$3Spanish";
+		/* 1 */ "$4English";
+		/* 2 */ "$1French";
+		/* 3 */ "$2Dutch";
+		/* 4 */ "$0pirate";
+		/* 5 */ "$0unknown"
+	}
+};
+
+resource 'CSt#' (10, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "angry";
+		/* 1 */ "unhappy";
+		/* 2 */ "pleased";
+		/* 3 */ "happy"
+	}
+};
+
+resource 'CSt#' (12, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "$3Spain";
+		/* 1 */ "$4England";
+		/* 2 */ "$1France";
+		/* 3 */ "$2Holland"
+	}
+};
+
+resource 'CSt#' (13, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "sister";
+		/* 1 */ "father";
+		/* 2 */ "mother";
+		/* 3 */ "uncle"
+	}
+};
+
+resource 'CSt#' (15, locked, preload) {
+	{	/* 6 strings */
+		/* 0 */ "s";
+		/* 1 */ "One";
+		/* 2 */ "Two";
+		/* 3 */ "Three";
+		/* 4 */ "Four";
+		/* 5 */ "Five"
+	}
+};
+
+resource 'CSt#' (16, locked, preload) {
+	{	/* 5 strings */
+		/* 0 */ "a $3Spanish";
+		/* 1 */ "an $4English";
+		/* 2 */ "a $1French";
+		/* 3 */ "a $2Dutch";
+		/* 4 */ "a pirate"
+	}
+};
+
+resource 'CSt#' (17, locked, preload) {
+	{	/* 5 strings */
+		/* 0 */ "an apprentice";
+		/* 1 */ "a journeyman";
+		/* 2 */ "an adventurer";
+		/* 3 */ "a swashbuckler";
+		/* 4 */ "an apprentice"
+	}
+};
+
+resource 'CSt#' (24, locked, preload) {
+	{	/* 5 strings */
+		/* 0 */ "Guard";
+		/* 1 */ "Suitor";
+		/* 2 */ "Mutineer";
+		/* 3 */ "Enemy captain";
+		/* 4 */ "Captain"
+	}
+};
+
+resource 'CSt#' (27, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "north";
+		/* 1 */ "south";
+		/* 2 */ "east";
+		/* 3 */ "west"
+	}
+};
+
+resource 'CSt#' (31, locked, preload) {
+	{	/* 12 strings */
+		/* 0 */ "\0xD2January\0xD3";  /* “January” */
+		/* 1 */ "\0xD2February\0xD3";  /* “February” */
+		/* 2 */ "\0xD2March\0xD3";  /* “March” */
+		/* 3 */ "\0xD2April\0xD3";  /* “April” */
+		/* 4 */ "\0xD2May\0xD3";  /* “May” */
+		/* 5 */ "\0xD2June\0xD3";  /* “June” */
+		/* 6 */ "\0xD2July\0xD3";  /* “July” */
+		/* 7 */ "\0xD2August\0xD3";  /* “August” */
+		/* 8 */ "\0xD2September\0xD3";  /* “September” */
+		/* 9 */ "\0xD2October\0xD3";  /* “October” */
+		/* 10 */ "\0xD2November\0xD3";  /* “November” */
+		/* 11 */ "\0xD2December\0xD3"  /* “December” */
+	}
+};
+
+resource 'CSt#' (139, locked, preload) {
+	{	/* 6 strings */
+		/* 0 */ "%s vs. %s%s";
+		/* 1 */ "Force:";
+		/* 2 */ "Morale:";
+		/* 3 */ "\0xCA\0xCA\0xCA\0xCA men";  /*      men */
+		/* 4 */ "the ship";
+		/* 5 */ "Weapon:"
+	}
+};
+
+resource 'CSt#' (256, locked, preload) {
+	{	/* 12 strings */
+		/* 0 */ "You failed to achieve a rank";
+		/* 1 */ "You achieved the title of ";
+		/* 2 */ "%s$0 %s";
+		/* 3 */ " and %s$0 %s";
+		/* 4 */ "an undistinguished";
+		/* 5 */ "a little-known";
+		/* 6 */ "an average";
+		/* 7 */ "a creditable";
+		/* 8 */ "a well respected";
+		/* 9 */ "a greatly admired";
+		/* 10 */ "a very important";
+		/* 11 */ "an extremely important"
+	}
+};
+
+resource 'CSt#' (257, locked, preload) {
+	{	/* 9 strings */
+		/* 0 */ "You accumulated the sum of %u0 gold pieces %hduring your career, making "
+		        "you %s.";
+		/* 1 */ "and %u acres of land ";
+		/* 2 */ "a penniless pauper";
+		/* 3 */ "a very poor man";
+		/* 4 */ "a man of average wealth";
+		/* 5 */ "a somewhat prosperous man";
+		/* 6 */ "a rather wealthy man";
+		/* 7 */ "a very wealthy man";
+		/* 8 */ "an extremely wealthy man"
+	}
+};
+
+resource 'CSt#' (258, locked, preload) {
+	{	/* 9 strings */
+		/* 0 */ "Your exploits on the high seas leave you with a reputation as %s "
+		        "captain.";
+		/* 1 */ "Your share of the expedition\0xD5s plunder is %u0 gold pieces. Your "  /* Your share of the expedition’s plunder is %u0 gold pieces. Your  */
+		        "performance in this voyage leaves you with a reputation as %s captain.";
+		/* 2 */ "a cautious and cowardly";
+		/* 3 */ "a quiet and cautious";
+		/* 4 */ "a competent and active";
+		/* 5 */ "an active and daring";
+		/* 6 */ "a daring and bold";
+		/* 7 */ "a bold and fearless";
+		/* 8 */ "a brave, bold, and fearless"
+	}
+};
+
+resource 'CSt#' (259, locked, preload) {
+	{	/* 6 strings */
+		/* 0 */ "You were unable to find a bride.\n"
+		        "";
+		/* 1 */ "Your bride is %s.\n"
+		        "";
+		/* 2 */ "a shrewish and pestersome creature";
+		/* 3 */ "a friendly and attractive wench";
+		/* 4 */ "a lovely and cheerful girl";
+		/* 5 */ "an exciting and beautiful woman"
+	}
+};
+
+resource 'CSt#' (260, locked, preload) {
+	{	/* 7 strings */
+		/* 0 */ "In the course of your travels, you become %s.\n"
+		        "";
+		/* 1 */ "sad and bitter";
+		/* 2 */ "lonely and quiet";
+		/* 3 */ "quiet and contented";
+		/* 4 */ "contented and cheerful";
+		/* 5 */ "cheerful and happy";
+		/* 6 */ "happy and fun-loving"
+	}
+};
+
+resource 'CSt#' (261, locked, preload) {
+	{	/* 6 strings */
+		/* 0 */ "Your pirating days are at an end. As a result of your seafaring "
+		        "exploits, you become a %s%s.";
+		/* 1 */ " (baron)";
+		/* 2 */ " (count)";
+		/* 3 */ " (marquis)";
+		/* 4 */ " (duke)";
+		/* 5 */ " (prince)"
+	}
+};
+
+resource 'CSt#' (262, locked, preload) {
+	{	/* 24 strings */
+		/* 0 */ "King\0xD5s advisor";  /* King’s advisor */
+		/* 1 */ "Governor";
+		/* 2 */ "Lt. governor";
+		/* 3 */ "Fleet admiral";
+		/* 4 */ "Rich banker";
+		/* 5 */ "Plantation owner";
+		/* 6 */ "Wealthy merchant";
+		/* 7 */ "General";
+		/* 8 */ "Sugar planter";
+		/* 9 */ "Merchant captain";
+		/* 10 */ "Council member";
+		/* 11 */ "Colonel";
+		/* 12 */ "Shop owner";
+		/* 13 */ "Major";
+		/* 14 */ "Tavernkeeper";
+		/* 15 */ "Sailing master";
+		/* 16 */ "Sergeant";
+		/* 17 */ "Bartender";
+		/* 18 */ "Sailor";
+		/* 19 */ "Farm hand";
+		/* 20 */ "Rogue";
+		/* 21 */ "Scoundrel";
+		/* 22 */ "Pauper";
+		/* 23 */ "Beggar"
+	}
+};
+
+resource 'CSt#' (0, locked, preload) {
+	{	/* 16 strings */
+		/* 0 */ "Montalban";
+		/* 1 */ "Delgado";
+		/* 2 */ "Vasquez";
+		/* 3 */ "La Mancha";
+		/* 4 */ "Fielding";
+		/* 5 */ "Moodyford";
+		/* 6 */ "Holcroft";
+		/* 7 */ "Thatcher";
+		/* 8 */ "Raynale";
+		/* 9 */ "de Coligny";
+		/* 10 */ "le Crozat";
+		/* 11 */ "Galoise";
+		/* 12 */ "vaan Ryhn";
+		/* 13 */ "Ruyters";
+		/* 14 */ "Tromper";
+		/* 15 */ "de Vranck"
+	}
+};
+
+resource 'CSt#' (1, locked, preload) {
+	{	/* 16 strings */
+		/* 0 */ "de Silva";
+		/* 1 */ "Almagro";
+		/* 2 */ "Delgado";
+		/* 3 */ "Orgonez";
+		/* 4 */ "Culliford";
+		/* 5 */ "Roberts";
+		/* 6 */ "Alexander";
+		/* 7 */ "Gilford";
+		/* 8 */ "Carriere";
+		/* 9 */ "Ribault";
+		/* 10 */ "le Grand";
+		/* 11 */ "Olonais";
+		/* 12 */ "de Graff";
+		/* 13 */ "Brugmans";
+		/* 14 */ "van Hudde";
+		/* 15 */ "Haakles"
+	}
+};
+
+resource 'CSt#' (2, locked, preload) {
+	{	/* 16 strings */
+		/* 0 */ "de Loyola";
+		/* 1 */ "de Nieva";
+		/* 2 */ "Alvarado";
+		/* 3 */ "Sanchez";
+		/* 4 */ "Rackham";
+		/* 5 */ "Howards";
+		/* 6 */ "Randolph";
+		/* 7 */ "Glatsby";
+		/* 8 */ "Desmaret";
+		/* 9 */ "de Lavale";
+		/* 10 */ "du Clarion";
+		/* 11 */ "la Salle";
+		/* 12 */ "der Wee";
+		/* 13 */ "van Neck";
+		/* 14 */ "Houtman";
+		/* 15 */ "de Vries"
+	}
+};
+
+resource 'CSt#' (3, locked, preload) {
+	{	/* 16 strings */
+		/* 0 */ "de Toledo";
+		/* 1 */ "Valdez";
+		/* 2 */ "Mendoza";
+		/* 3 */ "Enriquez";
+		/* 4 */ "Clinton";
+		/* 5 */ "Wilsons";
+		/* 6 */ "O'Gilby";
+		/* 7 */ "Thornbill";
+		/* 8 */ "Fenelon";
+		/* 9 */ "du Tertre";
+		/* 10 */ "de Ville";
+		/* 11 */ "Roberval";
+		/* 12 */ "Huyghen";
+		/* 13 */ "de Witt";
+		/* 14 */ "Bruegel";
+		/* 15 */ "van Rapp"
+	}
+};
+
+resource 'CSt#' (5, locked, preload) {
+	{	/* 12 strings */
+		/* 0 */ "Jan";
+		/* 1 */ "Feb";
+		/* 2 */ "Mar";
+		/* 3 */ "Apr";
+		/* 4 */ "May";
+		/* 5 */ "Jun";
+		/* 6 */ "Jul";
+		/* 7 */ "Aug";
+		/* 8 */ "Sep";
+		/* 9 */ "Oct";
+		/* 10 */ "Nov";
+		/* 11 */ "Dec"
+	}
+};
+
+resource 'CSt#' (11, locked, preload) {
+	{	/* 11 strings */
+		/* 0 */ "Pinnace";
+		/* 1 */ "Sloop";
+		/* 2 */ "Barque";
+		/* 3 */ "Cargo fluyt";
+		/* 4 */ "Merchantman";
+		/* 5 */ "Frigate";
+		/* 6 */ "War galleon";
+		/* 7 */ "Galleon";
+		/* 8 */ "Fast galleon";
+		/* 9 */ "Fort";
+		/* 10 */ " (damaged)"
+	}
+};
+
+resource 'CSt#' (14, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "struggling";
+		/* 1 */ "surviving";
+		/* 2 */ "prospering";
+		/* 3 */ "wealthy"
+	}
+};
+
+resource 'CSt#' (18, locked, preload) {
+	{	/* 12 strings */
+		/* 0 */ "Price";
+		/* 1 */ "Gold";
+		/* 2 */ "Food";
+		/* 3 */ "Goods";
+		/* 4 */ "Cannon";
+		/* 5 */ "Space in hold: ";
+		/* 6 */ " gold pieces plundered!";
+		/* 7 */ "";
+		/* 8 */ "pieces";
+		/* 9 */ "tons";
+		/* 10 */ "days";
+		/* 11 */ "Men"
+	}
+};
+
+resource 'CSt#' (19, locked, preload) {
+	{	/* 9 strings */
+		/* 0 */ "a pinnace";
+		/* 1 */ "a sloop";
+		/* 2 */ "a barque";
+		/* 3 */ "a cargo fluyt";
+		/* 4 */ "a merchantman";
+		/* 5 */ "a frigate";
+		/* 6 */ "a war galleon";
+		/* 7 */ "a galleon";
+		/* 8 */ "a fast galleon"
+	}
+};
+
+resource 'CSt#' (20, locked, preload) {
+	{	/* 3 strings */
+		/* 0 */ "once";
+		/* 1 */ "twice";
+		/* 2 */ "%s times"
+	}
+};
+
+resource 'CSt#' (21, locked, preload) {
+	{	/* 3 strings */
+		/* 0 */ "light";
+		/* 1 */ "medium";
+		/* 2 */ "strong"
+	}
+};
+
+resource 'CSt#' (22, locked, preload) {
+	{	/* 16 strings */
+		/* 0 */ "S";
+		/* 1 */ "SSW";
+		/* 2 */ "SW";
+		/* 3 */ "WSW";
+		/* 4 */ "W";
+		/* 5 */ "WNW";
+		/* 6 */ "NW";
+		/* 7 */ "NNW";
+		/* 8 */ "N";
+		/* 9 */ "NNE";
+		/* 10 */ "NE";
+		/* 11 */ "ENE";
+		/* 12 */ "E";
+		/* 13 */ "ESE";
+		/* 14 */ "SE";
+		/* 15 */ "SSE"
+	}
+};
+
+resource 'CSt#' (23, locked, preload) {
+	{	/* 3 strings */
+		/* 0 */ "Sail damage";
+		/* 1 */ "Lost a mast";
+		/* 2 */ "Hull leaking"
+	}
+};
+
+resource 'CSt#' (25, locked, preload) {
+	{	/* 6 strings */
+		/* 0 */ "Panic";
+		/* 1 */ "Shaken";
+		/* 2 */ "Angry";
+		/* 3 */ "Firm";
+		/* 4 */ "Strong";
+		/* 5 */ "Wild"
+	}
+};
+
+resource 'CSt#' (26, locked, preload) {
+	{	/* 3 strings */
+		/* 0 */ "Some";
+		/* 1 */ "Much";
+		/* 2 */ "Most"
+	}
+};
+
+resource 'CSt#' (28, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "citizens";
+		/* 1 */ "patrons";
+		/* 2 */ "travellers";
+		/* 3 */ "crewmen"
+	}
+};
+
+resource 'CSt#' (29, locked, preload) {
+	{	/* 5 strings */
+		/* 0 */ "Merchant";
+		/* 1 */ "Overboard";
+		/* 2 */ "Leave behind";
+		/* 3 */ "Town";
+		/* 4 */ "Main party"
+	}
+};
+
+resource 'CSt#' (30, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "Ship\0xD5s log:\n"  /* Ship’s log: */
+		        "";
+		/* 1 */ "Tavern news:\n"
+		        "";
+		/* 2 */ "Ship\0xD5s news:\n"  /* Ship’s news: */
+		        "";
+		/* 3 */ "  (no entries)\n"
+		        ""
+	}
+};
+
+resource 'CSt#' (32, locked, preload) {
+	{	/* 3 strings */
+		/* 0 */ "Rapier";
+		/* 1 */ "Longsword";
+		/* 2 */ "Cutlass"
+	}
+};
+
+resource 'CSt#' (33, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "Search";
+		/* 1 */ "Save game";
+		/* 2 */ "Divide party";
+		/* 3 */ "Join party"
+	}
+};
+
+resource 'CSt#' (128, locked, preload) {
+	{	/* 37 strings */
+		/* 0 */ "%s %d:  %s\n"
+		        "";
+		/* 1 */ "Visited %s.";
+		/* 2 */ "Titled as %s$0 %s.";
+		/* 3 */ "Plundered %s.";
+		/* 4 */ "Captured %s$0 %s.";
+		/* 5 */ "Sank %s$0 %s.";
+		/* 6 */ "Engaged %s$0 %s.";
+		/* 7 */ "Found the lost Inca treasure!";
+		/* 8 */ "Found buried treasure!";
+		/* 9 */ "%s in %s.";
+		/* 10 */ "%s$0 offers pirate amnesty!";
+		/* 11 */ "Indians attack %s.";
+		/* 12 */ "New gold mine at %s.";
+		/* 13 */ "Malaria strikes %s.";
+		/* 14 */ "New governor in %s.";
+		/* 15 */ "Pirates plunder %s.";
+		/* 16 */ "%s$0 at war with %s$0.";
+		/* 17 */ "%s$0 and %s$0 make peace.";
+		/* 18 */ "%s$0 allies with %s$0.";
+		/* 19 */ "%s$0 captures %s.";
+		/* 20 */ "Treasure fleet in %s.";
+		/* 21 */ "Silver train in %s.";
+		/* 22 */ "Captured %s for %s$0.";
+		/* 23 */ "Failed to capture %s.";
+		/* 24 */ "Captured the treasure fleet!";
+		/* 25 */ "Captured the silver train!";
+		/* 26 */ "Rescued my %s.";
+		/* 27 */ "";
+		/* 28 */ "Accepted letter for %s.";
+		/* 29 */ "Accepted papers for %s.";
+		/* 30 */ "Pirate %n off %s.";
+		/* 31 */ "Accepted rescue mission to %s.";
+		/* 32 */ "Delivered letter to %s.";
+		/* 33 */ "Delivered papers to %s.";
+		/* 34 */ "Captured the pirate %n.";
+		/* 35 */ "Rescued prisoner from %s.";
+		/* 36 */ "Governor displeased by failure."
+	}
+};
+
+resource 'CSt#' (129, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "Letter of Marque";
+		/* 1 */ "(no title)";
+		/* 2 */ "wary";
+		/* 3 */ "hostile"
+	}
+};
+
+resource 'CSt#' (130, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "Prisoners:\n"
+		        "";
+		/* 1 */ "  %n (hunter)\n"
+		        "";
+		/* 2 */ "  %n (pirate)\n"
+		        "";
+		/* 3 */ "Ships:\n"
+		        ""
+	}
+};
+
+resource 'CSt#' (131, locked, preload) {
+	{	/* 4 strings */
+		/* 0 */ "%c %s\n"
+		        "  (%s$0)\n"
+		        "%h  %d soldiers\n"
+		        "  %d citizens\n"
+		        "%h  %s\n"
+		        "";
+		/* 1 */ "%s\n"
+		        "  $0(no info)\n"
+		        "";
+		/* 2 */ "  %s fort%s\n"
+		        "";
+		/* 3 */ "  %u,000 gold\n"
+		        ""
+	}
+};
+
+resource 'CSt#' (132, locked, preload) {
+	{	/* 3 strings */
+		/* 0 */ "City Information";
+		/* 1 */ "Select a city:";
+		/* 2 */ ""
+	}
+};
+
+resource 'CSt#' (133, locked, preload) {
+	{	/* 9 strings */
+		/* 0 */ "\0xD2My dear %s %s";  /* “My dear %s %s */
+		/* 1 */ ", we are $2allied$0 with the ";
+		/* 2 */ ", %swe are at $4war$0 with the ";
+		/* 3 */ "%s$0";
+		/* 4 */ "%s$0 and the %s$0";
+		/* 5 */ "%s$0, the %s$0, and the %s$0";
+		/* 6 */ ". $0I charge you to seek out and destroy our enemy\0xD5s ships and towns!\0xD3";  /* . $0I charge you to seek out and destroy our enemy’s ships and towns!” */
+		/* 7 */ "and ";
+		/* 8 */ ".\0xD3\n"  /* .” */
+		        ""
+	}
+};
+
+resource 'CSt#' (134, locked, preload) {
+	{	/* 3 strings */
+		/* 0 */ "After dinner, you visit your %s. \0xD2I\0xD5ve made note of the latest news and "  /* After dinner, you visit your %s. “I’ve made note of the latest news and  */
+		        "gossip at the governor\0xD5s house,\0xD3 she says. \0xD2Look...\0xD3";  /* gossip at the governor’s house,” she says. “Look...” */
+		/* 1 */ "informant";
+		/* 2 */ "wife"
+	}
+};
+
+resource 'CSt#' (135, locked, preload) {
+	{	/* 3 strings */
+		/* 0 */ "The %h is in %s.";
+		/* 1 */ "Spain";
+		/* 2 */ "Peru"
+	}
+};
+
+resource 'CSt#' (136, locked, preload) {
+	{	/* 7 strings */
+		/* 0 */ "Would you care to sell any ships?\n"
+		        "";
+		/* 1 */ "Would you like any ships repaired?\n"
+		        "";
+		/* 2 */ "  No, thanks\n"
+		        "";
+		/* 3 */ "  %s%s: %u0 gold pieces\n"
+		        "";
+		/* 4 */ "  %s (no damage)\n"
+		        "";
+		/* 5 */ "  Ship sold  \n"
+		        "";
+		/* 6 */ "  Ship repaired  \n"
+		        ""
+	}
+};
+
+resource 'CSt#' (137, locked, preload) {
+	{	/* 10 strings */
+		/* 0 */ "One fort guards the harbor entrance.\n"
+		        "";
+		/* 1 */ "%s forts guard the harbor entrance.\n"
+		        "";
+		/* 2 */ "The treasure fleet is in the harbor!\n"
+		        "";
+		/* 3 */ "The silver train is in town!\n"
+		        "";
+		/* 4 */ "Sail into the harbor";
+		/* 5 */ "March into town";
+		/* 6 */ "inland village";
+		/* 7 */ "seaside town";
+		/* 8 */ "One fort guards the approach to the town.\n"
+		        "";
+		/* 9 */ "%s forts guard the approach to the town.\n"
+		        ""
+	}
+};
+
+resource 'CSt#' (138, locked, preload) {
+	{	/* 11 strings */
+		/* 0 */ "Reloading";
+		/* 1 */ "Guns loaded";
+		/* 2 */ "Battle sails";
+		/* 3 */ "Full sails";
+		/* 4 */ "Raising sail";
+		/* 5 */ "Lowering sail";
+		/* 6 */ "No damage";
+		/* 7 */ "the enemy captain";
+		/* 8 */ "%s winds";
+		/* 9 */ "from the %s";
+		/* 10 */ "\0xCA\0xCA guns, \0xCA\0xCA\0xCA men"  /*    guns,     men */
+	}
+};
+
+resource 'CSt#' (140, locked, preload) {
+	{	/* 5 strings */
+		/* 0 */ "Pirate treasure map";
+		/* 1 */ "Map to lost %s";
+		/* 2 */ "Map to lost Inca treasure";
+		/* 3 */ "(missing)";
+		/* 4 */ "\n"
+		        "Somewhere near %s"
+	}
+};
+
+resource 'CSt#' (141, locked, preload) {
+	{	/* 10 strings */
+		/* 0 */ "clear";
+		/* 1 */ "cover";
+		/* 2 */ "swamp";
+		/* 3 */ "water";
+		/* 4 */ "";
+		/* 5 */ "\0xCA\0xCA\0xCA men, \0xCA\0xCA\0xCA muskets";  /*     men,     muskets */
+		/* 6 */ "Pirate party";
+		/* 7 */ "Defenders";
+		/* 8 */ "Terrain:";
+		/* 9 */ "Morale:"
+	}
+};
+
+resource 'CSt#' (142, locked, preload) {
+	{	/* 27 strings */
+		/* 0 */ "your promising plans";
+		/* 1 */ "your recent visit to %s";
+		/* 2 */ "your pride at being made %s$0 %s";
+		/* 3 */ "your gleeful men as they plundered %s";
+		/* 4 */ "your bold capture of %s$0 %s";
+		/* 5 */ "your masterful sinking of %s$0 %s";
+		/* 6 */ "your heroic engagement of %s$0 %s";
+		/* 7 */ "your discovery of the lost Inca treasure";
+		/* 8 */ "your discovery of buried treasure";
+		/* 9 */ "";
+		/* 10 */ "";
+		/* 11 */ "";
+		/* 12 */ "";
+		/* 13 */ "";
+		/* 14 */ "";
+		/* 15 */ "";
+		/* 16 */ "";
+		/* 17 */ "";
+		/* 18 */ "";
+		/* 19 */ "";
+		/* 20 */ "";
+		/* 21 */ "";
+		/* 22 */ "your capture of %s for the %s$0 crown";
+		/* 23 */ "your failed attack on %s";
+		/* 24 */ "your daring capture of the treasure fleet";
+		/* 25 */ "your daring capture of the silver train";
+		/* 26 */ "the thrilling rescue of your %s"
+	}
+};
+
+resource 'Char' (1, purgeable) {
+	"English Seahawk",                      /* name */
+	156,                                    /* crew */
+	20,                                     /* cannon */
+	1,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	100,                                    /* gold / 10 */
+	20,                                     /* foodTons */
+	50,                                     /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	14,                                     /* fleetPoints */
+	2,                                      /* shipCount */
+	{ $05; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 10; 0; 0; 0 },                     /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 2; 0; 0; 0 },                      /* rank */
+	{ { 0; -1; -1; 0 }; { -1; 0; 0; 0 }; { -1; 0; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 148, 172; 148, 172; 148, 172; 148, 172 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (2, purgeable) {
+	"French Corsair",                       /* name */
+	80,                                     /* crew */
+	6,                                      /* cannon */
+	2,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	400,                                    /* gold / 10 */
+	30,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	8,                                      /* fleetPoints */
+	2,                                      /* shipCount */
+	{ $02; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 2; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; -1; -1; 0 }; { -1; 0; 0; 0 }; { -1; 0; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 65, 50; 66, 4; 75, 34; 66, 4 },       /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (3, purgeable) {
+	"Dutch Privateer",                      /* name */
+	175,                                    /* crew */
+	22,                                     /* cannon */
+	3,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	400,                                    /* gold / 10 */
+	20,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	12,                                     /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $05; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 0; 2; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; 0; -1 }; { 0; 0; 0; 1 }; { 0; 0; 0; 0 }; { -1; 1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 115, 159; 65, 50; 115, 159; 148, 172 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (4, purgeable) {
+	"English Explorer",                     /* name */
+	80,                                     /* crew */
+	8,                                      /* cannon */
+	1,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	200,                                    /* gold / 10 */
+	20,                                     /* foodTons */
+	30,                                     /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	10,                                     /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $04; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 1; 0; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; 0; 0 }; { 0; 0; 0; 1 }; { 0; 0; 0; 0 }; { 0; 1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 148, 172; 148, 172; 148, 172; 148, 172 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (5, purgeable) {
+	"French Adventurer",                    /* name */
+	40,                                     /* crew */
+	8,                                      /* cannon */
+	2,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	500,                                    /* gold / 10 */
+	10,                                     /* foodTons */
+	10,                                     /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	6,                                      /* fleetPoints */
+	2,                                      /* shipCount */
+	{ $02; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 1; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; -1; 0 }; { 0; 0; 0; 1 }; { -1; 0; 0; 0 }; { 0; 1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 148, 172; 148, 172; 85, 51; 75, 34 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (6, purgeable) {
+	"Dutch Trader",                         /* name */
+	20,                                     /* crew */
+	6,                                      /* cannon */
+	3,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	800,                                    /* gold / 10 */
+	20,                                     /* foodTons */
+	25,                                     /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	8,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $03; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 1; 1; 1; 1; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; 0; 0 }; { 0; 0; 0; 1 }; { 0; 0; 0; 0 }; { 0; 1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 148, 172; 148, 172; 148, 172; 148, 172 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (7, purgeable) {
+	"Spanish Renegade",                     /* name */
+	60,                                     /* crew */
+	6,                                      /* cannon */
+	0,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	100,                                    /* gold / 10 */
+	10,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	2,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $00; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 0; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; -1; 0 }; { 0; 0; 0; 0 }; { -1; 0; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 71, 183; 124, 172; 127, 102; 75, 80 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (8, purgeable) {
+	"English Adventurer",                   /* name */
+	40,                                     /* crew */
+	10,                                     /* cannon */
+	1,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	400,                                    /* gold / 10 */
+	18,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	6,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $02; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 2; 0; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; -1; 0; 0 }; { -1; 0; 0; 1 }; { 0; 0; 0; 0 }; { 0; 1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 155, 146; 85, 51; 141, 113; 155, 146 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (9, purgeable) {
+	"French Huguenot",                      /* name */
+	56,                                     /* crew */
+	8,                                      /* cannon */
+	2,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	450,                                    /* gold / 10 */
+	12,                                     /* foodTons */
+	10,                                     /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	6,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $02; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 0; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; 0; -1 }; { 0; 0; -1; 0 }; { 0; -1; 0; 0 }; { -1; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 140, 111; 140, 111; 99, 90; 99, 105 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (10, purgeable) {
+	"French Privateer",                     /* name */
+	48,                                     /* crew */
+	10,                                     /* cannon */
+	2,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	300,                                    /* gold / 10 */
+	12,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	4,                                      /* fleetPoints */
+	2,                                      /* shipCount */
+	{ $00; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 2; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; -1; -1 }; { 0; 0; 0; 1 }; { -1; 0; 0; 0 }; { -1; 1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 99, 90; 99, 105; 145, 121; 148, 134 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (11, purgeable) {
+	"Dutch Adventurer",                     /* name */
+	40,                                     /* crew */
+	8,                                      /* cannon */
+	3,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	400,                                    /* gold / 10 */
+	15,                                     /* foodTons */
+	15,                                     /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	4,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $01; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 0; 1; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; 0; 0 }; { 0; 0; -1; 0 }; { 0; -1; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 115, 159; 115, 159; 141, 108; 139, 105 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (12, purgeable) {
+	"English Buccaneer",                    /* name */
+	40,                                     /* crew */
+	8,                                      /* cannon */
+	1,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	200,                                    /* gold / 10 */
+	14,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	4,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $01; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 2; 0; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; -1; 0; 0 }; { -1; 0; 0; -1 }; { 0; 0; 0; 0 }; { 0; -1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 83, 111; 83, 111; 140, 111; 155, 146 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (13, purgeable) {
+	"French Buccaneer",                     /* name */
+	48,                                     /* crew */
+	8,                                      /* cannon */
+	2,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	100,                                    /* gold / 10 */
+	13,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	4,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $01; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 2; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; -1; -1; 0 }; { -1; 0; -1; 0 }; { -1; -1; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 99, 90; 99, 105; 145, 121; 148, 134 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (14, purgeable) {
+	"Dutch Adventurer",                     /* name */
+	40,                                     /* crew */
+	6,                                      /* cannon */
+	3,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	200,                                    /* gold / 10 */
+	20,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	4,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $01; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 0; 2; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; 0; 0 }; { 0; 0; 0; -1 }; { 0; 0; 0; 0 }; { 0; -1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 115, 159; 115, 159; 141, 108; 139, 105 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (15, purgeable) {
+	"English Pirate",                       /* name */
+	56,                                     /* crew */
+	8,                                      /* cannon */
+	1,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	100,                                    /* gold / 10 */
+	12,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	4,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $01; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 0; 0; 0; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; 0; 0 }; { 0; 0; 0; 0 }; { 0; 0; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 80, 48; 80, 48; 80, 48; 80, 48 },     /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (16, purgeable) {
+	"Spanish Costa Garda",                  /* name */
+	50,                                     /* crew */
+	8,                                      /* cannon */
+	0,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	200,                                    /* gold / 10 */
+	12,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	4,                                      /* fleetPoints */
+	1,                                      /* shipCount */
+	{ $01; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ 4; 0; 0; 0; 0 },                      /* reputation: Spain, England, France, Holland, pirates */
+	{ 1; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; -1; 0 }; { 0; 0; 0; 0 }; { -1; 0; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 127, 102; 127, 102; 127, 102; 127, 102 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	0,                                      /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (17, purgeable) {
+	"John Hawkins",                         /* name */
+	308,                                    /* crew */
+	36,                                     /* cannon */
+	1,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	500,                                    /* gold / 10 */
+	75,                                     /* foodTons */
+	240,                                    /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	34,                                     /* fleetPoints */
+	6,                                      /* shipCount */
+	{ $07; $04; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ -6; 4; 0; 0; 0 },                     /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 2; 0; 0; 0 },                      /* rank */
+	{ { 0; -1; -1; 0 }; { -1; 0; 0; 0 }; { -1; 0; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 148, 166; 148, 166; 148, 166; 148, 166 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	3241,                                   /* day (expeditions) */
+	3                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (18, purgeable) {
+	"Francis Drake",                        /* name */
+	73,                                     /* crew */
+	18,                                     /* cannon */
+	1,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	250,                                    /* gold / 10 */
+	30,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	12,                                     /* fleetPoints */
+	2,                                      /* shipCount */
+	{ $04; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ -6; 6; 0; 0; 0 },                     /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 2; 0; 0; 0 },                      /* rank */
+	{ { 0; -1; 0; 0 }; { -1; 0; 0; 0 }; { 0; 0; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 84, 186; 84, 186; 84, 186; 84, 186 },  /* startPos: (x, y) */
+	0,                                      /* era (expeditions) */
+	4500,                                   /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (19, purgeable) {
+	"Piet Heyn",                            /* name */
+	700,                                    /* crew */
+	48,                                     /* cannon */
+	3,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	500,                                    /* gold / 10 */
+	200,                                    /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	56,                                     /* fleetPoints */
+	6,                                      /* shipCount */
+	{ $05; $05; $05; $05; $01; $01; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ -6; 0; 0; 30; 0 },                    /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 5; 0 },                      /* rank */
+	{ { 0; -1; -1; -1 }; { -1; 0; 0; 1 }; { -1; 0; 0; 0 }; { -1; 1; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 66, 58; 66, 58; 66, 58; 66, 58 },     /* startPos: (x, y) */
+	3,                                      /* era (expeditions) */
+	2906,                                   /* day (expeditions) */
+	1                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (20, purgeable) {
+	"L\0xD5Ollonais",                       /* name: L’Ollonais */
+	400,                                    /* crew */
+	10,                                     /* cannon */
+	2,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	300,                                    /* gold / 10 */
+	60,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	14,                                     /* fleetPoints */
+	6,                                      /* shipCount */
+	{ $01; $00; $00; $00; $00; $00; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ -6; 0; 1; 0; 0 },                     /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 0; 0; 0 },                      /* rank */
+	{ { 0; 0; -1; 0 }; { 0; 0; -1; -1 }; { -1; -1; 0; 1 }; { 0; -1; 1; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 100, 90; 100, 90; 100, 90; 100, 90 },  /* startPos: (x, y) */
+	5,                                      /* era (expeditions) */
+	2251,                                   /* day (expeditions) */
+	3                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (21, purgeable) {
+	"Henry Morgan",                         /* name */
+	600,                                    /* crew */
+	30,                                     /* cannon */
+	1,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	300,                                    /* gold / 10 */
+	60,                                     /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	48,                                     /* fleetPoints */
+	7,                                      /* shipCount */
+	{ $05; $04; $04; $02; $01; $01; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ -6; 34; 2; 0; 0 },                    /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 5; 0; 0; 0 },                      /* rank */
+	{ { 0; -1; -1; 0 }; { -1; 0; 0; 0 }; { -1; 0; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 96, 110; 96, 110; 96, 110; 96, 110 },  /* startPos: (x, y) */
+	5,                                      /* era (expeditions) */
+	3834,                                   /* day (expeditions) */
+	0                                       /* discontent (expeditions) */
+};
+
+resource 'Char' (22, purgeable) {
+	"De Pointis",                           /* name */
+	1200,                                   /* crew */
+	40,                                     /* cannon */
+	2,                                      /* nation (0 Spain, 1 England, 2 France, 3 Holland) */
+	250,                                    /* gold / 10 */
+	200,                                    /* foodTons */
+	0,                                      /* goodsTons */
+	0,                                      /* cargo2Tons */
+	0,                                      /* unused */
+	0,                                      /* foodFrac */
+	64,                                     /* fleetPoints */
+	6,                                      /* shipCount */
+	{ $05; $05; $05; $05; $05; $01; $00; $00 },  /* ships: type in bits 0-3, damage in 4-7 */
+	0,                                      /* pad */
+	{ -6; 0; 40; 0; 0 },                    /* reputation: Spain, England, France, Holland, pirates */
+	{ 0; 0; 6; 0; 0 },                      /* rank */
+	{ { 0; 0; -1; 0 }; { 0; 0; -1; 0 }; { -1; -1; 0; 0 }; { 0; 0; 0; 0 } },  /* nationMatrix: -1 war, 0 peace, 1 alliance */
+	{ 96, 110; 96, 110; 96, 110; 96, 110 },  /* startPos: (x, y) */
+	6,                                      /* era (expeditions) */
+	6223,                                   /* day (expeditions) */
+	3                                       /* discontent (expeditions) */
+};
+
+resource 'City' (0, purgeable) {	/* 1560 */
+	{ 4; 17; 12; 19; 15; 2; 2; 1; 27; 27; 10; 22; 22; 30; 31; 0 },	/* treasure fleet route (town indices; 15 and up = away) */
+	{ 4; 0; 17; 3; 7; 12; 19; 24; 2; 16; 16; 16; 15; 15; 15; 0 },	/* silver train route */
+	{	/* 32 towns: flags, x, y, nation, forts, soldiers/10, citizens/100, gold/1000, prosperity, attitude, villainPresent, daughter, name */
+		/*  0 */ $00, 125, 173, 0, 1, 18, 21, 10, 100, 0, 0, 0, "Borburata";
+		/*  1 */ $10, 26, 90, 0, 1, 25, 30, 40, 150, 0, 0, 0, "Campeche";
+		/*  2 */ $00, 89, 178, 0, 4, 40, 45, 40, 180, 0, 0, 0, "Cartagena";
+		/*  3 */ $00, 113, 165, 0, 0, 10, 13, 10, 90, 0, 0, 0, "Coro";
+		/*  4 */ $10, 137, 172, 0, 1, 20, 16, 25, 150, 0, 0, 0, "Cuman\0x87";  /* Cumaná */
+		/*  5 */ $20, 85, 50, 1, 0, 1, 1, 0, 10, 0, 0, 0, "Eleuthera";
+		/*  6 */ $20, 65, 49, 2, 0, 1, 2, 0, 15, 0, 0, 0, "Florida Keys";
+		/*  7 */ $01, 108, 183, 0, 0, 5, 16, 0, 70, 0, 0, 0, "Gibraltar";
+		/*  8 */ $40, 44, 160, 0, 0, 25, 18, 15, 90, 0, 0, 0, "Gran Granada";
+		/*  9 */ $20, 75, 33, 2, 0, 1, 2, 0, 10, 0, 0, 0, "Grand Bahama";
+		/* 10 */ $18, 60, 64, 0, 3, 25, 20, 50, 130, 0, 0, 0, "Havana";
+		/* 11 */ $01, 107, 93, 0, 0, 5, 10, 0, 70, 0, 0, 0, "Isabella";
+		/* 12 */ $10, 105, 174, 0, 1, 12, 12, 15, 130, 0, 0, 0, "Maracaibo";
+		/* 13 */ $00, 139, 167, 0, 1, 13, 8, 25, 90, 0, 0, 0, "Margarita";
+		/* 14 */ $20, 80, 47, 1, 0, 1, 1, 0, 10, 0, 0, 0, "Nassau";
+		/* 15 */ $00, 72, 184, 0, 1, 12, 13, 15, 110, 0, 0, 0, "Nombre de Dios";
+		/* 16 */ $10, 71, 189, 0, 1, 25, 50, 50, 200, 0, 0, 0, "Panama";
+		/* 17 */ $05, 121, 174, 0, 1, 8, 10, 10, 80, 0, 0, 0, "Pto. Cabello";
+		/* 18 */ $44, 78, 79, 0, 1, 12, 25, 15, 130, 0, 0, 0, "Pto. Pr\0x92ncipe";  /* Pto. Príncipe */
+		/* 19 */ $00, 99, 166, 0, 1, 16, 22, 30, 150, 0, 0, 0, "Rio de Hacha";
+		/* 20 */ $18, 127, 103, 0, 3, 30, 32, 6, 170, 0, 0, 0, "San Juan";
+		/* 21 */ $18, 111, 104, 0, 4, 50, 40, 10, 180, 0, 0, 0, "Santo Domingo";
+		/* 22 */ $18, 86, 91, 0, 3, 45, 50, 90, 200, 0, 0, 0, "Santiago";
+		/* 23 */ $05, 83, 110, 0, 0, 2, 6, 0, 40, 0, 0, 0, "Santiago Vega";
+		/* 24 */ $04, 94, 168, 0, 1, 8, 18, 12, 90, 0, 0, 0, "Santa Marta";
+		/* 25 */ $20, 65, 4, 2, 0, 15, 6, 0, 25, 0, 0, 0, "St. Augustine";
+		/* 26 */ $22, 149, 172, 0, 0, 1, 5, 0, 40, 0, 0, 0, "Trinidad";
+		/* 27 */ $10, 4, 92, 0, 2, 35, 30, 50, 170, 0, 0, 0, "Vera Cruz";
+		/* 28 */ $40, 17, 104, 0, 0, 20, 20, 20, 90, 0, 0, 0, "Villa Hermosa";
+		/* 29 */ $01, 102, 103, 0, 0, 3, 8, 0, 50, 0, 0, 0, "Yaguana";
+		/* 30 */ $00, 67, 51, 0, 0, 0, 0, 0, 250, 0, 0, 0, "Florida Channel";
+		/* 31 */ $00, 71, 33, 0, 0, 0, 0, 0, 230, 0, 0, 0, "Florida Channel"
+	}
+};
+
+resource 'City' (2, purgeable) {	/* 1600 */
+	{ 4; 1; 12; 18; 20; 15; 2; 2; 0; 28; 28; 10; 10; 30; 31; 0 },	/* treasure fleet route (town indices; 15 and up = away) */
+	{ 26; 4; 1; 16; 3; 6; 12; 18; 20; 2; 14; 14; 14; 15; 15; 0 },	/* silver train route */
+	{	/* 32 towns: flags, x, y, nation, forts, soldiers/10, citizens/100, gold/1000, prosperity, attitude, villainPresent, daughter, name */
+		/*  0 */ $10, 26, 90, 0, 1, 22, 28, 30, 140, 0, 0, 0, "Campeche";
+		/*  1 */ $10, 125, 173, 0, 1, 30, 25, 5, 110, 0, 0, 0, "Caracas";
+		/*  2 */ $00, 89, 178, 0, 4, 40, 46, 50, 190, 0, 0, 0, "Cartagena";
+		/*  3 */ $01, 113, 165, 0, 0, 8, 9, 0, 70, 0, 0, 0, "Coro";
+		/*  4 */ $10, 137, 172, 0, 1, 20, 18, 15, 85, 0, 0, 0, "Cuman\0x87";  /* Cumaná */
+		/*  5 */ $20, 85, 50, 2, 0, 5, 2, 0, 15, 0, 0, 0, "Eleuthera";
+		/*  6 */ $01, 108, 183, 0, 0, 6, 16, 0, 80, 0, 0, 0, "Gibraltar";
+		/*  7 */ $50, 44, 160, 0, 0, 23, 22, 30, 130, 0, 0, 0, "Gran Granada";
+		/*  8 */ $20, 75, 33, 2, 0, 5, 2, 0, 15, 0, 0, 0, "Grand Bahama";
+		/*  9 */ $20, 148, 157, 1, 0, 1, 3, 0, 10, 0, 0, 0, "Grenada";
+		/* 10 */ $18, 60, 64, 0, 4, 50, 60, 50, 200, 0, 0, 0, "Havana";
+		/* 11 */ $05, 107, 93, 0, 0, 5, 2, 0, 55, 0, 0, 0, "La Vega";
+		/* 12 */ $10, 105, 174, 0, 1, 13, 17, 10, 130, 0, 0, 0, "Maracaibo";
+		/* 13 */ $00, 139, 167, 0, 0, 11, 9, 10, 75, 0, 0, 0, "Margarita";
+		/* 14 */ $10, 71, 189, 0, 1, 25, 50, 70, 210, 0, 0, 0, "Panama";
+		/* 15 */ $00, 70, 184, 0, 2, 15, 12, 10, 100, 0, 0, 0, "Pto. Bello";
+		/* 16 */ $05, 121, 174, 0, 1, 8, 10, 0, 70, 0, 0, 0, "Pto. Cabello";
+		/* 17 */ $44, 78, 79, 0, 1, 12, 23, 15, 130, 0, 0, 0, "Pto. Pr\0x92ncipe";  /* Pto. Príncipe */
+		/* 18 */ $11, 99, 166, 0, 1, 20, 25, 30, 140, 0, 0, 0, "Rio de Hacha";
+		/* 19 */ $18, 127, 103, 0, 3, 28, 26, 6, 160, 0, 0, 0, "San Juan";
+		/* 20 */ $05, 94, 168, 0, 1, 9, 18, 10, 90, 0, 0, 0, "Santa Marta";
+		/* 21 */ $18, 86, 91, 0, 3, 40, 45, 90, 170, 0, 0, 0, "Santiago";
+		/* 22 */ $04, 83, 110, 0, 0, 2, 6, 0, 50, 0, 0, 0, "Santiago Vega";
+		/* 23 */ $18, 111, 104, 0, 4, 40, 42, 10, 170, 0, 0, 0, "Santo Domingo";
+		/* 24 */ $20, 65, 4, 0, 1, 10, 6, 0, 50, 0, 0, 0, "St. Augustine";
+		/* 25 */ $20, 149, 138, 1, 0, 1, 3, 0, 10, 0, 0, 0, "St. Lucia";
+		/* 26 */ $44, 146, 187, 0, 0, 4, 2, 0, 30, 0, 0, 0, "St. Thom\0x8E";  /* St. Thomé */
+		/* 27 */ $2A, 149, 172, 0, 0, 3, 11, 0, 50, 0, 0, 0, "Trinidad";
+		/* 28 */ $10, 4, 92, 0, 2, 30, 28, 45, 160, 0, 0, 0, "Vera Cruz";
+		/* 29 */ $50, 17, 104, 0, 0, 18, 21, 20, 120, 0, 0, 0, "Villa Hermosa";
+		/* 30 */ $00, 67, 51, 0, 0, 0, 0, 0, 240, 0, 0, 0, "Florida Channel";
+		/* 31 */ $00, 71, 33, 0, 0, 0, 0, 0, 220, 0, 0, 0, "Florida Channel"
+	}
+};
+
+resource 'City' (3, purgeable) {	/* 1620 */
+	{ 2; 14; 23; 26; 20; 20; 3; 3; 1; 34; 34; 12; 12; 36; 37; 0 },	/* treasure fleet route (town indices; 15 and up = away) */
+	{ 31; 5; 2; 21; 11; 14; 23; 26; 3; 17; 17; 17; 20; 20; 20; 0 },	/* silver train route */
+	{	/* 38 towns: flags, x, y, nation, forts, soldiers/10, citizens/100, gold/1000, prosperity, attitude, villainPresent, daughter, name */
+		/*  0 */ $08, 156, 146, 1, 1, 7, 18, 2, 65, 0, 0, 0, "Barbados";
+		/*  1 */ $10, 26, 90, 0, 1, 20, 25, 30, 130, 0, 0, 0, "Campeche";
+		/*  2 */ $01, 125, 173, 0, 1, 25, 22, 5, 100, 0, 0, 0, "Caracas";
+		/*  3 */ $10, 89, 178, 0, 4, 40, 45, 50, 190, 0, 0, 0, "Cartagena";
+		/*  4 */ $01, 113, 165, 0, 0, 7, 7, 0, 60, 0, 0, 0, "Coro";
+		/*  5 */ $10, 137, 172, 0, 1, 19, 17, 15, 80, 0, 0, 0, "Cuman\0x87";  /* Cumaná */
+		/*  6 */ $0A, 116, 159, 3, 1, 9, 8, 0, 100, 0, 0, 0, "Cura\0x8Dao";  /* Curaçao */
+		/*  7 */ $00, 85, 50, 1, 0, 4, 3, 0, 15, 0, 0, 0, "Eleuthera";
+		/*  8 */ $20, 65, 49, 3, 0, 3, 1, 0, 10, 0, 0, 0, "Florida Keys";
+		/*  9 */ $50, 44, 160, 0, 0, 18, 21, 28, 130, 0, 0, 0, "Gran Granada";
+		/* 10 */ $20, 75, 33, 3, 0, 3, 1, 0, 10, 0, 0, 0, "Grand Bahama";
+		/* 11 */ $01, 108, 183, 0, 0, 5, 15, 0, 75, 0, 0, 0, "Gibraltar";
+		/* 12 */ $18, 60, 64, 0, 4, 44, 58, 70, 190, 0, 0, 0, "Havana";
+		/* 13 */ $04, 107, 93, 0, 0, 1, 3, 0, 55, 0, 0, 0, "La Vega";
+		/* 14 */ $10, 105, 174, 0, 1, 14, 17, 12, 130, 0, 0, 0, "Maracaibo";
+		/* 15 */ $00, 139, 167, 0, 0, 9, 9, 10, 60, 0, 0, 0, "Margarita";
+		/* 16 */ $00, 142, 113, 1, 0, 4, 5, 0, 40, 0, 0, 0, "Nevis";
+		/* 17 */ $10, 71, 189, 0, 1, 30, 55, 75, 210, 0, 0, 0, "Panama";
+		/* 18 */ $00, 99, 106, 2, 0, 5, 3, 0, 25, 0, 0, 0, "Petit-Go\0x89ve";  /* Petit-Goâve */
+		/* 19 */ $00, 63, 150, 1, 1, 8, 7, 2, 65, 0, 0, 0, "Providence";
+		/* 20 */ $10, 70, 184, 0, 2, 16, 17, 18, 130, 0, 0, 0, "Pto. Bello";
+		/* 21 */ $05, 121, 174, 0, 1, 7, 9, 0, 70, 0, 0, 0, "Pto. Cabello";
+		/* 22 */ $44, 78, 79, 0, 2, 13, 22, 10, 120, 0, 0, 0, "Pto. Pr\0x92ncipe";  /* Pto. Príncipe */
+		/* 23 */ $01, 99, 166, 0, 1, 20, 20, 25, 130, 0, 0, 0, "Rio de Hacha";
+		/* 24 */ $18, 127, 103, 0, 3, 27, 28, 5, 150, 0, 0, 0, "San Juan";
+		/* 25 */ $18, 111, 104, 0, 3, 33, 38, 9, 160, 0, 0, 0, "Santo Domingo";
+		/* 26 */ $05, 94, 168, 0, 1, 9, 16, 10, 90, 0, 0, 0, "Santa Marta";
+		/* 27 */ $18, 86, 91, 0, 3, 36, 42, 60, 160, 0, 0, 0, "Santiago";
+		/* 28 */ $04, 83, 110, 0, 0, 3, 7, 0, 60, 0, 0, 0, "Santiago Vega";
+		/* 29 */ $20, 65, 4, 0, 1, 8, 8, 0, 45, 0, 0, 0, "St. Augustine";
+		/* 30 */ $00, 141, 111, 2, 0, 4, 9, 0, 70, 0, 0, 0, "St. Christophe";
+		/* 31 */ $44, 146, 187, 0, 0, 2, 5, 0, 40, 0, 0, 0, "St. Thom\0x8E";  /* St. Thomé */
+		/* 32 */ $00, 99, 91, 2, 0, 7, 3, 0, 30, 0, 0, 0, "Tortuga";
+		/* 33 */ $0A, 149, 172, 0, 0, 2, 8, 0, 70, 0, 0, 0, "Trinidad";
+		/* 34 */ $10, 4, 92, 0, 3, 25, 26, 40, 150, 0, 0, 0, "Vera Cruz";
+		/* 35 */ $50, 17, 104, 0, 0, 16, 18, 20, 110, 0, 0, 0, "Villa Hermosa";
+		/* 36 */ $00, 67, 51, 0, 0, 0, 0, 0, 230, 0, 0, 0, "Florida Channel";
+		/* 37 */ $00, 71, 33, 0, 0, 0, 0, 0, 210, 0, 0, 0, "Florida Channel"
+	}
+};
+
+resource 'City' (4, purgeable) {	/* 1640 */
+	{ 4; 15; 24; 27; 22; 22; 5; 5; 3; 37; 37; 13; 13; 39; 40; 0 },	/* treasure fleet route (town indices; 15 and up = away) */
+	{ 7; 4; 12; 15; 24; 24; 27; 5; 5; 20; 20; 20; 22; 22; 22; 0 },	/* silver train route */
+	{	/* 41 towns: flags, x, y, nation, forts, soldiers/10, citizens/100, gold/1000, prosperity, attitude, villainPresent, daughter, name */
+		/*  0 */ $00, 145, 114, 1, 0, 2, 6, 0, 45, 0, 0, 0, "Antigua";
+		/*  1 */ $0A, 156, 146, 1, 2, 18, 30, 12, 130, 0, 0, 0, "Barbados";
+		/*  2 */ $20, 131, 3, 1, 0, 3, 6, 0, 50, 0, 0, 0, "Bermuda";
+		/*  3 */ $10, 26, 90, 0, 2, 22, 20, 25, 125, 0, 0, 0, "Campeche";
+		/*  4 */ $10, 125, 173, 0, 2, 20, 25, 10, 120, 0, 0, 0, "Caracas";
+		/*  5 */ $10, 89, 178, 0, 4, 40, 50, 50, 190, 0, 0, 0, "Cartagena";
+		/*  6 */ $0A, 116, 159, 3, 2, 20, 21, 8, 140, 0, 0, 0, "Cura\0x8Dao";  /* Curaçao */
+		/*  7 */ $00, 137, 172, 0, 2, 20, 20, 10, 90, 0, 0, 0, "Cuman\0x87";  /* Cumaná */
+		/*  8 */ $00, 85, 50, 1, 0, 5, 6, 0, 30, 0, 0, 0, "Eleuthera";
+		/*  9 */ $20, 65, 49, 2, 0, 1, 1, 0, 10, 0, 0, 0, "Florida Keys";
+		/* 10 */ $50, 44, 160, 0, 0, 22, 20, 25, 130, 0, 0, 0, "Gran Granada";
+		/* 11 */ $08, 146, 121, 2, 1, 10, 12, 2, 95, 0, 0, 0, "Guadeloupe";
+		/* 12 */ $01, 108, 183, 0, 0, 6, 17, 0, 85, 0, 0, 0, "Gibraltar";
+		/* 13 */ $18, 60, 64, 0, 4, 42, 64, 65, 205, 0, 0, 0, "Havana";
+		/* 14 */ $04, 107, 93, 0, 0, 4, 6, 0, 40, 0, 0, 0, "La Vega";
+		/* 15 */ $10, 105, 174, 0, 2, 20, 20, 15, 125, 0, 0, 0, "Maracaibo";
+		/* 16 */ $00, 139, 167, 0, 0, 9, 8, 6, 70, 0, 0, 0, "Margarita";
+		/* 17 */ $08, 149, 134, 2, 1, 10, 12, 2, 95, 0, 0, 0, "Martinique";
+		/* 18 */ $00, 144, 116, 1, 0, 2, 6, 0, 45, 0, 0, 0, "Montserrat";
+		/* 19 */ $00, 142, 113, 1, 1, 11, 19, 0, 90, 0, 0, 0, "Nevis";
+		/* 20 */ $10, 71, 189, 0, 1, 35, 55, 75, 210, 0, 0, 0, "Panama";
+		/* 21 */ $00, 99, 106, 2, 0, 7, 3, 2, 60, 0, 0, 0, "Petit-Go\0x89ve";  /* Petit-Goâve */
+		/* 22 */ $10, 70, 184, 0, 2, 25, 25, 20, 130, 0, 0, 0, "Pto. Bello";
+		/* 23 */ $40, 78, 79, 0, 2, 16, 25, 10, 130, 0, 0, 0, "Pto. Pr\0x92ncipe";  /* Pto. Príncipe */
+		/* 24 */ $01, 99, 166, 0, 1, 16, 19, 20, 105, 0, 0, 0, "Rio de Hacha";
+		/* 25 */ $18, 127, 103, 0, 3, 26, 27, 5, 120, 0, 0, 0, "San Juan";
+		/* 26 */ $00, 63, 150, 0, 2, 14, 8, 0, 50, 0, 0, 0, "Santa Catalina";
+		/* 27 */ $06, 94, 168, 0, 0, 10, 17, 10, 85, 0, 0, 0, "Santa Marta";
+		/* 28 */ $18, 86, 91, 0, 3, 35, 45, 50, 170, 0, 0, 0, "Santiago";
+		/* 29 */ $04, 83, 110, 0, 0, 5, 9, 0, 70, 0, 0, 0, "Santiago Vega";
+		/* 30 */ $18, 111, 104, 0, 3, 29, 34, 9, 130, 0, 0, 0, "Santo Domingo";
+		/* 31 */ $00, 65, 4, 0, 1, 7, 7, 0, 40, 0, 0, 0, "St. Augustine";
+		/* 32 */ $02, 141, 109, 3, 1, 11, 15, 7, 120, 0, 0, 0, "St. Eustatius";
+		/* 33 */ $08, 141, 111, 1, 2, 14, 23, 4, 110, 0, 0, 0, "St. Kitts";
+		/* 34 */ $00, 140, 105, 3, 0, 7, 8, 0, 65, 0, 0, 0, "St. Martin";
+		/* 35 */ $00, 99, 91, 2, 2, 15, 16, 8, 95, 0, 0, 0, "Tortuga";
+		/* 36 */ $00, 149, 172, 0, 0, 4, 10, 0, 80, 0, 0, 0, "Trinidad";
+		/* 37 */ $10, 4, 92, 0, 3, 25, 25, 40, 140, 0, 0, 0, "Vera Cruz";
+		/* 38 */ $50, 17, 104, 0, 0, 18, 15, 18, 110, 0, 0, 0, "Villa Hermosa";
+		/* 39 */ $00, 67, 51, 0, 0, 0, 0, 0, 220, 0, 0, 0, "Florida Channel";
+		/* 40 */ $00, 71, 33, 0, 0, 0, 0, 0, 200, 0, 0, 0, "Florida Channel"
+	}
+};
+
+resource 'City' (5, purgeable) {	/* 1660 */
+	{ 4; 14; 25; 28; 23; 23; 5; 5; 3; 37; 37; 12; 12; 39; 40; 0 },	/* treasure fleet route (town indices; 15 and up = away) */
+	{ 6; 4; 10; 14; 25; 25; 28; 5; 5; 19; 19; 19; 23; 23; 23; 0 },	/* silver train route */
+	{	/* 41 towns: flags, x, y, nation, forts, soldiers/10, citizens/100, gold/1000, prosperity, attitude, villainPresent, daughter, name */
+		/*  0 */ $00, 145, 114, 1, 0, 6, 12, 2, 80, 0, 0, 0, "Antigua";
+		/*  1 */ $08, 156, 146, 1, 2, 15, 29, 18, 150, 0, 0, 0, "Barbados";
+		/*  2 */ $20, 131, 3, 1, 0, 3, 7, 1, 70, 0, 0, 0, "Bermuda";
+		/*  3 */ $10, 26, 90, 0, 3, 25, 20, 20, 120, 0, 0, 0, "Campeche";
+		/*  4 */ $10, 125, 173, 0, 2, 25, 28, 12, 120, 0, 0, 0, "Caracas";
+		/*  5 */ $10, 89, 178, 0, 4, 40, 50, 55, 180, 0, 0, 0, "Cartagena";
+		/*  6 */ $0A, 137, 172, 0, 2, 18, 21, 10, 85, 0, 0, 0, "Cuman\0x87";  /* Cumaná */
+		/*  7 */ $00, 116, 159, 3, 2, 18, 22, 15, 150, 0, 0, 0, "Cura\0x8Dao";  /* Curaçao */
+		/*  8 */ $20, 85, 50, 1, 0, 2, 6, 1, 35, 0, 0, 0, "Eleuthera";
+		/*  9 */ $50, 44, 160, 0, 0, 20, 20, 25, 130, 0, 0, 0, "Gran Granada";
+		/* 10 */ $01, 108, 183, 0, 0, 5, 14, 1, 80, 0, 0, 0, "Gibraltar";
+		/* 11 */ $08, 146, 121, 2, 2, 16, 19, 10, 110, 0, 0, 0, "Guadeloupe";
+		/* 12 */ $18, 60, 64, 0, 4, 45, 65, 60, 195, 0, 0, 0, "Havana";
+		/* 13 */ $00, 100, 104, 2, 0, 6, 8, 2, 60, 0, 0, 0, "L\0x8Eog\0x89ne";  /* Léogâne */
+		/* 14 */ $10, 105, 174, 0, 2, 12, 18, 15, 130, 0, 0, 0, "Maracaibo";
+		/* 15 */ $00, 139, 167, 0, 0, 8, 9, 6, 75, 0, 0, 0, "Margarita";
+		/* 16 */ $08, 149, 134, 2, 2, 16, 19, 10, 110, 0, 0, 0, "Martinique";
+		/* 17 */ $00, 144, 116, 1, 1, 6, 12, 2, 80, 0, 0, 0, "Montserrat";
+		/* 18 */ $00, 142, 113, 1, 1, 8, 20, 2, 110, 0, 0, 0, "Nevis";
+		/* 19 */ $10, 71, 189, 0, 1, 40, 60, 80, 200, 0, 0, 0, "Panama";
+		/* 20 */ $00, 99, 106, 2, 0, 8, 13, 5, 90, 0, 0, 0, "Petit-Go\0x89ve";  /* Petit-Goâve */
+		/* 21 */ $04, 99, 93, 2, 1, 9, 16, 8, 110, 0, 0, 0, "Port-de-Paix";
+		/* 22 */ $00, 83, 110, 1, 1, 8, 15, 4, 110, 0, 0, 0, "Port Royale";
+		/* 23 */ $10, 70, 184, 0, 2, 25, 25, 15, 120, 0, 0, 0, "Pto. Bello";
+		/* 24 */ $44, 78, 79, 0, 2, 22, 30, 10, 130, 0, 0, 0, "Pto. Pr\0x92ncipe";  /* Pto. Príncipe */
+		/* 25 */ $01, 99, 166, 0, 1, 12, 18, 18, 100, 0, 0, 0, "Rio de Hacha";
+		/* 26 */ $10, 127, 103, 0, 3, 25, 24, 4, 110, 0, 0, 0, "San Juan";
+		/* 27 */ $20, 63, 150, 0, 1, 7, 6, 0, 40, 0, 0, 0, "Santa Catalina";
+		/* 28 */ $05, 94, 168, 0, 1, 8, 16, 10, 80, 0, 0, 0, "Santa Marta";
+		/* 29 */ $18, 86, 91, 0, 3, 30, 40, 40, 170, 0, 0, 0, "Santiago";
+		/* 30 */ $10, 111, 104, 0, 3, 28, 31, 8, 120, 0, 0, 0, "Santo Domingo";
+		/* 31 */ $20, 65, 4, 0, 1, 8, 10, 0, 55, 0, 0, 0, "St. Augustine";
+		/* 32 */ $0A, 141, 109, 3, 2, 8, 15, 12, 160, 0, 0, 0, "St. Eustatius";
+		/* 33 */ $08, 141, 111, 1, 2, 10, 25, 6, 130, 0, 0, 0, "St. Kitts";
+		/* 34 */ $00, 140, 105, 3, 1, 6, 13, 3, 100, 0, 0, 0, "St. Martin";
+		/* 35 */ $00, 99, 91, 2, 1, 7, 13, 5, 90, 0, 0, 0, "Tortuga";
+		/* 36 */ $00, 149, 172, 0, 0, 5, 10, 0, 80, 0, 0, 0, "Trinidad";
+		/* 37 */ $10, 4, 92, 0, 4, 30, 25, 35, 130, 0, 0, 0, "Vera Cruz";
+		/* 38 */ $50, 17, 104, 0, 0, 15, 16, 15, 100, 0, 0, 0, "Villa Hermosa";
+		/* 39 */ $00, 67, 51, 0, 0, 0, 0, 0, 200, 0, 0, 0, "Florida Channel";
+		/* 40 */ $00, 71, 33, 0, 0, 0, 0, 0, 170, 0, 0, 0, "Florida Channel"
+	}
+};
+
+resource 'City' (6, purgeable) {	/* 1680 */
+	{ 5; 26; 28; 24; 24; 6; 6; 4; 37; 37; 13; 13; 13; 39; 40; 0 },	/* treasure fleet route (town indices; 15 and up = away) */
+	{ 7; 5; 5; 14; 14; 26; 28; 6; 6; 20; 20; 20; 24; 24; 24; 0 },	/* silver train route */
+	{	/* 41 towns: flags, x, y, nation, forts, soldiers/10, citizens/100, gold/1000, prosperity, attitude, villainPresent, daughter, name */
+		/*  0 */ $00, 145, 114, 1, 0, 6, 15, 2, 110, 0, 0, 0, "Antigua";
+		/*  1 */ $0A, 156, 146, 1, 3, 18, 27, 15, 155, 0, 0, 0, "Barbados";
+		/*  2 */ $00, 34, 111, 1, 0, 2, 10, 0, 50, 0, 0, 0, "Belize";
+		/*  3 */ $00, 131, 3, 1, 0, 3, 8, 2, 75, 0, 0, 0, "Bermuda";
+		/*  4 */ $10, 26, 90, 0, 3, 24, 21, 20, 110, 0, 0, 0, "Campeche";
+		/*  5 */ $10, 125, 173, 0, 2, 25, 30, 10, 110, 0, 0, 0, "Caracas";
+		/*  6 */ $10, 89, 178, 0, 4, 35, 40, 60, 160, 0, 0, 0, "Cartagena";
+		/*  7 */ $00, 137, 172, 0, 2, 16, 21, 8, 80, 0, 0, 0, "Cuman\0x87";  /* Cumaná */
+		/*  8 */ $0A, 116, 159, 3, 3, 16, 20, 20, 150, 0, 0, 0, "Cura\0x8Dao";  /* Curaçao */
+		/*  9 */ $00, 85, 50, 1, 0, 4, 7, 2, 40, 0, 0, 0, "Eleuthera";
+		/* 10 */ $50, 44, 160, 0, 0, 18, 18, 25, 110, 0, 0, 0, "Gran Granada";
+		/* 11 */ $0A, 146, 121, 2, 3, 20, 23, 10, 140, 0, 0, 0, "Guadeloupe";
+		/* 12 */ $00, 100, 104, 2, 2, 11, 18, 3, 100, 0, 0, 0, "L\0x8Eog\0x89ne";  /* Léogâne */
+		/* 13 */ $18, 60, 64, 0, 4, 40, 60, 60, 200, 0, 0, 0, "Havana";
+		/* 14 */ $10, 105, 174, 0, 3, 15, 15, 0, 100, 0, 0, 0, "Maracaibo";
+		/* 15 */ $00, 139, 167, 0, 1, 6, 9, 4, 70, 0, 0, 0, "Margarita";
+		/* 16 */ $0A, 149, 134, 2, 3, 20, 23, 10, 140, 0, 0, 0, "Martinique";
+		/* 17 */ $00, 144, 116, 1, 1, 6, 15, 0, 110, 0, 0, 0, "Montserrat";
+		/* 18 */ $00, 80, 47, 1, 1, 5, 7, 4, 50, 0, 0, 0, "Nassau";
+		/* 19 */ $0A, 142, 113, 1, 1, 10, 18, 2, 120, 0, 0, 0, "Nevis";
+		/* 20 */ $10, 71, 189, 0, 2, 45, 50, 50, 170, 0, 0, 0, "Panama";
+		/* 21 */ $00, 99, 106, 2, 0, 10, 15, 4, 70, 0, 0, 0, "Petit-Go\0x89ve";  /* Petit-Goâve */
+		/* 22 */ $14, 99, 93, 2, 2, 15, 20, 10, 120, 0, 0, 0, "Port-de-Paix";
+		/* 23 */ $00, 83, 110, 1, 2, 12, 25, 22, 180, 0, 0, 0, "Port Royale";
+		/* 24 */ $10, 70, 184, 0, 2, 25, 20, 10, 100, 0, 0, 0, "Pto. Bello";
+		/* 25 */ $44, 78, 79, 0, 2, 22, 30, 10, 130, 0, 0, 0, "Pto. Pr\0x92ncipe";  /* Pto. Príncipe */
+		/* 26 */ $00, 99, 166, 0, 1, 12, 18, 4, 80, 0, 0, 0, "Rio de Hacha";
+		/* 27 */ $00, 127, 103, 0, 3, 26, 23, 4, 90, 0, 0, 0, "San Juan";
+		/* 28 */ $04, 94, 168, 0, 1, 7, 12, 0, 60, 0, 0, 0, "Santa Marta";
+		/* 29 */ $00, 86, 91, 0, 2, 30, 40, 35, 160, 0, 0, 0, "Santiago";
+		/* 30 */ $00, 111, 104, 0, 3, 30, 30, 8, 100, 0, 0, 0, "Santo Domingo";
+		/* 31 */ $20, 65, 4, 0, 2, 9, 11, 1, 60, 0, 0, 0, "St. Augustine";
+		/* 32 */ $02, 141, 109, 3, 1, 6, 14, 10, 120, 0, 0, 0, "St. Eustatius";
+		/* 33 */ $0A, 141, 111, 1, 1, 12, 24, 8, 140, 0, 0, 0, "St. Kitts";
+		/* 34 */ $00, 140, 105, 3, 1, 5, 12, 4, 110, 0, 0, 0, "St. Martin";
+		/* 35 */ $00, 99, 91, 2, 1, 8, 15, 10, 60, 0, 0, 0, "Tortuga";
+		/* 36 */ $00, 149, 172, 0, 0, 5, 10, 0, 85, 0, 0, 0, "Trinidad";
+		/* 37 */ $10, 4, 92, 0, 4, 28, 26, 35, 120, 0, 0, 0, "Vera Cruz";
+		/* 38 */ $50, 17, 104, 0, 0, 14, 15, 15, 80, 0, 0, 0, "Villa Hermosa";
+		/* 39 */ $00, 67, 51, 0, 0, 0, 0, 0, 150, 0, 0, 0, "Florida Channel";
+		/* 40 */ $00, 71, 33, 0, 0, 0, 0, 0, 110, 0, 0, 0, "Florida Channel"
+	}
 };
 
 /* DATA_INTRO_SCRIPTS: the 17 intro scripts, each ended by 0xFF */
@@ -4741,220 +3013,352 @@ data 'Data' (4, purgeable, preload) {
 	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
 };
 
-/* the per-era tables (512 bytes) */
-data 'Main' (0, purgeable, preload) {
-	$"0405 0607 0706 0403 0303 0406 0707 0605"            /* ................ */
-	$"0506 0707 0605 0402 0202 0405 0607 0706"            /* ................ */
-	$"0405 0506 0504 0302 0102 0304 0506 0505"            /* ................ */
-	$"0506 0504 0302 0100 FF00 0102 0304 0506"            /* ........ˇ....... */
-	$"0405 0604 0302 0100 FF00 0102 0304 0605"            /* ........ˇ....... */
-	$"0506 0605 0302 0100 FF00 0102 0305 0606"            /* ........ˇ....... */
-	$"0405 0504 0302 0100 FF00 0102 0304 0505"            /* ........ˇ....... */
-	$"0404 0503 0302 0100 FF00 0102 0303 0504"            /* ........ˇ....... */
-	$"0201 0001 0101 0101 0102 0000 0101 0001"            /* ................ */
-	$"0101 0202 0001 0100 0101 0002 0200 0201"            /* ................ */
-	$"0101 0101 0202 0001 0101 0101 0002 0200"            /* ................ */
-	$"0101 0001 0100 0202 0202 0200 0201 0002"            /* ................ */
-	$"0200 0201 0001 0000 0202 0001 0000 0100"            /* ................ */
-	$"0002 7800 DA09 2408 2B03 0000 0800 BF83"            /* ..x.⁄.$.+.....øÉ */
-	$"0200 0000 0000 0008 0001 E5A4 00E6 F23A"            /* ..........Â§.ÊÚ: */
-	$"F220 0000 0000 2200 9669 0000 0000 0000"            /* Ú ....".ñi...... */
-	$"0200 0904 0319 1904 000D 0804 282D 0700"            /* ............(-.. */
-	$"4614 0541 4600 040C 0407 0F05 0600 5020"            /* F..AF.........P  */
-	$"084B 3700 0106 0205 0505 0201 0704 050A"            /* .K7............. */
-	$"0A02 041E 0A07 1E0F 0700 3212 0528 4B05"            /* ..........2..(K. */
-	$"0136 1808 2828 0002 0702 0505 0500 0410"            /* .6..((.......... */
-	$"0807 0A05 0204 2810 0723 0A07 003C 1405"            /* ......(..#...<.. */
-	$"3741 0502 3818 0828 2800 0007 0203 0A05"            /* 7A..8..((....... */
-	$"0400 0C08 0423 3207 0041 1606 3C23 0404"            /* .....#2..A..<#.. */
-	$"2D10 0728 1E06 0046 1C06 3C32 0700 481A"            /* -..(...F..<2..H. */
-	$"05FF 5A00 00C2 52C2 31A4 0101 0100 0002"            /* .ˇZ..¬R¬1§...... */
-	$"0101 0303 0303 0303 0303 6152 442E 7666"            /* ..........aRD.vf */
-	$"4526 3349 515A 3C41 6E69 719F 4324 3482"            /* E&3IQZ<AniqüC$4Ç */
-	$"3698 1D4F 3D16 0D67 1874 0C03 0203 F802"            /* 6ò.O=..g.t....¯. */
-	$"5802 9001 C800 0000 0A00 1400 1E00 2700"            /* X.ê.».........'. */
-	$"EF00 B701 7F02 1F03 1603 080A 070A 0708"            /* Ô.∑............. */
-	$"0A07 0808 080A 0A0F 0F09 2226 8881 C1FE"            /* .........."&àÅ¡˛ */
+resource 'Main' (0, purgeable, preload) {	/* 1560 */
+	{	/* speed[ship type][point of sail]; -1 = cannot sail */
+		/* 0 */ { 4; 5; 6; 7; 7; 6; 4; 3; 3; 3; 4; 6; 7; 7; 6; 5 };
+		/* 1 */ { 5; 6; 7; 7; 6; 5; 4; 2; 2; 2; 4; 5; 6; 7; 7; 6 };
+		/* 2 */ { 4; 5; 5; 6; 5; 4; 3; 2; 1; 2; 3; 4; 5; 6; 5; 5 };
+		/* 3 */ { 5; 6; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 6 };
+		/* 4 */ { 4; 5; 6; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 6; 5 };
+		/* 5 */ { 5; 6; 6; 5; 3; 2; 1; 0; -1; 0; 1; 2; 3; 5; 6; 6 };
+		/* 6 */ { 4; 5; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 5 };
+		/* 7 */ { 4; 4; 5; 3; 3; 2; 1; 0; -1; 0; 1; 2; 3; 3; 5; 4 }
+	},
+	{	/* aiManoeuvre[range][27]: 0 close in, 1 broadside, 2 run; row 3 is leftover bytes */
+		/* 0 */ { 2; 1; 0; 1; 1; 1; 1; 1; 1; 2; 0; 0; 1; 1; 0; 1; 1; 1; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 1 */ { 2; 2; 0; 2; 1; 1; 1; 1; 1; 2; 2; 0; 1; 1; 1; 1; 1; 0; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 2 */ { 2; 2; 2; 2; 2; 0; 2; 1; 0; 2; 2; 0; 2; 1; 0; 1; 0; 0; 2; 2; 0; 1; 0; 0; 1; 0; 0 };
+		/* 3 */ { 2; 120; 0; 218; 9; 36; 8; 43; 3; 0; 0; 8; 0; 191; 131; 2; 0; 0; 0; 0; 0; 0; 8; 0; 1; 229; 164 }
+	},
+	$"00E6F23AF220000000002200",               /* unusedEC */
+	150,                                       /* diplomacyVolatility */
+	105,                                       /* spanishEmbargo */
+	$"000000000000",                           /* unusedFA */
+	{	/* nationShips: type, nation, crew/4, guns, quality, gold, cargo */
+		{	/* Spain */
+			2, 0, 9, 4, 3, 25, 25;
+			4, 0, 13, 8, 4, 40, 45;
+			7, 0, 70, 20, 5, 65, 70;
+			0, 4, 12, 4, 7, 15, 5;
+			6, 0, 80, 32, 8, 75, 55
+		};
+		{	/* England */
+			0, 1, 6, 2, 5, 5, 5;
+			2, 1, 7, 4, 5, 10, 10;
+			2, 4, 30, 10, 7, 30, 15;
+			7, 0, 50, 18, 5, 40, 75;
+			5, 1, 54, 24, 8, 40, 40
+		};
+		{	/* France */
+			0, 2, 7, 2, 5, 5, 5;
+			0, 4, 16, 8, 7, 10, 5;
+			2, 4, 40, 16, 7, 35, 10;
+			7, 0, 60, 20, 5, 55, 65;
+			5, 2, 56, 24, 8, 40, 40
+		};
+		{	/* Holland */
+			0, 0, 7, 2, 3, 10, 5;
+			4, 0, 12, 8, 4, 35, 50;
+			7, 0, 65, 22, 6, 60, 35;
+			4, 4, 45, 16, 7, 40, 30;
+			6, 0, 70, 28, 6, 60, 50
+		}
+	},
+	7, 0, 72, 26, 5, 255, 90,                  /* treasureGalleon: type, nation, crew/4, guns, quality, gold, cargo */
+	$"0000C252C231A4",                         /* fortShip: scratch, filled at run time */
+	{ 1; 1; 1; 0; 0; 2; 1; 1; 3; 3; 3; 3; 3; 3; 3; 3 },/* tileEffect */
+	{ 97, 82; 68, 46; 118, 102; 69, 38; 51, 73; 81, 90; 60, 65; 110, 105; 113, 159; 67, 36; 52, 130; 54, 152; 29, 79; 61, 22; 13, 103; 24, 116 },	/* coastStartPos: (x, y) */
+	$"0C030203F80258029001C80000000A0014001E002700EF00B7017F021F031603080A070A07080A070808080A0A0F0F0922268881C1FE"	/* unused1CA */
 };
 
-/* the per-era tables (512 bytes) */
-data 'Main' (2, purgeable, preload) {
-	$"0405 0607 0706 0403 0303 0406 0707 0605"            /* ................ */
-	$"0506 0707 0605 0402 0202 0405 0607 0706"            /* ................ */
-	$"0405 0506 0504 0302 0102 0304 0506 0505"            /* ................ */
-	$"0506 0504 0302 0100 FF00 0102 0304 0506"            /* ........ˇ....... */
-	$"0405 0604 0302 0100 FF00 0102 0304 0605"            /* ........ˇ....... */
-	$"0506 0605 0302 0100 FF00 0102 0305 0606"            /* ........ˇ....... */
-	$"0405 0504 0302 0100 FF00 0102 0304 0505"            /* ........ˇ....... */
-	$"0404 0503 0302 0100 FF00 0102 0303 0504"            /* ........ˇ....... */
-	$"0201 0001 0101 0101 0102 0000 0101 0001"            /* ................ */
-	$"0101 0202 0001 0100 0101 0002 0200 0201"            /* ................ */
-	$"0101 0101 0202 0001 0101 0101 0002 0200"            /* ................ */
-	$"0101 0001 0100 0202 0202 0200 0201 0002"            /* ................ */
-	$"0200 0201 0001 0000 0202 0001 0000 0100"            /* ................ */
-	$"0002 7800 DA09 2408 2B03 0000 0800 BF83"            /* ..x.⁄.$.+.....øÉ */
-	$"0200 0000 0000 0008 0001 E5A4 00E6 F23A"            /* ..........Â§.ÊÚ: */
-	$"F220 0000 0000 2200 AF96 0000 0000 0000"            /* Ú ....".Øñ...... */
-	$"0400 0C06 0428 2800 0006 0203 1405 0700"            /* .....((......... */
-	$"4216 053C 3C00 040F 0607 1405 0600 491E"            /* B..<<.........I. */
-	$"0846 3200 0105 0204 0505 0401 0906 0519"            /* .F2............. */
-	$"2300 040E 0407 1905 0201 0604 050A 0F05"            /* #............... */
-	$"0130 1808 2828 0002 0602 0405 0502 0207"            /* .0..((.......... */
-	$"0404 0A0F 0404 230C 0728 1E04 020A 0605"            /* ......#..(...... */
-	$"1923 0502 3118 0828 2803 0306 0404 1E1E"            /* .#..1..((....... */
-	$"0403 0906 0523 2802 041E 0807 1E0F 0203"            /* .....#(......... */
-	$"0504 0414 1905 0330 1809 2D32 0700 4418"            /* .......0..-2..D. */
-	$"05F0 4B00 00C2 52C2 31A4 0101 0100 0002"            /* .K..¬R¬1§...... */
-	$"0101 0303 0303 0303 0303 6152 442E 7666"            /* ..........aRD.vf */
-	$"4526 3349 515A 3C41 6E69 719F 4324 3482"            /* E&3IQZ<AniqüC$4Ç */
-	$"3698 1D4F 3D16 0D67 1874 0C03 0203 F802"            /* 6ò.O=..g.t....¯. */
-	$"5802 9001 C800 0000 0A00 1400 1E00 2700"            /* X.ê.».........'. */
-	$"EF00 B701 7F02 1F03 1603 080A 070A 0708"            /* Ô.∑............. */
-	$"0A07 0808 080A 0A0F 0F09 2226 8881 C1FE"            /* .........."&àÅ¡˛ */
+resource 'Main' (2, purgeable, preload) {	/* 1600 */
+	{	/* speed[ship type][point of sail]; -1 = cannot sail */
+		/* 0 */ { 4; 5; 6; 7; 7; 6; 4; 3; 3; 3; 4; 6; 7; 7; 6; 5 };
+		/* 1 */ { 5; 6; 7; 7; 6; 5; 4; 2; 2; 2; 4; 5; 6; 7; 7; 6 };
+		/* 2 */ { 4; 5; 5; 6; 5; 4; 3; 2; 1; 2; 3; 4; 5; 6; 5; 5 };
+		/* 3 */ { 5; 6; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 6 };
+		/* 4 */ { 4; 5; 6; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 6; 5 };
+		/* 5 */ { 5; 6; 6; 5; 3; 2; 1; 0; -1; 0; 1; 2; 3; 5; 6; 6 };
+		/* 6 */ { 4; 5; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 5 };
+		/* 7 */ { 4; 4; 5; 3; 3; 2; 1; 0; -1; 0; 1; 2; 3; 3; 5; 4 }
+	},
+	{	/* aiManoeuvre[range][27]: 0 close in, 1 broadside, 2 run; row 3 is leftover bytes */
+		/* 0 */ { 2; 1; 0; 1; 1; 1; 1; 1; 1; 2; 0; 0; 1; 1; 0; 1; 1; 1; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 1 */ { 2; 2; 0; 2; 1; 1; 1; 1; 1; 2; 2; 0; 1; 1; 1; 1; 1; 0; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 2 */ { 2; 2; 2; 2; 2; 0; 2; 1; 0; 2; 2; 0; 2; 1; 0; 1; 0; 0; 2; 2; 0; 1; 0; 0; 1; 0; 0 };
+		/* 3 */ { 2; 120; 0; 218; 9; 36; 8; 43; 3; 0; 0; 8; 0; 191; 131; 2; 0; 0; 0; 0; 0; 0; 8; 0; 1; 229; 164 }
+	},
+	$"00E6F23AF220000000002200",               /* unusedEC */
+	175,                                       /* diplomacyVolatility */
+	150,                                       /* spanishEmbargo */
+	$"000000000000",                           /* unusedFA */
+	{	/* nationShips: type, nation, crew/4, guns, quality, gold, cargo */
+		{	/* Spain */
+			4, 0, 12, 6, 4, 40, 40;
+			0, 0, 6, 2, 3, 20, 5;
+			7, 0, 66, 22, 5, 60, 60;
+			0, 4, 15, 6, 7, 20, 5;
+			6, 0, 73, 30, 8, 70, 50
+		};
+		{	/* England */
+			0, 1, 5, 2, 4, 5, 5;
+			4, 1, 9, 6, 5, 25, 35;
+			0, 4, 14, 4, 7, 25, 5;
+			2, 1, 6, 4, 5, 10, 15;
+			5, 1, 48, 24, 8, 40, 40
+		};
+		{	/* France */
+			0, 2, 6, 2, 4, 5, 5;
+			2, 2, 7, 4, 4, 10, 15;
+			4, 4, 35, 12, 7, 40, 30;
+			4, 2, 10, 6, 5, 25, 35;
+			5, 2, 49, 24, 8, 40, 40
+		};
+		{	/* Holland */
+			3, 3, 6, 4, 4, 30, 30;
+			4, 3, 9, 6, 5, 35, 40;
+			2, 4, 30, 8, 7, 30, 15;
+			2, 3, 5, 4, 4, 20, 25;
+			5, 3, 48, 24, 9, 45, 50
+		}
+	},
+	7, 0, 68, 24, 5, 240, 75,                  /* treasureGalleon: type, nation, crew/4, guns, quality, gold, cargo */
+	$"0000C252C231A4",                         /* fortShip: scratch, filled at run time */
+	{ 1; 1; 1; 0; 0; 2; 1; 1; 3; 3; 3; 3; 3; 3; 3; 3 },/* tileEffect */
+	{ 97, 82; 68, 46; 118, 102; 69, 38; 51, 73; 81, 90; 60, 65; 110, 105; 113, 159; 67, 36; 52, 130; 54, 152; 29, 79; 61, 22; 13, 103; 24, 116 },	/* coastStartPos: (x, y) */
+	$"0C030203F80258029001C80000000A0014001E002700EF00B7017F021F031603080A070A07080A070808080A0A0F0F0922268881C1FE"	/* unused1CA */
 };
 
-/* the per-era tables (512 bytes) */
-data 'Main' (3, purgeable, preload) {
-	$"0405 0607 0706 0403 0303 0406 0707 0605"            /* ................ */
-	$"0506 0707 0605 0402 0202 0405 0607 0706"            /* ................ */
-	$"0405 0506 0504 0302 0102 0304 0506 0505"            /* ................ */
-	$"0506 0504 0302 0100 FF00 0102 0304 0506"            /* ........ˇ....... */
-	$"0405 0604 0302 0100 FF00 0102 0304 0605"            /* ........ˇ....... */
-	$"0506 0605 0302 0100 FF00 0102 0305 0606"            /* ........ˇ....... */
-	$"0405 0504 0302 0100 FF00 0102 0304 0505"            /* ........ˇ....... */
-	$"0404 0503 0302 0100 FF00 0102 0303 0504"            /* ........ˇ....... */
-	$"0201 0001 0101 0101 0102 0000 0101 0001"            /* ................ */
-	$"0101 0202 0001 0100 0101 0002 0200 0201"            /* ................ */
-	$"0101 0101 0202 0001 0101 0101 0002 0200"            /* ................ */
-	$"0101 0001 0100 0202 0202 0200 0201 0002"            /* ................ */
-	$"0200 0201 0001 0000 0202 0001 0000 0100"            /* ................ */
-	$"0002 7800 DA09 2408 2B03 0000 0800 BF83"            /* ..x.⁄.$.+.....øÉ */
-	$"0200 0000 0000 0008 0001 E5A4 00E6 F23A"            /* ..........Â§.ÊÚ: */
-	$"F220 0000 0000 2200 8C87 0000 0000 0000"            /* Ú ....".åá...... */
-	$"0000 0502 040F 0504 000B 0603 2323 0204"            /* ............##.. */
-	$"1E0A 0728 0F07 003E 1805 3232 0600 431C"            /* ...(...>..22..C. */
-	$"083C 3200 0104 0204 0A05 0301 0604 0419"            /* .<2............. */
-	$"1E04 0109 0605 2323 0204 1E0A 0728 1405"            /* ......##.....(.. */
-	$"0128 1A08 2D2D 0302 0704 0419 1E04 020A"            /* .(..--.......... */
-	$"0604 2323 0202 0604 0519 1900 040F 0607"            /* ..##............ */
-	$"1405 0502 281A 082D 2D03 0305 0403 1E23"            /* ....(..--......# */
-	$"0403 0806 042D 2D03 0305 0404 2323 0204"            /* .....--.....##.. */
-	$"1E0A 0728 1405 0326 1A08 3232 0700 401C"            /* ...(...&..22..@. */
-	$"05E6 5000 00C2 52C2 31A4 0101 0100 0002"            /* .ÊP..¬R¬1§...... */
-	$"0101 0303 0303 0303 0303 6152 442E 7666"            /* ..........aRD.vf */
-	$"4526 3349 515A 3C41 6E69 719F 4324 3482"            /* E&3IQZ<AniqüC$4Ç */
-	$"3698 1D4F 3D16 0D67 1874 0C03 0203 F802"            /* 6ò.O=..g.t....¯. */
-	$"5802 9001 C800 0000 0A00 1400 1E00 2700"            /* X.ê.».........'. */
-	$"EF00 B701 7F02 1F03 1603 080A 070A 0708"            /* Ô.∑............. */
-	$"0A07 0808 080A 0A0F 0F09 2226 8881 C1FE"            /* .........."&àÅ¡˛ */
+resource 'Main' (3, purgeable, preload) {	/* 1620 */
+	{	/* speed[ship type][point of sail]; -1 = cannot sail */
+		/* 0 */ { 4; 5; 6; 7; 7; 6; 4; 3; 3; 3; 4; 6; 7; 7; 6; 5 };
+		/* 1 */ { 5; 6; 7; 7; 6; 5; 4; 2; 2; 2; 4; 5; 6; 7; 7; 6 };
+		/* 2 */ { 4; 5; 5; 6; 5; 4; 3; 2; 1; 2; 3; 4; 5; 6; 5; 5 };
+		/* 3 */ { 5; 6; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 6 };
+		/* 4 */ { 4; 5; 6; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 6; 5 };
+		/* 5 */ { 5; 6; 6; 5; 3; 2; 1; 0; -1; 0; 1; 2; 3; 5; 6; 6 };
+		/* 6 */ { 4; 5; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 5 };
+		/* 7 */ { 4; 4; 5; 3; 3; 2; 1; 0; -1; 0; 1; 2; 3; 3; 5; 4 }
+	},
+	{	/* aiManoeuvre[range][27]: 0 close in, 1 broadside, 2 run; row 3 is leftover bytes */
+		/* 0 */ { 2; 1; 0; 1; 1; 1; 1; 1; 1; 2; 0; 0; 1; 1; 0; 1; 1; 1; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 1 */ { 2; 2; 0; 2; 1; 1; 1; 1; 1; 2; 2; 0; 1; 1; 1; 1; 1; 0; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 2 */ { 2; 2; 2; 2; 2; 0; 2; 1; 0; 2; 2; 0; 2; 1; 0; 1; 0; 0; 2; 2; 0; 1; 0; 0; 1; 0; 0 };
+		/* 3 */ { 2; 120; 0; 218; 9; 36; 8; 43; 3; 0; 0; 8; 0; 191; 131; 2; 0; 0; 0; 0; 0; 0; 8; 0; 1; 229; 164 }
+	},
+	$"00E6F23AF220000000002200",               /* unusedEC */
+	140,                                       /* diplomacyVolatility */
+	135,                                       /* spanishEmbargo */
+	$"000000000000",                           /* unusedFA */
+	{	/* nationShips: type, nation, crew/4, guns, quality, gold, cargo */
+		{	/* Spain */
+			0, 0, 5, 2, 4, 15, 5;
+			4, 0, 11, 6, 3, 35, 35;
+			2, 4, 30, 10, 7, 40, 15;
+			7, 0, 62, 24, 5, 50, 50;
+			6, 0, 67, 28, 8, 60, 50
+		};
+		{	/* England */
+			0, 1, 4, 2, 4, 10, 5;
+			3, 1, 6, 4, 4, 25, 30;
+			4, 1, 9, 6, 5, 35, 35;
+			2, 4, 30, 10, 7, 40, 20;
+			5, 1, 40, 26, 8, 45, 45
+		};
+		{	/* France */
+			3, 2, 7, 4, 4, 25, 30;
+			4, 2, 10, 6, 4, 35, 35;
+			2, 2, 6, 4, 5, 25, 25;
+			0, 4, 15, 6, 7, 20, 5;
+			5, 2, 40, 26, 8, 45, 45
+		};
+		{	/* Holland */
+			3, 3, 5, 4, 3, 30, 35;
+			4, 3, 8, 6, 4, 45, 45;
+			3, 3, 5, 4, 4, 35, 35;
+			2, 4, 30, 10, 7, 40, 20;
+			5, 3, 38, 26, 8, 50, 50
+		}
+	},
+	7, 0, 64, 28, 5, 230, 80,                  /* treasureGalleon: type, nation, crew/4, guns, quality, gold, cargo */
+	$"0000C252C231A4",                         /* fortShip: scratch, filled at run time */
+	{ 1; 1; 1; 0; 0; 2; 1; 1; 3; 3; 3; 3; 3; 3; 3; 3 },/* tileEffect */
+	{ 97, 82; 68, 46; 118, 102; 69, 38; 51, 73; 81, 90; 60, 65; 110, 105; 113, 159; 67, 36; 52, 130; 54, 152; 29, 79; 61, 22; 13, 103; 24, 116 },	/* coastStartPos: (x, y) */
+	$"0C030203F80258029001C80000000A0014001E002700EF00B7017F021F031603080A070A07080A070808080A0A0F0F0922268881C1FE"	/* unused1CA */
 };
 
-/* the per-era tables (512 bytes) */
-data 'Main' (4, purgeable, preload) {
-	$"0405 0607 0706 0403 0303 0406 0707 0605"            /* ................ */
-	$"0506 0707 0605 0402 0202 0405 0607 0706"            /* ................ */
-	$"0405 0506 0504 0302 0102 0304 0506 0505"            /* ................ */
-	$"0506 0504 0302 0100 FF00 0102 0304 0506"            /* ........ˇ....... */
-	$"0405 0604 0302 0100 FF00 0102 0304 0605"            /* ........ˇ....... */
-	$"0506 0605 0403 0100 FF00 0103 0405 0606"            /* ........ˇ....... */
-	$"0405 0504 0302 0100 FF00 0102 0304 0505"            /* ........ˇ....... */
-	$"0404 0503 0302 0100 FF00 0102 0303 0504"            /* ........ˇ....... */
-	$"0201 0001 0101 0101 0102 0000 0101 0001"            /* ................ */
-	$"0101 0202 0001 0100 0101 0002 0200 0201"            /* ................ */
-	$"0101 0101 0202 0001 0101 0101 0002 0200"            /* ................ */
-	$"0101 0001 0100 0202 0202 0200 0201 0002"            /* ................ */
-	$"0200 0201 0001 0000 0202 0001 0000 0100"            /* ................ */
-	$"0002 7800 DA09 2408 2B03 0000 0800 BF83"            /* ..x.⁄.$.+.....øÉ */
-	$"0200 0000 0000 0008 0001 E5A4 00E6 F23A"            /* ..........Â§.ÊÚ: */
-	$"F220 0000 0000 2200 786E 0000 0000 0000"            /* Ú ....".xn...... */
-	$"0000 0404 030A 0504 000C 0804 2323 0204"            /* ............##.. */
-	$"190C 0714 0F07 003A 1805 282D 0600 3E1C"            /* .......:..(-..>. */
-	$"0832 2D03 0105 0604 1E1E 0001 0304 050F"            /* .2-............. */
-	$"0502 0104 0605 1419 0404 260C 0723 1905"            /* ..........&..#.. */
-	$"012E 1A08 1E0F 0002 0304 050A 0504 020A"            /* ................ */
-	$"0804 1928 0004 0D06 0714 0502 0205 0605"            /* ...(............ */
-	$"0F19 0502 2A18 081E 0F03 0304 0404 2323"            /* ....*.........## */
-	$"0203 0306 051E 1E04 0307 0805 2832 0004"            /* ............(2.. */
-	$"0F04 0719 0501 0318 0C08 1405 0700 3B1A"            /* ..............;. */
-	$"05DC 3200 00C2 52C2 31A4 0101 0100 0002"            /* .‹2..¬R¬1§...... */
-	$"0101 0303 0303 0303 0303 6152 442E 7666"            /* ..........aRD.vf */
-	$"4526 3349 515A 3C41 6E69 719F 4324 3482"            /* E&3IQZ<AniqüC$4Ç */
-	$"3698 1D4F 3D16 0D67 1874 0C03 0203 F802"            /* 6ò.O=..g.t....¯. */
-	$"5802 9001 C800 0000 0A00 1400 1E00 2700"            /* X.ê.».........'. */
-	$"EF00 B701 7F02 1F03 1603 080A 070A 0708"            /* Ô.∑............. */
-	$"0A07 0808 080A 0A0F 0F09 2226 8881 C1FE"            /* .........."&àÅ¡˛ */
+resource 'Main' (4, purgeable, preload) {	/* 1640 */
+	{	/* speed[ship type][point of sail]; -1 = cannot sail */
+		/* 0 */ { 4; 5; 6; 7; 7; 6; 4; 3; 3; 3; 4; 6; 7; 7; 6; 5 };
+		/* 1 */ { 5; 6; 7; 7; 6; 5; 4; 2; 2; 2; 4; 5; 6; 7; 7; 6 };
+		/* 2 */ { 4; 5; 5; 6; 5; 4; 3; 2; 1; 2; 3; 4; 5; 6; 5; 5 };
+		/* 3 */ { 5; 6; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 6 };
+		/* 4 */ { 4; 5; 6; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 6; 5 };
+		/* 5 */ { 5; 6; 6; 5; 4; 3; 1; 0; -1; 0; 1; 3; 4; 5; 6; 6 };
+		/* 6 */ { 4; 5; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 5 };
+		/* 7 */ { 4; 4; 5; 3; 3; 2; 1; 0; -1; 0; 1; 2; 3; 3; 5; 4 }
+	},
+	{	/* aiManoeuvre[range][27]: 0 close in, 1 broadside, 2 run; row 3 is leftover bytes */
+		/* 0 */ { 2; 1; 0; 1; 1; 1; 1; 1; 1; 2; 0; 0; 1; 1; 0; 1; 1; 1; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 1 */ { 2; 2; 0; 2; 1; 1; 1; 1; 1; 2; 2; 0; 1; 1; 1; 1; 1; 0; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 2 */ { 2; 2; 2; 2; 2; 0; 2; 1; 0; 2; 2; 0; 2; 1; 0; 1; 0; 0; 2; 2; 0; 1; 0; 0; 1; 0; 0 };
+		/* 3 */ { 2; 120; 0; 218; 9; 36; 8; 43; 3; 0; 0; 8; 0; 191; 131; 2; 0; 0; 0; 0; 0; 0; 8; 0; 1; 229; 164 }
+	},
+	$"00E6F23AF220000000002200",               /* unusedEC */
+	120,                                       /* diplomacyVolatility */
+	110,                                       /* spanishEmbargo */
+	$"000000000000",                           /* unusedFA */
+	{	/* nationShips: type, nation, crew/4, guns, quality, gold, cargo */
+		{	/* Spain */
+			0, 0, 4, 4, 3, 10, 5;
+			4, 0, 12, 8, 4, 35, 35;
+			2, 4, 25, 12, 7, 20, 15;
+			7, 0, 58, 24, 5, 40, 45;
+			6, 0, 62, 28, 8, 50, 45
+		};
+		{	/* England */
+			3, 1, 5, 6, 4, 30, 30;
+			0, 1, 3, 4, 5, 15, 5;
+			2, 1, 4, 6, 5, 20, 25;
+			4, 4, 38, 12, 7, 35, 25;
+			5, 1, 46, 26, 8, 30, 15
+		};
+		{	/* France */
+			0, 2, 3, 4, 5, 10, 5;
+			4, 2, 10, 8, 4, 25, 40;
+			0, 4, 13, 6, 7, 20, 5;
+			2, 2, 5, 6, 5, 15, 25;
+			5, 2, 42, 24, 8, 30, 15
+		};
+		{	/* Holland */
+			3, 3, 4, 4, 4, 35, 35;
+			2, 3, 3, 6, 5, 30, 30;
+			4, 3, 7, 8, 5, 40, 50;
+			0, 4, 15, 4, 7, 25, 5;
+			1, 3, 24, 12, 8, 20, 5
+		}
+	},
+	7, 0, 59, 26, 5, 220, 50,                  /* treasureGalleon: type, nation, crew/4, guns, quality, gold, cargo */
+	$"0000C252C231A4",                         /* fortShip: scratch, filled at run time */
+	{ 1; 1; 1; 0; 0; 2; 1; 1; 3; 3; 3; 3; 3; 3; 3; 3 },/* tileEffect */
+	{ 97, 82; 68, 46; 118, 102; 69, 38; 51, 73; 81, 90; 60, 65; 110, 105; 113, 159; 67, 36; 52, 130; 54, 152; 29, 79; 61, 22; 13, 103; 24, 116 },	/* coastStartPos: (x, y) */
+	$"0C030203F80258029001C80000000A0014001E002700EF00B7017F021F031603080A070A07080A070808080A0A0F0F0922268881C1FE"	/* unused1CA */
 };
 
-/* the per-era tables (512 bytes) */
-data 'Main' (5, purgeable, preload) {
-	$"0405 0607 0706 0403 0303 0406 0707 0605"            /* ................ */
-	$"0506 0707 0605 0402 0202 0405 0607 0706"            /* ................ */
-	$"0405 0506 0504 0302 0102 0304 0506 0505"            /* ................ */
-	$"0506 0504 0302 0100 FF00 0102 0304 0506"            /* ........ˇ....... */
-	$"0405 0604 0302 0100 FF00 0102 0304 0605"            /* ........ˇ....... */
-	$"0506 0605 0403 0100 FF00 0103 0405 0606"            /* ........ˇ....... */
-	$"0405 0504 0302 0100 FF00 0102 0304 0505"            /* ........ˇ....... */
-	$"0404 0503 0302 0100 FF00 0102 0303 0504"            /* ........ˇ....... */
-	$"0201 0001 0101 0101 0102 0000 0101 0001"            /* ................ */
-	$"0101 0202 0001 0100 0101 0002 0200 0201"            /* ................ */
-	$"0101 0101 0202 0001 0101 0101 0002 0200"            /* ................ */
-	$"0101 0001 0100 0202 0202 0200 0201 0002"            /* ................ */
-	$"0200 0201 0001 0000 0202 0001 0000 0100"            /* ................ */
-	$"0002 7800 DA09 2408 2B03 0000 0800 BF83"            /* ..x.⁄.$.+.....øÉ */
-	$"0200 0000 0000 0008 0001 E5A4 00E6 F23A"            /* ..........Â§.ÊÚ: */
-	$"F220 0000 0000 2200 6973 0000 0000 0000"            /* Ú ....".is...... */
-	$"0200 0506 0414 1400 040F 0407 0F05 0400"            /* ................ */
-	$"0C0A 031E 2801 0416 0807 190A 0600 3618"            /* ....(.........6. */
-	$"0628 3204 0108 0805 192D 0104 1808 0719"            /* .(2......-...... */
-	$"0A03 0105 0605 1423 0204 1F0E 071E 1405"            /* .......#........ */
-	$"012F 1A09 190A 0002 0304 050F 0504 0208"            /* ./.............. */
-	$"0804 1E28 0404 250C 0723 1E02 0205 0606"            /* ...(..%..#...... */
-	$"141E 0502 2E1A 0819 0A01 0303 0605 0F0A"            /* ................ */
-	$"0303 0406 0319 1904 0307 0804 1923 0104"            /* .............#.. */
-	$"1708 071E 0A05 032F 1B09 190A 0700 3618"            /* ......./......6. */
-	$"05A0 3C00 00C2 52C2 31A4 0101 0100 0002"            /* .†<..¬R¬1§...... */
-	$"0101 0303 0303 0303 0303 6152 442E 7666"            /* ..........aRD.vf */
-	$"4526 3349 515A 3C41 6E69 719F 4324 3482"            /* E&3IQZ<AniqüC$4Ç */
-	$"3698 1D4F 3D16 0D67 1874 0C03 0203 F802"            /* 6ò.O=..g.t....¯. */
-	$"5802 9001 C800 0000 0A00 1400 1E00 2700"            /* X.ê.».........'. */
-	$"EF00 B701 7F02 1F03 1603 080A 070A 0708"            /* Ô.∑............. */
-	$"0A07 0808 080A 0A0F 0F09 2226 8881 C1FE"            /* .........."&àÅ¡˛ */
+resource 'Main' (5, purgeable, preload) {	/* 1660 */
+	{	/* speed[ship type][point of sail]; -1 = cannot sail */
+		/* 0 */ { 4; 5; 6; 7; 7; 6; 4; 3; 3; 3; 4; 6; 7; 7; 6; 5 };
+		/* 1 */ { 5; 6; 7; 7; 6; 5; 4; 2; 2; 2; 4; 5; 6; 7; 7; 6 };
+		/* 2 */ { 4; 5; 5; 6; 5; 4; 3; 2; 1; 2; 3; 4; 5; 6; 5; 5 };
+		/* 3 */ { 5; 6; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 6 };
+		/* 4 */ { 4; 5; 6; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 6; 5 };
+		/* 5 */ { 5; 6; 6; 5; 4; 3; 1; 0; -1; 0; 1; 3; 4; 5; 6; 6 };
+		/* 6 */ { 4; 5; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 5 };
+		/* 7 */ { 4; 4; 5; 3; 3; 2; 1; 0; -1; 0; 1; 2; 3; 3; 5; 4 }
+	},
+	{	/* aiManoeuvre[range][27]: 0 close in, 1 broadside, 2 run; row 3 is leftover bytes */
+		/* 0 */ { 2; 1; 0; 1; 1; 1; 1; 1; 1; 2; 0; 0; 1; 1; 0; 1; 1; 1; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 1 */ { 2; 2; 0; 2; 1; 1; 1; 1; 1; 2; 2; 0; 1; 1; 1; 1; 1; 0; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 2 */ { 2; 2; 2; 2; 2; 0; 2; 1; 0; 2; 2; 0; 2; 1; 0; 1; 0; 0; 2; 2; 0; 1; 0; 0; 1; 0; 0 };
+		/* 3 */ { 2; 120; 0; 218; 9; 36; 8; 43; 3; 0; 0; 8; 0; 191; 131; 2; 0; 0; 0; 0; 0; 0; 8; 0; 1; 229; 164 }
+	},
+	$"00E6F23AF220000000002200",               /* unusedEC */
+	105,                                       /* diplomacyVolatility */
+	115,                                       /* spanishEmbargo */
+	$"000000000000",                           /* unusedFA */
+	{	/* nationShips: type, nation, crew/4, guns, quality, gold, cargo */
+		{	/* Spain */
+			2, 0, 5, 6, 4, 20, 20;
+			0, 4, 15, 4, 7, 15, 5;
+			4, 0, 12, 10, 3, 30, 40;
+			1, 4, 22, 8, 7, 25, 10;
+			6, 0, 54, 24, 6, 40, 50
+		};
+		{	/* England */
+			4, 1, 8, 8, 5, 25, 45;
+			1, 4, 24, 8, 7, 25, 10;
+			3, 1, 5, 6, 5, 20, 35;
+			2, 4, 31, 14, 7, 30, 20;
+			5, 1, 47, 26, 9, 25, 10
+		};
+		{	/* France */
+			0, 2, 3, 4, 5, 15, 5;
+			4, 2, 8, 8, 4, 30, 40;
+			4, 4, 37, 12, 7, 35, 30;
+			2, 2, 5, 6, 6, 20, 30;
+			5, 2, 46, 26, 8, 25, 10
+		};
+		{	/* Holland */
+			1, 3, 3, 6, 5, 15, 10;
+			3, 3, 4, 6, 3, 25, 25;
+			4, 3, 7, 8, 4, 25, 35;
+			1, 4, 23, 8, 7, 30, 10;
+			5, 3, 47, 27, 9, 25, 10
+		}
+	},
+	7, 0, 54, 24, 5, 160, 60,                  /* treasureGalleon: type, nation, crew/4, guns, quality, gold, cargo */
+	$"0000C252C231A4",                         /* fortShip: scratch, filled at run time */
+	{ 1; 1; 1; 0; 0; 2; 1; 1; 3; 3; 3; 3; 3; 3; 3; 3 },/* tileEffect */
+	{ 97, 82; 68, 46; 118, 102; 69, 38; 51, 73; 81, 90; 60, 65; 110, 105; 113, 159; 67, 36; 52, 130; 54, 152; 29, 79; 61, 22; 13, 103; 24, 116 },	/* coastStartPos: (x, y) */
+	$"0C030203F80258029001C80000000A0014001E002700EF00B7017F021F031603080A070A07080A070808080A0A0F0F0922268881C1FE"	/* unused1CA */
 };
 
-/* the per-era tables (512 bytes) */
-data 'Main' (6, purgeable, preload) {
-	$"0405 0607 0706 0403 0303 0406 0707 0605"            /* ................ */
-	$"0506 0707 0605 0402 0202 0405 0607 0706"            /* ................ */
-	$"0405 0506 0504 0302 0102 0304 0506 0505"            /* ................ */
-	$"0506 0504 0302 0100 FF00 0102 0304 0506"            /* ........ˇ....... */
-	$"0405 0604 0302 0100 FF00 0102 0304 0605"            /* ........ˇ....... */
-	$"0506 0605 0403 0100 FF00 0103 0405 0606"            /* ........ˇ....... */
-	$"0405 0504 0302 0100 FF00 0102 0304 0505"            /* ........ˇ....... */
-	$"0404 0503 0302 0100 FF00 0102 0303 0504"            /* ........ˇ....... */
-	$"0201 0001 0101 0101 0102 0000 0101 0001"            /* ................ */
-	$"0101 0202 0001 0100 0101 0002 0200 0201"            /* ................ */
-	$"0101 0101 0202 0001 0101 0101 0002 0200"            /* ................ */
-	$"0101 0001 0100 0202 0202 0200 0201 0002"            /* ................ */
-	$"0200 0201 0001 0000 0202 0001 0000 0100"            /* ................ */
-	$"0030 3030 00F7 4079 0F8D 3834 3335 3A8B"            /* .000.˜@y.ç8435:ã */
-	$"5AB2 33A7 4646 B236 303A 8D38 3539 303A"            /* Z≤3ßFF≤60:ç8590: */
-	$"8932 3130 3030 00FD 9191 0000 0000 0000"            /* â21000.˝ëë...... */
-	$"0100 0404 040A 0A02 0019 0E07 2314 0400"            /* ............#... */
-	$"080C 0319 2D04 0032 1805 283C 0500 2D16"            /* ....-..2..(<..-. */
-	$"061E 0A03 0104 0404 0F1E 0101 170C 0905"            /* ................ */
-	$"0504 0107 0605 1432 0104 1808 0714 0A05"            /* .......2........ */
-	$"0130 1C09 0F05 0402 0806 040F 2802 0205"            /* .0..........(... */
-	$"0404 0F19 0102 0404 0605 0A02 041D 1207"            /* ................ */
-	$"1E14 0502 311B 080F 1901 0302 0205 0A0A"            /* ....1........... */
-	$"0303 0304 0414 1404 0306 0605 141E 0104"            /* ................ */
-	$"140A 070A 0A05 032E 1A09 0A05 0700 3218"            /* ..............2. */
-	$"0464 5054 59AA 342C 4D45 0101 0100 0002"            /* .dPTY™4,ME...... */
-	$"0101 0303 0303 0303 0303 6152 442E 7666"            /* ..........aRD.vf */
-	$"4526 3349 515A 3C41 6E69 719F 4324 3482"            /* E&3IQZ<AniqüC$4Ç */
-	$"3698 1D4F 3D16 0D67 1874 0C03 0203 F802"            /* 6ò.O=..g.t....¯. */
-	$"5802 9001 C800 0000 0A00 1400 1E00 2700"            /* X.ê.».........'. */
-	$"EF00 B701 7F02 1F03 1603 080A 070A 0708"            /* Ô.∑............. */
-	$"0A07 0808 080A 0A0F 0F09 AA37 2CA5 4C42"            /* ..........™7,•LB */
+resource 'Main' (6, purgeable, preload) {	/* 1680 */
+	{	/* speed[ship type][point of sail]; -1 = cannot sail */
+		/* 0 */ { 4; 5; 6; 7; 7; 6; 4; 3; 3; 3; 4; 6; 7; 7; 6; 5 };
+		/* 1 */ { 5; 6; 7; 7; 6; 5; 4; 2; 2; 2; 4; 5; 6; 7; 7; 6 };
+		/* 2 */ { 4; 5; 5; 6; 5; 4; 3; 2; 1; 2; 3; 4; 5; 6; 5; 5 };
+		/* 3 */ { 5; 6; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 6 };
+		/* 4 */ { 4; 5; 6; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 6; 5 };
+		/* 5 */ { 5; 6; 6; 5; 4; 3; 1; 0; -1; 0; 1; 3; 4; 5; 6; 6 };
+		/* 6 */ { 4; 5; 5; 4; 3; 2; 1; 0; -1; 0; 1; 2; 3; 4; 5; 5 };
+		/* 7 */ { 4; 4; 5; 3; 3; 2; 1; 0; -1; 0; 1; 2; 3; 3; 5; 4 }
+	},
+	{	/* aiManoeuvre[range][27]: 0 close in, 1 broadside, 2 run; row 3 is leftover bytes */
+		/* 0 */ { 2; 1; 0; 1; 1; 1; 1; 1; 1; 2; 0; 0; 1; 1; 0; 1; 1; 1; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 1 */ { 2; 2; 0; 2; 1; 1; 1; 1; 1; 2; 2; 0; 1; 1; 1; 1; 1; 0; 2; 2; 0; 1; 1; 0; 1; 1; 0 };
+		/* 2 */ { 2; 2; 2; 2; 2; 0; 2; 1; 0; 2; 2; 0; 2; 1; 0; 1; 0; 0; 2; 2; 0; 1; 0; 0; 1; 0; 0 };
+		/* 3 */ { 48; 48; 48; 0; 247; 64; 121; 15; 141; 56; 52; 51; 53; 58; 139; 90; 178; 51; 167; 70; 70; 178; 54; 48; 58; 141; 56 }
+	},
+	$"3539303A89323130303000FD",               /* unusedEC */
+	145,                                       /* diplomacyVolatility */
+	145,                                       /* spanishEmbargo */
+	$"000000000000",                           /* unusedFA */
+	{	/* nationShips: type, nation, crew/4, guns, quality, gold, cargo */
+		{	/* Spain */
+			1, 0, 4, 4, 4, 10, 10;
+			2, 0, 25, 14, 7, 35, 20;
+			4, 0, 8, 12, 3, 25, 45;
+			4, 0, 50, 24, 5, 40, 60;
+			5, 0, 45, 22, 6, 30, 10
+		};
+		{	/* England */
+			3, 1, 4, 4, 4, 15, 30;
+			1, 1, 23, 12, 9, 5, 5;
+			4, 1, 7, 6, 5, 20, 50;
+			1, 4, 24, 8, 7, 20, 10;
+			5, 1, 48, 28, 9, 15, 5
+		};
+		{	/* France */
+			4, 2, 8, 6, 4, 15, 40;
+			2, 2, 5, 4, 4, 15, 25;
+			1, 2, 4, 4, 6, 5, 10;
+			2, 4, 29, 18, 7, 30, 20;
+			5, 2, 49, 27, 8, 15, 25
+		};
+		{	/* Holland */
+			1, 3, 2, 2, 5, 10, 10;
+			3, 3, 3, 4, 4, 20, 20;
+			4, 3, 6, 6, 5, 20, 30;
+			1, 4, 20, 10, 7, 10, 10;
+			5, 3, 46, 26, 9, 10, 5
+		}
+	},
+	7, 0, 50, 24, 4, 100, 80,                  /* treasureGalleon: type, nation, crew/4, guns, quality, gold, cargo */
+	$"5459AA342C4D45",                         /* fortShip: scratch, filled at run time */
+	{ 1; 1; 1; 0; 0; 2; 1; 1; 3; 3; 3; 3; 3; 3; 3; 3 },/* tileEffect */
+	{ 97, 82; 68, 46; 118, 102; 69, 38; 51, 73; 81, 90; 60, 65; 110, 105; 113, 159; 67, 36; 52, 130; 54, 152; 29, 79; 61, 22; 13, 103; 24, 116 },	/* coastStartPos: (x, y) */
+	$"0C030203F80258029001C80000000A0014001E002700EF00B7017F021F031603080A070A07080A070808080A0A0F0F09AA372CA54C42"	/* unused1CA */
 };
 
 /* 72 map tiles of 8 x 8 pixels, 32 bytes each (8 rows of 4 bytes, one per plane) */
@@ -5105,1584 +3509,1814 @@ data 'Font' (16, "mapfont", purgeable, preload) {
 	$"F8FD FDF8 E0FB FBF1 C2E7 E7C7 E6FF FFEF"            /* ¯˝˝¯‡˚˚Ò¬ÁÁ«ÊˇˇÔ */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 20 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (160, "HIM00", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0014 0003"            /* ........... .... */
-	$"0000 0000 0003 8000 0000 0000 8000 0007"            /* ......Ä.....Ä... */
-	$"0000 1000 1007 C000 0000 0000 C000 000F"            /* ......¿.....¿... */
-	$"0001 3001 300F 4000 4000 C000 C000 100F"            /* ..0.0.@.@.¿.¿... */
-	$"1001 3001 300F 8000 0000 4000 4000 100B"            /* ..0.0.Ä...@.@... */
-	$"1001 3005 300F 8000 8000 C000 C000 400F"            /* ..0.0.Ä.Ä.¿.¿.@. */
-	$"6002 4002 200F C000 4000 4000 C000 101F"            /* `.@. .¿.@.@.¿... */
-	$"701E 101E 6001 C000 0000 0000 C000 0880"            /* p...`.¿.....¿..Ä */
-	$"78FF 0880 707F 0000 C000 0000 C000 0000"            /* xˇ.Äp...¿...¿... */
-	$"FBFF 0000 FBFF 0000 C000 0000 C000 0000"            /* ˚ˇ..˚ˇ..¿...¿... */
-	$"FFFF 0000 FFFF 0000 C000 0000 C000 4300"            /* ˇˇ..ˇˇ..¿...¿.C. */
-	$"7FFF 4300 3CFF 0000 C000 0000 C000 1F20"            /* .ˇC.<ˇ..¿...¿..  */
-	$"3FFF 1F20 20DF 0000 C000 0000 C000 0020"            /* ?ˇ.  ﬂ..¿...¿..  */
-	$"00FF 0020 00DF 4000 C000 4000 8000 0030"            /* .ˇ. .ﬂ@.¿.@.Ä..0 */
-	$"00FF 0030 00CF C000 C000 C000 0000 00F0"            /* .ˇ.0.œ¿.¿.¿.... */
-	$"00FF 00F0 000F 4000 C000 4000 8000 0070"            /* .ˇ...@.¿.@.Ä..p */
-	$"007F 0070 000F 0000 8000 0000 8000 006E"            /* ...p....Ä...Ä..n */
-	$"007F 006E 0011 8000 8000 8000 0000 004E"            /* ...n..Ä.Ä.Ä....N */
-	$"007F 004E 0031 8000 8000 8000 0000 001F"            /* ...N.1Ä.Ä.Ä..... */
-	$"0000 0060 001F 0000 0000 8000 0000 007F"            /* ...`......Ä..... */
-	$"0000 0000 007F 0000 0000 8000 0000 0003"            /* ..........Ä..... */
-	$"8000 1007 C000 300F C000 300F C000 300F"            /* Ä...¿.0.¿.0.¿.0. */
-	$"C000 600F C000 701F C000 78FF C000 FBFF"            /* ¿.`.¿.p.¿.xˇ¿.˚ˇ */
-	$"C000 FFFF C000 7FFF C000 3FFF C000 00FF"            /* ¿.ˇˇ¿..ˇ¿.?ˇ¿..ˇ */
-	$"C000 00FF C000 00FF C000 007F 8000 007F"            /* ¿..ˇ¿..ˇ¿...Ä... */
-	$"8000 007F 8000 007F 8000 007F 8000"                 /* Ä...Ä...Ä...Ä. */
+resource 'MSpr' (160, "HIM00", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 20,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0003 0000 0000 0003 8000 0000 0000 8000"            /* ........Ä.....Ä. */
+	$"0007 0000 1000 1007 C000 0000 0000 C000"            /* ........¿.....¿. */
+	$"000F 0001 3001 300F 4000 4000 C000 C000"            /* ....0.0.@.@.¿.¿. */
+	$"100F 1001 3001 300F 8000 0000 4000 4000"            /* ....0.0.Ä...@.@. */
+	$"100B 1001 3005 300F 8000 8000 C000 C000"            /* ....0.0.Ä.Ä.¿.¿. */
+	$"400F 6002 4002 200F C000 4000 4000 C000"            /* @.`.@. .¿.@.@.¿. */
+	$"101F 701E 101E 6001 C000 0000 0000 C000"            /* ..p...`.¿.....¿. */
+	$"0880 78FF 0880 707F 0000 C000 0000 C000"            /* .Äxˇ.Äp...¿...¿. */
+	$"0000 FBFF 0000 FBFF 0000 C000 0000 C000"            /* ..˚ˇ..˚ˇ..¿...¿. */
+	$"0000 FFFF 0000 FFFF 0000 C000 0000 C000"            /* ..ˇˇ..ˇˇ..¿...¿. */
+	$"4300 7FFF 4300 3CFF 0000 C000 0000 C000"            /* C..ˇC.<ˇ..¿...¿. */
+	$"1F20 3FFF 1F20 20DF 0000 C000 0000 C000"            /* . ?ˇ.  ﬂ..¿...¿. */
+	$"0020 00FF 0020 00DF 4000 C000 4000 8000"            /* . .ˇ. .ﬂ@.¿.@.Ä. */
+	$"0030 00FF 0030 00CF C000 C000 C000 0000"            /* .0.ˇ.0.œ¿.¿.¿... */
+	$"00F0 00FF 00F0 000F 4000 C000 4000 8000"            /* ..ˇ...@.¿.@.Ä. */
+	$"0070 007F 0070 000F 0000 8000 0000 8000"            /* .p...p....Ä...Ä. */
+	$"006E 007F 006E 0011 8000 8000 8000 0000"            /* .n...n..Ä.Ä.Ä... */
+	$"004E 007F 004E 0031 8000 8000 8000 0000"            /* .N...N.1Ä.Ä.Ä... */
+	$"001F 0000 0060 001F 0000 0000 8000 0000"            /* .....`......Ä... */
+	$"007F 0000 0000 007F 0000 0000 8000 0000"            /* ............Ä... */
+	$"0003 8000 1007 C000 300F C000 300F C000"            /* ..Ä...¿.0.¿.0.¿. */
+	$"300F C000 600F C000 701F C000 78FF C000"            /* 0.¿.`.¿.p.¿.xˇ¿. */
+	$"FBFF C000 FFFF C000 7FFF C000 3FFF C000"            /* ˚ˇ¿.ˇˇ¿..ˇ¿.?ˇ¿. */
+	$"00FF C000 00FF C000 00FF C000 007F 8000"            /* .ˇ¿..ˇ¿..ˇ¿...Ä. */
+	$"007F 8000 007F 8000 007F 8000 007F 8000"            /* ..Ä...Ä...Ä...Ä. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (161, "HIM01", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0015 000E"            /* ........... .... */
-	$"0000 0000 000E 0000 0000 0000 0000 001F"            /* ................ */
-	$"0000 0000 001F 0000 0000 0000 0000 003D"            /* ...............= */
-	$"0005 0007 003F 0000 0000 0000 0000 003E"            /* .....?.........> */
-	$"0004 0005 003D 0000 0000 0000 0000 002E"            /* .....=.......... */
-	$"0006 0017 003F 0000 0000 0000 0000 003F"            /* .....?.........? */
-	$"0009 0009 003F 0000 0000 0000 0000 003F"            /* .....?.........? */
-	$"0038 0038 0007 0000 0000 0000 0000 0001"            /* .8.8............ */
-	$"007F 0001 007E 8000 8000 8000 0000 0000"            /* .....~Ä.Ä.Ä..... */
-	$"03FF 0000 03FF 8000 8000 8000 0000 0000"            /* .ˇ...ˇÄ.Ä.Ä..... */
-	$"0FFF 0000 0FFF 0000 8000 0000 8000 0E00"            /* .ˇ...ˇ..Ä...Ä... */
-	$"3FFF 0E00 31FF 0000 8000 0000 8000 0E40"            /* ?ˇ..1ˇ..Ä...Ä..@ */
-	$"7FFF 0E40 71BF 0000 8000 0000 8000 1A40"            /* .ˇ.@qø..Ä...Ä..@ */
-	$"FFFF 1A40 E5BF 8000 8000 8000 0000 1841"            /* ˇˇ.@ÂøÄ.Ä.Ä....A */
-	$"F9FF 1841 E1BE 8000 8000 8000 0000 10A0"            /* ˘ˇ.A·æÄ.Ä.Ä....† */
-	$"F1FF 10A0 E15F 8000 8000 8000 0000 0070"            /* Òˇ.†·_Ä.Ä.Ä....p */
-	$"70FF 0070 708F 0000 0000 0000 0000 0079"            /* pˇ.ppè.........y */
-	$"70FF 0079 7086 0000 0000 0000 0000 00C9"            /* pˇ.ypÜ.........… */
-	$"10FF 00C9 1036 0000 0000 0000 0000 083E"            /* .ˇ.….6.........> */
-	$"0800 18C1 183E 0000 0000 0000 0000 08FE"            /* ...¡.>.........˛ */
-	$"0800 3801 38FE 0000 0000 0000 0000 0000"            /* ..8.8˛.......... */
-	$"0000 2000 2000 0000 0000 0000 0000 000E"            /* .. . ........... */
-	$"0000 001F 0000 003F 0000 003F 0000 003F"            /* .......?...?...? */
-	$"0000 003F 0000 003F 0000 007F 8000 03FF"            /* ...?...?....Ä..ˇ */
-	$"8000 0FFF 8000 3FFF 8000 7FFF 8000 FFFF"            /* Ä..ˇÄ.?ˇÄ..ˇÄ.ˇˇ */
-	$"8000 F9FF 8000 F1FF 8000 70FF 0000 70FF"            /* Ä.˘ˇÄ.ÒˇÄ.pˇ..pˇ */
-	$"0000 10FF 0000 18FF 0000 38FF 0000 2000"            /* ...ˇ...ˇ..8ˇ.. . */
-	$"0000"                                               /* .. */
+resource 'MSpr' (161, "HIM01", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"000E 0000 0000 000E 0000 0000 0000 0000"            /* ................ */
+	$"001F 0000 0000 001F 0000 0000 0000 0000"            /* ................ */
+	$"003D 0005 0007 003F 0000 0000 0000 0000"            /* .=.....?........ */
+	$"003E 0004 0005 003D 0000 0000 0000 0000"            /* .>.....=........ */
+	$"002E 0006 0017 003F 0000 0000 0000 0000"            /* .......?........ */
+	$"003F 0009 0009 003F 0000 0000 0000 0000"            /* .?.....?........ */
+	$"003F 0038 0038 0007 0000 0000 0000 0000"            /* .?.8.8.......... */
+	$"0001 007F 0001 007E 8000 8000 8000 0000"            /* .......~Ä.Ä.Ä... */
+	$"0000 03FF 0000 03FF 8000 8000 8000 0000"            /* ...ˇ...ˇÄ.Ä.Ä... */
+	$"0000 0FFF 0000 0FFF 0000 8000 0000 8000"            /* ...ˇ...ˇ..Ä...Ä. */
+	$"0E00 3FFF 0E00 31FF 0000 8000 0000 8000"            /* ..?ˇ..1ˇ..Ä...Ä. */
+	$"0E40 7FFF 0E40 71BF 0000 8000 0000 8000"            /* .@.ˇ.@qø..Ä...Ä. */
+	$"1A40 FFFF 1A40 E5BF 8000 8000 8000 0000"            /* .@ˇˇ.@ÂøÄ.Ä.Ä... */
+	$"1841 F9FF 1841 E1BE 8000 8000 8000 0000"            /* .A˘ˇ.A·æÄ.Ä.Ä... */
+	$"10A0 F1FF 10A0 E15F 8000 8000 8000 0000"            /* .†Òˇ.†·_Ä.Ä.Ä... */
+	$"0070 70FF 0070 708F 0000 0000 0000 0000"            /* .ppˇ.ppè........ */
+	$"0079 70FF 0079 7086 0000 0000 0000 0000"            /* .ypˇ.ypÜ........ */
+	$"00C9 10FF 00C9 1036 0000 0000 0000 0000"            /* .….ˇ.….6........ */
+	$"083E 0800 18C1 183E 0000 0000 0000 0000"            /* .>...¡.>........ */
+	$"08FE 0800 3801 38FE 0000 0000 0000 0000"            /* .˛..8.8˛........ */
+	$"0000 0000 2000 2000 0000 0000 0000 0000"            /* .... . ......... */
+	$"000E 0000 001F 0000 003F 0000 003F 0000"            /* .........?...?.. */
+	$"003F 0000 003F 0000 003F 0000 007F 8000"            /* .?...?...?....Ä. */
+	$"03FF 8000 0FFF 8000 3FFF 8000 7FFF 8000"            /* .ˇÄ..ˇÄ.?ˇÄ..ˇÄ. */
+	$"FFFF 8000 F9FF 8000 F1FF 8000 70FF 0000"            /* ˇˇÄ.˘ˇÄ.ÒˇÄ.pˇ.. */
+	$"70FF 0000 10FF 0000 18FF 0000 38FF 0000"            /* pˇ...ˇ...ˇ..8ˇ.. */
+	$"2000 0000"                                          /*  ... */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (162, "HIM02", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0015 0001"            /* ........... .... */
-	$"0000 0000 0001 C000 0000 0000 C000 0003"            /* ......¿.....¿... */
-	$"0000 0000 0003 E000 0000 0000 E000 0007"            /* ......‡.....‡... */
-	$"0000 0000 0007 A000 A000 E000 E000 0007"            /* ......†.†.‡.‡... */
-	$"0000 0000 0007 C000 8000 A000 A000 0005"            /* ......¿.Ä.†.†... */
-	$"0000 0002 0007 C000 C000 E000 E000 0007"            /* ......¿.¿.‡.‡... */
-	$"0001 0001 0007 E000 2000 2000 E000 0007"            /* ......‡. . .‡... */
-	$"0007 0007 0000 E000 0000 0000 E000 0020"            /* ......‡.....‡..  */
-	$"003F 0020 001F 3000 F000 3000 C000 0000"            /* .?. ..0..0.¿... */
-	$"00FF 0000 00FF 1000 F000 1000 E000 0300"            /* .ˇ...ˇ.....‡... */
-	$"03FF 0300 00FF 0000 F000 0000 F000 0400"            /* .ˇ...ˇ........ */
-	$"07FF 0400 03FF 0000 F000 0000 F000 0828"            /* .ˇ...ˇ.......( */
-	$"0FFF 0828 07D7 0000 F000 0000 F000 3168"            /* .ˇ.(.◊......1h */
-	$"3F7F 3168 0E17 1000 F000 1000 E000 6268"            /* ?.1h.......‡.bh */
-	$"7E7F 6268 1C17 2000 E000 2000 C000 C074"            /* ~.bh.. .‡. .¿.¿t */
-	$"FC7F C074 3C0B 0000 E000 0000 E000 C06E"            /* ¸.¿t<...‡...‡.¿n */
-	$"F87F C06E 3811 0000 C000 0000 C000 407C"            /* ¯.¿n8...¿...¿.@| */
-	$"707F 407C 3003 8000 8000 8000 0000 4064"            /* p.@|0.Ä.Ä.Ä...@d */
-	$"607F 4064 201B 8000 8000 8000 0000 401F"            /* `.@d .Ä.Ä.Ä...@. */
-	$"4000 6060 601F 0000 0000 8000 0000 007F"            /* @.```.....Ä..... */
-	$"0000 E000 E07F 0000 0000 8000 0000 4000"            /* ..‡.‡.....Ä...@. */
-	$"4000 C000 C000 0000 0000 0000 0000 0001"            /* @.¿.¿........... */
-	$"C000 0003 E000 0007 E000 0007 E000 0007"            /* ¿...‡...‡...‡... */
-	$"E000 0007 E000 0007 E000 003F F000 00FF"            /* ‡...‡...‡..?..ˇ */
-	$"F000 03FF F000 07FF F000 0FFF F000 3F7F"            /* ..ˇ..ˇ..ˇ.?. */
-	$"F000 7E7F E000 FC7F E000 F87F C000 707F"            /* .~.‡.¸.‡.¯.¿.p. */
-	$"8000 607F 8000 607F 8000 E07F 8000 C000"            /* Ä.`.Ä.`.Ä.‡.Ä.¿. */
-	$"0000"                                               /* .. */
+resource 'MSpr' (162, "HIM02", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0001 0000 0000 0001 C000 0000 0000 C000"            /* ........¿.....¿. */
+	$"0003 0000 0000 0003 E000 0000 0000 E000"            /* ........‡.....‡. */
+	$"0007 0000 0000 0007 A000 A000 E000 E000"            /* ........†.†.‡.‡. */
+	$"0007 0000 0000 0007 C000 8000 A000 A000"            /* ........¿.Ä.†.†. */
+	$"0005 0000 0002 0007 C000 C000 E000 E000"            /* ........¿.¿.‡.‡. */
+	$"0007 0001 0001 0007 E000 2000 2000 E000"            /* ........‡. . .‡. */
+	$"0007 0007 0007 0000 E000 0000 0000 E000"            /* ........‡.....‡. */
+	$"0020 003F 0020 001F 3000 F000 3000 C000"            /* . .?. ..0..0.¿. */
+	$"0000 00FF 0000 00FF 1000 F000 1000 E000"            /* ...ˇ...ˇ.....‡. */
+	$"0300 03FF 0300 00FF 0000 F000 0000 F000"            /* ...ˇ...ˇ...... */
+	$"0400 07FF 0400 03FF 0000 F000 0000 F000"            /* ...ˇ...ˇ...... */
+	$"0828 0FFF 0828 07D7 0000 F000 0000 F000"            /* .(.ˇ.(.◊...... */
+	$"3168 3F7F 3168 0E17 1000 F000 1000 E000"            /* 1h?.1h.......‡. */
+	$"6268 7E7F 6268 1C17 2000 E000 2000 C000"            /* bh~.bh.. .‡. .¿. */
+	$"C074 FC7F C074 3C0B 0000 E000 0000 E000"            /* ¿t¸.¿t<...‡...‡. */
+	$"C06E F87F C06E 3811 0000 C000 0000 C000"            /* ¿n¯.¿n8...¿...¿. */
+	$"407C 707F 407C 3003 8000 8000 8000 0000"            /* @|p.@|0.Ä.Ä.Ä... */
+	$"4064 607F 4064 201B 8000 8000 8000 0000"            /* @d`.@d .Ä.Ä.Ä... */
+	$"401F 4000 6060 601F 0000 0000 8000 0000"            /* @.@.```.....Ä... */
+	$"007F 0000 E000 E07F 0000 0000 8000 0000"            /* ....‡.‡.....Ä... */
+	$"4000 4000 C000 C000 0000 0000 0000 0000"            /* @.@.¿.¿......... */
+	$"0001 C000 0003 E000 0007 E000 0007 E000"            /* ..¿...‡...‡...‡. */
+	$"0007 E000 0007 E000 0007 E000 003F F000"            /* ..‡...‡...‡..?. */
+	$"00FF F000 03FF F000 07FF F000 0FFF F000"            /* .ˇ..ˇ..ˇ..ˇ. */
+	$"3F7F F000 7E7F E000 FC7F E000 F87F C000"            /* ?..~.‡.¸.‡.¯.¿. */
+	$"707F 8000 607F 8000 607F 8000 E07F 8000"            /* p.Ä.`.Ä.`.Ä.‡.Ä. */
+	$"C000 0000"                                          /* ¿... */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (1, 0), 32 x 20 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (163, "HIM03", locked, preload) {
-	$"0000 0000 0010 0001 0000 0020 0014 0000"            /* ........... .... */
-	$"0000 0000 0000 3800 0000 0000 3800 0000"            /* ......8.....8... */
-	$"0000 0000 0000 7C00 0000 0000 7C00 0000"            /* ......|.....|... */
-	$"0000 0000 0000 F400 1400 1C00 FC00 0000"            /* ......Ù.....¸... */
-	$"0000 0000 0000 F800 1000 1400 F400 0000"            /* ......¯.....Ù... */
-	$"0000 0000 0000 B800 1800 5C00 FC00 0000"            /* ......∏...\.¸... */
-	$"0000 0000 0000 FC00 2400 2400 FC00 0003"            /* ......¸.$.$.¸... */
-	$"0003 0003 0000 FC00 E000 E000 1C00 003C"            /* ......¸.‡.‡....< */
-	$"003F 003C 0003 0000 FC00 0000 FC00 01C0"            /* .?.<....¸...¸..¿ */
-	$"01FF 01C0 003F 0000 FC00 0000 FC00 000C"            /* .ˇ.¿.?..¸...¸... */
-	$"0FFF 000C 0FF3 0000 FC00 0000 FC00 2010"            /* .ˇ...Û..¸...¸. . */
-	$"3FFF 2010 1FEF 0000 FC00 0000 FC00 0030"            /* ?ˇ ..Ô..¸...¸..0 */
-	$"3FBF 0030 3F8F 0000 FC00 0000 FC00 0020"            /* ?ø.0?è..¸...¸..  */
-	$"7E3F 0020 7E1F 8400 FC00 8400 7800 4403"            /* ~?. ~.Ñ.¸.Ñ.x.D. */
-	$"7C3F 4403 383C 0C00 FC00 0C00 F000 1815"            /* |?D.8<..¸...... */
-	$"183F 3815 202A 0400 FC00 0400 F800 0057"            /* .?8. *..¸...¯..W */
-	$"007F 6057 6028 0800 F800 0800 F000 005E"            /* ..`W`(..¯.....^ */
-	$"007F C05E C021 7000 F000 7000 8000 007E"            /* ..¿^¿!p..p.Ä..~ */
-	$"007F 807E 8001 C000 C000 C000 0000 001F"            /* ..Ä~Ä.¿.¿.¿..... */
-	$"0000 0060 001F 0000 0000 8000 0000 007F"            /* ...`......Ä..... */
-	$"0000 0000 007F 0000 0000 8000 0000 0000"            /* ..........Ä..... */
-	$"3800 0000 7C00 0000 FC00 0000 FC00 0000"            /* 8...|...¸...¸... */
-	$"FC00 0000 FC00 0003 FC00 003F FC00 01FF"            /* ¸...¸...¸..?¸..ˇ */
-	$"FC00 0FFF FC00 3FFF FC00 3FBF FC00 7E3F"            /* ¸..ˇ¸.?ˇ¸.?ø¸.~? */
-	$"FC00 7C3F FC00 383F FC00 607F F800 C07F"            /* ¸.|?¸.8?¸.`.¯.¿. */
-	$"F000 807F C000 007F 8000 007F 8000"                 /* .Ä.¿...Ä...Ä. */
+resource 'MSpr' (163, "HIM03", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	1, 0,                                      /* hotspot x, y */
+	32, 20,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 3800 0000 0000 3800"            /* ........8.....8. */
+	$"0000 0000 0000 0000 7C00 0000 0000 7C00"            /* ........|.....|. */
+	$"0000 0000 0000 0000 F400 1400 1C00 FC00"            /* ........Ù.....¸. */
+	$"0000 0000 0000 0000 F800 1000 1400 F400"            /* ........¯.....Ù. */
+	$"0000 0000 0000 0000 B800 1800 5C00 FC00"            /* ........∏...\.¸. */
+	$"0000 0000 0000 0000 FC00 2400 2400 FC00"            /* ........¸.$.$.¸. */
+	$"0003 0003 0003 0000 FC00 E000 E000 1C00"            /* ........¸.‡.‡... */
+	$"003C 003F 003C 0003 0000 FC00 0000 FC00"            /* .<.?.<....¸...¸. */
+	$"01C0 01FF 01C0 003F 0000 FC00 0000 FC00"            /* .¿.ˇ.¿.?..¸...¸. */
+	$"000C 0FFF 000C 0FF3 0000 FC00 0000 FC00"            /* ...ˇ...Û..¸...¸. */
+	$"2010 3FFF 2010 1FEF 0000 FC00 0000 FC00"            /*  .?ˇ ..Ô..¸...¸. */
+	$"0030 3FBF 0030 3F8F 0000 FC00 0000 FC00"            /* .0?ø.0?è..¸...¸. */
+	$"0020 7E3F 0020 7E1F 8400 FC00 8400 7800"            /* . ~?. ~.Ñ.¸.Ñ.x. */
+	$"4403 7C3F 4403 383C 0C00 FC00 0C00 F000"            /* D.|?D.8<..¸.... */
+	$"1815 183F 3815 202A 0400 FC00 0400 F800"            /* ...?8. *..¸...¯. */
+	$"0057 007F 6057 6028 0800 F800 0800 F000"            /* .W..`W`(..¯.... */
+	$"005E 007F C05E C021 7000 F000 7000 8000"            /* .^..¿^¿!p..p.Ä. */
+	$"007E 007F 807E 8001 C000 C000 C000 0000"            /* .~..Ä~Ä.¿.¿.¿... */
+	$"001F 0000 0060 001F 0000 0000 8000 0000"            /* .....`......Ä... */
+	$"007F 0000 0000 007F 0000 0000 8000 0000"            /* ............Ä... */
+	$"0000 3800 0000 7C00 0000 FC00 0000 FC00"            /* ..8...|...¸...¸. */
+	$"0000 FC00 0000 FC00 0003 FC00 003F FC00"            /* ..¸...¸...¸..?¸. */
+	$"01FF FC00 0FFF FC00 3FFF FC00 3FBF FC00"            /* .ˇ¸..ˇ¸.?ˇ¸.?ø¸. */
+	$"7E3F FC00 7C3F FC00 383F FC00 607F F800"            /* ~?¸.|?¸.8?¸.`.¯. */
+	$"C07F F000 807F C000 007F 8000 007F 8000"            /* ¿..Ä.¿...Ä...Ä. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 15 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (164, "HIM04", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 000F 0000"            /* ........... .... */
-	$"0000 0000 0000 0100 0100 0100 0000 0000"            /* ................ */
-	$"0000 0000 0000 0200 0200 0200 0000 0000"            /* ................ */
-	$"0000 0000 0000 0400 0400 0400 0000 0000"            /* ................ */
-	$"0000 0000 0000 0800 0800 0800 0000 0000"            /* ................ */
-	$"0000 0000 0000 1000 1000 1000 0000 0000"            /* ................ */
-	$"0000 0000 0000 2000 2000 2000 0000 0000"            /* ...... . . ..... */
-	$"2000 0000 2000 4000 4000 4000 0000 0002"            /*  ... .@.@.@..... */
-	$"7002 0002 7002 8000 8000 8000 0000 0003"            /* p...p.Ä.Ä.Ä..... */
-	$"7803 0003 7803 0000 0000 0000 0000 4001"            /* x...x.........@. */
-	$"7801 4007 3807 C000 C000 C000 C000 4000"            /* x.@.8.¿.¿.¿.¿.@. */
-	$"7C00 4007 3C07 0000 0000 0000 0000 3102"            /* |.@.<.........1. */
-	$"3FFA 3106 0EFE 0000 0000 0000 0000 3C38"            /* ?˙1..˛........<8 */
-	$"3FF8 3C38 03C0 0000 0000 0000 0000 00F0"            /* ?¯<8.¿......... */
-	$"0FF0 00F0 0F00 0000 0000 0000 0000 07C0"            /* .............¿ */
-	$"07C0 07C0 0000 0000 0000 0000 0000 0000"            /* .¿.¿............ */
-	$"0100 0000 0200 0000 0400 0000 0800 0000"            /* ................ */
-	$"1000 0000 2000 2000 4000 7002 8000 7803"            /* .... . .@.p.Ä.x. */
-	$"0000 7807 C000 7C07 0000 3FFE 0000 3FF8"            /* ..x.¿.|...?˛..?¯ */
-	$"0000 0FF0 0000 07C0 0000"                           /* ......¿.. */
+resource 'MSpr' (164, "HIM04", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 15,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 0100 0100 0100 0000"            /* ................ */
+	$"0000 0000 0000 0000 0200 0200 0200 0000"            /* ................ */
+	$"0000 0000 0000 0000 0400 0400 0400 0000"            /* ................ */
+	$"0000 0000 0000 0000 0800 0800 0800 0000"            /* ................ */
+	$"0000 0000 0000 0000 1000 1000 1000 0000"            /* ................ */
+	$"0000 0000 0000 0000 2000 2000 2000 0000"            /* ........ . . ... */
+	$"0000 2000 0000 2000 4000 4000 4000 0000"            /* .. ... .@.@.@... */
+	$"0002 7002 0002 7002 8000 8000 8000 0000"            /* ..p...p.Ä.Ä.Ä... */
+	$"0003 7803 0003 7803 0000 0000 0000 0000"            /* ..x...x......... */
+	$"4001 7801 4007 3807 C000 C000 C000 C000"            /* @.x.@.8.¿.¿.¿.¿. */
+	$"4000 7C00 4007 3C07 0000 0000 0000 0000"            /* @.|.@.<......... */
+	$"3102 3FFA 3106 0EFE 0000 0000 0000 0000"            /* 1.?˙1..˛........ */
+	$"3C38 3FF8 3C38 03C0 0000 0000 0000 0000"            /* <8?¯<8.¿........ */
+	$"00F0 0FF0 00F0 0F00 0000 0000 0000 0000"            /* ............. */
+	$"07C0 07C0 07C0 0000 0000 0000 0000 0000"            /* .¿.¿.¿.......... */
+	$"0000 0100 0000 0200 0000 0400 0000 0800"            /* ................ */
+	$"0000 1000 0000 2000 2000 4000 7002 8000"            /* ...... . .@.p.Ä. */
+	$"7803 0000 7807 C000 7C07 0000 3FFE 0000"            /* x...x.¿.|...?˛.. */
+	$"3FF8 0000 0FF0 0000 07C0 0000"                      /* ?¯......¿.. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 17 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (165, "HIM05", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0011 6000"            /* ........... ..`. */
-	$"6000 6000 0000 0000 0000 0000 0000 1800"            /* `.`............. */
-	$"1800 1800 0000 0000 0000 0000 0000 0600"            /* ................ */
-	$"0600 0600 0000 0000 0000 0000 0000 0180"            /* ...............Ä */
-	$"0180 0180 0000 0000 0000 0000 0000 0060"            /* .Ä.Ä...........` */
-	$"0060 0060 0000 0000 0000 0000 0000 001A"            /* .`.`............ */
-	$"001A 001A 0002 0000 0000 0000 0000 000C"            /* ................ */
-	$"000C 000F 000F 0000 0000 0000 0000 0008"            /* ................ */
-	$"0008 000F 000F 0000 0000 0000 0000 0004"            /* ................ */
-	$"0004 0006 0002 0000 0000 0000 0000 0002"            /* ................ */
-	$"0002 0002 0000 0000 0000 0000 0000 0001"            /* ................ */
-	$"0007 0001 0006 0000 0000 0000 0000 0001"            /* ................ */
-	$"000F 0001 000E 0000 0000 0000 0000 0001"            /* ................ */
-	$"001F 0001 001E 0000 0000 0000 0000 06C2"            /* ...............¬ */
-	$"07FE 06C2 013C 0000 0000 0000 0000 0000"            /* .˛.¬.<.......... */
-	$"07FC 0000 07FC 0000 0000 0000 0000 0070"            /* .¸...¸.........p */
-	$"07F0 0070 0780 0000 0000 0000 0000 07C0"            /* ..p.Ä.........¿ */
-	$"07C0 07C0 0000 0000 0000 0000 0000 6000"            /* .¿.¿..........`. */
-	$"0000 1800 0000 0600 0000 0180 0000 0060"            /* ...........Ä...` */
-	$"0000 001A 0000 000F 0000 000F 0000 0006"            /* ................ */
-	$"0000 0002 0000 0007 0000 000F 0000 001F"            /* ................ */
-	$"0000 07FE 0000 07FC 0000 07F0 0000 07C0"            /* ...˛...¸......¿ */
-	$"0000"                                               /* .. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 19 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (166, "HIM06", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0013 C000"            /* ........... ..¿. */
-	$"C000 C000 0000 0000 0000 0000 0000 3800"            /* ¿.¿...........8. */
-	$"3800 3800 0000 0000 0000 0000 0000 0600"            /* 8.8............. */
-	$"0600 0600 0000 0000 0000 0000 0000 01C0"            /* ...............¿ */
-	$"01C0 01C0 0000 0000 0000 0000 0000 003C"            /* .¿.¿...........< */
-	$"003C 003C 000C 0000 0000 0000 0000 0018"            /* .<.<............ */
-	$"0018 001E 001E 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0007 0007 0000 0000 0000 0000 0001"            /* ................ */
-	$"0001 0007 0007 8000 8000 8000 8000 0001"            /* ......Ä.Ä.Ä.Ä... */
-	$"0001 0001 0000 8000 8000 8000 0000 0000"            /* ......Ä.Ä.Ä..... */
-	$"0001 0000 0001 0000 C000 0000 C000 0001"            /* ........¿...¿... */
-	$"0001 0001 0000 0000 E000 0000 E000 0000"            /* ........‡...‡... */
-	$"0000 0000 0000 0000 F000 0000 F000 0000"            /* .............. */
-	$"0000 0000 0000 8000 F000 8000 7000 0000"            /* ......Ä..Ä.p... */
-	$"0000 0000 0000 C000 F800 C000 3800 0001"            /* ......¿.¯.¿.8... */
-	$"0001 0001 0000 4000 F800 4000 B800 0008"            /* ......@.¯.@.∏... */
-	$"000F 0008 0007 1000 F000 1000 E000 0008"            /* ...........‡... */
-	$"000F 0008 0007 0000 E000 0000 E000 000A"            /* ........‡...‡... */
-	$"000F 000A 0005 4000 C000 4000 8000 0005"            /* ......@.¿.@.Ä... */
-	$"0007 0005 0002 0000 0000 0000 0000 C000"            /* ..............¿. */
-	$"0000 3800 0000 0600 0000 01C0 0000 003C"            /* ..8........¿...< */
-	$"0000 001E 0000 0007 0000 0007 8000 0001"            /* ............Ä... */
-	$"8000 0001 C000 0001 E000 0000 F000 0000"            /* Ä...¿...‡...... */
-	$"F000 0000 F800 0001 F800 000F F000 000F"            /* ...¯...¯...... */
-	$"E000 000F C000 0007 0000"                           /* ‡...¿..... */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 17 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (167, "HIM07", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0011 6000"            /* ........... ..`. */
-	$"6000 6000 0000 0000 0000 0000 0000 1C00"            /* `.`............. */
-	$"1C00 1C00 0000 0000 0000 0000 0000 0380"            /* ...............Ä */
-	$"0380 0380 0000 0000 0000 0000 0000 0070"            /* .Ä.Ä...........p */
-	$"0070 0070 0000 0000 0000 0000 0000 000F"            /* .p.p............ */
-	$"000F 000F 0001 8000 8000 8000 8000 0003"            /* ......Ä.Ä.Ä.Ä... */
-	$"0003 0003 0003 8000 8000 C000 C000 0001"            /* ......Ä.Ä.¿.¿... */
-	$"0001 0001 0001 0000 0000 C000 C000 0000"            /* ..........¿.¿... */
-	$"0000 0000 0000 0000 0000 C000 C000 0000"            /* ..........¿.¿... */
-	$"0000 0000 0000 0000 0000 4000 4000 0000"            /* ..........@.@... */
-	$"0000 0000 0000 8000 C000 8000 4000 0000"            /* ......Ä.¿.Ä.@... */
-	$"0000 0000 0000 A000 E000 A000 4000 0001"            /* ......†.‡.†.@... */
-	$"0001 0001 0000 0000 E000 0000 E000 0022"            /* ........‡...‡.." */
-	$"003F 0022 001D 2000 E000 2000 C000 0002"            /* .?.".. .‡. .¿... */
-	$"003F 0002 003D 2000 E000 2000 C000 000B"            /* .?...= .‡. .¿... */
-	$"003F 000B 0034 C000 C000 C000 0000 003E"            /* .?...4¿.¿.¿....> */
-	$"003E 003E 0000 0000 0000 0000 0000 0020"            /* .>.>...........  */
-	$"0020 0020 0000 0000 0000 0000 0000 6000"            /* . . ..........`. */
-	$"0000 1C00 0000 0380 0000 0070 0000 000F"            /* .......Ä...p.... */
-	$"8000 0003 C000 0001 C000 0000 C000 0000"            /* Ä...¿...¿...¿... */
-	$"4000 0000 C000 0000 E000 0001 E000 003F"            /* @...¿...‡...‡..? */
-	$"E000 003F E000 003F C000 003E 0000 0020"            /* ‡..?‡..?¿..>...  */
-	$"0000"                                               /* .. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (1, 0), 32 x 19 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (168, "HIM08", locked, preload) {
-	$"0000 0000 0010 0001 0000 0020 0013 0000"            /* ........... .... */
-	$"0000 0000 0000 4000 4000 4000 0000 0000"            /* ......@.@.@..... */
-	$"0000 0000 0000 8000 8000 8000 0000 0000"            /* ......Ä.Ä.Ä..... */
-	$"0000 0000 0000 8000 8000 8000 0000 0001"            /* ......Ä.Ä.Ä..... */
-	$"0001 0001 0000 0000 0000 0000 0000 0001"            /* ................ */
-	$"0001 0001 0000 0000 0000 0000 0000 0002"            /* ................ */
-	$"0002 0002 0000 0000 0000 0000 0000 0002"            /* ................ */
-	$"0002 0002 0000 0000 0000 0000 0000 0004"            /* ................ */
-	$"0004 0004 0000 0000 0000 0000 0000 0004"            /* ................ */
-	$"0004 0004 0000 0000 0000 0000 0000 001C"            /* ................ */
-	$"001C 001C 001C 0000 0000 0000 0000 000E"            /* ................ */
-	$"000E 001E 001E 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0038 0038 0000 0000 0000 0000 0000"            /* ...8.8.......... */
-	$"0000 0030 0030 0000 0000 0000 0000 0020"            /* ...0.0.........  */
-	$"00E0 0020 00C0 0000 0000 0000 0000 0060"            /* .‡. .¿.........` */
-	$"03E0 0060 0380 0000 0000 0000 0000 0080"            /* .‡.`.Ä.........Ä */
-	$"1F80 0080 1F00 0000 0000 0000 0000 0080"            /* .Ä.Ä...........Ä */
-	$"7F80 0080 7F00 0000 0000 0000 0000 3700"            /* .Ä.Ä..........7. */
-	$"7F00 3700 4800 0000 0000 0000 0000 4400"            /* ..7.H.........D. */
-	$"7C00 4400 3800 0000 0000 0000 0000 0000"            /* |.D.8........... */
-	$"4000 0000 8000 0000 8000 0001 0000 0001"            /* @...Ä...Ä....... */
-	$"0000 0002 0000 0002 0000 0004 0000 0004"            /* ................ */
-	$"0000 001C 0000 001E 0000 0038 0000 0030"            /* ...........8...0 */
-	$"0000 00E0 0000 03E0 0000 1F80 0000 7F80"            /* ...‡...‡...Ä...Ä */
-	$"0000 7F00 0000 7C00 0000"                           /* ......|... */
-};
-
-/* sprite: BitMap rowBytes 24, hotspot (0, 0), 48 x 5 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (169, "HIM09", locked, preload) {
-	$"0000 0000 0018 0000 0000 0030 0005 7000"            /* ...........0..p. */
-	$"F000 7000 8000 0000 0000 0000 0000 0000"            /* .p.Ä........... */
-	$"0000 0000 0000 603D FFFF 603D 9FC2 0800"            /* ......`=ˇˇ`=ü¬.. */
-	$"0800 0800 0800 0000 0000 0000 0000 6001"            /* ..............`. */
-	$"FFFF 6001 9FFE 8FFF 8FFF FFFF 7C00 F000"            /* ˇˇ`.ü˛èˇèˇˇˇ|.. */
-	$"F000 F000 0000 FFE0 FFFF FFE0 001F 0800"            /* ....ˇ‡ˇˇˇ‡.... */
-	$"0800 7800 7800 0000 0000 0000 0000 00F0"            /* ..x.x.......... */
-	$"0FF0 00F0 0F00 0000 0000 0000 0000 0000"            /* .............. */
-	$"0000 0000 0000 F000 0000 0000 FFFF 0800"            /* ...........ˇˇ.. */
-	$"0000 FFFF FFFF F000 FFFF 7800 0000 0FF0"            /* ..ˇˇˇˇ.ˇˇx.... */
-	$"0000 0000"                                          /* .... */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 18 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (170, "HIM0A", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0012 7000"            /* ........... ..p. */
-	$"F000 7000 8000 0000 0000 0000 0000 0200"            /* .p.Ä........... */
-	$"FE00 0200 FC00 0000 0000 0000 0000 0000"            /* ˛...¸........... */
-	$"FF80 0000 FF80 0000 0000 0000 0000 0880"            /* ˇÄ..ˇÄ.........Ä */
-	$"FFC0 0880 F740 0000 0000 0000 0000 0C00"            /* ˇ¿.Ä˜@.......... */
-	$"0FC0 0C00 03C0 0000 0000 0000 0000 0080"            /* .¿...¿.........Ä */
-	$"01E0 0080 0160 0000 0000 0000 0000 0000"            /* .‡.Ä.`.......... */
-	$"00C0 0020 00E0 0000 0000 0000 0000 0004"            /* .¿. .‡.......... */
-	$"0004 003C 003C 0000 0000 0000 0000 000C"            /* ...<.<.......... */
-	$"000C 001C 001C 0000 0000 0000 0000 001C"            /* ................ */
-	$"001C 001C 0018 0000 0000 0000 0000 0002"            /* ................ */
-	$"0002 0002 0000 0000 0000 0000 0000 0001"            /* ................ */
-	$"0001 0001 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 8000 8000 8000 0000 0000"            /* ......Ä.Ä.Ä..... */
-	$"0000 0000 0000 4000 4000 4000 0000 0000"            /* ......@.@.@..... */
-	$"0000 0000 0000 2000 2000 2000 0000 0000"            /* ...... . . ..... */
-	$"0000 0000 0000 1000 1000 1000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0800 0800 0800 0000 0000"            /* ................ */
-	$"0000 0000 0000 0400 0400 0400 0000 F000"            /* ............... */
-	$"0000 FE00 0000 FF80 0000 FFC0 0000 0FC0"            /* ..˛...ˇÄ..ˇ¿...¿ */
-	$"0000 01E0 0000 00E0 0000 003C 0000 001C"            /* ...‡...‡...<.... */
-	$"0000 001C 0000 0002 0000 0001 0000 0000"            /* ................ */
-	$"8000 0000 4000 0000 2000 0000 1000 0000"            /* Ä...@... ....... */
-	$"0800 0000 0400"                                     /* ...... */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (6, 0), 16 x 18 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (171, "HIM0B", locked, preload) {
-	$"0000 0000 0008 0006 0000 0010 0012 8000"            /* ..............Ä. */
-	$"8000 8000 0000 4000 4000 4000 0000 2000"            /* Ä.Ä...@.@.@... . */
-	$"2000 2000 0000 1000 1000 1000 0000 0800"            /*  . ............. */
-	$"0800 0800 0000 0400 0400 0400 0000 0200"            /* ................ */
-	$"0200 0200 0000 0100 0100 0100 0000 00E0"            /* ...............‡ */
-	$"00E0 00E0 0060 00C0 00C0 00E0 00E0 0080"            /* .‡.‡.`.¿.¿.‡.‡.Ä */
-	$"0080 00E0 00E0 0008 0038 0008 0030 0024"            /* .Ä.‡.‡...8...0.$ */
-	$"003C 0024 0018 0002 001E 0002 001C 0010"            /* .<.$............ */
-	$"001E 0010 000E 0078 07FE 0078 0786 0408"            /* .......x.˛.x.Ü.. */
-	$"07FC 0408 03F4 04A0 07E0 04A0 0340 8000"            /* .¸...Ù.†.‡.†.@Ä. */
-	$"4000 2000 1000 0800 0400 0200 0100 00E0"            /* @. ............‡ */
-	$"00E0 00E0 0038 003C 001E 001E 07FE 07FC"            /* .‡.‡.8.<.....˛.¸ */
-	$"07E0"                                               /* .‡ */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (5, 0), 16 x 10 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (172, "HIM0C", locked, preload) {
-	$"0000 0000 0008 0005 0000 0010 000A 8000"            /* ..............Ä. */
-	$"8000 8000 8000 0000 0000 C000 C000 4700"            /* Ä.Ä.Ä.....¿.¿.G. */
-	$"7F00 C700 B800 F840 FFC0 F840 0780 0000"            /* ..«.∏.¯@ˇ¿¯@.Ä.. */
-	$"FFC0 0000 FFC0 0000 FF00 0000 FF00 0000"            /* ˇ¿..ˇ¿..ˇ...ˇ... */
-	$"E000 0000 E000 0000 C000 0000 C000 0000"            /* ‡...‡...¿...¿... */
-	$"C000 0000 C000 0000 8000 0000 8000 8000"            /* ¿...¿...Ä...Ä.Ä. */
-	$"C000 FF00 FFC0 FFC0 FF00 E000 C000 C000"            /* ¿.ˇ.ˇ¿ˇ¿ˇ.‡.¿.¿. */
-	$"8000"                                               /* Ä. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 15 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (173, "HIM0D", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 000F 8000"            /* ........... ..Ä. */
-	$"C000 8000 4000 0000 0000 0000 0000 0000"            /* ¿.Ä.@........... */
-	$"E000 0000 E000 0000 0000 0000 0000 4000"            /* ‡...‡.........@. */
-	$"F800 4000 B800 0000 0000 0000 0000 5200"            /* ¯.@.∏.........R. */
-	$"FE00 5200 AC00 0000 0000 0000 0000 6080"            /* ˛.R.¨.........`Ä */
-	$"7F80 6080 1F00 0000 0000 0000 0000 1000"            /* .Ä`Ä............ */
-	$"1FC0 1000 0FC0 0000 0000 0000 0000 0840"            /* .¿...¿.........@ */
-	$"0FC0 0840 0780 0000 0000 0000 0000 0204"            /* .¿.@.Ä.......... */
-	$"03C4 023C 01FC 0000 0000 0000 0000 000C"            /* .ƒ.<.¸.......... */
-	$"000C 003C 003C 0000 0000 0000 0000 001C"            /* ...<.<.......... */
-	$"001C 001C 0018 0000 0000 0000 0000 0003"            /* ................ */
-	$"0003 0003 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 C000 C000 C000 0000 0000"            /* ......¿.¿.¿..... */
-	$"0000 0000 0000 3000 3000 3000 0000 0000"            /* ......0.0.0..... */
-	$"0000 0000 0000 0C00 0C00 0C00 0000 0000"            /* ................ */
-	$"0000 0000 0000 0300 0300 0300 0000 C000"            /* ..............¿. */
-	$"0000 E000 0000 F800 0000 FE00 0000 7F80"            /* ..‡...¯...˛....Ä */
-	$"0000 1FC0 0000 0FC0 0000 03FC 0000 003C"            /* ...¿...¿...¸...< */
-	$"0000 001C 0000 0003 0000 0000 C000 0000"            /* ............¿... */
-	$"3000 0000 0C00 0000 0300"                           /* 0......... */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (1, 0), 32 x 17 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (174, "HIM0E", locked, preload) {
-	$"0000 0000 0010 0001 0000 0020 0011 6000"            /* ........... ..`. */
-	$"F800 6000 9800 0000 0000 0000 0000 0200"            /* ¯.`.ò........... */
-	$"FE00 0200 FC00 0000 0000 0000 0000 8080"            /* ˛...¸.........ÄÄ */
-	$"FF80 8080 7F00 0000 0000 0000 0000 0000"            /* ˇÄÄÄ............ */
-	$"1FC0 0000 1FC0 0000 0000 0000 0000 0000"            /* .¿...¿.......... */
-	$"07E0 0000 07E0 0000 0000 0000 0000 0020"            /* .‡...‡.........  */
-	$"01E0 0020 01C0 0000 0000 0000 0000 0004"            /* .‡. .¿.......... */
-	$"0004 003C 003C 0000 0000 0000 0000 000C"            /* ...<.<.......... */
-	$"000C 003C 003C 0000 0000 0000 0000 001C"            /* ...<.<.......... */
-	$"001C 001C 0018 0000 0000 0000 0000 0002"            /* ................ */
-	$"0002 0002 0000 0000 0000 0000 0000 0001"            /* ................ */
-	$"0001 0001 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 8000 8000 8000 0000 0000"            /* ......Ä.Ä.Ä..... */
-	$"0000 0000 0000 4000 4000 4000 0000 0000"            /* ......@.@.@..... */
-	$"0000 0000 0000 2000 2000 2000 0000 0000"            /* ...... . . ..... */
-	$"0000 0000 0000 1000 1000 1000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0800 0800 0800 0000 0000"            /* ................ */
-	$"0000 0000 0000 0400 0400 0400 0000 F800"            /* ..............¯. */
-	$"0000 FE00 0000 FF80 0000 1FC0 0000 07E0"            /* ..˛...ˇÄ...¿...‡ */
-	$"0000 01E0 0000 003C 0000 003C 0000 001C"            /* ...‡...<...<.... */
-	$"0000 0002 0000 0001 0000 0000 8000 0000"            /* ............Ä... */
-	$"4000 0000 2000 0000 1000 0000 0800 0000"            /* @... ........... */
-	$"0400"                                               /* .. */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (1, 0), 16 x 15 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (175, "HIM0F", locked, preload) {
-	$"0000 0000 0008 0001 0000 0010 000F 6000"            /* ..............`. */
-	$"6000 6000 0000 7000 7000 7000 0000 1800"            /* `.`...p.p.p..... */
-	$"7800 1800 6000 0800 7800 0800 7000 6000"            /* x...`...x...p.`. */
-	$"7C00 6000 1C00 3C00 3E00 3C00 0200 1000"            /* |.`...<.>.<..... */
-	$"1E00 1000 0E00 0000 0F00 0000 0F00 0800"            /* ................ */
-	$"0F00 0800 0700 0800 0E00 0800 0600 0000"            /* ................ */
-	$"0000 1800 1800 3000 3000 3800 3800 3000"            /* ......0.0.8.8.0. */
-	$"3000 3800 3800 2000 2000 2000 0000 4000"            /* 0.8.8. . . ...@. */
-	$"4000 4000 0000 6000 7000 7800 7800 7C00"            /* @.@...`.p.x.x.|. */
-	$"3E00 1E00 0F00 0F00 0E00 1800 3800 3800"            /* >...........8.8. */
-	$"2000 4000"                                          /*  .@. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 1), 32 x 19 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (176, "HIM10", locked, preload) {
-	$"0000 0000 0010 0000 0001 0020 0013 0000"            /* ........... .... */
-	$"0000 0000 0000 0000 4000 0000 4000 0000"            /* ........@...@... */
-	$"0000 0000 0000 2000 6000 2000 4000 0000"            /* ...... .`. .@... */
-	$"0000 0000 0000 0000 6000 0000 6000 0000"            /* ........`...`... */
-	$"0000 0000 0000 1000 7000 1000 6000 0000"            /* ........p...`... */
-	$"0000 0000 0000 6000 7000 6000 1000 0000"            /* ......`.p.`..... */
-	$"0000 0000 0000 4800 7800 4800 3000 0000"            /* ......H.x.H.0... */
-	$"0000 0000 0000 4000 7800 4000 3800 0000"            /* ......@.x.@.8... */
-	$"0000 0000 0000 0000 7800 0000 7800 0000"            /* ........x...x... */
-	$"0000 0000 0000 8000 F000 8000 7000 0000"            /* ......Ä..Ä.p... */
-	$"0000 0000 0000 9000 F000 9000 6000 0000"            /* ......ê..ê.`... */
-	$"0000 0000 0000 4000 C000 4000 8000 0000"            /* ......@.¿.@.Ä... */
-	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 0000 0000 0600"            /* ................ */
-	$"0600 0600 0000 0000 0000 0000 0000 1800"            /* ................ */
-	$"1800 1800 0000 0000 0000 0000 0000 6000"            /* ..............`. */
-	$"6000 6000 0000 0000 0000 0000 0000 0000"            /* `.`............. */
-	$"4000 0000 6000 0000 6000 0000 7000 0000"            /* @...`...`...p... */
-	$"7000 0000 7800 0000 7800 0000 7800 0000"            /* p...x...x...x... */
-	$"F000 0000 F000 0000 C000 0000 0000 0000"            /* ......¿....... */
-	$"0000 0000 0000 0000 0000 0000 0000 0600"            /* ................ */
-	$"0000 1800 0000 6000 0000"                           /* ......`... */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (2, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (177, "HIM11", locked, preload) {
-	$"0000 0000 0010 0002 0000 0020 0015 1000"            /* ........... .... */
-	$"7000 1000 6000 0000 0000 0000 0000 0400"            /* p...`........... */
-	$"3C00 0400 3800 0000 0000 0000 0000 2400"            /* <...8.........$. */
-	$"3F00 2400 1B00 0000 0000 0000 0000 2040"            /* ?.$........... @ */
-	$"3FC0 2040 1F80 0000 0000 0000 0000 0800"            /* ?¿ @.Ä.......... */
-	$"0FE0 0800 07E0 0000 0000 0000 0000 0110"            /* .‡...‡.......... */
-	$"03F0 0110 02E0 0000 0000 0000 0000 0188"            /* ....‡.........à */
-	$"01F8 0188 0070 0000 0000 0000 0000 0088"            /* .¯.à.p.........à */
-	$"00F8 0088 0070 0000 0000 0000 0000 0070"            /* .¯.à.p.........p */
-	$"0078 0070 0008 0000 0000 0000 0000 0000"            /* .x.p............ */
-	$"0000 0018 0018 0000 0000 0000 0000 0002"            /* ................ */
-	$"0002 001E 001E 0000 0000 0000 0000 0006"            /* ................ */
-	$"0006 001E 001E 0000 0000 0000 0000 000E"            /* ................ */
-	$"000E 000E 000C 0000 0000 0000 0000 0001"            /* ................ */
-	$"0001 0001 0000 0000 0000 0000 0000 0001"            /* ................ */
-	$"0001 0001 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 8000 8000 8000 0000 0000"            /* ......Ä.Ä.Ä..... */
-	$"0000 0000 0000 8000 8000 8000 0000 0000"            /* ......Ä.Ä.Ä..... */
-	$"0000 0000 0000 4000 4000 4000 0000 0000"            /* ......@.@.@..... */
-	$"0000 0000 0000 4000 4000 4000 0000 0000"            /* ......@.@.@..... */
-	$"0000 0000 0000 2000 2000 2000 0000 0000"            /* ...... . . ..... */
-	$"0000 0000 0000 2000 2000 2000 0000 7000"            /* ...... . . ...p. */
-	$"0000 3C00 0000 3F00 0000 3FC0 0000 0FE0"            /* ..<...?...?¿...‡ */
-	$"0000 03F0 0000 01F8 0000 00F8 0000 0078"            /* ......¯...¯...x */
-	$"0000 0018 0000 001E 0000 001E 0000 000E"            /* ................ */
-	$"0000 0001 0000 0001 0000 0000 8000 0000"            /* ............Ä... */
-	$"8000 0000 4000 0000 4000 0000 2000 0000"            /* Ä...@...@... ... */
-	$"2000"                                               /*  . */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 18 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (178, "HIM12", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0012 0000"            /* ........... .... */
-	$"8000 0000 8000 0000 0000 0000 0000 6000"            /* Ä...Ä.........`. */
-	$"E000 6000 8000 0000 0000 0000 0000 0000"            /* ‡.`.Ä........... */
-	$"FC00 0000 FC00 0000 0000 0000 0000 0080"            /* ¸...¸..........Ä */
-	$"FF80 0080 FF00 0000 0000 0000 0000 4060"            /* ˇÄ.Äˇ.........@` */
-	$"FFE0 4060 BF80 0000 0000 0000 0000 0400"            /* ˇ‡@`øÄ.......... */
-	$"1FF0 0400 1BF0 0000 0000 0000 0000 0200"            /* .............. */
-	$"03F8 0200 01F8 0000 0000 0000 0000 0108"            /* .¯...¯.......... */
-	$"01F8 0108 00F0 0000 0000 0000 0000 0051"            /* .¯............Q */
-	$"0071 005F 002F 0000 0000 0000 0000 0003"            /* .q._./.......... */
-	$"0003 000F 000F 0000 0000 0000 0000 0007"            /* ................ */
-	$"0007 0007 0006 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 8000 8000 8000 0000 0000"            /* ......Ä.Ä.Ä..... */
-	$"0000 0000 0000 4000 4000 4000 0000 0000"            /* ......@.@.@..... */
-	$"0000 0000 0000 2000 2000 2000 0000 0000"            /* ...... . . ..... */
-	$"0000 0000 0000 1000 1000 1000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0800 0800 0800 0000 0000"            /* ................ */
-	$"0000 0000 0000 0400 0400 0400 0000 0000"            /* ................ */
-	$"0000 0000 0000 0200 0200 0200 0000 8000"            /* ..............Ä. */
-	$"0000 E000 0000 FC00 0000 FF80 0000 FFE0"            /* ..‡...¸...ˇÄ..ˇ‡ */
-	$"0000 1FF0 0000 03F8 0000 01F8 0000 007F"            /* ......¯...¯.... */
-	$"0000 000F 0000 0007 0000 0000 8000 0000"            /* ............Ä... */
-	$"4000 0000 2000 0000 1000 0000 0800 0000"            /* @... ........... */
-	$"0400 0000 0200"                                     /* ...... */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (179, "HIM13", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (180, "HIM14", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (181, "HIM15", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (182, "HIM1f", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (183, "HIM17", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (1, 0), 32 x 22 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (184, "HIM18", locked, preload) {
-	$"0000 0000 0010 0001 0000 0020 0016 0000"            /* ........... .... */
-	$"0000 0000 0000 2000 2000 2000 2000 0800"            /* ...... . . . ... */
-	$"0800 1800 1800 1000 1000 3000 3000 083C"            /* ..........0.0..< */
-	$"0800 1800 183C 0000 0000 3000 3000 007E"            /* .....<....0.0..~ */
-	$"0000 1800 187E 0000 0000 1000 1000 00E4"            /* .....~.........‰ */
-	$"0004 081C 08FC 2000 3000 2000 1000 08F8"            /* .....¸ .0. ....¯ */
-	$"1830 0834 10F4 2800 3800 2800 1000 04B8"            /* .0.4.Ù(.8.(....∏ */
-	$"3C18 045C 38FC 4000 7800 4000 3800 44F8"            /* <..\8¸@.x.@.8.D¯ */
-	$"7C00 4404 38FC 4400 7C00 4400 3800 1C3C"            /* |.D.8¸D.|.D.8..< */
-	$"7C2F 1C6C 6073 C400 FC00 C400 3800 1E20"            /* |/.l`sƒ.¸.ƒ.8..  */
-	$"7FFF 1E20 61DF 4400 FC00 4400 B800 5840"            /* .ˇ. aﬂD.¸.D.∏.X@ */
-	$"7FFF 5840 27BF 2400 FC00 2400 D800 4040"            /* .ˇX@'ø$.¸.$.ÿ.@@ */
-	$"7FFF 4040 3FBF 3800 F800 3800 C000 2043"            /* .ˇ@@?ø8.¯.8.¿. C */
-	$"3FFF 2043 1FBC C000 C000 C000 0000 1401"            /* ?ˇ C.º¿.¿.¿..... */
-	$"1FFF 1401 0BFE 0000 0000 0000 0000 0201"            /* .ˇ...˛.......... */
-	$"03FF 0201 01FE 0000 0000 0000 0000 0021"            /* .ˇ...˛.........! */
-	$"03FF 0021 03DE 0000 0000 0000 0000 0221"            /* .ˇ.!.ﬁ.........! */
-	$"03FF 0221 01DE 0000 0000 0000 0000 0230"            /* .ˇ.!.ﬁ.........0 */
-	$"03FF 0230 01CF 0000 0000 0000 0000 0020"            /* .ˇ.0.œ.........  */
-	$"01FF 0020 01DF 0000 0000 0000 0000 0101"            /* .ˇ. .ﬂ.......... */
-	$"01FF 0101 00FE 0000 0000 0000 0000 0000"            /* .ˇ...˛.......... */
-	$"0000 01FF 0000 0000 0000 0000 0000 0000"            /* ...ˇ............ */
-	$"00FF 0100 00FF 0000 0000 0000 0000 0000"            /* .ˇ...ˇ.......... */
-	$"2000 1800 3000 183C 3000 187E 1000 08FC"            /*  ...0..<0..~...¸ */
-	$"3000 18FC 3800 3CFC 7800 7CFC 7C00 7C7F"            /* 0..¸8.<¸x.|¸|.|. */
-	$"FC00 7FFF FC00 7FFF FC00 7FFF F800 3FFF"            /* ¸..ˇ¸..ˇ¸..ˇ¯.?ˇ */
-	$"C000 1FFF 0000 03FF 0000 03FF 0000 03FF"            /* ¿..ˇ...ˇ...ˇ...ˇ */
-	$"0000 03FF 0000 01FF 0000 01FF 0000 01FF"            /* ...ˇ...ˇ...ˇ...ˇ */
-	$"0000 01FF 0000"                                     /* ...ˇ.. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 2), 32 x 12 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (185, "HIM19", locked, preload) {
-	$"0000 0000 0010 0000 0002 0020 000C 0000"            /* ........... .... */
-	$"001F 0000 0000 0000 E000 0000 0000 0000"            /* ........‡....... */
-	$"003F 0000 0000 0000 F000 0000 0000 0000"            /* .?............. */
-	$"003F 0000 0000 0000 F800 0000 0000 0004"            /* .?......¯....... */
-	$"003B 0000 0004 0000 FC00 0000 0000 0006"            /* .;......¸....... */
-	$"0019 0000 0006 0000 FE00 0000 0000 0001"            /* ........˛....... */
-	$"001E 0000 0001 8000 7E00 0000 8000 0000"            /* ......Ä.~...Ä... */
-	$"001F 0000 0000 C000 3F00 0000 C000 1DC0"            /* ......¿.?...¿..¿ */
-	$"000F 0000 1DC0 B000 0F00 0000 B000 3F38"            /* .....¿∞.....∞.?8 */
-	$"0007 0000 3FF8 9C00 6380 0000 9C00 7E7F"            /* ....?¯ú.cÄ..ú.~. */
-	$"0000 0000 7FFF C000 3F80 0000 C000 FEFF"            /* .....ˇ¿.?Ä..¿.˛ˇ */
-	$"0000 0000 FFFF C000 3F80 0000 C000 03F7"            /* ....ˇˇ¿.?Ä..¿..˜ */
-	$"0000 0000 03F7 C000 3F00 0000 C000 001F"            /* .....˜¿.?...¿... */
-	$"E000 003F F000 003F F800 003F FC00 001F"            /* ‡..?..?¯..?¸... */
-	$"FE00 001F FE00 001F FF00 1DCF BF00 3FFF"            /* ˛...˛...ˇ..œø.?ˇ */
-	$"FF80 7FFF FF80 FFFF FF80 03F7 FF00"                 /* ˇÄ.ˇˇÄˇˇˇÄ.˜ˇ. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (186, "HIM1A", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0015 0000"            /* ........... .... */
-	$"01FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
-	$"03FF 0000 0000 0000 0000 0000 0000 0000"            /* .ˇ.............. */
-	$"03FF 0000 0000 0000 0000 0000 0000 0000"            /* .ˇ.............. */
-	$"07FF 0000 0000 0000 8000 0000 0000 00F0"            /* .ˇ......Ä...... */
-	$"070F 0000 00F0 0000 8000 0000 0000 0020"            /* .......Ä......  */
-	$"0FCF 0000 0020 0000 C000 0000 0000 0040"            /* .œ... ..¿......@ */
-	$"0F87 0000 0040 0000 C000 0000 0000 0080"            /* .á...@..¿......Ä */
-	$"0F07 0000 0080 0000 E000 0000 0000 0000"            /* .....Ä..‡....... */
-	$"0F03 0000 0000 0000 E000 0000 0000 0200"            /* ........‡....... */
-	$"1C01 0000 0200 0000 E000 0000 1000 0000"            /* ........‡....... */
-	$"1E00 0000 0000 1000 E000 0000 1000 0000"            /* ........‡....... */
-	$"1F00 0000 0000 0000 F000 0000 0000 0000"            /* ............... */
-	$"1F00 0000 0000 B000 0000 0000 F800 1B00"            /* ......∞.....¯... */
-	$"0000 0000 1F00 B000 0000 0000 F800 1B00"            /* ......∞.....¯... */
-	$"0000 0000 1F00 F000 0000 0000 F800 1600"            /* ...........¯... */
-	$"0000 0000 1F00 5000 0000 0000 7000 0A00"            /* ......P.....p... */
-	$"0000 0000 0E00 5000 0000 0000 7000 0A00"            /* ......P.....p... */
-	$"0000 0000 0E00 7000 0000 0000 7000 1A00"            /* ......p.....p... */
-	$"0000 0000 1E00 7800 0000 0000 7800 3A00"            /* ......x.....x.:. */
-	$"0000 0000 3E00 FE00 0000 0000 FE00 FF00"            /* ....>.˛.....˛.ˇ. */
-	$"0000 0000 FF00 FF00 0000 0000 FF00 01FE"            /* ....ˇ.ˇ.....ˇ..˛ */
-	$"0000 03FF 0000 03FF 0000 07FF 8000 07FF"            /* ...ˇ...ˇ...ˇÄ..ˇ */
-	$"8000 0FEF C000 0FC7 C000 0F87 E000 0F03"            /* Ä..Ô¿..«¿..á‡... */
-	$"E000 1E01 F000 1E00 F000 1F00 F000 1F00"            /* ‡............ */
-	$"F800 1F00 F800 1F00 F800 1F00 7000 0E00"            /* ¯...¯...¯...p... */
-	$"7000 0E00 7000 1E00 7800 3E00 FE00 FF00"            /* p...p...x.>.˛.ˇ. */
-	$"FF00"                                               /* ˇ. */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (187, "HIM1B", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0015 0000"            /* ................ */
-	$"3FC0 0000 0000 0000 7FC0 0000 0000 0000"            /* ?¿.......¿...... */
-	$"7FC0 0000 0000 0000 7FC0 0000 0000 1C00"            /* .¿.......¿...... */
-	$"63E0 0000 1C00 0C00 73E0 0000 0C00 0400"            /* c‡......s‡...... */
-	$"7BE0 0000 0400 0200 7DF0 0000 0200 0000"            /* {‡......}...... */
-	$"3DF0 0000 0000 0000 3CF0 0000 0000 0000"            /* =......<...... */
-	$"38F8 0000 0400 0010 7868 0000 0010 0080"            /* 8¯......xh.....Ä */
-	$"7870 0000 0080 39F0 0000 0000 79F0 39B0"            /* xp...Ä9....y9∞ */
-	$"0000 0000 79F0 7960 0000 0000 79E0 71C0"            /* ....yy`....y‡q¿ */
-	$"0000 0000 71C0 7380 0000 0000 7380 7780"            /* ....q¿sÄ....sÄwÄ */
-	$"0000 0000 7780 FBC0 0000 0000 FBC0 FCE0"            /* ....wÄ˚¿....˚¿¸‡ */
-	$"0000 0000 FCE0 3FC0 7FC0 7FC0 7FC0 7FE0"            /* ....¸‡?¿.¿.¿.¿.‡ */
-	$"7FE0 7FE0 7FF0 3DF0 3CF0 3CF8 7878 78F0"            /* .‡.‡.=<<¯xxx */
-	$"79F0 79F0 79E0 71C0 7380 7780 FBC0 FCE0"            /* yyy‡q¿sÄwÄ˚¿¸‡ */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (188, "HIM1C", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0015 0000"            /* ........... .... */
-	$"03FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
-	$"03FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
-	$"03FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
-	$"03FF 0000 0000 0000 0000 0000 0000 0000"            /* .ˇ.............. */
-	$"03FF 0000 0000 0000 8000 0000 0000 00F0"            /* .ˇ......Ä...... */
-	$"030F 0000 00F0 0000 C000 0000 0000 0020"            /* .......¿......  */
-	$"01CF 0000 0020 0000 C000 0000 0000 0000"            /* .œ... ..¿....... */
-	$"01E7 0000 0000 0000 E000 0000 0000 0000"            /* .Á......‡....... */
-	$"01E3 0000 0000 0000 E000 0000 0000 0000"            /* .„......‡....... */
-	$"01E1 0000 0000 0000 F000 0000 0000 0000"            /* .·............. */
-	$"01E0 0000 0000 0000 F000 0000 0000 0600"            /* .‡............. */
-	$"01E1 0000 0600 0000 E000 0000 0000 0B02"            /* .·......‡....... */
-	$"00C1 0000 0F02 0000 E000 0000 0000 0BC7"            /* .¡......‡......« */
-	$"0000 0000 0FC7 0000 C000 0000 0000 0F85"            /* .....«..¿......Ö */
-	$"0000 0000 0F87 C000 0000 0000 C000 1705"            /* .....á¿.....¿... */
-	$"0000 0000 1F07 8000 0000 0000 8000 3C0F"            /* ......Ä.....Ä.<. */
-	$"0000 0000 3C0F 0000 0000 0000 0000 780E"            /* ....<.........x. */
-	$"0000 0000 780E 0000 0000 0000 0000 F01C"            /* ....x.......... */
-	$"0000 0000 F01C 0000 0000 0000 0000 7836"            /* .............x6 */
-	$"0000 0000 783E 0000 0000 0000 0000 3C3F"            /* ....x>........<? */
-	$"0000 0000 3C3F 8000 0000 0000 8000 03FE"            /* ....<?Ä.....Ä..˛ */
-	$"0000 03FE 0000 03FE 0000 03FF 0000 03FF"            /* ...˛...˛...ˇ...ˇ */
-	$"8000 03FF C000 01EF C000 01E7 E000 01E3"            /* Ä..ˇ¿..Ô¿..Á‡..„ */
-	$"E000 01E1 F000 01E0 F000 07E1 E000 0FC3"            /* ‡..·..‡..·‡..√ */
-	$"E000 0FC7 C000 0F87 C000 1F07 8000 3C0F"            /* ‡..«¿..á¿...Ä.<. */
-	$"0000 780E 0000 F01C 0000 783E 0000 3C3F"            /* ..x......x>..<? */
-	$"8000"                                               /* Ä. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (189, "HIM1D", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0015 0000"            /* ........... .... */
-	$"003F 0000 0000 0000 C000 0000 0000 0000"            /* .?......¿....... */
-	$"007F 0000 0000 0000 C000 0000 0000 0000"            /* ........¿....... */
-	$"007F 0000 0000 0000 C000 0000 0000 0000"            /* ........¿....... */
-	$"007F 0000 0000 0000 E000 0000 0000 0018"            /* ........‡....... */
-	$"0067 0000 0018 0000 F000 0000 0000 000F"            /* .g............. */
-	$"0070 0000 000F 0000 F000 0000 0000 0000"            /* .p............. */
-	$"007D 0000 0000 0000 F800 0000 0000 0000"            /* .}......¯....... */
-	$"0078 0000 0000 0000 F800 0000 0000 0000"            /* .x......¯....... */
-	$"0078 0000 0000 0000 7C00 0000 0000 0000"            /* .x......|....... */
-	$"0078 0000 0000 0000 3C00 0000 0000 0200"            /* .x......<....... */
-	$"01F0 0000 0200 0000 1C00 0000 0000 0600"            /* ............... */
-	$"01F0 0000 0600 0400 3800 0000 0400 0F00"            /* .......8....... */
-	$"00C0 0000 0F00 C000 3800 0000 C000 0D80"            /* .¿....¿.8...¿..Ä */
-	$"0000 0000 0F80 F800 0000 0000 F800 1B01"            /* .....Ä¯.....¯... */
-	$"0000 0000 1F01 9800 0000 0000 F800 3C01"            /* ......ò.....¯.<. */
-	$"0000 0000 3C01 B000 0000 0000 F000 F000"            /* ....<.∞....... */
-	$"0000 0000 F000 E000 0000 0000 E000 F000"            /* .....‡.....‡.. */
-	$"0000 0000 F000 C000 0000 0000 C000 7001"            /* .....¿.....¿.p. */
-	$"0000 0000 7001 C000 0000 0000 C000 3803"            /* ....p.¿.....¿.8. */
-	$"0000 0000 3803 E000 0000 0000 E000 1C03"            /* ....8.‡.....‡... */
-	$"0000 0000 1C03 F800 0000 0000 F800 003F"            /* ......¯.....¯..? */
-	$"C000 007F C000 007F C000 007F E000 007F"            /* ¿...¿...¿...‡... */
-	$"F000 007F F000 007D F800 0078 F800 0078"            /* .....}¯..x¯..x */
-	$"7C00 0078 3C00 03F0 1C00 07F0 3C00 0FC0"            /* |..x<.....<..¿ */
-	$"F800 0F80 F800 1F01 F800 3C01 F000 F000"            /* ¯..Ä¯...¯.<... */
-	$"E000 F000 C000 7001 C000 3803 E000 1C03"            /* ‡..¿.p.¿.8.‡... */
-	$"F800"                                               /* ¯. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (190, "HIM1E", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0015 0000"            /* ........... .... */
-	$"0FF8 0000 0000 0000 0000 0000 0000 0000"            /* .¯.............. */
-	$"0FF8 0000 0000 0000 0000 0000 0000 0000"            /* .¯.............. */
-	$"0FFC 0000 0000 0000 0000 0000 0000 0000"            /* .¸.............. */
-	$"0FFE 0000 0000 0000 0000 0000 0000 03C0"            /* .˛.............¿ */
-	$"043F 0000 03C0 0000 0000 0000 0000 00C0"            /* .?...¿.........¿ */
-	$"073F 0000 00C0 0000 8000 0000 0000 0020"            /* .?...¿..Ä......  */
-	$"03DF 0000 0020 0000 C000 0000 0000 0018"            /* .ﬂ... ..¿....... */
-	$"01E7 0000 0018 0000 E000 0000 0000 0004"            /* .Á......‡....... */
-	$"00FB 0000 0004 0000 E000 0000 0000 0006"            /* .˚......‡....... */
-	$"0079 0000 0006 0000 F000 0000 0000 0000"            /* .y............. */
-	$"00F8 0000 0000 0000 F000 0000 0000 0000"            /* .¯............. */
-	$"01F1 0000 0000 1000 E000 0000 1000 0600"            /* .Ò......‡....... */
-	$"01F1 0000 0600 0000 E000 0000 0000 0F00"            /* .Ò......‡....... */
-	$"00E3 0000 0F00 0000 E000 0000 0000 0B83"            /* .„......‡......É */
-	$"0000 0000 0F83 A000 0000 0000 E000 1B03"            /* .....É†.....‡... */
-	$"0000 0000 1F03 A000 0000 0000 E000 3E03"            /* ......†.....‡.>. */
-	$"0000 0000 3E03 A000 0000 0000 E000 7801"            /* ....>.†.....‡.x. */
-	$"0000 0000 7803 8000 0000 0000 8000 DC05"            /* ....x.Ä.....Ä.‹. */
-	$"0000 0000 FC07 0000 0000 0000 0000 3E07"            /* ....¸.........>. */
-	$"0000 0000 3E07 C000 0000 0000 C000 0F0F"            /* ....>.¿.....¿... */
-	$"0000 0000 0F0F F000 0000 0000 F000 0FF8"            /* .............¯ */
-	$"0000 0FF8 0000 0FFC 0000 0FFE 0000 07FF"            /* ...¯...¸...˛...ˇ */
-	$"0000 07FF 8000 03FF C000 01FF E000 00FF"            /* ...ˇÄ..ˇ¿..ˇ‡..ˇ */
-	$"E000 007F F000 00F8 F000 01F1 F000 07F1"            /* ‡.....¯..Ò..Ò */
-	$"E000 0FE3 E000 0F83 E000 1F03 E000 3E03"            /* ‡..„‡..É‡...‡.>. */
-	$"E000 7803 8000 FC07 0000 3E07 C000 0F0F"            /* ‡.x.Ä.¸...>.¿... */
-	$"F000"                                               /* . */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (191, "HIM1F", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0015 0000"            /* ................ */
-	$"FF80 0000 0000 0000 FF80 0000 0000 0000"            /* ˇÄ......ˇÄ...... */
-	$"FFC0 0000 0000 0000 FFC0 0000 0000 3E00"            /* ˇ¿......ˇ¿....>. */
-	$"C1E0 0000 3E00 0800 77E0 0000 0800 0400"            /* ¡‡..>...w‡...... */
-	$"7BE0 0000 0400 0200 7DF0 0000 0200 0000"            /* {‡......}...... */
-	$"7DF0 0000 0000 00C0 3C30 0000 00C0 0000"            /* }.....¿<0...¿.. */
-	$"3CF0 0000 0000 2000 1DE0 0000 2000 0380"            /* <.... ..‡.. ..Ä */
-	$"3C60 0000 0380 03E0 3C00 0000 03E0 3F60"            /* <`...Ä.‡<....‡?` */
-	$"0000 0000 3FE0 2FC0 0000 0000 3FC0 1780"            /* ....?‡/¿....?¿.Ä */
-	$"0000 0000 1F80 1780 0000 0000 1F80 1780"            /* .....Ä.Ä.....Ä.Ä */
-	$"0000 0000 1F80 1FC0 0000 0000 1FC0 3DE0"            /* .....Ä.¿.....¿=‡ */
-	$"0000 0000 3DE0 FF80 FF80 FFC0 FFC0 FFE0"            /* ....=‡ˇÄˇÄˇ¿ˇ¿ˇ‡ */
-	$"7FE0 7FE0 7FF0 7DF0 3CF0 3CF0 3DE0 3FE0"            /* .‡.‡.}<<=‡?‡ */
-	$"3FE0 3FE0 3FC0 1F80 1F80 1F80 1FC0 3DE0"            /* ?‡?‡?¿.Ä.Ä.Ä.¿=‡ */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (2, 0), 32 x 20 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (128, "YOU00", locked, preload) {
-	$"0000 0000 0010 0002 0000 0020 0014 3C00"            /* ........... ..<. */
-	$"0000 0000 3C00 0000 0000 0000 0000 7E00"            /* ....<.........~. */
-	$"0000 0001 7E01 0000 0000 8000 8000 2701"            /* ....~.....Ä.Ä.'. */
-	$"2001 3801 3F01 0000 0000 C000 C000 1300"            /*  .8.?.....¿.¿... */
-	$"0000 2C00 2F00 8000 8000 C000 C000 0500"            /* ..,./.Ä.Ä.¿.¿... */
-	$"0400 3E00 3F00 8000 8000 C000 C000 0B00"            /* ..>.?.Ä.Ä.¿.¿... */
-	$"0A00 3E00 3F00 8000 C000 C000 0000 0131"            /* ..>.?.Ä.¿.¿....1 */
-	$"01F1 0FF1 0E00 8000 E000 E000 0000 1105"            /* .Ò.Ò..Ä.‡.‡..... */
-	$"11FD 1FFD 0E00 0000 E000 E000 0000 2202"            /* .˝.˝....‡.‡...". */
-	$"33FF 3FFF 0C00 0000 E000 E000 0000 0200"            /* 3ˇ?ˇ....‡.‡..... */
-	$"33FF 3FFF 0C00 0000 E000 E000 0000 083C"            /* 3ˇ?ˇ....‡.‡....< */
-	$"3BFF 3FFF 0400 0000 C000 C000 0000 0433"            /* ;ˇ?ˇ....¿.¿....3 */
-	$"3FF3 3FF3 0000 8000 8000 8000 0000 2070"            /* ?Û?Û..Ä.Ä.Ä... p */
-	$"3FF0 3FF0 0000 0000 0000 0000 0000 30D0"            /* ??..........0– */
-	$"3FF0 3FF0 0000 0000 0000 0000 0000 2000"            /* ??.......... . */
-	$"3FF0 3FF0 0000 0000 0000 0000 0000 0010"            /* ??............ */
-	$"1FF0 1FF0 0000 0000 0000 0000 0000 1010"            /* .............. */
-	$"1FF0 1FF0 0000 0000 0000 0000 0000 1020"            /* .............  */
-	$"1FE0 1FE0 0000 0000 0000 0000 0000 0F80"            /* .‡.‡...........Ä */
-	$"0000 1060 0F80 0000 0000 0000 0000 0FE0"            /* ...`.Ä.........‡ */
-	$"0000 1000 0FE0 0000 0000 0000 0000 3C00"            /* .....‡........<. */
-	$"0000 7E01 8000 3F01 C000 3F00 C000 3F00"            /* ..~.Ä.?.¿.?.¿.?. */
-	$"C000 3F00 C000 0FF1 E000 1FFD E000 3FFF"            /* ¿.?.¿..Ò‡..˝‡.?ˇ */
-	$"E000 3FFF E000 3FFF C000 3FF3 8000 3FF0"            /* ‡.?ˇ‡.?ˇ¿.?ÛÄ.? */
-	$"0000 3FF0 0000 3FF0 0000 1FF0 0000 1FF0"            /* ..?..?...... */
-	$"0000 1FE0 0000 1FE0 0000 1FE0 0000"                 /* ...‡...‡...‡.. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (4, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (129, "YOU01", locked, preload) {
-	$"0000 0000 0010 0004 0000 0020 0015 3C00"            /* ........... ..<. */
-	$"0000 0000 3C00 0000 0000 0000 0000 7E00"            /* ....<.........~. */
-	$"0000 0000 7E00 0000 0000 0000 0000 2700"            /* ....~.........'. */
-	$"2000 3800 3F00 0000 0000 0000 0000 1300"            /*  .8.?........... */
-	$"0000 2C00 2F00 0000 0000 0000 0000 0500"            /* ..,./........... */
-	$"0400 3E00 3F00 0000 0000 0000 0000 0B00"            /* ..>.?........... */
-	$"0A00 3E00 3F00 0000 0000 0000 0000 0300"            /* ..>.?........... */
-	$"0300 0F00 0C00 0000 0000 0000 0000 1220"            /* ...............  */
-	$"13E0 1FE0 0C00 0000 0000 0000 0000 1408"            /* .‡.‡............ */
-	$"37F8 3FF8 0800 0000 0000 0000 0000 0480"            /* 7¯?¯...........Ä */
-	$"27FC 3FFC 1800 0000 0000 0000 0000 10D0"            /* '¸?¸...........– */
-	$"37FE 3FFE 0800 0000 0000 0000 0000 0860"            /* 7˛?˛...........` */
-	$"3FFF 3FFF 0000 0000 0000 0000 0000 00BC"            /* ?ˇ?ˇ...........º */
-	$"3FFF 3FFF 0000 0000 8000 8000 0000 21A4"            /* ?ˇ?ˇ....Ä.Ä...!§ */
-	$"3FE7 3FE7 0000 0000 8000 8000 0000 0004"            /* ?Á?Á....Ä.Ä..... */
-	$"3FE7 3FE7 0000 0000 8000 8000 0000 0020"            /* ?Á?Á....Ä.Ä....  */
-	$"3FE7 3FE7 0000 0000 8000 8000 0000 2000"            /* ?Á?Á....Ä.Ä... . */
-	$"3FC7 3FC7 0000 0000 0000 0000 0000 2044"            /* ?«?«.......... D */
-	$"3FC6 3FC6 0004 0000 0000 0000 0000 1F04"            /* ?∆?∆............ */
-	$"0004 20C6 1F06 0000 0000 0000 0000 1FC0"            /* .. ∆...........¿ */
-	$"0000 2006 1FC6 0000 0000 0000 0000 0000"            /* .. ..∆.......... */
-	$"0000 0002 0002 0000 0000 0000 0000 3C00"            /* ..............<. */
-	$"0000 7E00 0000 3F00 0000 3F00 0000 3F00"            /* ..~...?...?...?. */
-	$"0000 3F00 0000 0F00 0000 1FE0 0000 3FF8"            /* ..?........‡..?¯ */
-	$"0000 3FFC 0000 3FFE 0000 3FFF 0000 3FFF"            /* ..?¸..?˛..?ˇ..?ˇ */
-	$"8000 3FE7 8000 3FE7 8000 3FE7 8000 3FC7"            /* Ä.?ÁÄ.?ÁÄ.?ÁÄ.?« */
-	$"0000 3FC6 0000 3FC6 0000 3FC6 0000 0002"            /* ..?∆..?∆..?∆.... */
-	$"0000"                                               /* .. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (2, 0), 32 x 20 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (130, "YOU02", locked, preload) {
-	$"0000 0000 0010 0002 0000 0020 0014 3C00"            /* ........... ..<. */
-	$"0000 0000 3C00 0000 0000 0000 0000 7E00"            /* ....<.........~. */
-	$"0000 0000 7E00 0000 0000 0000 0000 2700"            /* ....~.........'. */
-	$"2000 3800 3F00 0000 0000 0000 0000 1300"            /*  .8.?........... */
-	$"0000 2C00 2F00 0000 0000 0000 0000 0500"            /* ..,./........... */
-	$"0400 3E00 3F00 0000 0000 0000 0000 0B00"            /* ..>.?........... */
-	$"0800 3C00 3F00 0000 0000 0000 0000 0300"            /* ..<.?........... */
-	$"0200 0E00 0F00 0000 0000 0000 0000 13B0"            /* ...............∞ */
-	$"13F0 1FF0 0C00 0000 0000 0000 0000 1000"            /* .............. */
-	$"13FC 1FFC 0C00 0000 0000 0000 0000 0400"            /* .¸.¸............ */
-	$"27FE 3FFE 1800 0000 0000 0000 0000 1040"            /* '˛?˛...........@ */
-	$"37FF 3FFF 0800 0000 8000 8000 0000 0860"            /* 7ˇ?ˇ....Ä.Ä....` */
-	$"3FFF 3FFF 0000 0000 C000 C000 0000 0078"            /* ?ˇ?ˇ....¿.¿....x */
-	$"1FFF 1FFF 0000 2000 E000 E000 0000 00F2"            /* .ˇ.ˇ.. .‡.‡....Ú */
-	$"1FF3 1FF3 0000 0000 E000 E000 0000 01F0"            /* .Û.Û....‡.‡.... */
-	$"1FF1 1FF1 0000 0000 E000 E000 0000 0030"            /* .Ò.Ò....‡.‡....0 */
-	$"1FF0 1FF0 0000 0000 E000 E000 0000 0030"            /* ......‡.‡....0 */
-	$"0FF0 0FF0 0000 0000 C000 C000 0000 0870"            /* ......¿.¿....p */
-	$"0FF0 0FF0 0000 0000 0000 C000 C000 07C0"            /* ........¿.¿..¿ */
-	$"0000 0830 07C0 8000 8000 E000 E000 07F0"            /* ...0.¿Ä.Ä.‡.‡.. */
-	$"0000 0800 07F0 4000 4000 6000 6000 3C00"            /* .....@.@.`.`.<. */
-	$"0000 7E00 0000 3F00 0000 3F00 0000 3F00"            /* ..~...?...?...?. */
-	$"0000 3F00 0000 0F00 0000 1FF0 0000 1FFC"            /* ..?...........¸ */
-	$"0000 3FFE 0000 3FFF 8000 3FFF C000 1FFF"            /* ..?˛..?ˇÄ.?ˇ¿..ˇ */
-	$"E000 1FF3 E000 1FF1 E000 1FF0 E000 0FF0"            /* ‡..Û‡..Ò‡..‡.. */
-	$"C000 0FF0 C000 0FF0 E000 0FF0 6000"                 /* ¿..¿..‡..`. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 20 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (131, "YOU03", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0014 7800"            /* ........... ..x. */
-	$"0000 0000 7800 0000 0000 0000 0000 FC00"            /* ....x.........¸. */
-	$"0000 0000 FC00 0000 0000 0000 0000 4E00"            /* ....¸.........N. */
-	$"4000 7000 7E00 0000 0000 0000 0000 2600"            /* @.p.~.........&. */
-	$"0000 5800 5E00 0000 0000 0000 0000 0A00"            /* ..X.^........... */
-	$"0800 7C00 7E00 0000 0000 0000 0000 1600"            /* ..|.~........... */
-	$"1000 7800 7E00 0000 0000 0000 0000 0600"            /* ..x.~........... */
-	$"0400 1C00 1E00 0000 0000 0000 0000 2420"            /* ..............$  */
-	$"67E0 7FE0 1800 0000 0000 0000 0000 8000"            /* g‡.‡..........Ä. */
-	$"C7FC FFFC 3800 0000 0000 0000 0000 0801"            /* «¸ˇ¸8........... */
-	$"CFFF FFFF 3000 0000 0000 0000 0000 2180"            /* œˇˇˇ0.........!Ä */
-	$"EFFF FFFF 1000 0000 8000 8000 0000 9078"            /* Ôˇˇˇ....Ä.Ä...êx */
-	$"FFFF FFFF 0000 0000 C000 C000 0000 0062"            /* ˇˇˇˇ....¿.¿....b */
-	$"7FE7 7FE7 0000 0000 E000 E000 0000 40E0"            /* .Á.Á....‡.‡...@‡ */
-	$"7FE1 7FE1 0000 0000 E000 E000 0000 61E0"            /* .·.·....‡.‡...a‡ */
-	$"7FE0 7FE0 0000 8000 E000 E000 0000 2020"            /* .‡.‡..Ä.‡.‡...   */
-	$"3FE0 3FE0 0000 4000 6000 6000 0000 2020"            /* ?‡?‡..@.`.`...   */
-	$"3FE0 3FE0 0000 0000 0000 3000 3000 1020"            /* ?‡?‡......0.0..  */
-	$"1FE0 1FE0 0000 2000 2000 3800 3800 0F00"            /* .‡.‡.. . .8.8... */
-	$"0000 10E0 0F00 1000 1000 1800 1800 0FE0"            /* ...‡...........‡ */
-	$"0000 1000 0FE0 0000 0000 0000 0000 7800"            /* .....‡........x. */
-	$"0000 FC00 0000 7E00 0000 7E00 0000 7E00"            /* ..¸...~...~...~. */
-	$"0000 7E00 0000 1E00 0000 7FE0 0000 FFFC"            /* ..~........‡..ˇ¸ */
-	$"0000 FFFF 0000 FFFF 8000 FFFF C000 7FE7"            /* ..ˇˇ..ˇˇÄ.ˇˇ¿..Á */
-	$"E000 7FE1 E000 7FE0 E000 3FE0 6000 3FE0"            /* ‡..·‡..‡‡.?‡`.?‡ */
-	$"3000 1FE0 3800 1FE0 1800 1FE0 0000"                 /* 0..‡8..‡...‡.. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 15 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (132, "YOU04", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 000F 8000"            /* ........... ..Ä. */
-	$"8000 8000 0000 0000 0000 0000 0000 4000"            /* Ä.Ä...........@. */
-	$"4000 4000 0000 0000 0000 0000 0000 2000"            /* @.@........... . */
-	$"2000 2000 0000 0000 0000 0000 0000 1000"            /*  . ............. */
-	$"1000 1000 0000 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0800 0000 0000 0000 0000 0000 0400"            /* ................ */
-	$"0400 0400 0000 0000 0000 0000 0000 0200"            /* ................ */
-	$"0200 0200 0000 0000 0000 0000 0000 0140"            /* ...............@ */
-	$"0140 0140 0040 0000 0000 0000 0000 00C0"            /* .@.@.@.........¿ */
-	$"00C0 00C0 00C0 0800 0C00 0C00 0000 0180"            /* .¿.¿.¿.........Ä */
-	$"0180 01E0 01E0 1000 1C00 1C00 0000 0000"            /* .Ä.‡.‡.......... */
-	$"0000 00E0 00E0 2000 3C00 3C00 0000 0020"            /* ...‡.‡ .<.<....  */
-	$"003F 003F 0000 C000 FC00 FC00 0000 0010"            /* .?.?..¿.¸.¸..... */
-	$"001F 001F 0000 0400 FC00 FC00 0000 0000"            /* ........¸.¸..... */
-	$"000F 000F 0000 0000 F000 F000 0000 0002"            /* .............. */
-	$"0003 0003 0000 0000 C000 C000 0000 8000"            /* ........¿.¿...Ä. */
-	$"0000 4000 0000 2000 0000 1000 0000 0800"            /* ..@... ......... */
-	$"0000 0400 0000 0200 0000 0140 0000 00C0"            /* ...........@...¿ */
-	$"0C00 01E0 1C00 00E0 3C00 003F FC00 001F"            /* ...‡...‡<..?¸... */
-	$"FC00 000F F000 0003 C000"                           /* ¸......¿. */
-};
-
-/* sprite: BitMap rowBytes 8, hotspot (5, 1), 16 x 16 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (133, "YOU05", locked, preload) {
-	$"0000 0000 0008 0005 0001 0010 0010 001C"            /* ................ */
-	$"001C 001C 0000 00E0 00E0 00E0 0000 0700"            /* .......‡.‡.‡.... */
-	$"0700 0700 0000 5800 5800 5800 4000 6000"            /* ......X.X.X.@.`. */
-	$"6000 6000 6000 7000 7000 F000 F000 0000"            /* `.`.`.p.p..... */
-	$"0000 E000 E000 0000 0000 6000 6000 6000"            /* ..‡.‡.....`.`.`. */
-	$"6000 6000 0000 4000 7000 7000 0000 0000"            /* `.`...@.p.p..... */
-	$"7800 7800 0000 0400 3C00 3C00 0000 0260"            /* x.x.....<.<....` */
-	$"3FE0 3FE0 0000 0000 1FE0 1FE0 0000 0600"            /* ?‡?‡.....‡.‡.... */
-	$"07E0 07E0 0000 00C0 00E0 00E0 0000 001C"            /* .‡.‡...¿.‡.‡.... */
-	$"00E0 0700 5800 6000 F000 E000 6000 6000"            /* .‡..X.`..‡.`.`. */
-	$"7000 7800 3C00 3FE0 1FE0 07E0 00E0"                 /* p.x.<.?‡.‡.‡.‡ */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (4, 1), 32 x 18 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (134, "YOU06", locked, preload) {
-	$"0000 0000 0010 0004 0001 0020 0012 0000"            /* ........... .... */
-	$"0000 0000 0000 3000 3000 3000 0000 0001"            /* ......0.0.0..... */
-	$"0001 0001 0000 C000 C000 C000 0000 0006"            /* ......¿.¿.¿..... */
-	$"0006 0006 0000 0000 0000 0000 0000 0238"            /* ...............8 */
-	$"0238 0238 0200 0000 0000 0000 0000 03C0"            /* .8.8...........¿ */
-	$"03C0 03C0 0300 0000 0000 0000 0000 0180"            /* .¿.¿...........Ä */
-	$"0180 0780 0780 0000 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
-	$"0000 0E00 0E00 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0E00 0E00 0000 0000 0000 0000 0000"            /* ................ */
-	$"3800 3800 0000 0000 0000 0000 0000 0000"            /* 8.8............. */
-	$"7800 7800 0000 0000 0000 0000 0000 0000"            /* x.x............. */
-	$"7000 7000 0000 0000 0000 0000 0000 1000"            /* p.p............. */
-	$"F000 F000 0000 0000 0000 0000 0000 0000"            /* .............. */
-	$"F000 F000 0000 0000 0000 0000 0000 0800"            /* .............. */
-	$"7800 7800 0000 0000 0000 0000 0000 0000"            /* x.x............. */
-	$"7F00 7F00 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"3F00 3F00 0000 0000 0000 0000 0000 0400"            /* ?.?............. */
-	$"0F00 0F00 0000 0000 0000 0000 0000 0200"            /* ................ */
-	$"0300 0300 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"3000 0001 C000 0006 0000 0238 0000 03C0"            /* 0...¿......8...¿ */
-	$"0000 0780 0000 0E00 0000 0E00 0000 3800"            /* ...Ä..........8. */
-	$"0000 7800 0000 7000 0000 F000 0000 F000"            /* ..x...p....... */
-	$"0000 7800 0000 7F00 0000 3F00 0000 0F00"            /* ..x.......?..... */
-	$"0000 0300 0000"                                     /* ...... */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (2, 0), 32 x 16 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (135, "YOU07", locked, preload) {
-	$"0000 0000 0010 0002 0000 0020 0010 0000"            /* ........... .... */
-	$"0000 0000 0000 3000 3000 3000 0000 0001"            /* ......0.0.0..... */
-	$"0001 0001 0000 C000 C000 C000 0000 000E"            /* ......¿.¿.¿..... */
-	$"000E 000E 0000 0000 0000 0000 0000 0070"            /* ...............p */
-	$"0070 0070 0000 0000 0000 0000 0000 0580"            /* .p.p...........Ä */
-	$"0580 0580 0400 0000 0000 0000 0000 0600"            /* .Ä.Ä............ */
-	$"0600 0600 0600 0000 0000 0000 0000 0700"            /* ................ */
-	$"0700 1F00 1F00 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 1C00 1C00 0000 0000 0000 0000 1800"            /* ................ */
-	$"3800 3800 1800 0000 0000 0000 0000 0800"            /* 8.8............. */
-	$"3800 3800 0000 0000 0000 0000 0000 4800"            /* 8.8...........H. */
-	$"7800 7800 0000 0000 0000 0000 0000 0000"            /* x.x............. */
-	$"7800 7800 0000 0000 0000 0000 0000 0390"            /* x.x............ê */
-	$"3FF0 3FF0 0000 0000 0000 0000 0000 1000"            /* ??............ */
-	$"1FF0 1FF0 0000 0000 0000 0000 0000 0400"            /* .............. */
-	$"07F0 07F0 0000 0000 0000 0000 0000 0040"            /* .............@ */
-	$"0070 0070 0000 0000 0000 0000 0000 0000"            /* .p.p............ */
-	$"3000 0001 C000 000E 0000 0070 0000 0580"            /* 0...¿......p...Ä */
-	$"0000 0600 0000 1F00 0000 1C00 0000 3800"            /* ..............8. */
-	$"0000 3800 0000 7800 0000 7800 0000 3FF0"            /* ..8...x...x...? */
-	$"0000 1FF0 0000 07F0 0000 0070 0000"                 /* .........p.. */
-};
-
-/* sprite: BitMap rowBytes 16, hotspot (0, 1), 32 x 19 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (136, "YOU08", locked, preload) {
-	$"0000 0000 0010 0000 0001 0020 0013 4000"            /* ........... ..@. */
-	$"4000 4000 0000 0000 0000 0000 0000 4000"            /* @.@...........@. */
-	$"4000 4000 0000 0000 0000 0000 0000 2000"            /* @.@........... . */
-	$"2000 2000 0000 0000 0000 0000 0000 2000"            /*  . ........... . */
-	$"2000 2000 0000 0000 0000 0000 0000 1000"            /*  . ............. */
-	$"1000 1000 0000 0000 0000 0000 0000 1000"            /* ................ */
-	$"1000 1000 0000 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0800 0000 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0800 0000 0000 0000 0000 0000 0400"            /* ................ */
-	$"0400 0400 0000 0000 0000 0000 0000 0600"            /* ................ */
-	$"0600 0600 0200 0000 2000 2000 0000 0E00"            /* ........ . ..... */
-	$"0E00 0F00 0F00 A000 E000 E000 0000 0081"            /* ......†.‡.‡....Å */
-	$"0081 0781 0700 0000 E000 E000 0000 0122"            /* .Å.Å....‡.‡...." */
-	$"01E3 01E3 0100 0000 E000 E000 0000 0008"            /* .„.„....‡.‡..... */
-	$"00FF 00FF 0000 0000 E000 E000 0000 0080"            /* .ˇ.ˇ....‡.‡....Ä */
-	$"00FF 00FF 0000 0000 A000 A000 0000 0040"            /* .ˇ.ˇ....†.†....@ */
-	$"007E 007E 0000 0000 0000 0000 0000 0000"            /* .~.~............ */
-	$"0018 0018 0000 0000 1000 1000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 0800 0800 0000 4000"            /* ..............@. */
-	$"0000 4000 0000 2000 0000 2000 0000 1000"            /* ..@... ... ..... */
-	$"0000 1000 0000 0800 0000 0800 0000 0400"            /* ................ */
-	$"0000 0600 2000 0F00 E000 0781 E000 01E3"            /* .... ...‡..Å‡..„ */
-	$"E000 00FF E000 00FF A000 007E 0000 0018"            /* ‡..ˇ‡..ˇ†..~.... */
-	$"1000 0000 0000 0000 0800"                           /* .......... */
-};
-
-/* sprite: BitMap rowBytes 24, hotspot (1, 1), 48 x 5 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (137, "YOU09", locked, preload) {
-	$"0000 0000 0018 0001 0001 0030 0005 0002"            /* ...........0.... */
+resource 'MSpr' (165, "HIM05", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 17,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"6000 6000 6000 0000 0000 0000 0000 0000"            /* `.`.`........... */
+	$"1800 1800 1800 0000 0000 0000 0000 0000"            /* ................ */
+	$"0600 0600 0600 0000 0000 0000 0000 0000"            /* ................ */
+	$"0180 0180 0180 0000 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"0060 0060 0060 0000 0000 0000 0000 0000"            /* .`.`.`.......... */
+	$"001A 001A 001A 0002 0000 0000 0000 0000"            /* ................ */
+	$"000C 000C 000F 000F 0000 0000 0000 0000"            /* ................ */
+	$"0008 0008 000F 000F 0000 0000 0000 0000"            /* ................ */
+	$"0004 0004 0006 0002 0000 0000 0000 0000"            /* ................ */
 	$"0002 0002 0002 0000 0000 0000 0000 0000"            /* ................ */
-	$"0000 0000 0000 FFFE FFFE FFFF 0007 01FF"            /* ......ˇ˛ˇ˛ˇˇ...ˇ */
-	$"3FFF FFFF C000 0000 0000 0000 0000 0002"            /* ?ˇˇˇ¿........... */
-	$"0002 0003 0003 6001 7FFF FFFF 8000 0000"            /* ......`..ˇˇˇÄ... */
-	$"0000 0000 0000 0000 0000 0000 0000 2F01"            /* ............../. */
-	$"3FFF 3FFF 0000 0000 0000 0000 0000 0000"            /* ?ˇ?ˇ............ */
-	$"0000 0000 0000 01E0 01E0 01E0 0000 0000"            /* .......‡.‡.‡.... */
-	$"0000 0000 0000 0002 0000 0000 FFFF FFFF"            /* ............ˇˇˇˇ */
-	$"0000 0003 FFFF 0000 0000 3FFF 0000 0000"            /* ....ˇˇ....?ˇ.... */
-	$"01E0 0000"                                          /* .‡.. */
+	$"0001 0007 0001 0006 0000 0000 0000 0000"            /* ................ */
+	$"0001 000F 0001 000E 0000 0000 0000 0000"            /* ................ */
+	$"0001 001F 0001 001E 0000 0000 0000 0000"            /* ................ */
+	$"06C2 07FE 06C2 013C 0000 0000 0000 0000"            /* .¬.˛.¬.<........ */
+	$"0000 07FC 0000 07FC 0000 0000 0000 0000"            /* ...¸...¸........ */
+	$"0070 07F0 0070 0780 0000 0000 0000 0000"            /* .p..p.Ä........ */
+	$"07C0 07C0 07C0 0000 0000 0000 0000 0000"            /* .¿.¿.¿.......... */
+	$"6000 0000 1800 0000 0600 0000 0180 0000"            /* `............Ä.. */
+	$"0060 0000 001A 0000 000F 0000 000F 0000"            /* .`.............. */
+	$"0006 0000 0002 0000 0007 0000 000F 0000"            /* ................ */
+	$"001F 0000 07FE 0000 07FC 0000 07F0 0000"            /* .....˛...¸..... */
+	$"07C0 0000"                                          /* .¿.. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 18 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (138, "YOU0A", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0012 0000"            /* ........... .... */
-	$"0000 0000 0000 0400 0400 0400 0000 0000"            /* ................ */
-	$"0000 0000 0000 3800 3C00 3C00 0000 0001"            /* ......8.<.<..... */
-	$"0001 0001 0000 0000 FC00 FC00 0000 0000"            /* ........¸.¸..... */
-	$"0007 0007 0000 0000 FC00 FC00 0000 0004"            /* ........¸.¸..... */
-	$"000F 000F 0000 4000 E000 E000 0000 0010"            /* ......@.‡.‡..... */
-	$"001F 001F 0000 8000 8000 8000 0000 0004"            /* ......Ä.Ä.Ä..... */
-	$"001E 001E 0000 0000 0000 0000 0000 0010"            /* ................ */
-	$"001C 001C 0000 0000 0000 0000 0000 0040"            /* ...............@ */
-	$"0040 0070 0070 0000 0000 0000 0000 0040"            /* .@.p.p.........@ */
-	$"0040 0070 0070 0000 0000 0000 0000 00F0"            /* .@.p.p......... */
-	$"00F0 00F0 0070 0000 0000 0000 0000 0100"            /* ...p.......... */
-	$"0100 0100 0000 0000 0000 0000 0000 0200"            /* ................ */
-	$"0200 0200 0000 0000 0000 0000 0000 0400"            /* ................ */
-	$"0400 0400 0000 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0800 0000 0000 0000 0000 0000 1000"            /* ................ */
-	$"1000 1000 0000 0000 0000 0000 0000 2000"            /* .............. . */
-	$"2000 2000 0000 0000 0000 0000 0000 4000"            /*  . ...........@. */
-	$"4000 4000 0000 0000 0000 0000 0000 0000"            /* @.@............. */
-	$"0400 0000 3C00 0001 FC00 0007 FC00 000F"            /* ....<...¸...¸... */
-	$"E000 001F 8000 001E 0000 001C 0000 0070"            /* ‡...Ä..........p */
-	$"0000 0070 0000 00F0 0000 0100 0000 0200"            /* ...p........... */
-	$"0000 0400 0000 0800 0000 1000 0000 2000"            /* .............. . */
-	$"0000 4000 0000"                                     /* ..@... */
+resource 'MSpr' (166, "HIM06", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 19,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"C000 C000 C000 0000 0000 0000 0000 0000"            /* ¿.¿.¿........... */
+	$"3800 3800 3800 0000 0000 0000 0000 0000"            /* 8.8.8........... */
+	$"0600 0600 0600 0000 0000 0000 0000 0000"            /* ................ */
+	$"01C0 01C0 01C0 0000 0000 0000 0000 0000"            /* .¿.¿.¿.......... */
+	$"003C 003C 003C 000C 0000 0000 0000 0000"            /* .<.<.<.......... */
+	$"0018 0018 001E 001E 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0007 0007 0000 0000 0000 0000"            /* ................ */
+	$"0001 0001 0007 0007 8000 8000 8000 8000"            /* ........Ä.Ä.Ä.Ä. */
+	$"0001 0001 0001 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0000 0001 0000 0001 0000 C000 0000 C000"            /* ..........¿...¿. */
+	$"0001 0001 0001 0000 0000 E000 0000 E000"            /* ..........‡...‡. */
+	$"0000 0000 0000 0000 0000 F000 0000 F000"            /* .............. */
+	$"0000 0000 0000 0000 8000 F000 8000 7000"            /* ........Ä..Ä.p. */
+	$"0000 0000 0000 0000 C000 F800 C000 3800"            /* ........¿.¯.¿.8. */
+	$"0001 0001 0001 0000 4000 F800 4000 B800"            /* ........@.¯.@.∏. */
+	$"0008 000F 0008 0007 1000 F000 1000 E000"            /* .............‡. */
+	$"0008 000F 0008 0007 0000 E000 0000 E000"            /* ..........‡...‡. */
+	$"000A 000F 000A 0005 4000 C000 4000 8000"            /* ........@.¿.@.Ä. */
+	$"0005 0007 0005 0002 0000 0000 0000 0000"            /* ................ */
+	$"C000 0000 3800 0000 0600 0000 01C0 0000"            /* ¿...8........¿.. */
+	$"003C 0000 001E 0000 0007 0000 0007 8000"            /* .<............Ä. */
+	$"0001 8000 0001 C000 0001 E000 0000 F000"            /* ..Ä...¿...‡.... */
+	$"0000 F000 0000 F800 0001 F800 000F F000"            /* .....¯...¯.... */
+	$"000F E000 000F C000 0007 0000"                      /* ..‡...¿..... */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 22 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (139, "YOU0B", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0016 0001"            /* ........... .... */
-	$"0001 0001 0000 0000 0000 0000 0000 0002"            /* ................ */
-	$"0002 0002 0000 0000 0000 0000 0000 0004"            /* ................ */
-	$"0004 0004 0000 0000 0000 0000 0000 0008"            /* ................ */
-	$"0008 0008 0000 0000 0000 0000 0000 0010"            /* ................ */
-	$"0010 0010 0000 0000 0000 0000 0000 0020"            /* ...............  */
-	$"0020 0020 0000 0000 0000 0000 0000 0040"            /* . . ...........@ */
-	$"0040 0040 0000 0000 0000 0000 0000 0080"            /* .@.@...........Ä */
-	$"0080 0080 0000 0000 0000 0000 0000 0700"            /* .Ä.Ä............ */
-	$"0700 0700 0600 0000 0000 0000 0000 0300"            /* ................ */
-	$"0300 0700 0700 0000 0000 0000 0000 0100"            /* ................ */
-	$"0100 0F00 0F00 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0E00 0E00 0000 0000 0000 0000 0000"            /* ................ */
-	$"1800 1800 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"3800 3800 0000 0000 0000 0000 0000 0800"            /* 8.8............. */
-	$"7800 7800 0000 0000 0000 0000 0000 1800"            /* x.x............. */
-	$"7800 7800 0000 0000 0000 0000 0000 3CE0"            /* x.x...........<‡ */
-	$"7FE0 7FE0 0000 0000 0000 0000 0000 00C0"            /* .‡.‡...........¿ */
-	$"1FE0 1FE0 0000 0000 0000 0000 0000 00C0"            /* .‡.‡...........¿ */
-	$"03E0 03E0 0000 0000 0000 0000 0000 0000"            /* .‡.‡............ */
-	$"0060 0060 0000 0000 0000 0000 0000 0000"            /* .`.`............ */
-	$"0020 0020 0000 0000 0000 0000 0000 0000"            /* . . ............ */
-	$"0020 0020 0000 0000 0000 0000 0000 0001"            /* . . ............ */
-	$"0000 0002 0000 0004 0000 0008 0000 0010"            /* ................ */
-	$"0000 0020 0000 0040 0000 0080 0000 0700"            /* ... ...@...Ä.... */
-	$"0000 0700 0000 0F00 0000 0E00 0000 1800"            /* ................ */
-	$"0000 3800 0000 7800 0000 7800 0000 7FE0"            /* ..8...x...x....‡ */
-	$"0000 1FE0 0000 03E0 0000 0060 0000 0020"            /* ...‡...‡...`...  */
-	$"0000 0020 0000"                                     /* ... .. */
+resource 'MSpr' (167, "HIM07", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 17,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"6000 6000 6000 0000 0000 0000 0000 0000"            /* `.`.`........... */
+	$"1C00 1C00 1C00 0000 0000 0000 0000 0000"            /* ................ */
+	$"0380 0380 0380 0000 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"0070 0070 0070 0000 0000 0000 0000 0000"            /* .p.p.p.......... */
+	$"000F 000F 000F 0001 8000 8000 8000 8000"            /* ........Ä.Ä.Ä.Ä. */
+	$"0003 0003 0003 0003 8000 8000 C000 C000"            /* ........Ä.Ä.¿.¿. */
+	$"0001 0001 0001 0001 0000 0000 C000 C000"            /* ............¿.¿. */
+	$"0000 0000 0000 0000 0000 0000 C000 C000"            /* ............¿.¿. */
+	$"0000 0000 0000 0000 0000 0000 4000 4000"            /* ............@.@. */
+	$"0000 0000 0000 0000 8000 C000 8000 4000"            /* ........Ä.¿.Ä.@. */
+	$"0000 0000 0000 0000 A000 E000 A000 4000"            /* ........†.‡.†.@. */
+	$"0001 0001 0001 0000 0000 E000 0000 E000"            /* ..........‡...‡. */
+	$"0022 003F 0022 001D 2000 E000 2000 C000"            /* .".?.".. .‡. .¿. */
+	$"0002 003F 0002 003D 2000 E000 2000 C000"            /* ...?...= .‡. .¿. */
+	$"000B 003F 000B 0034 C000 C000 C000 0000"            /* ...?...4¿.¿.¿... */
+	$"003E 003E 003E 0000 0000 0000 0000 0000"            /* .>.>.>.......... */
+	$"0020 0020 0020 0000 0000 0000 0000 0000"            /* . . . .......... */
+	$"6000 0000 1C00 0000 0380 0000 0070 0000"            /* `........Ä...p.. */
+	$"000F 8000 0003 C000 0001 C000 0000 C000"            /* ..Ä...¿...¿...¿. */
+	$"0000 4000 0000 C000 0000 E000 0001 E000"            /* ..@...¿...‡...‡. */
+	$"003F E000 003F E000 003F C000 003E 0000"            /* .?‡..?‡..?¿..>.. */
+	$"0020 0000"                                          /* . .. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (6, 0), 32 x 8 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (140, "YOU0C", locked, preload) {
-	$"0000 0000 0010 0006 0000 0020 0008 7E04"            /* ........... ..~. */
-	$"7E04 7E04 0004 0000 0000 0000 0000 0087"            /* ~.~............á */
-	$"FF87 FFFF 007E FFE0 FFE0 FFE0 0000 0704"            /* ˇáˇˇ.~ˇ‡ˇ‡ˇ‡.... */
-	$"FFC4 FFFC 003C 0000 0000 0000 0000 00C0"            /* ˇƒˇ¸.<.........¿ */
-	$"7FC0 7FC0 0000 0000 0000 0000 0000 0F40"            /* .¿.¿...........@ */
-	$"0FC0 0FC0 0000 0000 0000 0000 0000 0200"            /* .¿.¿............ */
-	$"03C0 03C0 0000 0000 0000 0000 0000 0000"            /* .¿.¿............ */
-	$"0040 0040 0000 0000 0000 0000 0000 0000"            /* .@.@............ */
-	$"0040 0040 0000 0000 0000 0000 0000 7E04"            /* .@.@..........~. */
-	$"0000 FFFF FFE0 FFFC 0000 7FC0 0000 0FC0"            /* ..ˇˇˇ‡ˇ¸...¿...¿ */
-	$"0000 03C0 0000 0040 0000 0040 0000"                 /* ...¿...@...@.. */
+resource 'MSpr' (168, "HIM08", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	1, 0,                                      /* hotspot x, y */
+	32, 19,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 4000 4000 4000 0000"            /* ........@.@.@... */
+	$"0000 0000 0000 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0000 0000 0000 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0001 0001 0001 0000 0000 0000 0000 0000"            /* ................ */
+	$"0001 0001 0001 0000 0000 0000 0000 0000"            /* ................ */
+	$"0002 0002 0002 0000 0000 0000 0000 0000"            /* ................ */
+	$"0002 0002 0002 0000 0000 0000 0000 0000"            /* ................ */
+	$"0004 0004 0004 0000 0000 0000 0000 0000"            /* ................ */
+	$"0004 0004 0004 0000 0000 0000 0000 0000"            /* ................ */
+	$"001C 001C 001C 001C 0000 0000 0000 0000"            /* ................ */
+	$"000E 000E 001E 001E 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0038 0038 0000 0000 0000 0000"            /* .....8.8........ */
+	$"0000 0000 0030 0030 0000 0000 0000 0000"            /* .....0.0........ */
+	$"0020 00E0 0020 00C0 0000 0000 0000 0000"            /* . .‡. .¿........ */
+	$"0060 03E0 0060 0380 0000 0000 0000 0000"            /* .`.‡.`.Ä........ */
+	$"0080 1F80 0080 1F00 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"0080 7F80 0080 7F00 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"3700 7F00 3700 4800 0000 0000 0000 0000"            /* 7...7.H......... */
+	$"4400 7C00 4400 3800 0000 0000 0000 0000"            /* D.|.D.8......... */
+	$"0000 4000 0000 8000 0000 8000 0001 0000"            /* ..@...Ä...Ä..... */
+	$"0001 0000 0002 0000 0002 0000 0004 0000"            /* ................ */
+	$"0004 0000 001C 0000 001E 0000 0038 0000"            /* .............8.. */
+	$"0030 0000 00E0 0000 03E0 0000 1F80 0000"            /* .0...‡...‡...Ä.. */
+	$"7F80 0000 7F00 0000 7C00 0000"                      /* .Ä......|... */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 15 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (141, "YOU0D", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 000F 0000"            /* ........... .... */
-	$"0000 0000 0000 0080 0080 0080 0000 0000"            /* .......Ä.Ä.Ä.... */
-	$"0000 0000 0000 0000 0180 0180 0000 0000"            /* .........Ä.Ä.... */
-	$"0000 0000 0000 0100 0780 0780 0000 0000"            /* .........Ä.Ä.... */
-	$"0000 0000 0000 0500 1F80 1F80 0000 0000"            /* .........Ä.Ä.... */
-	$"0000 0000 0000 8300 FF00 FF00 0000 0000"            /* ......É.ˇ.ˇ..... */
-	$"0001 0001 0000 0400 FC00 FC00 0000 0003"            /* ........¸.¸..... */
-	$"0003 0003 0000 0800 F800 F800 0000 0010"            /* ........¯.¯..... */
-	$"0011 001F 001E 2000 E000 E000 0000 0018"            /* ...... .‡.‡..... */
-	$"0018 001E 001E 0000 0000 0000 0000 001C"            /* ................ */
-	$"001C 001C 000C 0000 0000 0000 0000 0060"            /* ...............` */
-	$"0060 0060 0000 0000 0000 0000 0000 0180"            /* .`.`...........Ä */
-	$"0180 0180 0000 0000 0000 0000 0000 0600"            /* .Ä.Ä............ */
-	$"0600 0600 0000 0000 0000 0000 0000 1800"            /* ................ */
-	$"1800 1800 0000 0000 0000 0000 0000 6000"            /* ..............`. */
-	$"6000 6000 0000 0000 0000 0000 0000 0000"            /* `.`............. */
-	$"0080 0000 0180 0000 0780 0000 1F80 0000"            /* .Ä...Ä...Ä...Ä.. */
-	$"FF00 0001 FC00 0003 F800 001F E000 001E"            /* ˇ...¸...¯...‡... */
-	$"0000 001C 0000 0060 0000 0180 0000 0600"            /* .......`...Ä.... */
-	$"0000 1800 0000 6000 0000"                           /* ......`... */
+resource 'MSpr' (169, "HIM09", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	24,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	48, 5,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"7000 F000 7000 8000 0000 0000 0000 0000"            /* p..p.Ä......... */
+	$"0000 0000 0000 0000 603D FFFF 603D 9FC2"            /* ........`=ˇˇ`=ü¬ */
+	$"0800 0800 0800 0800 0000 0000 0000 0000"            /* ................ */
+	$"6001 FFFF 6001 9FFE 8FFF 8FFF FFFF 7C00"            /* `.ˇˇ`.ü˛èˇèˇˇˇ|. */
+	$"F000 F000 F000 0000 FFE0 FFFF FFE0 001F"            /* .....ˇ‡ˇˇˇ‡.. */
+	$"0800 0800 7800 7800 0000 0000 0000 0000"            /* ....x.x......... */
+	$"00F0 0FF0 00F0 0F00 0000 0000 0000 0000"            /* ............. */
+	$"0000 0000 0000 0000 F000 0000 0000 FFFF"            /* .............ˇˇ */
+	$"0800 0000 FFFF FFFF F000 FFFF 7800 0000"            /* ....ˇˇˇˇ.ˇˇx... */
+	$"0FF0 0000 0000"                                     /* ..... */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 17 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (142, "YOU0E", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0011 0000"            /* ........... .... */
-	$"0000 0000 0000 0C00 0C00 0C00 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 7C00 7C00 0000 0002"            /* ........|.|..... */
-	$"0003 0003 0000 1000 FC00 FC00 0000 0008"            /* ........¸.¸..... */
-	$"000F 000F 0000 3000 F800 F800 0000 0000"            /* ......0.¯.¯..... */
-	$"001F 001F 0000 0000 C000 C000 0000 0018"            /* ........¿.¿..... */
-	$"001F 001F 0000 8000 8000 8000 0000 0046"            /* ......Ä.Ä.Ä....F */
-	$"0046 007E 0078 0000 0000 0000 0000 0060"            /* .F.~.x.........` */
-	$"0060 0078 0078 0000 0000 0000 0000 0070"            /* .`.x.x.........p */
-	$"0070 0070 0030 0000 0000 0000 0000 0080"            /* .p.p.0.........Ä */
-	$"0080 0080 0000 0000 0000 0000 0000 0100"            /* .Ä.Ä............ */
-	$"0100 0100 0000 0000 0000 0000 0000 0200"            /* ................ */
-	$"0200 0200 0000 0000 0000 0000 0000 0400"            /* ................ */
-	$"0400 0400 0000 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0800 0000 0000 0000 0000 0000 1000"            /* ................ */
-	$"1000 1000 0000 0000 0000 0000 0000 2000"            /* .............. . */
-	$"2000 2000 0000 0000 0000 0000 0000 4000"            /*  . ...........@. */
-	$"4000 4000 0000 0000 0000 0000 0000 0000"            /* @.@............. */
-	$"0C00 0000 7C00 0003 FC00 000F F800 001F"            /* ....|...¸...¯... */
-	$"C000 001F 8000 007E 0000 0078 0000 0070"            /* ¿...Ä..~...x...p */
-	$"0000 0080 0000 0100 0000 0200 0000 0400"            /* ...Ä............ */
-	$"0000 0800 0000 1000 0000 2000 0000 4000"            /* .......... ...@. */
-	$"0000"                                               /* .. */
+resource 'MSpr' (170, "HIM0A", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 18,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"7000 F000 7000 8000 0000 0000 0000 0000"            /* p..p.Ä......... */
+	$"0200 FE00 0200 FC00 0000 0000 0000 0000"            /* ..˛...¸......... */
+	$"0000 FF80 0000 FF80 0000 0000 0000 0000"            /* ..ˇÄ..ˇÄ........ */
+	$"0880 FFC0 0880 F740 0000 0000 0000 0000"            /* .Äˇ¿.Ä˜@........ */
+	$"0C00 0FC0 0C00 03C0 0000 0000 0000 0000"            /* ...¿...¿........ */
+	$"0080 01E0 0080 0160 0000 0000 0000 0000"            /* .Ä.‡.Ä.`........ */
+	$"0000 00C0 0020 00E0 0000 0000 0000 0000"            /* ...¿. .‡........ */
+	$"0004 0004 003C 003C 0000 0000 0000 0000"            /* .....<.<........ */
+	$"000C 000C 001C 001C 0000 0000 0000 0000"            /* ................ */
+	$"001C 001C 001C 0018 0000 0000 0000 0000"            /* ................ */
+	$"0002 0002 0002 0000 0000 0000 0000 0000"            /* ................ */
+	$"0001 0001 0001 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0000 0000 0000 0000 4000 4000 4000 0000"            /* ........@.@.@... */
+	$"0000 0000 0000 0000 2000 2000 2000 0000"            /* ........ . . ... */
+	$"0000 0000 0000 0000 1000 1000 1000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0800 0800 0800 0000"            /* ................ */
+	$"0000 0000 0000 0000 0400 0400 0400 0000"            /* ................ */
+	$"F000 0000 FE00 0000 FF80 0000 FFC0 0000"            /* ...˛...ˇÄ..ˇ¿.. */
+	$"0FC0 0000 01E0 0000 00E0 0000 003C 0000"            /* .¿...‡...‡...<.. */
+	$"001C 0000 001C 0000 0002 0000 0001 0000"            /* ................ */
+	$"0000 8000 0000 4000 0000 2000 0000 1000"            /* ..Ä...@... ..... */
+	$"0000 0800 0000 0400"                                /* ........ */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (7, 1), 16 x 19 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (143, "YOU0f", locked, preload) {
-	$"0000 0000 0008 0007 0001 0010 0013 0100"            /* ................ */
-	$"0180 0180 0000 0400 0780 0780 0000 0000"            /* .Ä.Ä.....Ä.Ä.... */
-	$"1F80 1F80 0000 0300 3F00 3F00 0000 5000"            /* .Ä.Ä....?.?...P. */
-	$"7800 7800 0000 0800 7800 7800 0000 0000"            /* x.x.....x.x..... */
-	$"3800 3800 0000 0000 3800 3800 0000 0800"            /* 8.8.....8.8..... */
-	$"1800 1800 0000 0800 0800 0C00 0400 0200"            /* ................ */
-	$"0200 0E00 0E00 0E00 0E00 0E00 0E00 0100"            /* ................ */
-	$"0100 0100 0000 0080 0080 0080 0000 0040"            /* .......Ä.Ä.Ä...@ */
-	$"0040 0040 0000 0020 0020 0020 0000 0010"            /* .@.@... . . .... */
-	$"0010 0010 0000 0008 0008 0008 0000 0004"            /* ................ */
-	$"0004 0004 0000 0180 0780 1F80 3F00 7800"            /* .......Ä.Ä.Ä?.x. */
-	$"7800 3800 3800 1800 0C00 0E00 0E00 0100"            /* x.8.8........... */
-	$"0080 0040 0020 0010 0008 0004"                      /* .Ä.@. ...... */
+resource 'MSpr' (171, "HIM0B", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	6, 0,                                      /* hotspot x, y */
+	16, 18,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"8000 8000 8000 0000 4000 4000 4000 0000"            /* Ä.Ä.Ä...@.@.@... */
+	$"2000 2000 2000 0000 1000 1000 1000 0000"            /*  . . ........... */
+	$"0800 0800 0800 0000 0400 0400 0400 0000"            /* ................ */
+	$"0200 0200 0200 0000 0100 0100 0100 0000"            /* ................ */
+	$"00E0 00E0 00E0 0060 00C0 00C0 00E0 00E0"            /* .‡.‡.‡.`.¿.¿.‡.‡ */
+	$"0080 0080 00E0 00E0 0008 0038 0008 0030"            /* .Ä.Ä.‡.‡...8...0 */
+	$"0024 003C 0024 0018 0002 001E 0002 001C"            /* .$.<.$.......... */
+	$"0010 001E 0010 000E 0078 07FE 0078 0786"            /* .........x.˛.x.Ü */
+	$"0408 07FC 0408 03F4 04A0 07E0 04A0 0340"            /* ...¸...Ù.†.‡.†.@ */
+	$"8000 4000 2000 1000 0800 0400 0200 0100"            /* Ä.@. ........... */
+	$"00E0 00E0 00E0 0038 003C 001E 001E 07FE"            /* .‡.‡.‡.8.<.....˛ */
+	$"07FC 07E0"                                          /* .¸.‡ */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (2, 1), 32 x 19 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (144, "YOU10", locked, preload) {
-	$"0000 0000 0010 0002 0001 0020 0013 0000"            /* ........... .... */
-	$"0C00 0C00 0000 0000 0000 0000 0000 0000"            /* ................ */
-	$"1C00 1C00 0000 0000 0000 0000 0000 0400"            /* ................ */
-	$"3C00 3C00 0000 0000 0000 0000 0000 0400"            /* <.<............. */
-	$"3C00 3C00 0000 0000 0000 0000 0000 0C00"            /* <.<............. */
-	$"7C00 7C00 0000 0000 0000 0000 0000 1800"            /* |.|............. */
-	$"7800 7800 0000 0000 0000 0000 0000 3000"            /* x.x...........0. */
-	$"F000 F000 0000 0000 0000 0000 0000 1000"            /* .............. */
-	$"F000 F000 0000 0000 0000 0000 0000 0800"            /* .............. */
-	$"F800 F800 0000 0000 0000 0000 0000 0800"            /* ¯.¯............. */
-	$"7800 7800 0000 0000 0000 0000 0000 0800"            /* x.x............. */
-	$"3800 3800 0000 0000 0000 0000 0000 0200"            /* 8.8............. */
-	$"0200 1E00 1E00 0000 0000 0000 0000 0200"            /* ................ */
-	$"0200 0E00 0E00 0000 0000 0000 0000 0F80"            /* ...............Ä */
-	$"0F80 0F80 0E00 0000 0000 0000 0000 0060"            /* .Ä.Ä...........` */
-	$"0060 0060 0000 0000 0000 0000 0000 0018"            /* .`.`............ */
-	$"0018 0018 0000 0000 0000 0000 0000 0006"            /* ................ */
-	$"0006 0006 0000 0000 0000 0000 0000 0001"            /* ................ */
-	$"0001 0001 0000 8000 8000 8000 0000 0000"            /* ......Ä.Ä.Ä..... */
-	$"0000 0000 0000 6000 6000 6000 0000 0C00"            /* ......`.`.`..... */
-	$"0000 1C00 0000 3C00 0000 3C00 0000 7C00"            /* ......<...<...|. */
-	$"0000 7800 0000 F000 0000 F000 0000 F800"            /* ..x.........¯. */
-	$"0000 7800 0000 3800 0000 1E00 0000 0E00"            /* ..x...8......... */
-	$"0000 0F80 0000 0060 0000 0018 0000 0006"            /* ...Ä...`........ */
-	$"0000 0001 8000 0000 6000"                           /* ....Ä...`. */
+resource 'MSpr' (172, "HIM0C", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	5, 0,                                      /* hotspot x, y */
+	16, 10,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"8000 8000 8000 8000 0000 0000 C000 C000"            /* Ä.Ä.Ä.Ä.....¿.¿. */
+	$"4700 7F00 C700 B800 F840 FFC0 F840 0780"            /* G...«.∏.¯@ˇ¿¯@.Ä */
+	$"0000 FFC0 0000 FFC0 0000 FF00 0000 FF00"            /* ..ˇ¿..ˇ¿..ˇ...ˇ. */
+	$"0000 E000 0000 E000 0000 C000 0000 C000"            /* ..‡...‡...¿...¿. */
+	$"0000 C000 0000 C000 0000 8000 0000 8000"            /* ..¿...¿...Ä...Ä. */
+	$"8000 C000 FF00 FFC0 FFC0 FF00 E000 C000"            /* Ä.¿.ˇ.ˇ¿ˇ¿ˇ.‡.¿. */
+	$"C000 8000"                                          /* ¿.Ä. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (145, "YOU11", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0015 0000"            /* ........... .... */
-	$"0000 0000 0000 8000 C000 C000 0000 0002"            /* ......Ä.¿.¿..... */
-	$"0003 0003 0000 0000 C000 C000 0000 0002"            /* ........¿.¿..... */
-	$"000F 000F 0000 4000 C000 C000 0000 0020"            /* ......@.¿.¿....  */
-	$"003F 003F 0000 4000 C000 C000 0000 0000"            /* .?.?..@.¿.¿..... */
-	$"007E 007E 0000 0000 0000 0000 0000 0088"            /* .~.~...........à */
-	$"00F8 00F8 0000 0000 0000 0000 0000 0110"            /* .¯.¯............ */
-	$"01F0 01F0 0000 0000 0000 0000 0000 0100"            /* .............. */
-	$"01E0 01E0 0000 0000 0000 0000 0000 00C0"            /* .‡.‡...........¿ */
-	$"01C0 01C0 0000 0000 0000 0000 0000 0000"            /* .¿.¿............ */
-	$"0000 0180 0180 0000 0000 0000 0000 0400"            /* ...Ä.Ä.......... */
-	$"0400 0780 0780 0000 0000 0000 0000 0600"            /* ...Ä.Ä.......... */
-	$"0600 0780 0780 0000 0000 0000 0000 0700"            /* ...Ä.Ä.......... */
-	$"0700 0700 0300 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0800 0000 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0800 0000 0000 0000 0000 0000 1000"            /* ................ */
-	$"1000 1000 0000 0000 0000 0000 0000 1000"            /* ................ */
-	$"1000 1000 0000 0000 0000 0000 0000 2000"            /* .............. . */
-	$"2000 2000 0000 0000 0000 0000 0000 2000"            /*  . ........... . */
-	$"2000 2000 0000 0000 0000 0000 0000 4000"            /*  . ...........@. */
-	$"4000 4000 0000 0000 0000 0000 0000 4000"            /* @.@...........@. */
-	$"4000 4000 0000 0000 0000 0000 0000 0000"            /* @.@............. */
-	$"C000 0003 C000 000F C000 003F C000 007E"            /* ¿...¿...¿..?¿..~ */
-	$"0000 00F8 0000 01F0 0000 01E0 0000 01C0"            /* ...¯......‡...¿ */
-	$"0000 0180 0000 0780 0000 0780 0000 0700"            /* ...Ä...Ä...Ä.... */
-	$"0000 0800 0000 0800 0000 1000 0000 1000"            /* ................ */
-	$"0000 2000 0000 2000 0000 4000 0000 4000"            /* .. ... ...@...@. */
-	$"0000"                                               /* .. */
+resource 'MSpr' (173, "HIM0D", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 15,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"8000 C000 8000 4000 0000 0000 0000 0000"            /* Ä.¿.Ä.@......... */
+	$"0000 E000 0000 E000 0000 0000 0000 0000"            /* ..‡...‡......... */
+	$"4000 F800 4000 B800 0000 0000 0000 0000"            /* @.¯.@.∏......... */
+	$"5200 FE00 5200 AC00 0000 0000 0000 0000"            /* R.˛.R.¨......... */
+	$"6080 7F80 6080 1F00 0000 0000 0000 0000"            /* `Ä.Ä`Ä.......... */
+	$"1000 1FC0 1000 0FC0 0000 0000 0000 0000"            /* ...¿...¿........ */
+	$"0840 0FC0 0840 0780 0000 0000 0000 0000"            /* .@.¿.@.Ä........ */
+	$"0204 03C4 023C 01FC 0000 0000 0000 0000"            /* ...ƒ.<.¸........ */
+	$"000C 000C 003C 003C 0000 0000 0000 0000"            /* .....<.<........ */
+	$"001C 001C 001C 0018 0000 0000 0000 0000"            /* ................ */
+	$"0003 0003 0003 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 C000 C000 C000 0000"            /* ........¿.¿.¿... */
+	$"0000 0000 0000 0000 3000 3000 3000 0000"            /* ........0.0.0... */
+	$"0000 0000 0000 0000 0C00 0C00 0C00 0000"            /* ................ */
+	$"0000 0000 0000 0000 0300 0300 0300 0000"            /* ................ */
+	$"C000 0000 E000 0000 F800 0000 FE00 0000"            /* ¿...‡...¯...˛... */
+	$"7F80 0000 1FC0 0000 0FC0 0000 03FC 0000"            /* .Ä...¿...¿...¸.. */
+	$"003C 0000 001C 0000 0003 0000 0000 C000"            /* .<............¿. */
+	$"0000 3000 0000 0C00 0000 0300"                      /* ..0......... */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 1), 32 x 17 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (146, "YOU12", locked, preload) {
-	$"0000 0000 0010 0000 0001 0020 0011 0000"            /* ........... .... */
-	$"0000 0000 0000 0600 0700 0700 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 1F00 1F00 0000 0000"            /* ................ */
-	$"0000 0000 0000 0000 FF00 FF00 0000 0002"            /* ........ˇ.ˇ..... */
-	$"0003 0003 0000 0200 FE00 FE00 0000 0000"            /* ........˛.˛..... */
-	$"0007 0007 0000 3000 F000 F000 0000 0000"            /* ......0....... */
-	$"000F 000F 0000 4000 C000 C000 0000 0000"            /* ......@.¿.¿..... */
-	$"000F 000F 0000 8000 8000 8000 0000 008A"            /* ......Ä.Ä.Ä....ä */
-	$"008E 00FE 00F0 0000 0000 0000 0000 00C0"            /* .é.˛..........¿ */
-	$"00C0 00F0 00F0 0000 0000 0000 0000 00E0"            /* .¿...........‡ */
-	$"00E0 00E0 0060 0000 0000 0000 0000 0100"            /* .‡.‡.`.......... */
-	$"0100 0100 0000 0000 0000 0000 0000 0200"            /* ................ */
-	$"0200 0200 0000 0000 0000 0000 0000 0400"            /* ................ */
-	$"0400 0400 0000 0000 0000 0000 0000 0800"            /* ................ */
-	$"0800 0800 0000 0000 0000 0000 0000 1000"            /* ................ */
-	$"1000 1000 0000 0000 0000 0000 0000 2000"            /* .............. . */
-	$"2000 2000 0000 0000 0000 0000 0000 4000"            /*  . ...........@. */
-	$"4000 4000 0000 0000 0000 0000 0000 0000"            /* @.@............. */
-	$"0700 0000 1F00 0000 FF00 0003 FE00 0007"            /* ........ˇ...˛... */
-	$"F000 000F C000 000F 8000 00FE 0000 00F0"            /* ...¿...Ä..˛... */
-	$"0000 00E0 0000 0100 0000 0200 0000 0400"            /* ...‡............ */
-	$"0000 0800 0000 1000 0000 2000 0000 4000"            /* .......... ...@. */
-	$"0000"                                               /* .. */
+resource 'MSpr' (174, "HIM0E", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	1, 0,                                      /* hotspot x, y */
+	32, 17,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"6000 F800 6000 9800 0000 0000 0000 0000"            /* `.¯.`.ò......... */
+	$"0200 FE00 0200 FC00 0000 0000 0000 0000"            /* ..˛...¸......... */
+	$"8080 FF80 8080 7F00 0000 0000 0000 0000"            /* ÄÄˇÄÄÄ.......... */
+	$"0000 1FC0 0000 1FC0 0000 0000 0000 0000"            /* ...¿...¿........ */
+	$"0000 07E0 0000 07E0 0000 0000 0000 0000"            /* ...‡...‡........ */
+	$"0020 01E0 0020 01C0 0000 0000 0000 0000"            /* . .‡. .¿........ */
+	$"0004 0004 003C 003C 0000 0000 0000 0000"            /* .....<.<........ */
+	$"000C 000C 003C 003C 0000 0000 0000 0000"            /* .....<.<........ */
+	$"001C 001C 001C 0018 0000 0000 0000 0000"            /* ................ */
+	$"0002 0002 0002 0000 0000 0000 0000 0000"            /* ................ */
+	$"0001 0001 0001 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0000 0000 0000 0000 4000 4000 4000 0000"            /* ........@.@.@... */
+	$"0000 0000 0000 0000 2000 2000 2000 0000"            /* ........ . . ... */
+	$"0000 0000 0000 0000 1000 1000 1000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0800 0800 0800 0000"            /* ................ */
+	$"0000 0000 0000 0000 0400 0400 0400 0000"            /* ................ */
+	$"F800 0000 FE00 0000 FF80 0000 1FC0 0000"            /* ¯...˛...ˇÄ...¿.. */
+	$"07E0 0000 01E0 0000 003C 0000 003C 0000"            /* .‡...‡...<...<.. */
+	$"001C 0000 0002 0000 0001 0000 0000 8000"            /* ..............Ä. */
+	$"0000 4000 0000 2000 0000 1000 0000 0800"            /* ..@... ......... */
+	$"0000 0400"                                          /* .... */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (147, "YOU13", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
+resource 'MSpr' (175, "HIM0F", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	1, 0,                                      /* hotspot x, y */
+	16, 15,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"6000 6000 6000 0000 7000 7000 7000 0000"            /* `.`.`...p.p.p... */
+	$"1800 7800 1800 6000 0800 7800 0800 7000"            /* ..x...`...x...p. */
+	$"6000 7C00 6000 1C00 3C00 3E00 3C00 0200"            /* `.|.`...<.>.<... */
+	$"1000 1E00 1000 0E00 0000 0F00 0000 0F00"            /* ................ */
+	$"0800 0F00 0800 0700 0800 0E00 0800 0600"            /* ................ */
+	$"0000 0000 1800 1800 3000 3000 3800 3800"            /* ........0.0.8.8. */
+	$"3000 3000 3800 3800 2000 2000 2000 0000"            /* 0.0.8.8. . . ... */
+	$"4000 4000 4000 0000 6000 7000 7800 7800"            /* @.@.@...`.p.x.x. */
+	$"7C00 3E00 1E00 0F00 0F00 0E00 1800 3800"            /* |.>...........8. */
+	$"3800 2000 4000"                                     /* 8. .@. */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (148, "YOU14", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
+resource 'MSpr' (176, "HIM10", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 1,                                      /* hotspot x, y */
+	32, 19,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 0000 4000 0000 4000"            /* ..........@...@. */
+	$"0000 0000 0000 0000 2000 6000 2000 4000"            /* ........ .`. .@. */
+	$"0000 0000 0000 0000 0000 6000 0000 6000"            /* ..........`...`. */
+	$"0000 0000 0000 0000 1000 7000 1000 6000"            /* ..........p...`. */
+	$"0000 0000 0000 0000 6000 7000 6000 1000"            /* ........`.p.`... */
+	$"0000 0000 0000 0000 4800 7800 4800 3000"            /* ........H.x.H.0. */
+	$"0000 0000 0000 0000 4000 7800 4000 3800"            /* ........@.x.@.8. */
+	$"0000 0000 0000 0000 0000 7800 0000 7800"            /* ..........x...x. */
+	$"0000 0000 0000 0000 8000 F000 8000 7000"            /* ........Ä..Ä.p. */
+	$"0000 0000 0000 0000 9000 F000 9000 6000"            /* ........ê..ê.`. */
+	$"0000 0000 0000 0000 4000 C000 4000 8000"            /* ........@.¿.@.Ä. */
+	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0600 0600 0600 0000 0000 0000 0000 0000"            /* ................ */
+	$"1800 1800 1800 0000 0000 0000 0000 0000"            /* ................ */
+	$"6000 6000 6000 0000 0000 0000 0000 0000"            /* `.`.`........... */
+	$"0000 4000 0000 6000 0000 6000 0000 7000"            /* ..@...`...`...p. */
+	$"0000 7000 0000 7800 0000 7800 0000 7800"            /* ..p...x...x...x. */
+	$"0000 F000 0000 F000 0000 C000 0000 0000"            /* ........¿..... */
+	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0600 0000 1800 0000 6000 0000"                      /* ........`... */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (149, "YOU15", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
+resource 'MSpr' (177, "HIM11", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	2, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"1000 7000 1000 6000 0000 0000 0000 0000"            /* ..p...`......... */
+	$"0400 3C00 0400 3800 0000 0000 0000 0000"            /* ..<...8......... */
+	$"2400 3F00 2400 1B00 0000 0000 0000 0000"            /* $.?.$........... */
+	$"2040 3FC0 2040 1F80 0000 0000 0000 0000"            /*  @?¿ @.Ä........ */
+	$"0800 0FE0 0800 07E0 0000 0000 0000 0000"            /* ...‡...‡........ */
+	$"0110 03F0 0110 02E0 0000 0000 0000 0000"            /* ......‡........ */
+	$"0188 01F8 0188 0070 0000 0000 0000 0000"            /* .à.¯.à.p........ */
+	$"0088 00F8 0088 0070 0000 0000 0000 0000"            /* .à.¯.à.p........ */
+	$"0070 0078 0070 0008 0000 0000 0000 0000"            /* .p.x.p.......... */
+	$"0000 0000 0018 0018 0000 0000 0000 0000"            /* ................ */
+	$"0002 0002 001E 001E 0000 0000 0000 0000"            /* ................ */
+	$"0006 0006 001E 001E 0000 0000 0000 0000"            /* ................ */
+	$"000E 000E 000E 000C 0000 0000 0000 0000"            /* ................ */
+	$"0001 0001 0001 0000 0000 0000 0000 0000"            /* ................ */
+	$"0001 0001 0001 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0000 0000 0000 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0000 0000 0000 0000 4000 4000 4000 0000"            /* ........@.@.@... */
+	$"0000 0000 0000 0000 4000 4000 4000 0000"            /* ........@.@.@... */
+	$"0000 0000 0000 0000 2000 2000 2000 0000"            /* ........ . . ... */
+	$"0000 0000 0000 0000 2000 2000 2000 0000"            /* ........ . . ... */
+	$"7000 0000 3C00 0000 3F00 0000 3FC0 0000"            /* p...<...?...?¿.. */
+	$"0FE0 0000 03F0 0000 01F8 0000 00F8 0000"            /* .‡......¯...¯.. */
+	$"0078 0000 0018 0000 001E 0000 001E 0000"            /* .x.............. */
+	$"000E 0000 0001 0000 0001 0000 0000 8000"            /* ..............Ä. */
+	$"0000 8000 0000 4000 0000 4000 0000 2000"            /* ..Ä...@...@... . */
+	$"0000 2000"                                          /* .. . */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (150, "YOU16", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
+resource 'MSpr' (178, "HIM12", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 18,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 0000 8000 0000 0000 0000 0000"            /* ..Ä...Ä......... */
+	$"6000 E000 6000 8000 0000 0000 0000 0000"            /* `.‡.`.Ä......... */
+	$"0000 FC00 0000 FC00 0000 0000 0000 0000"            /* ..¸...¸......... */
+	$"0080 FF80 0080 FF00 0000 0000 0000 0000"            /* .ÄˇÄ.Äˇ......... */
+	$"4060 FFE0 4060 BF80 0000 0000 0000 0000"            /* @`ˇ‡@`øÄ........ */
+	$"0400 1FF0 0400 1BF0 0000 0000 0000 0000"            /* .............. */
+	$"0200 03F8 0200 01F8 0000 0000 0000 0000"            /* ...¯...¯........ */
+	$"0108 01F8 0108 00F0 0000 0000 0000 0000"            /* ...¯........... */
+	$"0051 0071 005F 002F 0000 0000 0000 0000"            /* .Q.q._./........ */
+	$"0003 0003 000F 000F 0000 0000 0000 0000"            /* ................ */
+	$"0007 0007 0007 0006 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0000 0000 0000 0000 4000 4000 4000 0000"            /* ........@.@.@... */
+	$"0000 0000 0000 0000 2000 2000 2000 0000"            /* ........ . . ... */
+	$"0000 0000 0000 0000 1000 1000 1000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0800 0800 0800 0000"            /* ................ */
+	$"0000 0000 0000 0000 0400 0400 0400 0000"            /* ................ */
+	$"0000 0000 0000 0000 0200 0200 0200 0000"            /* ................ */
+	$"8000 0000 E000 0000 FC00 0000 FF80 0000"            /* Ä...‡...¸...ˇÄ.. */
+	$"FFE0 0000 1FF0 0000 03F8 0000 01F8 0000"            /* ˇ‡......¯...¯.. */
+	$"007F 0000 000F 0000 0007 0000 0000 8000"            /* ..............Ä. */
+	$"0000 4000 0000 2000 0000 1000 0000 0800"            /* ..@... ......... */
+	$"0000 0400 0000 0200"                                /* ........ */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (12, 21), 16 x 1 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (151, "YOU17", locked, preload) {
-	$"0000 0000 0008 000C 0015 0010 0001 0000"            /* ................ */
-	$"8000 8000 8000 8000"                                /* Ä.Ä.Ä.Ä. */
+resource 'MSpr' (179, "HIM13", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 22 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (152, "YOU18", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0016 0000"            /* ........... .... */
-	$"0000 0000 1000 0000 0000 0000 0000 2000"            /* .............. . */
-	$"2000 3000 3000 4000 4000 6000 6000 0000"            /*  .0.0.@.@.`.`... */
-	$"0000 3000 3000 4000 4000 6000 6000 0000"            /* ..0.0.@.@.`.`... */
-	$"0000 2000 2000 0000 0000 6000 6000 03C0"            /* .. . .....`.`..¿ */
-	$"2000 2000 03C0 0000 0000 4000 4000 57E0"            /*  . ..¿....@.@.W‡ */
-	$"7000 7000 07E0 4000 6000 6000 0000 8270"            /* p.p..‡@.`.`...Çp */
-	$"F200 F380 03F0 8000 F000 F000 0000 8130"            /* Ú.ÛÄ.Ä.....Å0 */
-	$"F000 F2C0 02F0 8000 F000 F000 0000 9050"            /* .Ú¿.Ä.....êP */
-	$"F040 F3E0 03F0 8000 F800 F800 0000 98B1"            /* @Û‡.Ä.¯.¯...ò± */
-	$"FCAF FFEF 03F0 0000 F800 F800 0000 9310"            /* ¸ØˇÔ...¯.¯...ì. */
-	$"FF1F FFFF 00E0 0000 F000 F000 0000 4110"            /* ˇ.ˇˇ.‡......A. */
-	$"7F1F 7FFF 00E0 1000 F000 F000 0000 0100"            /* ...ˇ.‡........ */
-	$"071F 07FF 00E0 C000 C000 C000 0000 0022"            /* ...ˇ.‡¿.¿.¿...." */
-	$"073F 07FF 00C0 0000 0000 0000 0000 0483"            /* .?.ˇ.¿.........É */
-	$"07BF 07FF 0040 0000 0000 0000 0000 0043"            /* .ø.ˇ.@.........C */
-	$"03FF 03FF 0000 0000 0000 0000 0000 0207"            /* .ˇ.ˇ............ */
-	$"03FF 03FF 0000 0000 0000 0000 0000 030D"            /* .ˇ.ˇ............ */
-	$"03FF 03FF 0000 0000 0000 0000 0000 0000"            /* .ˇ.ˇ............ */
-	$"01FF 01FF 0000 0000 0000 0000 0000 0001"            /* .ˇ.ˇ............ */
-	$"01FF 01FF 0000 0000 0000 0000 0000 0000"            /* .ˇ.ˇ............ */
-	$"0000 01FF 0000 0000 0000 0000 0000 0000"            /* ...ˇ............ */
-	$"01FE 01FF 0000 0000 0000 0000 0000 1000"            /* .˛.ˇ............ */
-	$"0000 3000 6000 3000 6000 2000 6000 23C0"            /* ..0.`.0.`. .`.#¿ */
-	$"4000 77E0 6000 F3F0 F000 F3F0 F000 F3F0"            /* @.w‡`.Û.Û.Û */
-	$"F800 FFFF F800 FFFF F000 7FFF F000 07FF"            /* ¯.ˇˇ¯.ˇˇ..ˇ..ˇ */
-	$"C000 07FF 0000 07FF 0000 03FF 0000 03FF"            /* ¿..ˇ...ˇ...ˇ...ˇ */
-	$"0000 03FF 0000 01FF 0000 01FF 0000 01FF"            /* ...ˇ...ˇ...ˇ...ˇ */
-	$"0000 01FF 0000"                                     /* ...ˇ.. */
+resource 'MSpr' (180, "HIM14", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 2), 32 x 12 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (153, "YOU19", locked, preload) {
-	$"0000 0000 0010 0000 0002 0020 000C 07FC"            /* ........... ...¸ */
-	$"0000 0000 0000 0000 0000 0000 0000 07FE"            /* ...............˛ */
-	$"0000 0000 0000 0000 0000 0000 0000 0FFE"            /* ...............˛ */
-	$"0000 0000 0000 0000 0000 0000 0000 1FFE"            /* ...............˛ */
-	$"0000 0000 0200 0000 0000 0000 0000 3FFE"            /* ..............?˛ */
-	$"0000 0000 01C0 0000 0000 0000 0000 3FFC"            /* .....¿........?¸ */
-	$"0000 0000 01C0 0000 0000 0000 0000 7EFC"            /* .....¿........~¸ */
-	$"0000 0000 02C0 0000 0000 0000 0000 7CFD"            /* .....¿........|˝ */
-	$"0000 0000 04C1 D800 0000 0000 D800 FFFF"            /* .....¡ÿ.....ÿ.ˇˇ */
-	$"0000 0000 0B86 FC00 0000 0000 7C00 FFFF"            /* .....Ü¸.....|.ˇˇ */
-	$"0000 0000 0184 E700 0000 0000 3F00 FFFF"            /* .....ÑÁ.....?.ˇˇ */
-	$"0000 0000 0180 FF00 0000 0000 3F00 7FFF"            /* .....Äˇ.....?..ˇ */
-	$"0000 0000 03C0 E000 0000 0000 6000 07FC"            /* .....¿‡.....`..¸ */
-	$"0000 07FE 0000 0FFE 0000 1FFE 0000 3FFE"            /* ...˛...˛...˛..?˛ */
-	$"0000 3FFC 0000 7EFC 0000 7CFD D800 FFFF"            /* ..?¸..~¸..|˝ÿ.ˇˇ */
-	$"FC00 FFFF FF00 FFFF FF00 7FFF E000"                 /* ¸.ˇˇˇ.ˇˇˇ..ˇ‡. */
+resource 'MSpr' (181, "HIM15", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (2, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (154, "YOU1A", locked, preload) {
-	$"0000 0000 0010 0002 0000 0020 0015 007F"            /* ........... .... */
-	$"0000 0000 0000 8000 0000 0000 0000 00FF"            /* ......Ä........ˇ */
-	$"0000 0000 0000 C000 0000 0000 0000 00FF"            /* ......¿........ˇ */
-	$"0000 0000 0000 C000 0000 0000 0000 01FF"            /* ......¿........ˇ */
-	$"0000 0000 0010 E000 0000 0000 0000 01FF"            /* ......‡........ˇ */
-	$"0000 0000 000C E000 0000 0000 0000 03F3"            /* ......‡........Û */
-	$"0000 0000 0000 F000 0000 0000 0000 03E1"            /* ..............· */
-	$"0000 0000 0000 F000 0000 0000 0000 07E0"            /* ..............‡ */
-	$"0000 0000 0000 F000 0000 0000 0000 07C0"            /* ..............¿ */
-	$"0000 0000 0000 F800 0000 0000 0000 0780"            /* ......¯........Ä */
-	$"0000 0000 0800 7000 0000 0000 0800 0F00"            /* ......p......... */
-	$"0000 0000 0C00 7800 0000 0000 1800 0F00"            /* ......x......... */
-	$"0000 0000 0000 7800 0000 0000 0000 0D00"            /* ......x......... */
-	$"0000 0000 1F00 7800 0000 0000 0000 0D00"            /* ......x......... */
-	$"0000 0000 1F00 D800 0000 0000 F800 0F00"            /* ......ÿ.....¯... */
-	$"0000 0000 1F00 D800 0000 0000 F800 0A00"            /* ......ÿ.....¯... */
-	$"0000 0000 0E00 6800 0000 0000 F800 0A00"            /* ......h.....¯... */
-	$"0000 0000 0E00 5000 0000 0000 7000 0E00"            /* ......P.....p... */
-	$"0000 0000 0E00 5000 0000 0000 7000 1E00"            /* ......P.....p... */
-	$"0000 0000 1E00 5800 0000 0000 7800 7F00"            /* ......X.....x... */
-	$"0000 0000 7F00 5C00 0000 0000 7C00 FF00"            /* ......\.....|.ˇ. */
-	$"0000 0000 FF00 FF00 0000 0000 FF00 007F"            /* ....ˇ.ˇ.....ˇ... */
-	$"8000 00FF C000 00FF C000 01FF E000 01FF"            /* Ä..ˇ¿..ˇ¿..ˇ‡..ˇ */
-	$"E000 03F3 F000 03E1 F000 07E0 F000 07C0"            /* ‡..Û..·..‡..¿ */
-	$"F800 0F80 7800 0F00 7800 0F00 7800 1F00"            /* ¯..Äx...x...x... */
-	$"7800 1F00 F800 1F00 F800 0E00 F800 0E00"            /* x...¯...¯...¯... */
-	$"7000 0E00 7000 1E00 7800 7F00 7C00 FF00"            /* p...p...x...|.ˇ. */
-	$"FF00"                                               /* ˇ. */
+resource 'MSpr' (182, "HIM1f", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (5, 0), 16 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (155, "YOU1B", locked, preload) {
-	$"0000 0000 0008 0005 0000 0010 0015 0FF0"            /* ............... */
-	$"0000 0000 0000 0FF0 0000 0000 0000 0FF8"            /* ..............¯ */
-	$"0000 0000 0000 1FF8 0000 0000 0400 1FF8"            /* .......¯.......¯ */
-	$"0000 0000 0300 3FF8 0000 0000 0100 3EF8"            /* ......?¯......>¯ */
-	$"0000 0000 0000 3CF8 0000 0000 0000 7CF0"            /* ......<¯......| */
-	$"0000 0000 0000 7CF0 0000 0000 0000 3870"            /* ......|......8p */
-	$"0000 0000 4080 7878 0000 0000 6040 3C78"            /* ....@Äxx....`@<x */
-	$"0000 0000 0400 3E74 0000 0000 3E7C 3674"            /* ......>t....>|6t */
-	$"0000 0000 3E7C 1A38 0000 0000 1E3C 0E3C"            /* ....>|.8.....<.< */
-	$"0000 0000 0E3C 0718 0000 0000 071C 059C"            /* .....<.........ú */
-	$"0000 0000 079C 0F74 0000 0000 0F7C 1CFE"            /* .....ú.t.....|.˛ */
-	$"0000 0000 1CFE 0FF0 0FF0 0FF8 1FF8 1FF8"            /* .....˛...¯.¯.¯ */
-	$"3FF8 3EF8 3CF8 7CF0 7CF0 78F0 7878 3C78"            /* ?¯>¯<¯||xxx<x */
-	$"3E7C 3E7C 1E3C 0E3C 071C 079C 0F7C 1CFE"            /* >|>|.<.<...ú.|.˛ */
+resource 'MSpr' (183, "HIM17", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (2, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (156, "YOU1C", locked, preload) {
-	$"0000 0000 0010 0002 0000 0020 0015 03FE"            /* ........... ...˛ */
-	$"0000 0000 0000 0000 0000 0000 0000 03FE"            /* ...............˛ */
-	$"0000 0000 0000 0000 0000 0000 0000 03FE"            /* ...............˛ */
-	$"0000 0000 0000 0000 0000 0000 0000 07FE"            /* ...............˛ */
-	$"0000 0000 0000 0000 0000 0000 0000 0FFE"            /* ...............˛ */
-	$"0000 0000 00C0 0000 0000 0000 0000 1FFE"            /* .....¿.........˛ */
-	$"0000 0000 0040 0000 0000 0000 0000 1FBE"            /* .....@.........æ */
-	$"0000 0000 0000 0000 0000 0000 0000 3F3C"            /* ..............?< */
-	$"0000 0000 0000 0000 0000 0000 0000 3E3C"            /* ..............>< */
-	$"0000 0000 0000 0000 0000 0000 0000 3C3C"            /* ..............<< */
-	$"0000 0000 0000 0000 0000 0000 0000 783C"            /* ..............x< */
-	$"0000 0000 0000 0000 0000 0000 0000 7C3F"            /* ..............|? */
-	$"0000 0000 6033 0000 0000 0000 0000 3E1E"            /* ....`3........>. */
-	$"0000 0000 0207 8000 0000 0000 8000 1F1E"            /* ......Ä.....Ä... */
-	$"0000 0000 071F 8000 0000 0000 8000 1D0F"            /* ......Ä.....Ä... */
-	$"0000 0000 1F0F 8000 0000 0000 8000 0D07"            /* ......Ä.....Ä... */
-	$"0000 0000 0F07 4000 0000 0000 C000 0781"            /* ......@.....¿..Å */
-	$"0000 0000 0781 E000 0000 0000 E000 0380"            /* .....Å‡.....‡..Ä */
-	$"0000 0000 0380 F000 0000 0000 F000 01C0"            /* .....Ä.......¿ */
-	$"0000 0000 01C0 7800 0000 0000 7800 0360"            /* .....¿x.....x..` */
-	$"0000 0000 03E0 F000 0000 0000 F000 0FE1"            /* .....‡.......· */
-	$"0000 0000 0FE1 E000 0000 0000 E000 03FE"            /* .....·‡.....‡..˛ */
-	$"0000 03FE 0000 03FE 0000 07FE 0000 0FFE"            /* ...˛...˛...˛...˛ */
-	$"0000 1FFE 0000 1FBE 0000 3F3C 0000 3E3C"            /* ...˛...æ..?<..>< */
-	$"0000 3C3C 0000 783C 0000 7C3F 0000 3E1F"            /* ..<<..x<..|?..>. */
-	$"8000 1F1F 8000 1F0F 8000 0F07 C000 0781"            /* Ä...Ä...Ä...¿..Å */
-	$"E000 0380 F000 01C0 7800 03E0 F000 0FE1"            /* ‡..Ä..¿x..‡..· */
-	$"E000"                                               /* ‡. */
+resource 'MSpr' (184, "HIM18", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	1, 0,                                      /* hotspot x, y */
+	32, 22,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 2000 2000 2000 2000"            /* ........ . . . . */
+	$"0800 0800 1800 1800 1000 1000 3000 3000"            /* ............0.0. */
+	$"083C 0800 1800 183C 0000 0000 3000 3000"            /* .<.....<....0.0. */
+	$"007E 0000 1800 187E 0000 0000 1000 1000"            /* .~.....~........ */
+	$"00E4 0004 081C 08FC 2000 3000 2000 1000"            /* .‰.....¸ .0. ... */
+	$"08F8 1830 0834 10F4 2800 3800 2800 1000"            /* .¯.0.4.Ù(.8.(... */
+	$"04B8 3C18 045C 38FC 4000 7800 4000 3800"            /* .∏<..\8¸@.x.@.8. */
+	$"44F8 7C00 4404 38FC 4400 7C00 4400 3800"            /* D¯|.D.8¸D.|.D.8. */
+	$"1C3C 7C2F 1C6C 6073 C400 FC00 C400 3800"            /* .<|/.l`sƒ.¸.ƒ.8. */
+	$"1E20 7FFF 1E20 61DF 4400 FC00 4400 B800"            /* . .ˇ. aﬂD.¸.D.∏. */
+	$"5840 7FFF 5840 27BF 2400 FC00 2400 D800"            /* X@.ˇX@'ø$.¸.$.ÿ. */
+	$"4040 7FFF 4040 3FBF 3800 F800 3800 C000"            /* @@.ˇ@@?ø8.¯.8.¿. */
+	$"2043 3FFF 2043 1FBC C000 C000 C000 0000"            /*  C?ˇ C.º¿.¿.¿... */
+	$"1401 1FFF 1401 0BFE 0000 0000 0000 0000"            /* ...ˇ...˛........ */
+	$"0201 03FF 0201 01FE 0000 0000 0000 0000"            /* ...ˇ...˛........ */
+	$"0021 03FF 0021 03DE 0000 0000 0000 0000"            /* .!.ˇ.!.ﬁ........ */
+	$"0221 03FF 0221 01DE 0000 0000 0000 0000"            /* .!.ˇ.!.ﬁ........ */
+	$"0230 03FF 0230 01CF 0000 0000 0000 0000"            /* .0.ˇ.0.œ........ */
+	$"0020 01FF 0020 01DF 0000 0000 0000 0000"            /* . .ˇ. .ﬂ........ */
+	$"0101 01FF 0101 00FE 0000 0000 0000 0000"            /* ...ˇ...˛........ */
+	$"0000 0000 01FF 0000 0000 0000 0000 0000"            /* .....ˇ.......... */
+	$"0000 00FF 0100 00FF 0000 0000 0000 0000"            /* ...ˇ...ˇ........ */
+	$"0000 2000 1800 3000 183C 3000 187E 1000"            /* .. ...0..<0..~.. */
+	$"08FC 3000 18FC 3800 3CFC 7800 7CFC 7C00"            /* .¸0..¸8.<¸x.|¸|. */
+	$"7C7F FC00 7FFF FC00 7FFF FC00 7FFF F800"            /* |.¸..ˇ¸..ˇ¸..ˇ¯. */
+	$"3FFF C000 1FFF 0000 03FF 0000 03FF 0000"            /* ?ˇ¿..ˇ...ˇ...ˇ.. */
+	$"03FF 0000 03FF 0000 01FF 0000 01FF 0000"            /* .ˇ...ˇ...ˇ...ˇ.. */
+	$"01FF 0000 01FF 0000"                                /* .ˇ...ˇ.. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (0, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (157, "YOU1d", locked, preload) {
-	$"0000 0000 0010 0000 0000 0020 0015 03FC"            /* ........... ...¸ */
-	$"0000 0000 0000 0000 0000 0000 0000 03FE"            /* ...............˛ */
-	$"0000 0000 0000 0000 0000 0000 0000 03FE"            /* ...............˛ */
-	$"0000 0000 0002 0000 0000 0000 0000 07FE"            /* ...............˛ */
-	$"0000 0000 0000 0000 0000 0000 0000 0FFE"            /* ...............˛ */
-	$"0000 0000 0180 0000 0000 0000 0000 1FFE"            /* .....Ä.........˛ */
-	$"0000 0000 00C0 0000 0000 0000 0000 3FBE"            /* .....¿........?æ */
-	$"0000 0000 0000 0000 0000 0000 0000 3F1E"            /* ..............?. */
-	$"0000 0000 0000 0000 0000 0000 0000 7E1F"            /* ..............~. */
-	$"0000 0000 0000 0000 0000 0000 0000 7C0F"            /* ..............|. */
-	$"0000 0000 0000 0000 0000 0000 0000 780F"            /* ..............x. */
-	$"0000 0000 0008 C000 0000 0000 4000 7C07"            /* ......¿.....@.|. */
-	$"0000 0000 6004 E000 0000 0000 6000 3F03"            /* ....`.‡.....`.?. */
-	$"0000 0000 0300 F000 0000 0000 F000 1B01"            /* .............. */
-	$"0000 0000 0F01 B000 0000 0000 F000 1980"            /* ......∞.......Ä */
-	$"0000 0000 1F80 C800 0000 0000 F800 0D80"            /* .....Ä».....¯..Ä */
-	$"0000 0000 0F80 3C00 0000 0000 3C00 0700"            /* .....Ä<.....<... */
-	$"0000 0000 0700 0F00 0000 0000 0F00 0300"            /* ................ */
-	$"0000 0000 0300 0B00 0000 0000 0F00 0280"            /* ...............Ä */
-	$"0000 0000 0380 0E00 0000 0000 0E00 06C0"            /* .....Ä.........¿ */
-	$"0000 0000 07C0 0E00 0000 0000 0E00 1FC0"            /* .....¿.........¿ */
-	$"0000 0000 1FC0 3C00 0000 0000 3C00 03FC"            /* .....¿<.....<..¸ */
-	$"0000 03FE 0000 03FE 0000 07FE 0000 0FFE"            /* ...˛...˛...˛...˛ */
-	$"0000 1FFE 0000 3FBE 0000 3F1E 0000 7E1F"            /* ...˛..?æ..?...~. */
-	$"0000 7C0F 0000 780F C000 7C07 E000 3F03"            /* ..|...x.¿.|.‡.?. */
-	$"F000 1F01 F000 1F80 F800 0F80 3C00 0700"            /* .....Ä¯..Ä<... */
-	$"0F00 0300 0F00 0380 0E00 07C0 0E00 1FC0"            /* .......Ä...¿...¿ */
-	$"3C00"                                               /* <. */
+resource 'MSpr' (185, "HIM19", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 2,                                      /* hotspot x, y */
+	32, 12,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 001F 0000 0000 0000 E000 0000 0000"            /* ..........‡..... */
+	$"0000 003F 0000 0000 0000 F000 0000 0000"            /* ...?........... */
+	$"0000 003F 0000 0000 0000 F800 0000 0000"            /* ...?......¯..... */
+	$"0004 003B 0000 0004 0000 FC00 0000 0000"            /* ...;......¸..... */
+	$"0006 0019 0000 0006 0000 FE00 0000 0000"            /* ..........˛..... */
+	$"0001 001E 0000 0001 8000 7E00 0000 8000"            /* ........Ä.~...Ä. */
+	$"0000 001F 0000 0000 C000 3F00 0000 C000"            /* ........¿.?...¿. */
+	$"1DC0 000F 0000 1DC0 B000 0F00 0000 B000"            /* .¿.....¿∞.....∞. */
+	$"3F38 0007 0000 3FF8 9C00 6380 0000 9C00"            /* ?8....?¯ú.cÄ..ú. */
+	$"7E7F 0000 0000 7FFF C000 3F80 0000 C000"            /* ~......ˇ¿.?Ä..¿. */
+	$"FEFF 0000 0000 FFFF C000 3F80 0000 C000"            /* ˛ˇ....ˇˇ¿.?Ä..¿. */
+	$"03F7 0000 0000 03F7 C000 3F00 0000 C000"            /* .˜.....˜¿.?...¿. */
+	$"001F E000 003F F000 003F F800 003F FC00"            /* ..‡..?..?¯..?¸. */
+	$"001F FE00 001F FE00 001F FF00 1DCF BF00"            /* ..˛...˛...ˇ..œø. */
+	$"3FFF FF80 7FFF FF80 FFFF FF80 03F7 FF00"            /* ?ˇˇÄ.ˇˇÄˇˇˇÄ.˜ˇ. */
 };
 
-/* sprite: BitMap rowBytes 16, hotspot (2, 0), 32 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (158, "YOU1E", locked, preload) {
-	$"0000 0000 0010 0002 0000 0020 0015 00FF"            /* ........... ...ˇ */
-	$"0000 0000 0000 8000 0000 0000 0000 00FF"            /* ......Ä........ˇ */
-	$"0000 0000 0000 8000 0000 0000 0000 01FF"            /* ......Ä........ˇ */
-	$"0000 0000 0000 8000 0000 0000 0000 03FF"            /* ......Ä........ˇ */
-	$"0000 0000 0080 8000 0000 0000 0000 07FF"            /* .....ÄÄ........ˇ */
-	$"0000 0000 00E0 0000 0000 0000 0000 0FFE"            /* .....‡.........˛ */
-	$"0000 0000 0040 0000 0000 0000 0000 1FFE"            /* .....@.........˛ */
-	$"0000 0000 0080 0000 0000 0000 0000 3FFC"            /* .....Ä........?¸ */
-	$"0000 0000 0080 0000 0000 0000 0000 3FFC"            /* .....Ä........?¸ */
-	$"0000 0000 0100 0000 0000 0000 0000 7FF8"            /* ...............¯ */
-	$"0000 0000 0300 0000 0000 0000 0000 7CF8"            /* ..............|¯ */
-	$"0000 0000 0000 0000 0000 0000 0000 78FE"            /* ..............x˛ */
-	$"0000 0000 6082 0000 0000 0000 0000 387F"            /* ....`Ç........8. */
-	$"0000 0000 0043 0000 0000 0000 0000 3C1F"            /* .....C........<. */
-	$"0000 0000 0407 8000 0000 0000 8000 2E0E"            /* ......Ä.....Ä... */
-	$"0000 0000 3E0F 8000 0000 0000 8000 2E06"            /* ....>.Ä.....Ä... */
-	$"0000 0000 3E07 8000 0000 0000 8000 2803"            /* ....>.Ä.....Ä.(. */
-	$"0000 0000 3E03 E000 0000 0000 E000 0C00"            /* ....>.‡.....‡... */
-	$"0000 0000 0E00 F000 0000 0000 F000 0501"            /* .............. */
-	$"0000 0000 0701 D000 0000 0000 F000 1F03"            /* ......–........ */
-	$"0000 0000 1F03 E000 0000 0000 E000 3F87"            /* ......‡.....‡.?á */
-	$"0000 0000 3F87 8000 0000 0000 8000 00FF"            /* ....?áÄ.....Ä..ˇ */
-	$"8000 00FF 8000 01FF 8000 03FF 8000 07FF"            /* Ä..ˇÄ..ˇÄ..ˇÄ..ˇ */
-	$"0000 0FFE 0000 1FFE 0000 3FFC 0000 3FFC"            /* ...˛...˛..?¸..?¸ */
-	$"0000 7FF8 0000 7CF8 0000 78FE 0000 387F"            /* ...¯..|¯..x˛..8. */
-	$"0000 3C1F 8000 3E0F 8000 3E07 8000 3E03"            /* ..<.Ä.>.Ä.>.Ä.>. */
-	$"E000 0E00 F000 0701 F000 1F03 E000 3F87"            /* ‡.........‡.?á */
-	$"8000"                                               /* Ä. */
+resource 'MSpr' (186, "HIM1A", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 01FE 0000 0000 0000 0000 0000 0000"            /* ...˛............ */
+	$"0000 03FF 0000 0000 0000 0000 0000 0000"            /* ...ˇ............ */
+	$"0000 03FF 0000 0000 0000 0000 0000 0000"            /* ...ˇ............ */
+	$"0000 07FF 0000 0000 0000 8000 0000 0000"            /* ...ˇ......Ä..... */
+	$"00F0 070F 0000 00F0 0000 8000 0000 0000"            /* ........Ä..... */
+	$"0020 0FCF 0000 0020 0000 C000 0000 0000"            /* . .œ... ..¿..... */
+	$"0040 0F87 0000 0040 0000 C000 0000 0000"            /* .@.á...@..¿..... */
+	$"0080 0F07 0000 0080 0000 E000 0000 0000"            /* .Ä.....Ä..‡..... */
+	$"0000 0F03 0000 0000 0000 E000 0000 0000"            /* ..........‡..... */
+	$"0200 1C01 0000 0200 0000 E000 0000 1000"            /* ..........‡..... */
+	$"0000 1E00 0000 0000 1000 E000 0000 1000"            /* ..........‡..... */
+	$"0000 1F00 0000 0000 0000 F000 0000 0000"            /* ............... */
+	$"0000 1F00 0000 0000 B000 0000 0000 F800"            /* ........∞.....¯. */
+	$"1B00 0000 0000 1F00 B000 0000 0000 F800"            /* ........∞.....¯. */
+	$"1B00 0000 0000 1F00 F000 0000 0000 F800"            /* .............¯. */
+	$"1600 0000 0000 1F00 5000 0000 0000 7000"            /* ........P.....p. */
+	$"0A00 0000 0000 0E00 5000 0000 0000 7000"            /* ........P.....p. */
+	$"0A00 0000 0000 0E00 7000 0000 0000 7000"            /* ........p.....p. */
+	$"1A00 0000 0000 1E00 7800 0000 0000 7800"            /* ........x.....x. */
+	$"3A00 0000 0000 3E00 FE00 0000 0000 FE00"            /* :.....>.˛.....˛. */
+	$"FF00 0000 0000 FF00 FF00 0000 0000 FF00"            /* ˇ.....ˇ.ˇ.....ˇ. */
+	$"01FE 0000 03FF 0000 03FF 0000 07FF 8000"            /* .˛...ˇ...ˇ...ˇÄ. */
+	$"07FF 8000 0FEF C000 0FC7 C000 0F87 E000"            /* .ˇÄ..Ô¿..«¿..á‡. */
+	$"0F03 E000 1E01 F000 1E00 F000 1F00 F000"            /* ..‡.......... */
+	$"1F00 F800 1F00 F800 1F00 F800 1F00 7000"            /* ..¯...¯...¯...p. */
+	$"0E00 7000 0E00 7000 1E00 7800 3E00 FE00"            /* ..p...p...x.>.˛. */
+	$"FF00 FF00"                                          /* ˇ.ˇ. */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (5, 0), 16 x 21 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (159, "YOU1f", locked, preload) {
-	$"0000 0000 0008 0005 0000 0010 0015 0FF8"            /* ...............¯ */
-	$"0000 0000 0000 0FF8 0000 0000 0000 1FF8"            /* .......¯.......¯ */
-	$"0000 0000 0000 1FF8 0000 0000 0400 3FF8"            /* .......¯......?¯ */
-	$"0000 0000 0700 3FF0 0000 0000 0200 3FF0"            /* ......?......? */
-	$"0000 0000 0200 3FF0 0000 0000 0200 7DF0"            /* ......?......} */
-	$"0000 0000 0000 79E0 0000 0000 0000 79E0"            /* ......y‡......y‡ */
-	$"0000 0000 0000 7DE0 0000 0000 6100 3FE0"            /* ......}‡....a.?‡ */
-	$"0000 0000 0780 2FE0 0000 0000 3E00 37A0"            /* .....Ä/‡....>.7† */
-	$"0000 0000 3FE0 1FA0 0000 0000 1FE0 0F40"            /* ....?‡.†.....‡.@ */
-	$"0000 0000 0FC0 0B40 0000 0000 0FC0 0F40"            /* .....¿.@.....¿.@ */
-	$"0000 0000 0FC0 1BC0 0000 0000 1FC0 3DE0"            /* .....¿.¿.....¿=‡ */
-	$"0000 0000 3DE0 0FF8 0FF8 1FF8 1FF8 3FF8"            /* ....=‡.¯.¯.¯.¯?¯ */
-	$"3FF0 3FF0 3FF0 7DF0 79E0 79E0 7DE0 3FE0"            /* ???}y‡y‡}‡?‡ */
-	$"3FE0 3FE0 1FE0 0FC0 0FC0 0FC0 1FC0 3DE0"            /* ?‡?‡.‡.¿.¿.¿.¿=‡ */
+resource 'MSpr' (187, "HIM1B", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 3FC0 0000 0000 0000 7FC0 0000 0000"            /* ..?¿.......¿.... */
+	$"0000 7FC0 0000 0000 0000 7FC0 0000 0000"            /* ...¿.......¿.... */
+	$"1C00 63E0 0000 1C00 0C00 73E0 0000 0C00"            /* ..c‡......s‡.... */
+	$"0400 7BE0 0000 0400 0200 7DF0 0000 0200"            /* ..{‡......}.... */
+	$"0000 3DF0 0000 0000 0000 3CF0 0000 0000"            /* ..=......<.... */
+	$"0000 38F8 0000 0400 0010 7868 0000 0010"            /* ..8¯......xh.... */
+	$"0080 7870 0000 0080 39F0 0000 0000 79F0"            /* .Äxp...Ä9....y */
+	$"39B0 0000 0000 79F0 7960 0000 0000 79E0"            /* 9∞....yy`....y‡ */
+	$"71C0 0000 0000 71C0 7380 0000 0000 7380"            /* q¿....q¿sÄ....sÄ */
+	$"7780 0000 0000 7780 FBC0 0000 0000 FBC0"            /* wÄ....wÄ˚¿....˚¿ */
+	$"FCE0 0000 0000 FCE0 3FC0 7FC0 7FC0 7FC0"            /* ¸‡....¸‡?¿.¿.¿.¿ */
+	$"7FE0 7FE0 7FE0 7FF0 3DF0 3CF0 3CF8 7878"            /* .‡.‡.‡.=<<¯xx */
+	$"78F0 79F0 79F0 79E0 71C0 7380 7780 FBC0"            /* xyyy‡q¿sÄwÄ˚¿ */
+	$"FCE0"                                               /* ¸‡ */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 9 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (516, "big_n", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0009 0800"            /* ................ */
-	$"0000 0000 0800 1400 0800 0800 1400 2200"            /* ..............". */
-	$"1C00 1C00 2200 4100 3E00 3E00 4100 8080"            /* ....".A.>.>.A.ÄÄ */
-	$"7F00 7F00 8080 E380 1C00 1C00 E380 2200"            /* ....ÄÄ„Ä....„Ä". */
-	$"1C00 1C00 2200 2200 1C00 1C00 2200 3E00"            /* ....".".....".>. */
-	$"0000 0000 3E00 0800 1C00 3E00 7F00 FF80"            /* ....>.....>...ˇÄ */
-	$"FF80 3E00 3E00 3E00"                                /* ˇÄ>.>.>. */
+resource 'MSpr' (188, "HIM1C", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 03FE 0000 0000 0000 0000 0000 0000"            /* ...˛............ */
+	$"0000 03FE 0000 0000 0000 0000 0000 0000"            /* ...˛............ */
+	$"0000 03FE 0000 0000 0000 0000 0000 0000"            /* ...˛............ */
+	$"0000 03FF 0000 0000 0000 0000 0000 0000"            /* ...ˇ............ */
+	$"0000 03FF 0000 0000 0000 8000 0000 0000"            /* ...ˇ......Ä..... */
+	$"00F0 030F 0000 00F0 0000 C000 0000 0000"            /* ........¿..... */
+	$"0020 01CF 0000 0020 0000 C000 0000 0000"            /* . .œ... ..¿..... */
+	$"0000 01E7 0000 0000 0000 E000 0000 0000"            /* ...Á......‡..... */
+	$"0000 01E3 0000 0000 0000 E000 0000 0000"            /* ...„......‡..... */
+	$"0000 01E1 0000 0000 0000 F000 0000 0000"            /* ...·........... */
+	$"0000 01E0 0000 0000 0000 F000 0000 0000"            /* ...‡........... */
+	$"0600 01E1 0000 0600 0000 E000 0000 0000"            /* ...·......‡..... */
+	$"0B02 00C1 0000 0F02 0000 E000 0000 0000"            /* ...¡......‡..... */
+	$"0BC7 0000 0000 0FC7 0000 C000 0000 0000"            /* .«.....«..¿..... */
+	$"0F85 0000 0000 0F87 C000 0000 0000 C000"            /* .Ö.....á¿.....¿. */
+	$"1705 0000 0000 1F07 8000 0000 0000 8000"            /* ........Ä.....Ä. */
+	$"3C0F 0000 0000 3C0F 0000 0000 0000 0000"            /* <.....<......... */
+	$"780E 0000 0000 780E 0000 0000 0000 0000"            /* x.....x......... */
+	$"F01C 0000 0000 F01C 0000 0000 0000 0000"            /* .............. */
+	$"7836 0000 0000 783E 0000 0000 0000 0000"            /* x6....x>........ */
+	$"3C3F 0000 0000 3C3F 8000 0000 0000 8000"            /* <?....<?Ä.....Ä. */
+	$"03FE 0000 03FE 0000 03FE 0000 03FF 0000"            /* .˛...˛...˛...ˇ.. */
+	$"03FF 8000 03FF C000 01EF C000 01E7 E000"            /* .ˇÄ..ˇ¿..Ô¿..Á‡. */
+	$"01E3 E000 01E1 F000 01E0 F000 07E1 E000"            /* .„‡..·..‡..·‡. */
+	$"0FC3 E000 0FC7 C000 0F87 C000 1F07 8000"            /* .√‡..«¿..á¿...Ä. */
+	$"3C0F 0000 780E 0000 F01C 0000 783E 0000"            /* <...x......x>.. */
+	$"3C3F 8000"                                          /* <?Ä. */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 9 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (518, "big_ne", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0009 3F80"            /* ..............?Ä */
-	$"0000 0000 3F80 2080 1F00 1F00 2080 1080"            /* ....?Ä Ä.... Ä.Ä */
-	$"0F00 0F00 1080 2080 1F00 1F00 2080 4080"            /* .....Ä Ä.... Ä@Ä */
-	$"3F00 3F00 4080 8280 7D00 7D00 8280 4580"            /* ?.?.@ÄÇÄ}.}.ÇÄEÄ */
-	$"3800 3800 4580 2800 1000 1000 2800 1000"            /* 8.8.EÄ(.....(... */
-	$"0000 0000 1000 3F80 3F80 1F80 3F80 7F80"            /* ......?Ä?Ä.Ä?Ä.Ä */
-	$"FF80 7D80 3800 1000"                                /* ˇÄ}Ä8... */
+resource 'MSpr' (189, "HIM1D", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 003F 0000 0000 0000 C000 0000 0000"            /* ...?......¿..... */
+	$"0000 007F 0000 0000 0000 C000 0000 0000"            /* ..........¿..... */
+	$"0000 007F 0000 0000 0000 C000 0000 0000"            /* ..........¿..... */
+	$"0000 007F 0000 0000 0000 E000 0000 0000"            /* ..........‡..... */
+	$"0018 0067 0000 0018 0000 F000 0000 0000"            /* ...g........... */
+	$"000F 0070 0000 000F 0000 F000 0000 0000"            /* ...p........... */
+	$"0000 007D 0000 0000 0000 F800 0000 0000"            /* ...}......¯..... */
+	$"0000 0078 0000 0000 0000 F800 0000 0000"            /* ...x......¯..... */
+	$"0000 0078 0000 0000 0000 7C00 0000 0000"            /* ...x......|..... */
+	$"0000 0078 0000 0000 0000 3C00 0000 0000"            /* ...x......<..... */
+	$"0200 01F0 0000 0200 0000 1C00 0000 0000"            /* ............... */
+	$"0600 01F0 0000 0600 0400 3800 0000 0400"            /* .........8..... */
+	$"0F00 00C0 0000 0F00 C000 3800 0000 C000"            /* ...¿....¿.8...¿. */
+	$"0D80 0000 0000 0F80 F800 0000 0000 F800"            /* .Ä.....Ä¯.....¯. */
+	$"1B01 0000 0000 1F01 9800 0000 0000 F800"            /* ........ò.....¯. */
+	$"3C01 0000 0000 3C01 B000 0000 0000 F000"            /* <.....<.∞...... */
+	$"F000 0000 0000 F000 E000 0000 0000 E000"            /* ......‡.....‡. */
+	$"F000 0000 0000 F000 C000 0000 0000 C000"            /* ......¿.....¿. */
+	$"7001 0000 0000 7001 C000 0000 0000 C000"            /* p.....p.¿.....¿. */
+	$"3803 0000 0000 3803 E000 0000 0000 E000"            /* 8.....8.‡.....‡. */
+	$"1C03 0000 0000 1C03 F800 0000 0000 F800"            /* ........¯.....¯. */
+	$"003F C000 007F C000 007F C000 007F E000"            /* .?¿...¿...¿...‡. */
+	$"007F F000 007F F000 007D F800 0078 F800"            /* .......}¯..x¯. */
+	$"0078 7C00 0078 3C00 03F0 1C00 07F0 3C00"            /* .x|..x<.....<. */
+	$"0FC0 F800 0F80 F800 1F01 F800 3C01 F000"            /* .¿¯..Ä¯...¯.<.. */
+	$"F000 E000 F000 C000 7001 C000 3803 E000"            /* .‡..¿.p.¿.8.‡. */
+	$"1C03 F800"                                          /* ..¯. */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 9 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (514, "big_e", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0009 1800"            /* ................ */
-	$"0000 0000 1800 1400 0800 0800 1400 F200"            /* ..............Ú. */
-	$"0C00 0C00 F200 8100 7E00 7E00 8100 8080"            /* ....Ú.Å.~.~.Å.ÄÄ */
-	$"7F00 7F00 8080 8100 7E00 7E00 8100 F200"            /* ....ÄÄÅ.~.~.Å.Ú. */
-	$"0C00 0C00 F200 1400 0800 0800 1400 1800"            /* ....Ú........... */
-	$"0000 0000 1800 1800 1C00 FE00 FF00 FF80"            /* ..........˛.ˇ.ˇÄ */
-	$"FF00 FE00 1C00 1800"                                /* ˇ.˛..... */
+resource 'MSpr' (190, "HIM1E", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0FF8 0000 0000 0000 0000 0000 0000"            /* ...¯............ */
+	$"0000 0FF8 0000 0000 0000 0000 0000 0000"            /* ...¯............ */
+	$"0000 0FFC 0000 0000 0000 0000 0000 0000"            /* ...¸............ */
+	$"0000 0FFE 0000 0000 0000 0000 0000 0000"            /* ...˛............ */
+	$"03C0 043F 0000 03C0 0000 0000 0000 0000"            /* .¿.?...¿........ */
+	$"00C0 073F 0000 00C0 0000 8000 0000 0000"            /* .¿.?...¿..Ä..... */
+	$"0020 03DF 0000 0020 0000 C000 0000 0000"            /* . .ﬂ... ..¿..... */
+	$"0018 01E7 0000 0018 0000 E000 0000 0000"            /* ...Á......‡..... */
+	$"0004 00FB 0000 0004 0000 E000 0000 0000"            /* ...˚......‡..... */
+	$"0006 0079 0000 0006 0000 F000 0000 0000"            /* ...y........... */
+	$"0000 00F8 0000 0000 0000 F000 0000 0000"            /* ...¯........... */
+	$"0000 01F1 0000 0000 1000 E000 0000 1000"            /* ...Ò......‡..... */
+	$"0600 01F1 0000 0600 0000 E000 0000 0000"            /* ...Ò......‡..... */
+	$"0F00 00E3 0000 0F00 0000 E000 0000 0000"            /* ...„......‡..... */
+	$"0B83 0000 0000 0F83 A000 0000 0000 E000"            /* .É.....É†.....‡. */
+	$"1B03 0000 0000 1F03 A000 0000 0000 E000"            /* ........†.....‡. */
+	$"3E03 0000 0000 3E03 A000 0000 0000 E000"            /* >.....>.†.....‡. */
+	$"7801 0000 0000 7803 8000 0000 0000 8000"            /* x.....x.Ä.....Ä. */
+	$"DC05 0000 0000 FC07 0000 0000 0000 0000"            /* ‹.....¸......... */
+	$"3E07 0000 0000 3E07 C000 0000 0000 C000"            /* >.....>.¿.....¿. */
+	$"0F0F 0000 0000 0F0F F000 0000 0000 F000"            /* .............. */
+	$"0FF8 0000 0FF8 0000 0FFC 0000 0FFE 0000"            /* .¯...¯...¸...˛.. */
+	$"07FF 0000 07FF 8000 03FF C000 01FF E000"            /* .ˇ...ˇÄ..ˇ¿..ˇ‡. */
+	$"00FF E000 007F F000 00F8 F000 01F1 F000"            /* .ˇ‡.....¯..Ò. */
+	$"07F1 E000 0FE3 E000 0F83 E000 1F03 E000"            /* .Ò‡..„‡..É‡...‡. */
+	$"3E03 E000 7803 8000 FC07 0000 3E07 C000"            /* >.‡.x.Ä.¸...>.¿. */
+	$"0F0F F000"                                          /* ... */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 9 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (522, "big_se", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0009 1000"            /* ................ */
-	$"0000 0000 1000 2800 1000 1000 2800 4580"            /* ......(.....(.EÄ */
-	$"3800 3800 4580 8280 7D00 7D00 8280 4080"            /* 8.8.EÄÇÄ}.}.ÇÄ@Ä */
-	$"3F00 3F00 4080 2080 1F00 1F00 2080 1080"            /* ?.?.@Ä Ä.... Ä.Ä */
-	$"0F00 0F00 1080 2080 1F00 1F00 2080 3F80"            /* .....Ä Ä.... Ä?Ä */
-	$"0000 0000 3F80 1000 3800 7D80 FF80 7F80"            /* ....?Ä..8.}ÄˇÄ.Ä */
-	$"3F80 1F80 3F80 3F80"                                /* ?Ä.Ä?Ä?Ä */
+resource 'MSpr' (191, "HIM1F", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 FF80 0000 0000 0000 FF80 0000 0000"            /* ..ˇÄ......ˇÄ.... */
+	$"0000 FFC0 0000 0000 0000 FFC0 0000 0000"            /* ..ˇ¿......ˇ¿.... */
+	$"3E00 C1E0 0000 3E00 0800 77E0 0000 0800"            /* >.¡‡..>...w‡.... */
+	$"0400 7BE0 0000 0400 0200 7DF0 0000 0200"            /* ..{‡......}.... */
+	$"0000 7DF0 0000 0000 00C0 3C30 0000 00C0"            /* ..}.....¿<0...¿ */
+	$"0000 3CF0 0000 0000 2000 1DE0 0000 2000"            /* ..<.... ..‡.. . */
+	$"0380 3C60 0000 0380 03E0 3C00 0000 03E0"            /* .Ä<`...Ä.‡<....‡ */
+	$"3F60 0000 0000 3FE0 2FC0 0000 0000 3FC0"            /* ?`....?‡/¿....?¿ */
+	$"1780 0000 0000 1F80 1780 0000 0000 1F80"            /* .Ä.....Ä.Ä.....Ä */
+	$"1780 0000 0000 1F80 1FC0 0000 0000 1FC0"            /* .Ä.....Ä.¿.....¿ */
+	$"3DE0 0000 0000 3DE0 FF80 FF80 FFC0 FFC0"            /* =‡....=‡ˇÄˇÄˇ¿ˇ¿ */
+	$"FFE0 7FE0 7FE0 7FF0 7DF0 3CF0 3CF0 3DE0"            /* ˇ‡.‡.‡.}<<=‡ */
+	$"3FE0 3FE0 3FE0 3FC0 1F80 1F80 1F80 1FC0"            /* ?‡?‡?‡?¿.Ä.Ä.Ä.¿ */
+	$"3DE0"                                               /* =‡ */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 9 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (520, "big_s", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0009 3E00"            /* ..............>. */
-	$"0000 0000 3E00 2200 1C00 1C00 2200 2200"            /* ....>.".....".". */
-	$"1C00 1C00 2200 E380 1C00 1C00 E380 8080"            /* ....".„Ä....„ÄÄÄ */
-	$"7F00 7F00 8080 4100 3E00 3E00 4100 2200"            /* ....ÄÄA.>.>.A.". */
-	$"1C00 1C00 2200 1400 0800 0800 1400 0800"            /* ...."........... */
-	$"0000 0000 0800 3E00 3E00 3E00 FF80 FF80"            /* ......>.>.>.ˇÄˇÄ */
-	$"7F00 3E00 1C00 0800"                                /* ..>..... */
+resource 'MSpr' (128, "YOU00", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	2, 0,                                      /* hotspot x, y */
+	32, 20,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"3C00 0000 0000 3C00 0000 0000 0000 0000"            /* <.....<......... */
+	$"7E00 0000 0001 7E01 0000 0000 8000 8000"            /* ~.....~.....Ä.Ä. */
+	$"2701 2001 3801 3F01 0000 0000 C000 C000"            /* '. .8.?.....¿.¿. */
+	$"1300 0000 2C00 2F00 8000 8000 C000 C000"            /* ....,./.Ä.Ä.¿.¿. */
+	$"0500 0400 3E00 3F00 8000 8000 C000 C000"            /* ....>.?.Ä.Ä.¿.¿. */
+	$"0B00 0A00 3E00 3F00 8000 C000 C000 0000"            /* ....>.?.Ä.¿.¿... */
+	$"0131 01F1 0FF1 0E00 8000 E000 E000 0000"            /* .1.Ò.Ò..Ä.‡.‡... */
+	$"1105 11FD 1FFD 0E00 0000 E000 E000 0000"            /* ...˝.˝....‡.‡... */
+	$"2202 33FF 3FFF 0C00 0000 E000 E000 0000"            /* ".3ˇ?ˇ....‡.‡... */
+	$"0200 33FF 3FFF 0C00 0000 E000 E000 0000"            /* ..3ˇ?ˇ....‡.‡... */
+	$"083C 3BFF 3FFF 0400 0000 C000 C000 0000"            /* .<;ˇ?ˇ....¿.¿... */
+	$"0433 3FF3 3FF3 0000 8000 8000 8000 0000"            /* .3?Û?Û..Ä.Ä.Ä... */
+	$"2070 3FF0 3FF0 0000 0000 0000 0000 0000"            /*  p??.......... */
+	$"30D0 3FF0 3FF0 0000 0000 0000 0000 0000"            /* 0–??.......... */
+	$"2000 3FF0 3FF0 0000 0000 0000 0000 0000"            /*  .??.......... */
+	$"0010 1FF0 1FF0 0000 0000 0000 0000 0000"            /* .............. */
+	$"1010 1FF0 1FF0 0000 0000 0000 0000 0000"            /* .............. */
+	$"1020 1FE0 1FE0 0000 0000 0000 0000 0000"            /* . .‡.‡.......... */
+	$"0F80 0000 1060 0F80 0000 0000 0000 0000"            /* .Ä...`.Ä........ */
+	$"0FE0 0000 1000 0FE0 0000 0000 0000 0000"            /* .‡.....‡........ */
+	$"3C00 0000 7E01 8000 3F01 C000 3F00 C000"            /* <...~.Ä.?.¿.?.¿. */
+	$"3F00 C000 3F00 C000 0FF1 E000 1FFD E000"            /* ?.¿.?.¿..Ò‡..˝‡. */
+	$"3FFF E000 3FFF E000 3FFF C000 3FF3 8000"            /* ?ˇ‡.?ˇ‡.?ˇ¿.?ÛÄ. */
+	$"3FF0 0000 3FF0 0000 3FF0 0000 1FF0 0000"            /* ?..?..?..... */
+	$"1FF0 0000 1FE0 0000 1FE0 0000 1FE0 0000"            /* ....‡...‡...‡.. */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 9 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (521, "big_sw", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0009 0400"            /* ................ */
-	$"0000 0000 0400 0A00 0400 0400 0A00 D100"            /* ..............—. */
-	$"0E00 0E00 D100 A080 5F00 5F00 A080 8100"            /* ....—.†Ä_._.†ÄÅ. */
-	$"7E00 7E00 8100 8200 7C00 7C00 8200 8400"            /* ~.~.Å.Ç.|.|.Ç.Ñ. */
-	$"7800 7800 8400 8200 7C00 7C00 8200 FE00"            /* x.x.Ñ.Ç.|.|.Ç.˛. */
-	$"0000 0000 FE00 0400 0E00 DF00 FF80 FF00"            /* ....˛.....ﬂ.ˇÄˇ. */
-	$"FE00 FC00 FE00 FE00"                                /* ˛.¸.˛.˛. */
+resource 'MSpr' (129, "YOU01", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	4, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"3C00 0000 0000 3C00 0000 0000 0000 0000"            /* <.....<......... */
+	$"7E00 0000 0000 7E00 0000 0000 0000 0000"            /* ~.....~......... */
+	$"2700 2000 3800 3F00 0000 0000 0000 0000"            /* '. .8.?......... */
+	$"1300 0000 2C00 2F00 0000 0000 0000 0000"            /* ....,./......... */
+	$"0500 0400 3E00 3F00 0000 0000 0000 0000"            /* ....>.?......... */
+	$"0B00 0A00 3E00 3F00 0000 0000 0000 0000"            /* ....>.?......... */
+	$"0300 0300 0F00 0C00 0000 0000 0000 0000"            /* ................ */
+	$"1220 13E0 1FE0 0C00 0000 0000 0000 0000"            /* . .‡.‡.......... */
+	$"1408 37F8 3FF8 0800 0000 0000 0000 0000"            /* ..7¯?¯.......... */
+	$"0480 27FC 3FFC 1800 0000 0000 0000 0000"            /* .Ä'¸?¸.......... */
+	$"10D0 37FE 3FFE 0800 0000 0000 0000 0000"            /* .–7˛?˛.......... */
+	$"0860 3FFF 3FFF 0000 0000 0000 0000 0000"            /* .`?ˇ?ˇ.......... */
+	$"00BC 3FFF 3FFF 0000 0000 8000 8000 0000"            /* .º?ˇ?ˇ....Ä.Ä... */
+	$"21A4 3FE7 3FE7 0000 0000 8000 8000 0000"            /* !§?Á?Á....Ä.Ä... */
+	$"0004 3FE7 3FE7 0000 0000 8000 8000 0000"            /* ..?Á?Á....Ä.Ä... */
+	$"0020 3FE7 3FE7 0000 0000 8000 8000 0000"            /* . ?Á?Á....Ä.Ä... */
+	$"2000 3FC7 3FC7 0000 0000 0000 0000 0000"            /*  .?«?«.......... */
+	$"2044 3FC6 3FC6 0004 0000 0000 0000 0000"            /*  D?∆?∆.......... */
+	$"1F04 0004 20C6 1F06 0000 0000 0000 0000"            /* .... ∆.......... */
+	$"1FC0 0000 2006 1FC6 0000 0000 0000 0000"            /* .¿.. ..∆........ */
+	$"0000 0000 0002 0002 0000 0000 0000 0000"            /* ................ */
+	$"3C00 0000 7E00 0000 3F00 0000 3F00 0000"            /* <...~...?...?... */
+	$"3F00 0000 3F00 0000 0F00 0000 1FE0 0000"            /* ?...?........‡.. */
+	$"3FF8 0000 3FFC 0000 3FFE 0000 3FFF 0000"            /* ?¯..?¸..?˛..?ˇ.. */
+	$"3FFF 8000 3FE7 8000 3FE7 8000 3FE7 8000"            /* ?ˇÄ.?ÁÄ.?ÁÄ.?ÁÄ. */
+	$"3FC7 0000 3FC6 0000 3FC6 0000 3FC6 0000"            /* ?«..?∆..?∆..?∆.. */
+	$"0002 0000"                                          /* .... */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 9 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (513, "big_w", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0009 0C00"            /* ................ */
-	$"0000 0000 0C00 1400 0800 0800 1400 2780"            /* ..............'Ä */
-	$"1800 1800 2780 4080 3F00 3F00 4080 8080"            /* ....'Ä@Ä?.?.@ÄÄÄ */
-	$"7F00 7F00 8080 4080 3F00 3F00 4080 2780"            /* ....ÄÄ@Ä?.?.@Ä'Ä */
-	$"1800 1800 2780 1400 0800 0800 1400 0C00"            /* ....'Ä.......... */
-	$"0000 0000 0C00 0C00 1C00 3F80 7F80 FF80"            /* ..........?Ä.ÄˇÄ */
-	$"7F80 3F80 1C00 0C00"                                /* .Ä?Ä.... */
+resource 'MSpr' (130, "YOU02", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	2, 0,                                      /* hotspot x, y */
+	32, 20,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"3C00 0000 0000 3C00 0000 0000 0000 0000"            /* <.....<......... */
+	$"7E00 0000 0000 7E00 0000 0000 0000 0000"            /* ~.....~......... */
+	$"2700 2000 3800 3F00 0000 0000 0000 0000"            /* '. .8.?......... */
+	$"1300 0000 2C00 2F00 0000 0000 0000 0000"            /* ....,./......... */
+	$"0500 0400 3E00 3F00 0000 0000 0000 0000"            /* ....>.?......... */
+	$"0B00 0800 3C00 3F00 0000 0000 0000 0000"            /* ....<.?......... */
+	$"0300 0200 0E00 0F00 0000 0000 0000 0000"            /* ................ */
+	$"13B0 13F0 1FF0 0C00 0000 0000 0000 0000"            /* .∞............ */
+	$"1000 13FC 1FFC 0C00 0000 0000 0000 0000"            /* ...¸.¸.......... */
+	$"0400 27FE 3FFE 1800 0000 0000 0000 0000"            /* ..'˛?˛.......... */
+	$"1040 37FF 3FFF 0800 0000 8000 8000 0000"            /* .@7ˇ?ˇ....Ä.Ä... */
+	$"0860 3FFF 3FFF 0000 0000 C000 C000 0000"            /* .`?ˇ?ˇ....¿.¿... */
+	$"0078 1FFF 1FFF 0000 2000 E000 E000 0000"            /* .x.ˇ.ˇ.. .‡.‡... */
+	$"00F2 1FF3 1FF3 0000 0000 E000 E000 0000"            /* .Ú.Û.Û....‡.‡... */
+	$"01F0 1FF1 1FF1 0000 0000 E000 E000 0000"            /* ..Ò.Ò....‡.‡... */
+	$"0030 1FF0 1FF0 0000 0000 E000 E000 0000"            /* .0......‡.‡... */
+	$"0030 0FF0 0FF0 0000 0000 C000 C000 0000"            /* .0......¿.¿... */
+	$"0870 0FF0 0FF0 0000 0000 0000 C000 C000"            /* .p........¿.¿. */
+	$"07C0 0000 0830 07C0 8000 8000 E000 E000"            /* .¿...0.¿Ä.Ä.‡.‡. */
+	$"07F0 0000 0800 07F0 4000 4000 6000 6000"            /* ......@.@.`.`. */
+	$"3C00 0000 7E00 0000 3F00 0000 3F00 0000"            /* <...~...?...?... */
+	$"3F00 0000 3F00 0000 0F00 0000 1FF0 0000"            /* ?...?.......... */
+	$"1FFC 0000 3FFE 0000 3FFF 8000 3FFF C000"            /* .¸..?˛..?ˇÄ.?ˇ¿. */
+	$"1FFF E000 1FF3 E000 1FF1 E000 1FF0 E000"            /* .ˇ‡..Û‡..Ò‡..‡. */
+	$"0FF0 C000 0FF0 C000 0FF0 E000 0FF0 6000"            /* .¿..¿..‡..`. */
 };
 
-/* sprite: BitMap rowBytes 8, hotspot (0, 0), 16 x 9 pixels; 4 planes interleaved, then a 1-bit mask */
-data 'MSpr' (517, "big_nw", locked, preload) {
-	$"0000 0000 0008 0000 0000 0010 0009 FE00"            /* ..............˛. */
-	$"0000 0000 FE00 8200 7C00 7C00 8200 8400"            /* ....˛.Ç.|.|.Ç.Ñ. */
-	$"7800 7800 8400 8200 7C00 7C00 8200 8100"            /* x.x.Ñ.Ç.|.|.Ç.Å. */
-	$"7E00 7E00 8100 A080 5F00 5F00 A080 D100"            /* ~.~.Å.†Ä_._.†Ä—. */
-	$"0E00 0E00 D100 0A00 0400 0400 0A00 0400"            /* ....—........... */
-	$"0000 0000 0400 FE00 FE00 FC00 FE00 FF00"            /* ......˛.˛.¸.˛.ˇ. */
-	$"FF80 DF00 0E00 0400"                                /* ˇÄﬂ..... */
+resource 'MSpr' (131, "YOU03", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 20,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"7800 0000 0000 7800 0000 0000 0000 0000"            /* x.....x......... */
+	$"FC00 0000 0000 FC00 0000 0000 0000 0000"            /* ¸.....¸......... */
+	$"4E00 4000 7000 7E00 0000 0000 0000 0000"            /* N.@.p.~......... */
+	$"2600 0000 5800 5E00 0000 0000 0000 0000"            /* &...X.^......... */
+	$"0A00 0800 7C00 7E00 0000 0000 0000 0000"            /* ....|.~......... */
+	$"1600 1000 7800 7E00 0000 0000 0000 0000"            /* ....x.~......... */
+	$"0600 0400 1C00 1E00 0000 0000 0000 0000"            /* ................ */
+	$"2420 67E0 7FE0 1800 0000 0000 0000 0000"            /* $ g‡.‡.......... */
+	$"8000 C7FC FFFC 3800 0000 0000 0000 0000"            /* Ä.«¸ˇ¸8......... */
+	$"0801 CFFF FFFF 3000 0000 0000 0000 0000"            /* ..œˇˇˇ0......... */
+	$"2180 EFFF FFFF 1000 0000 8000 8000 0000"            /* !ÄÔˇˇˇ....Ä.Ä... */
+	$"9078 FFFF FFFF 0000 0000 C000 C000 0000"            /* êxˇˇˇˇ....¿.¿... */
+	$"0062 7FE7 7FE7 0000 0000 E000 E000 0000"            /* .b.Á.Á....‡.‡... */
+	$"40E0 7FE1 7FE1 0000 0000 E000 E000 0000"            /* @‡.·.·....‡.‡... */
+	$"61E0 7FE0 7FE0 0000 8000 E000 E000 0000"            /* a‡.‡.‡..Ä.‡.‡... */
+	$"2020 3FE0 3FE0 0000 4000 6000 6000 0000"            /*   ?‡?‡..@.`.`... */
+	$"2020 3FE0 3FE0 0000 0000 0000 3000 3000"            /*   ?‡?‡......0.0. */
+	$"1020 1FE0 1FE0 0000 2000 2000 3800 3800"            /* . .‡.‡.. . .8.8. */
+	$"0F00 0000 10E0 0F00 1000 1000 1800 1800"            /* .....‡.......... */
+	$"0FE0 0000 1000 0FE0 0000 0000 0000 0000"            /* .‡.....‡........ */
+	$"7800 0000 FC00 0000 7E00 0000 7E00 0000"            /* x...¸...~...~... */
+	$"7E00 0000 7E00 0000 1E00 0000 7FE0 0000"            /* ~...~........‡.. */
+	$"FFFC 0000 FFFF 0000 FFFF 8000 FFFF C000"            /* ˇ¸..ˇˇ..ˇˇÄ.ˇˇ¿. */
+	$"7FE7 E000 7FE1 E000 7FE0 E000 3FE0 6000"            /* .Á‡..·‡..‡‡.?‡`. */
+	$"3FE0 3000 1FE0 3800 1FE0 1800 1FE0 0000"            /* ?‡0..‡8..‡...‡.. */
 };
 
-/* colour variations: table A 1 entries, table B 2 entries (colour index, variants 1-5) */
-data 'PalC' (50, "tavern", locked, preload) {
-	$"0001 000D 0501 0651 0000 0320 0111 0002"            /* .......Q... .... */
-	$"000A 0120 0003 0203 0112 0301 000B 0343"            /* ... ...........C */
-	$"0035 0435 0134 0431"                                /* .5.5.4.1 */
+resource 'MSpr' (132, "YOU04", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 15,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"8000 8000 8000 0000 0000 0000 0000 0000"            /* Ä.Ä.Ä........... */
+	$"4000 4000 4000 0000 0000 0000 0000 0000"            /* @.@.@........... */
+	$"2000 2000 2000 0000 0000 0000 0000 0000"            /*  . . ........... */
+	$"1000 1000 1000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0800 0000 0000 0000 0000 0000"            /* ................ */
+	$"0400 0400 0400 0000 0000 0000 0000 0000"            /* ................ */
+	$"0200 0200 0200 0000 0000 0000 0000 0000"            /* ................ */
+	$"0140 0140 0140 0040 0000 0000 0000 0000"            /* .@.@.@.@........ */
+	$"00C0 00C0 00C0 00C0 0800 0C00 0C00 0000"            /* .¿.¿.¿.¿........ */
+	$"0180 0180 01E0 01E0 1000 1C00 1C00 0000"            /* .Ä.Ä.‡.‡........ */
+	$"0000 0000 00E0 00E0 2000 3C00 3C00 0000"            /* .....‡.‡ .<.<... */
+	$"0020 003F 003F 0000 C000 FC00 FC00 0000"            /* . .?.?..¿.¸.¸... */
+	$"0010 001F 001F 0000 0400 FC00 FC00 0000"            /* ..........¸.¸... */
+	$"0000 000F 000F 0000 0000 F000 F000 0000"            /* .............. */
+	$"0002 0003 0003 0000 0000 C000 C000 0000"            /* ..........¿.¿... */
+	$"8000 0000 4000 0000 2000 0000 1000 0000"            /* Ä...@... ....... */
+	$"0800 0000 0400 0000 0200 0000 0140 0000"            /* .............@.. */
+	$"00C0 0C00 01E0 1C00 00E0 3C00 003F FC00"            /* .¿...‡...‡<..?¸. */
+	$"001F FC00 000F F000 0003 C000"                      /* ..¸......¿. */
 };
 
-/* colour variations: table A 2 entries, table B 3 entries (colour index, variants 1-5) */
-data 'PalC' (51, "governor", locked, preload) {
-	$"0002 0005 0303 0032 0310 0300 0003 0008"            /* .......2........ */
-	$"0203 0021 0210 0203 0102 0003 000B 0003"            /* ...!............ */
-	$"0300 0022 0430 0131 000D 0036 0522 0044"            /* ...".0.1...6.".D */
-	$"0650 0353 000E 0004 0402 0033 0540 0242"            /* .P.S.......3.@.B */
+resource 'MSpr' (133, "YOU05", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	5, 1,                                      /* hotspot x, y */
+	16, 16,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"001C 001C 001C 0000 00E0 00E0 00E0 0000"            /* .........‡.‡.‡.. */
+	$"0700 0700 0700 0000 5800 5800 5800 4000"            /* ........X.X.X.@. */
+	$"6000 6000 6000 6000 7000 7000 F000 F000"            /* `.`.`.`.p.p... */
+	$"0000 0000 E000 E000 0000 0000 6000 6000"            /* ....‡.‡.....`.`. */
+	$"6000 6000 6000 0000 4000 7000 7000 0000"            /* `.`.`...@.p.p... */
+	$"0000 7800 7800 0000 0400 3C00 3C00 0000"            /* ..x.x.....<.<... */
+	$"0260 3FE0 3FE0 0000 0000 1FE0 1FE0 0000"            /* .`?‡?‡.....‡.‡.. */
+	$"0600 07E0 07E0 0000 00C0 00E0 00E0 0000"            /* ...‡.‡...¿.‡.‡.. */
+	$"001C 00E0 0700 5800 6000 F000 E000 6000"            /* ...‡..X.`..‡.`. */
+	$"6000 7000 7800 3C00 3FE0 1FE0 07E0 00E0"            /* `.p.x.<.?‡.‡.‡.‡ */
 };
 
-/* colour variations: table A 1 entries, table B 1 entries (colour index, variants 1-5) */
-data 'PalC' (53, "question", purgeable) {
-	$"0001 0005 0303 0003 0300 0023 0304 0001"            /* ...........#.... */
-	$"000B 0111 0541 0321 0410 0541"                      /* .....A.!...A */
+resource 'MSpr' (134, "YOU06", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	4, 1,                                      /* hotspot x, y */
+	32, 18,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 3000 3000 3000 0000"            /* ........0.0.0... */
+	$"0001 0001 0001 0000 C000 C000 C000 0000"            /* ........¿.¿.¿... */
+	$"0006 0006 0006 0000 0000 0000 0000 0000"            /* ................ */
+	$"0238 0238 0238 0200 0000 0000 0000 0000"            /* .8.8.8.......... */
+	$"03C0 03C0 03C0 0300 0000 0000 0000 0000"            /* .¿.¿.¿.......... */
+	$"0180 0180 0780 0780 0000 0000 0000 0000"            /* .Ä.Ä.Ä.Ä........ */
+	$"0000 0000 0E00 0E00 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0E00 0E00 0000 0000 0000 0000"            /* ................ */
+	$"0000 3800 3800 0000 0000 0000 0000 0000"            /* ..8.8........... */
+	$"0000 7800 7800 0000 0000 0000 0000 0000"            /* ..x.x........... */
+	$"0000 7000 7000 0000 0000 0000 0000 0000"            /* ..p.p........... */
+	$"1000 F000 F000 0000 0000 0000 0000 0000"            /* .............. */
+	$"0000 F000 F000 0000 0000 0000 0000 0000"            /* .............. */
+	$"0800 7800 7800 0000 0000 0000 0000 0000"            /* ..x.x........... */
+	$"0000 7F00 7F00 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 3F00 3F00 0000 0000 0000 0000 0000"            /* ..?.?........... */
+	$"0400 0F00 0F00 0000 0000 0000 0000 0000"            /* ................ */
+	$"0200 0300 0300 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 3000 0001 C000 0006 0000 0238 0000"            /* ..0...¿......8.. */
+	$"03C0 0000 0780 0000 0E00 0000 0E00 0000"            /* .¿...Ä.......... */
+	$"3800 0000 7800 0000 7000 0000 F000 0000"            /* 8...x...p...... */
+	$"F000 0000 7800 0000 7F00 0000 3F00 0000"            /* ...x.......?... */
+	$"0F00 0000 0300 0000"                                /* ........ */
+};
+
+resource 'MSpr' (135, "YOU07", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	2, 0,                                      /* hotspot x, y */
+	32, 16,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 3000 3000 3000 0000"            /* ........0.0.0... */
+	$"0001 0001 0001 0000 C000 C000 C000 0000"            /* ........¿.¿.¿... */
+	$"000E 000E 000E 0000 0000 0000 0000 0000"            /* ................ */
+	$"0070 0070 0070 0000 0000 0000 0000 0000"            /* .p.p.p.......... */
+	$"0580 0580 0580 0400 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"0600 0600 0600 0600 0000 0000 0000 0000"            /* ................ */
+	$"0700 0700 1F00 1F00 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 1C00 1C00 0000 0000 0000 0000"            /* ................ */
+	$"1800 3800 3800 1800 0000 0000 0000 0000"            /* ..8.8........... */
+	$"0800 3800 3800 0000 0000 0000 0000 0000"            /* ..8.8........... */
+	$"4800 7800 7800 0000 0000 0000 0000 0000"            /* H.x.x........... */
+	$"0000 7800 7800 0000 0000 0000 0000 0000"            /* ..x.x........... */
+	$"0390 3FF0 3FF0 0000 0000 0000 0000 0000"            /* .ê??.......... */
+	$"1000 1FF0 1FF0 0000 0000 0000 0000 0000"            /* .............. */
+	$"0400 07F0 07F0 0000 0000 0000 0000 0000"            /* .............. */
+	$"0040 0070 0070 0000 0000 0000 0000 0000"            /* .@.p.p.......... */
+	$"0000 3000 0001 C000 000E 0000 0070 0000"            /* ..0...¿......p.. */
+	$"0580 0000 0600 0000 1F00 0000 1C00 0000"            /* .Ä.............. */
+	$"3800 0000 3800 0000 7800 0000 7800 0000"            /* 8...8...x...x... */
+	$"3FF0 0000 1FF0 0000 07F0 0000 0070 0000"            /* ?.........p.. */
+};
+
+resource 'MSpr' (136, "YOU08", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 1,                                      /* hotspot x, y */
+	32, 19,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"4000 4000 4000 0000 0000 0000 0000 0000"            /* @.@.@........... */
+	$"4000 4000 4000 0000 0000 0000 0000 0000"            /* @.@.@........... */
+	$"2000 2000 2000 0000 0000 0000 0000 0000"            /*  . . ........... */
+	$"2000 2000 2000 0000 0000 0000 0000 0000"            /*  . . ........... */
+	$"1000 1000 1000 0000 0000 0000 0000 0000"            /* ................ */
+	$"1000 1000 1000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0800 0000 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0800 0000 0000 0000 0000 0000"            /* ................ */
+	$"0400 0400 0400 0000 0000 0000 0000 0000"            /* ................ */
+	$"0600 0600 0600 0200 0000 2000 2000 0000"            /* .......... . ... */
+	$"0E00 0E00 0F00 0F00 A000 E000 E000 0000"            /* ........†.‡.‡... */
+	$"0081 0081 0781 0700 0000 E000 E000 0000"            /* .Å.Å.Å....‡.‡... */
+	$"0122 01E3 01E3 0100 0000 E000 E000 0000"            /* .".„.„....‡.‡... */
+	$"0008 00FF 00FF 0000 0000 E000 E000 0000"            /* ...ˇ.ˇ....‡.‡... */
+	$"0080 00FF 00FF 0000 0000 A000 A000 0000"            /* .Ä.ˇ.ˇ....†.†... */
+	$"0040 007E 007E 0000 0000 0000 0000 0000"            /* .@.~.~.......... */
+	$"0000 0018 0018 0000 0000 1000 1000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 0800 0800 0000"            /* ................ */
+	$"4000 0000 4000 0000 2000 0000 2000 0000"            /* @...@... ... ... */
+	$"1000 0000 1000 0000 0800 0000 0800 0000"            /* ................ */
+	$"0400 0000 0600 2000 0F00 E000 0781 E000"            /* ...... ...‡..Å‡. */
+	$"01E3 E000 00FF E000 00FF A000 007E 0000"            /* .„‡..ˇ‡..ˇ†..~.. */
+	$"0018 1000 0000 0000 0000 0800"                      /* ............ */
+};
+
+resource 'MSpr' (137, "YOU09", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	24,                                        /* rowBytes */
+	1, 1,                                      /* hotspot x, y */
+	48, 5,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0002 0002 0002 0002 0000 0000 0000 0000"            /* ................ */
+	$"0000 0000 0000 0000 FFFE FFFE FFFF 0007"            /* ........ˇ˛ˇ˛ˇˇ.. */
+	$"01FF 3FFF FFFF C000 0000 0000 0000 0000"            /* .ˇ?ˇˇˇ¿......... */
+	$"0002 0002 0003 0003 6001 7FFF FFFF 8000"            /* ........`..ˇˇˇÄ. */
+	$"0000 0000 0000 0000 0000 0000 0000 0000"            /* ................ */
+	$"2F01 3FFF 3FFF 0000 0000 0000 0000 0000"            /* /.?ˇ?ˇ.......... */
+	$"0000 0000 0000 0000 01E0 01E0 01E0 0000"            /* .........‡.‡.‡.. */
+	$"0000 0000 0000 0000 0002 0000 0000 FFFF"            /* ..............ˇˇ */
+	$"FFFF 0000 0003 FFFF 0000 0000 3FFF 0000"            /* ˇˇ....ˇˇ....?ˇ.. */
+	$"0000 01E0 0000"                                     /* ...‡.. */
+};
+
+resource 'MSpr' (138, "YOU0A", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 18,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 0400 0400 0400 0000"            /* ................ */
+	$"0000 0000 0000 0000 3800 3C00 3C00 0000"            /* ........8.<.<... */
+	$"0001 0001 0001 0000 0000 FC00 FC00 0000"            /* ..........¸.¸... */
+	$"0000 0007 0007 0000 0000 FC00 FC00 0000"            /* ..........¸.¸... */
+	$"0004 000F 000F 0000 4000 E000 E000 0000"            /* ........@.‡.‡... */
+	$"0010 001F 001F 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0004 001E 001E 0000 0000 0000 0000 0000"            /* ................ */
+	$"0010 001C 001C 0000 0000 0000 0000 0000"            /* ................ */
+	$"0040 0040 0070 0070 0000 0000 0000 0000"            /* .@.@.p.p........ */
+	$"0040 0040 0070 0070 0000 0000 0000 0000"            /* .@.@.p.p........ */
+	$"00F0 00F0 00F0 0070 0000 0000 0000 0000"            /* ....p........ */
+	$"0100 0100 0100 0000 0000 0000 0000 0000"            /* ................ */
+	$"0200 0200 0200 0000 0000 0000 0000 0000"            /* ................ */
+	$"0400 0400 0400 0000 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0800 0000 0000 0000 0000 0000"            /* ................ */
+	$"1000 1000 1000 0000 0000 0000 0000 0000"            /* ................ */
+	$"2000 2000 2000 0000 0000 0000 0000 0000"            /*  . . ........... */
+	$"4000 4000 4000 0000 0000 0000 0000 0000"            /* @.@.@........... */
+	$"0000 0400 0000 3C00 0001 FC00 0007 FC00"            /* ......<...¸...¸. */
+	$"000F E000 001F 8000 001E 0000 001C 0000"            /* ..‡...Ä......... */
+	$"0070 0000 0070 0000 00F0 0000 0100 0000"            /* .p...p......... */
+	$"0200 0000 0400 0000 0800 0000 1000 0000"            /* ................ */
+	$"2000 0000 4000 0000"                                /*  ...@... */
+};
+
+resource 'MSpr' (139, "YOU0B", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 22,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0001 0001 0001 0000 0000 0000 0000 0000"            /* ................ */
+	$"0002 0002 0002 0000 0000 0000 0000 0000"            /* ................ */
+	$"0004 0004 0004 0000 0000 0000 0000 0000"            /* ................ */
+	$"0008 0008 0008 0000 0000 0000 0000 0000"            /* ................ */
+	$"0010 0010 0010 0000 0000 0000 0000 0000"            /* ................ */
+	$"0020 0020 0020 0000 0000 0000 0000 0000"            /* . . . .......... */
+	$"0040 0040 0040 0000 0000 0000 0000 0000"            /* .@.@.@.......... */
+	$"0080 0080 0080 0000 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"0700 0700 0700 0600 0000 0000 0000 0000"            /* ................ */
+	$"0300 0300 0700 0700 0000 0000 0000 0000"            /* ................ */
+	$"0100 0100 0F00 0F00 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0E00 0E00 0000 0000 0000 0000"            /* ................ */
+	$"0000 1800 1800 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 3800 3800 0000 0000 0000 0000 0000"            /* ..8.8........... */
+	$"0800 7800 7800 0000 0000 0000 0000 0000"            /* ..x.x........... */
+	$"1800 7800 7800 0000 0000 0000 0000 0000"            /* ..x.x........... */
+	$"3CE0 7FE0 7FE0 0000 0000 0000 0000 0000"            /* <‡.‡.‡.......... */
+	$"00C0 1FE0 1FE0 0000 0000 0000 0000 0000"            /* .¿.‡.‡.......... */
+	$"00C0 03E0 03E0 0000 0000 0000 0000 0000"            /* .¿.‡.‡.......... */
+	$"0000 0060 0060 0000 0000 0000 0000 0000"            /* ...`.`.......... */
+	$"0000 0020 0020 0000 0000 0000 0000 0000"            /* ... . .......... */
+	$"0000 0020 0020 0000 0000 0000 0000 0000"            /* ... . .......... */
+	$"0001 0000 0002 0000 0004 0000 0008 0000"            /* ................ */
+	$"0010 0000 0020 0000 0040 0000 0080 0000"            /* ..... ...@...Ä.. */
+	$"0700 0000 0700 0000 0F00 0000 0E00 0000"            /* ................ */
+	$"1800 0000 3800 0000 7800 0000 7800 0000"            /* ....8...x...x... */
+	$"7FE0 0000 1FE0 0000 03E0 0000 0060 0000"            /* .‡...‡...‡...`.. */
+	$"0020 0000 0020 0000"                                /* . ... .. */
+};
+
+resource 'MSpr' (140, "YOU0C", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	6, 0,                                      /* hotspot x, y */
+	32, 8,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"7E04 7E04 7E04 0004 0000 0000 0000 0000"            /* ~.~.~........... */
+	$"0087 FF87 FFFF 007E FFE0 FFE0 FFE0 0000"            /* .áˇáˇˇ.~ˇ‡ˇ‡ˇ‡.. */
+	$"0704 FFC4 FFFC 003C 0000 0000 0000 0000"            /* ..ˇƒˇ¸.<........ */
+	$"00C0 7FC0 7FC0 0000 0000 0000 0000 0000"            /* .¿.¿.¿.......... */
+	$"0F40 0FC0 0FC0 0000 0000 0000 0000 0000"            /* .@.¿.¿.......... */
+	$"0200 03C0 03C0 0000 0000 0000 0000 0000"            /* ...¿.¿.......... */
+	$"0000 0040 0040 0000 0000 0000 0000 0000"            /* ...@.@.......... */
+	$"0000 0040 0040 0000 0000 0000 0000 0000"            /* ...@.@.......... */
+	$"7E04 0000 FFFF FFE0 FFFC 0000 7FC0 0000"            /* ~...ˇˇˇ‡ˇ¸...¿.. */
+	$"0FC0 0000 03C0 0000 0040 0000 0040 0000"            /* .¿...¿...@...@.. */
+};
+
+resource 'MSpr' (141, "YOU0D", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 15,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 0080 0080 0080 0000"            /* .........Ä.Ä.Ä.. */
+	$"0000 0000 0000 0000 0000 0180 0180 0000"            /* ...........Ä.Ä.. */
+	$"0000 0000 0000 0000 0100 0780 0780 0000"            /* ...........Ä.Ä.. */
+	$"0000 0000 0000 0000 0500 1F80 1F80 0000"            /* ...........Ä.Ä.. */
+	$"0000 0000 0000 0000 8300 FF00 FF00 0000"            /* ........É.ˇ.ˇ... */
+	$"0000 0001 0001 0000 0400 FC00 FC00 0000"            /* ..........¸.¸... */
+	$"0003 0003 0003 0000 0800 F800 F800 0000"            /* ..........¯.¯... */
+	$"0010 0011 001F 001E 2000 E000 E000 0000"            /* ........ .‡.‡... */
+	$"0018 0018 001E 001E 0000 0000 0000 0000"            /* ................ */
+	$"001C 001C 001C 000C 0000 0000 0000 0000"            /* ................ */
+	$"0060 0060 0060 0000 0000 0000 0000 0000"            /* .`.`.`.......... */
+	$"0180 0180 0180 0000 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"0600 0600 0600 0000 0000 0000 0000 0000"            /* ................ */
+	$"1800 1800 1800 0000 0000 0000 0000 0000"            /* ................ */
+	$"6000 6000 6000 0000 0000 0000 0000 0000"            /* `.`.`........... */
+	$"0000 0080 0000 0180 0000 0780 0000 1F80"            /* ...Ä...Ä...Ä...Ä */
+	$"0000 FF00 0001 FC00 0003 F800 001F E000"            /* ..ˇ...¸...¯...‡. */
+	$"001E 0000 001C 0000 0060 0000 0180 0000"            /* .........`...Ä.. */
+	$"0600 0000 1800 0000 6000 0000"                      /* ........`... */
+};
+
+resource 'MSpr' (142, "YOU0E", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 17,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 0C00 0C00 0C00 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 7C00 7C00 0000"            /* ..........|.|... */
+	$"0002 0003 0003 0000 1000 FC00 FC00 0000"            /* ..........¸.¸... */
+	$"0008 000F 000F 0000 3000 F800 F800 0000"            /* ........0.¯.¯... */
+	$"0000 001F 001F 0000 0000 C000 C000 0000"            /* ..........¿.¿... */
+	$"0018 001F 001F 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0046 0046 007E 0078 0000 0000 0000 0000"            /* .F.F.~.x........ */
+	$"0060 0060 0078 0078 0000 0000 0000 0000"            /* .`.`.x.x........ */
+	$"0070 0070 0070 0030 0000 0000 0000 0000"            /* .p.p.p.0........ */
+	$"0080 0080 0080 0000 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"0100 0100 0100 0000 0000 0000 0000 0000"            /* ................ */
+	$"0200 0200 0200 0000 0000 0000 0000 0000"            /* ................ */
+	$"0400 0400 0400 0000 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0800 0000 0000 0000 0000 0000"            /* ................ */
+	$"1000 1000 1000 0000 0000 0000 0000 0000"            /* ................ */
+	$"2000 2000 2000 0000 0000 0000 0000 0000"            /*  . . ........... */
+	$"4000 4000 4000 0000 0000 0000 0000 0000"            /* @.@.@........... */
+	$"0000 0C00 0000 7C00 0003 FC00 000F F800"            /* ......|...¸...¯. */
+	$"001F C000 001F 8000 007E 0000 0078 0000"            /* ..¿...Ä..~...x.. */
+	$"0070 0000 0080 0000 0100 0000 0200 0000"            /* .p...Ä.......... */
+	$"0400 0000 0800 0000 1000 0000 2000 0000"            /* ............ ... */
+	$"4000 0000"                                          /* @... */
+};
+
+resource 'MSpr' (143, "YOU0f", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	7, 1,                                      /* hotspot x, y */
+	16, 19,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0100 0180 0180 0000 0400 0780 0780 0000"            /* ...Ä.Ä.....Ä.Ä.. */
+	$"0000 1F80 1F80 0000 0300 3F00 3F00 0000"            /* ...Ä.Ä....?.?... */
+	$"5000 7800 7800 0000 0800 7800 7800 0000"            /* P.x.x.....x.x... */
+	$"0000 3800 3800 0000 0000 3800 3800 0000"            /* ..8.8.....8.8... */
+	$"0800 1800 1800 0000 0800 0800 0C00 0400"            /* ................ */
+	$"0200 0200 0E00 0E00 0E00 0E00 0E00 0E00"            /* ................ */
+	$"0100 0100 0100 0000 0080 0080 0080 0000"            /* .........Ä.Ä.Ä.. */
+	$"0040 0040 0040 0000 0020 0020 0020 0000"            /* .@.@.@... . . .. */
+	$"0010 0010 0010 0000 0008 0008 0008 0000"            /* ................ */
+	$"0004 0004 0004 0000 0180 0780 1F80 3F00"            /* .........Ä.Ä.Ä?. */
+	$"7800 7800 3800 3800 1800 0C00 0E00 0E00"            /* x.x.8.8......... */
+	$"0100 0080 0040 0020 0010 0008 0004"                 /* ...Ä.@. ...... */
+};
+
+resource 'MSpr' (144, "YOU10", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	2, 1,                                      /* hotspot x, y */
+	32, 19,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0C00 0C00 0000 0000 0000 0000 0000"            /* ................ */
+	$"0000 1C00 1C00 0000 0000 0000 0000 0000"            /* ................ */
+	$"0400 3C00 3C00 0000 0000 0000 0000 0000"            /* ..<.<........... */
+	$"0400 3C00 3C00 0000 0000 0000 0000 0000"            /* ..<.<........... */
+	$"0C00 7C00 7C00 0000 0000 0000 0000 0000"            /* ..|.|........... */
+	$"1800 7800 7800 0000 0000 0000 0000 0000"            /* ..x.x........... */
+	$"3000 F000 F000 0000 0000 0000 0000 0000"            /* 0............. */
+	$"1000 F000 F000 0000 0000 0000 0000 0000"            /* .............. */
+	$"0800 F800 F800 0000 0000 0000 0000 0000"            /* ..¯.¯........... */
+	$"0800 7800 7800 0000 0000 0000 0000 0000"            /* ..x.x........... */
+	$"0800 3800 3800 0000 0000 0000 0000 0000"            /* ..8.8........... */
+	$"0200 0200 1E00 1E00 0000 0000 0000 0000"            /* ................ */
+	$"0200 0200 0E00 0E00 0000 0000 0000 0000"            /* ................ */
+	$"0F80 0F80 0F80 0E00 0000 0000 0000 0000"            /* .Ä.Ä.Ä.......... */
+	$"0060 0060 0060 0000 0000 0000 0000 0000"            /* .`.`.`.......... */
+	$"0018 0018 0018 0000 0000 0000 0000 0000"            /* ................ */
+	$"0006 0006 0006 0000 0000 0000 0000 0000"            /* ................ */
+	$"0001 0001 0001 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"0000 0000 0000 0000 6000 6000 6000 0000"            /* ........`.`.`... */
+	$"0C00 0000 1C00 0000 3C00 0000 3C00 0000"            /* ........<...<... */
+	$"7C00 0000 7800 0000 F000 0000 F000 0000"            /* |...x......... */
+	$"F800 0000 7800 0000 3800 0000 1E00 0000"            /* ¯...x...8....... */
+	$"0E00 0000 0F80 0000 0060 0000 0018 0000"            /* .....Ä...`...... */
+	$"0006 0000 0001 8000 0000 6000"                      /* ......Ä...`. */
+};
+
+resource 'MSpr' (145, "YOU11", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 8000 C000 C000 0000"            /* ........Ä.¿.¿... */
+	$"0002 0003 0003 0000 0000 C000 C000 0000"            /* ..........¿.¿... */
+	$"0002 000F 000F 0000 4000 C000 C000 0000"            /* ........@.¿.¿... */
+	$"0020 003F 003F 0000 4000 C000 C000 0000"            /* . .?.?..@.¿.¿... */
+	$"0000 007E 007E 0000 0000 0000 0000 0000"            /* ...~.~.......... */
+	$"0088 00F8 00F8 0000 0000 0000 0000 0000"            /* .à.¯.¯.......... */
+	$"0110 01F0 01F0 0000 0000 0000 0000 0000"            /* .............. */
+	$"0100 01E0 01E0 0000 0000 0000 0000 0000"            /* ...‡.‡.......... */
+	$"00C0 01C0 01C0 0000 0000 0000 0000 0000"            /* .¿.¿.¿.......... */
+	$"0000 0000 0180 0180 0000 0000 0000 0000"            /* .....Ä.Ä........ */
+	$"0400 0400 0780 0780 0000 0000 0000 0000"            /* .....Ä.Ä........ */
+	$"0600 0600 0780 0780 0000 0000 0000 0000"            /* .....Ä.Ä........ */
+	$"0700 0700 0700 0300 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0800 0000 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0800 0000 0000 0000 0000 0000"            /* ................ */
+	$"1000 1000 1000 0000 0000 0000 0000 0000"            /* ................ */
+	$"1000 1000 1000 0000 0000 0000 0000 0000"            /* ................ */
+	$"2000 2000 2000 0000 0000 0000 0000 0000"            /*  . . ........... */
+	$"2000 2000 2000 0000 0000 0000 0000 0000"            /*  . . ........... */
+	$"4000 4000 4000 0000 0000 0000 0000 0000"            /* @.@.@........... */
+	$"4000 4000 4000 0000 0000 0000 0000 0000"            /* @.@.@........... */
+	$"0000 C000 0003 C000 000F C000 003F C000"            /* ..¿...¿...¿..?¿. */
+	$"007E 0000 00F8 0000 01F0 0000 01E0 0000"            /* .~...¯......‡.. */
+	$"01C0 0000 0180 0000 0780 0000 0780 0000"            /* .¿...Ä...Ä...Ä.. */
+	$"0700 0000 0800 0000 0800 0000 1000 0000"            /* ................ */
+	$"1000 0000 2000 0000 2000 0000 4000 0000"            /* .... ... ...@... */
+	$"4000 0000"                                          /* @... */
+};
+
+resource 'MSpr' (146, "YOU12", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 1,                                      /* hotspot x, y */
+	32, 17,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 0000 0600 0700 0700 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 1F00 1F00 0000"            /* ................ */
+	$"0000 0000 0000 0000 0000 FF00 FF00 0000"            /* ..........ˇ.ˇ... */
+	$"0002 0003 0003 0000 0200 FE00 FE00 0000"            /* ..........˛.˛... */
+	$"0000 0007 0007 0000 3000 F000 F000 0000"            /* ........0..... */
+	$"0000 000F 000F 0000 4000 C000 C000 0000"            /* ........@.¿.¿... */
+	$"0000 000F 000F 0000 8000 8000 8000 0000"            /* ........Ä.Ä.Ä... */
+	$"008A 008E 00FE 00F0 0000 0000 0000 0000"            /* .ä.é.˛......... */
+	$"00C0 00C0 00F0 00F0 0000 0000 0000 0000"            /* .¿.¿.......... */
+	$"00E0 00E0 00E0 0060 0000 0000 0000 0000"            /* .‡.‡.‡.`........ */
+	$"0100 0100 0100 0000 0000 0000 0000 0000"            /* ................ */
+	$"0200 0200 0200 0000 0000 0000 0000 0000"            /* ................ */
+	$"0400 0400 0400 0000 0000 0000 0000 0000"            /* ................ */
+	$"0800 0800 0800 0000 0000 0000 0000 0000"            /* ................ */
+	$"1000 1000 1000 0000 0000 0000 0000 0000"            /* ................ */
+	$"2000 2000 2000 0000 0000 0000 0000 0000"            /*  . . ........... */
+	$"4000 4000 4000 0000 0000 0000 0000 0000"            /* @.@.@........... */
+	$"0000 0700 0000 1F00 0000 FF00 0003 FE00"            /* ..........ˇ...˛. */
+	$"0007 F000 000F C000 000F 8000 00FE 0000"            /* .....¿...Ä..˛.. */
+	$"00F0 0000 00E0 0000 0100 0000 0200 0000"            /* ....‡.......... */
+	$"0400 0000 0800 0000 1000 0000 2000 0000"            /* ............ ... */
+	$"4000 0000"                                          /* @... */
+};
+
+resource 'MSpr' (147, "YOU13", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
+};
+
+resource 'MSpr' (148, "YOU14", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
+};
+
+resource 'MSpr' (149, "YOU15", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
+};
+
+resource 'MSpr' (150, "YOU16", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
+};
+
+resource 'MSpr' (151, "YOU17", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	12, 21,                                    /* hotspot x, y */
+	16, 1,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 8000 8000 8000 8000"                           /* ..Ä.Ä.Ä.Ä. */
+};
+
+resource 'MSpr' (152, "YOU18", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 22,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0000 0000 0000 1000 0000 0000 0000 0000"            /* ................ */
+	$"2000 2000 3000 3000 4000 4000 6000 6000"            /*  . .0.0.@.@.`.`. */
+	$"0000 0000 3000 3000 4000 4000 6000 6000"            /* ....0.0.@.@.`.`. */
+	$"0000 0000 2000 2000 0000 0000 6000 6000"            /* .... . .....`.`. */
+	$"03C0 2000 2000 03C0 0000 0000 4000 4000"            /* .¿ . ..¿....@.@. */
+	$"57E0 7000 7000 07E0 4000 6000 6000 0000"            /* W‡p.p..‡@.`.`... */
+	$"8270 F200 F380 03F0 8000 F000 F000 0000"            /* ÇpÚ.ÛÄ.Ä..... */
+	$"8130 F000 F2C0 02F0 8000 F000 F000 0000"            /* Å0.Ú¿.Ä..... */
+	$"9050 F040 F3E0 03F0 8000 F800 F800 0000"            /* êP@Û‡.Ä.¯.¯... */
+	$"98B1 FCAF FFEF 03F0 0000 F800 F800 0000"            /* ò±¸ØˇÔ...¯.¯... */
+	$"9310 FF1F FFFF 00E0 0000 F000 F000 0000"            /* ì.ˇ.ˇˇ.‡...... */
+	$"4110 7F1F 7FFF 00E0 1000 F000 F000 0000"            /* A....ˇ.‡...... */
+	$"0100 071F 07FF 00E0 C000 C000 C000 0000"            /* .....ˇ.‡¿.¿.¿... */
+	$"0022 073F 07FF 00C0 0000 0000 0000 0000"            /* .".?.ˇ.¿........ */
+	$"0483 07BF 07FF 0040 0000 0000 0000 0000"            /* .É.ø.ˇ.@........ */
+	$"0043 03FF 03FF 0000 0000 0000 0000 0000"            /* .C.ˇ.ˇ.......... */
+	$"0207 03FF 03FF 0000 0000 0000 0000 0000"            /* ...ˇ.ˇ.......... */
+	$"030D 03FF 03FF 0000 0000 0000 0000 0000"            /* ...ˇ.ˇ.......... */
+	$"0000 01FF 01FF 0000 0000 0000 0000 0000"            /* ...ˇ.ˇ.......... */
+	$"0001 01FF 01FF 0000 0000 0000 0000 0000"            /* ...ˇ.ˇ.......... */
+	$"0000 0000 01FF 0000 0000 0000 0000 0000"            /* .....ˇ.......... */
+	$"0000 01FE 01FF 0000 0000 0000 0000 0000"            /* ...˛.ˇ.......... */
+	$"1000 0000 3000 6000 3000 6000 2000 6000"            /* ....0.`.0.`. .`. */
+	$"23C0 4000 77E0 6000 F3F0 F000 F3F0 F000"            /* #¿@.w‡`.Û.Û. */
+	$"F3F0 F800 FFFF F800 FFFF F000 7FFF F000"            /* Û¯.ˇˇ¯.ˇˇ..ˇ. */
+	$"07FF C000 07FF 0000 07FF 0000 03FF 0000"            /* .ˇ¿..ˇ...ˇ...ˇ.. */
+	$"03FF 0000 03FF 0000 01FF 0000 01FF 0000"            /* .ˇ...ˇ...ˇ...ˇ.. */
+	$"01FF 0000 01FF 0000"                                /* .ˇ...ˇ.. */
+};
+
+resource 'MSpr' (153, "YOU19", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 2,                                      /* hotspot x, y */
+	32, 12,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"07FC 0000 0000 0000 0000 0000 0000 0000"            /* .¸.............. */
+	$"07FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
+	$"0FFE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
+	$"1FFE 0000 0000 0200 0000 0000 0000 0000"            /* .˛.............. */
+	$"3FFE 0000 0000 01C0 0000 0000 0000 0000"            /* ?˛.....¿........ */
+	$"3FFC 0000 0000 01C0 0000 0000 0000 0000"            /* ?¸.....¿........ */
+	$"7EFC 0000 0000 02C0 0000 0000 0000 0000"            /* ~¸.....¿........ */
+	$"7CFD 0000 0000 04C1 D800 0000 0000 D800"            /* |˝.....¡ÿ.....ÿ. */
+	$"FFFF 0000 0000 0B86 FC00 0000 0000 7C00"            /* ˇˇ.....Ü¸.....|. */
+	$"FFFF 0000 0000 0184 E700 0000 0000 3F00"            /* ˇˇ.....ÑÁ.....?. */
+	$"FFFF 0000 0000 0180 FF00 0000 0000 3F00"            /* ˇˇ.....Äˇ.....?. */
+	$"7FFF 0000 0000 03C0 E000 0000 0000 6000"            /* .ˇ.....¿‡.....`. */
+	$"07FC 0000 07FE 0000 0FFE 0000 1FFE 0000"            /* .¸...˛...˛...˛.. */
+	$"3FFE 0000 3FFC 0000 7EFC 0000 7CFD D800"            /* ?˛..?¸..~¸..|˝ÿ. */
+	$"FFFF FC00 FFFF FF00 FFFF FF00 7FFF E000"            /* ˇˇ¸.ˇˇˇ.ˇˇˇ..ˇ‡. */
+};
+
+resource 'MSpr' (154, "YOU1A", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	2, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"007F 0000 0000 0000 8000 0000 0000 0000"            /* ........Ä....... */
+	$"00FF 0000 0000 0000 C000 0000 0000 0000"            /* .ˇ......¿....... */
+	$"00FF 0000 0000 0000 C000 0000 0000 0000"            /* .ˇ......¿....... */
+	$"01FF 0000 0000 0010 E000 0000 0000 0000"            /* .ˇ......‡....... */
+	$"01FF 0000 0000 000C E000 0000 0000 0000"            /* .ˇ......‡....... */
+	$"03F3 0000 0000 0000 F000 0000 0000 0000"            /* .Û............. */
+	$"03E1 0000 0000 0000 F000 0000 0000 0000"            /* .·............. */
+	$"07E0 0000 0000 0000 F000 0000 0000 0000"            /* .‡............. */
+	$"07C0 0000 0000 0000 F800 0000 0000 0000"            /* .¿......¯....... */
+	$"0780 0000 0000 0800 7000 0000 0000 0800"            /* .Ä......p....... */
+	$"0F00 0000 0000 0C00 7800 0000 0000 1800"            /* ........x....... */
+	$"0F00 0000 0000 0000 7800 0000 0000 0000"            /* ........x....... */
+	$"0D00 0000 0000 1F00 7800 0000 0000 0000"            /* ........x....... */
+	$"0D00 0000 0000 1F00 D800 0000 0000 F800"            /* ........ÿ.....¯. */
+	$"0F00 0000 0000 1F00 D800 0000 0000 F800"            /* ........ÿ.....¯. */
+	$"0A00 0000 0000 0E00 6800 0000 0000 F800"            /* ........h.....¯. */
+	$"0A00 0000 0000 0E00 5000 0000 0000 7000"            /* ........P.....p. */
+	$"0E00 0000 0000 0E00 5000 0000 0000 7000"            /* ........P.....p. */
+	$"1E00 0000 0000 1E00 5800 0000 0000 7800"            /* ........X.....x. */
+	$"7F00 0000 0000 7F00 5C00 0000 0000 7C00"            /* ........\.....|. */
+	$"FF00 0000 0000 FF00 FF00 0000 0000 FF00"            /* ˇ.....ˇ.ˇ.....ˇ. */
+	$"007F 8000 00FF C000 00FF C000 01FF E000"            /* ..Ä..ˇ¿..ˇ¿..ˇ‡. */
+	$"01FF E000 03F3 F000 03E1 F000 07E0 F000"            /* .ˇ‡..Û..·..‡. */
+	$"07C0 F800 0F80 7800 0F00 7800 0F00 7800"            /* .¿¯..Äx...x...x. */
+	$"1F00 7800 1F00 F800 1F00 F800 0E00 F800"            /* ..x...¯...¯...¯. */
+	$"0E00 7000 0E00 7000 1E00 7800 7F00 7C00"            /* ..p...p...x...|. */
+	$"FF00 FF00"                                          /* ˇ.ˇ. */
+};
+
+resource 'MSpr' (155, "YOU1B", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	5, 0,                                      /* hotspot x, y */
+	16, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0FF0 0000 0000 0000 0FF0 0000 0000 0000"            /* .............. */
+	$"0FF8 0000 0000 0000 1FF8 0000 0000 0400"            /* .¯.......¯...... */
+	$"1FF8 0000 0000 0300 3FF8 0000 0000 0100"            /* .¯......?¯...... */
+	$"3EF8 0000 0000 0000 3CF8 0000 0000 0000"            /* >¯......<¯...... */
+	$"7CF0 0000 0000 0000 7CF0 0000 0000 0000"            /* |......|...... */
+	$"3870 0000 0000 4080 7878 0000 0000 6040"            /* 8p....@Äxx....`@ */
+	$"3C78 0000 0000 0400 3E74 0000 0000 3E7C"            /* <x......>t....>| */
+	$"3674 0000 0000 3E7C 1A38 0000 0000 1E3C"            /* 6t....>|.8.....< */
+	$"0E3C 0000 0000 0E3C 0718 0000 0000 071C"            /* .<.....<........ */
+	$"059C 0000 0000 079C 0F74 0000 0000 0F7C"            /* .ú.....ú.t.....| */
+	$"1CFE 0000 0000 1CFE 0FF0 0FF0 0FF8 1FF8"            /* .˛.....˛...¯.¯ */
+	$"1FF8 3FF8 3EF8 3CF8 7CF0 7CF0 78F0 7878"            /* .¯?¯>¯<¯||xxx */
+	$"3C78 3E7C 3E7C 1E3C 0E3C 071C 079C 0F7C"            /* <x>|>|.<.<...ú.| */
+	$"1CFE"                                               /* .˛ */
+};
+
+resource 'MSpr' (156, "YOU1C", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	2, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"03FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
+	$"03FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
+	$"03FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
+	$"07FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
+	$"0FFE 0000 0000 00C0 0000 0000 0000 0000"            /* .˛.....¿........ */
+	$"1FFE 0000 0000 0040 0000 0000 0000 0000"            /* .˛.....@........ */
+	$"1FBE 0000 0000 0000 0000 0000 0000 0000"            /* .æ.............. */
+	$"3F3C 0000 0000 0000 0000 0000 0000 0000"            /* ?<.............. */
+	$"3E3C 0000 0000 0000 0000 0000 0000 0000"            /* ><.............. */
+	$"3C3C 0000 0000 0000 0000 0000 0000 0000"            /* <<.............. */
+	$"783C 0000 0000 0000 0000 0000 0000 0000"            /* x<.............. */
+	$"7C3F 0000 0000 6033 0000 0000 0000 0000"            /* |?....`3........ */
+	$"3E1E 0000 0000 0207 8000 0000 0000 8000"            /* >.......Ä.....Ä. */
+	$"1F1E 0000 0000 071F 8000 0000 0000 8000"            /* ........Ä.....Ä. */
+	$"1D0F 0000 0000 1F0F 8000 0000 0000 8000"            /* ........Ä.....Ä. */
+	$"0D07 0000 0000 0F07 4000 0000 0000 C000"            /* ........@.....¿. */
+	$"0781 0000 0000 0781 E000 0000 0000 E000"            /* .Å.....Å‡.....‡. */
+	$"0380 0000 0000 0380 F000 0000 0000 F000"            /* .Ä.....Ä...... */
+	$"01C0 0000 0000 01C0 7800 0000 0000 7800"            /* .¿.....¿x.....x. */
+	$"0360 0000 0000 03E0 F000 0000 0000 F000"            /* .`.....‡...... */
+	$"0FE1 0000 0000 0FE1 E000 0000 0000 E000"            /* .·.....·‡.....‡. */
+	$"03FE 0000 03FE 0000 03FE 0000 07FE 0000"            /* .˛...˛...˛...˛.. */
+	$"0FFE 0000 1FFE 0000 1FBE 0000 3F3C 0000"            /* .˛...˛...æ..?<.. */
+	$"3E3C 0000 3C3C 0000 783C 0000 7C3F 0000"            /* ><..<<..x<..|?.. */
+	$"3E1F 8000 1F1F 8000 1F0F 8000 0F07 C000"            /* >.Ä...Ä...Ä...¿. */
+	$"0781 E000 0380 F000 01C0 7800 03E0 F000"            /* .Å‡..Ä..¿x..‡. */
+	$"0FE1 E000"                                          /* .·‡. */
+};
+
+resource 'MSpr' (157, "YOU1d", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"03FC 0000 0000 0000 0000 0000 0000 0000"            /* .¸.............. */
+	$"03FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
+	$"03FE 0000 0000 0002 0000 0000 0000 0000"            /* .˛.............. */
+	$"07FE 0000 0000 0000 0000 0000 0000 0000"            /* .˛.............. */
+	$"0FFE 0000 0000 0180 0000 0000 0000 0000"            /* .˛.....Ä........ */
+	$"1FFE 0000 0000 00C0 0000 0000 0000 0000"            /* .˛.....¿........ */
+	$"3FBE 0000 0000 0000 0000 0000 0000 0000"            /* ?æ.............. */
+	$"3F1E 0000 0000 0000 0000 0000 0000 0000"            /* ?............... */
+	$"7E1F 0000 0000 0000 0000 0000 0000 0000"            /* ~............... */
+	$"7C0F 0000 0000 0000 0000 0000 0000 0000"            /* |............... */
+	$"780F 0000 0000 0008 C000 0000 0000 4000"            /* x.......¿.....@. */
+	$"7C07 0000 0000 6004 E000 0000 0000 6000"            /* |.....`.‡.....`. */
+	$"3F03 0000 0000 0300 F000 0000 0000 F000"            /* ?............. */
+	$"1B01 0000 0000 0F01 B000 0000 0000 F000"            /* ........∞...... */
+	$"1980 0000 0000 1F80 C800 0000 0000 F800"            /* .Ä.....Ä».....¯. */
+	$"0D80 0000 0000 0F80 3C00 0000 0000 3C00"            /* .Ä.....Ä<.....<. */
+	$"0700 0000 0000 0700 0F00 0000 0000 0F00"            /* ................ */
+	$"0300 0000 0000 0300 0B00 0000 0000 0F00"            /* ................ */
+	$"0280 0000 0000 0380 0E00 0000 0000 0E00"            /* .Ä.....Ä........ */
+	$"06C0 0000 0000 07C0 0E00 0000 0000 0E00"            /* .¿.....¿........ */
+	$"1FC0 0000 0000 1FC0 3C00 0000 0000 3C00"            /* .¿.....¿<.....<. */
+	$"03FC 0000 03FE 0000 03FE 0000 07FE 0000"            /* .¸...˛...˛...˛.. */
+	$"0FFE 0000 1FFE 0000 3FBE 0000 3F1E 0000"            /* .˛...˛..?æ..?... */
+	$"7E1F 0000 7C0F 0000 780F C000 7C07 E000"            /* ~...|...x.¿.|.‡. */
+	$"3F03 F000 1F01 F000 1F80 F800 0F80 3C00"            /* ?......Ä¯..Ä<. */
+	$"0700 0F00 0300 0F00 0380 0E00 07C0 0E00"            /* .........Ä...¿.. */
+	$"1FC0 3C00"                                          /* .¿<. */
+};
+
+resource 'MSpr' (158, "YOU1E", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	16,                                        /* rowBytes */
+	2, 0,                                      /* hotspot x, y */
+	32, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"00FF 0000 0000 0000 8000 0000 0000 0000"            /* .ˇ......Ä....... */
+	$"00FF 0000 0000 0000 8000 0000 0000 0000"            /* .ˇ......Ä....... */
+	$"01FF 0000 0000 0000 8000 0000 0000 0000"            /* .ˇ......Ä....... */
+	$"03FF 0000 0000 0080 8000 0000 0000 0000"            /* .ˇ.....ÄÄ....... */
+	$"07FF 0000 0000 00E0 0000 0000 0000 0000"            /* .ˇ.....‡........ */
+	$"0FFE 0000 0000 0040 0000 0000 0000 0000"            /* .˛.....@........ */
+	$"1FFE 0000 0000 0080 0000 0000 0000 0000"            /* .˛.....Ä........ */
+	$"3FFC 0000 0000 0080 0000 0000 0000 0000"            /* ?¸.....Ä........ */
+	$"3FFC 0000 0000 0100 0000 0000 0000 0000"            /* ?¸.............. */
+	$"7FF8 0000 0000 0300 0000 0000 0000 0000"            /* .¯.............. */
+	$"7CF8 0000 0000 0000 0000 0000 0000 0000"            /* |¯.............. */
+	$"78FE 0000 0000 6082 0000 0000 0000 0000"            /* x˛....`Ç........ */
+	$"387F 0000 0000 0043 0000 0000 0000 0000"            /* 8......C........ */
+	$"3C1F 0000 0000 0407 8000 0000 0000 8000"            /* <.......Ä.....Ä. */
+	$"2E0E 0000 0000 3E0F 8000 0000 0000 8000"            /* ......>.Ä.....Ä. */
+	$"2E06 0000 0000 3E07 8000 0000 0000 8000"            /* ......>.Ä.....Ä. */
+	$"2803 0000 0000 3E03 E000 0000 0000 E000"            /* (.....>.‡.....‡. */
+	$"0C00 0000 0000 0E00 F000 0000 0000 F000"            /* .............. */
+	$"0501 0000 0000 0701 D000 0000 0000 F000"            /* ........–...... */
+	$"1F03 0000 0000 1F03 E000 0000 0000 E000"            /* ........‡.....‡. */
+	$"3F87 0000 0000 3F87 8000 0000 0000 8000"            /* ?á....?áÄ.....Ä. */
+	$"00FF 8000 00FF 8000 01FF 8000 03FF 8000"            /* .ˇÄ..ˇÄ..ˇÄ..ˇÄ. */
+	$"07FF 0000 0FFE 0000 1FFE 0000 3FFC 0000"            /* .ˇ...˛...˛..?¸.. */
+	$"3FFC 0000 7FF8 0000 7CF8 0000 78FE 0000"            /* ?¸...¯..|¯..x˛.. */
+	$"387F 0000 3C1F 8000 3E0F 8000 3E07 8000"            /* 8...<.Ä.>.Ä.>.Ä. */
+	$"3E03 E000 0E00 F000 0701 F000 1F03 E000"            /* >.‡.........‡. */
+	$"3F87 8000"                                          /* ?áÄ. */
+};
+
+resource 'MSpr' (159, "YOU1f", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	5, 0,                                      /* hotspot x, y */
+	16, 21,                                    /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0FF8 0000 0000 0000 0FF8 0000 0000 0000"            /* .¯.......¯...... */
+	$"1FF8 0000 0000 0000 1FF8 0000 0000 0400"            /* .¯.......¯...... */
+	$"3FF8 0000 0000 0700 3FF0 0000 0000 0200"            /* ?¯......?...... */
+	$"3FF0 0000 0000 0200 3FF0 0000 0000 0200"            /* ?......?...... */
+	$"7DF0 0000 0000 0000 79E0 0000 0000 0000"            /* }......y‡...... */
+	$"79E0 0000 0000 0000 7DE0 0000 0000 6100"            /* y‡......}‡....a. */
+	$"3FE0 0000 0000 0780 2FE0 0000 0000 3E00"            /* ?‡.....Ä/‡....>. */
+	$"37A0 0000 0000 3FE0 1FA0 0000 0000 1FE0"            /* 7†....?‡.†.....‡ */
+	$"0F40 0000 0000 0FC0 0B40 0000 0000 0FC0"            /* .@.....¿.@.....¿ */
+	$"0F40 0000 0000 0FC0 1BC0 0000 0000 1FC0"            /* .@.....¿.¿.....¿ */
+	$"3DE0 0000 0000 3DE0 0FF8 0FF8 1FF8 1FF8"            /* =‡....=‡.¯.¯.¯.¯ */
+	$"3FF8 3FF0 3FF0 3FF0 7DF0 79E0 79E0 7DE0"            /* ?¯???}y‡y‡}‡ */
+	$"3FE0 3FE0 3FE0 1FE0 0FC0 0FC0 0FC0 1FC0"            /* ?‡?‡?‡.‡.¿.¿.¿.¿ */
+	$"3DE0"                                               /* =‡ */
+};
+
+resource 'MSpr' (516, "big_n", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 9,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0800 0000 0000 0800 1400 0800 0800 1400"            /* ................ */
+	$"2200 1C00 1C00 2200 4100 3E00 3E00 4100"            /* ".....".A.>.>.A. */
+	$"8080 7F00 7F00 8080 E380 1C00 1C00 E380"            /* ÄÄ....ÄÄ„Ä....„Ä */
+	$"2200 1C00 1C00 2200 2200 1C00 1C00 2200"            /* ".....".".....". */
+	$"3E00 0000 0000 3E00 0800 1C00 3E00 7F00"            /* >.....>.....>... */
+	$"FF80 FF80 3E00 3E00 3E00"                           /* ˇÄˇÄ>.>.>. */
+};
+
+resource 'MSpr' (518, "big_ne", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 9,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"3F80 0000 0000 3F80 2080 1F00 1F00 2080"            /* ?Ä....?Ä Ä.... Ä */
+	$"1080 0F00 0F00 1080 2080 1F00 1F00 2080"            /* .Ä.....Ä Ä.... Ä */
+	$"4080 3F00 3F00 4080 8280 7D00 7D00 8280"            /* @Ä?.?.@ÄÇÄ}.}.ÇÄ */
+	$"4580 3800 3800 4580 2800 1000 1000 2800"            /* EÄ8.8.EÄ(.....(. */
+	$"1000 0000 0000 1000 3F80 3F80 1F80 3F80"            /* ........?Ä?Ä.Ä?Ä */
+	$"7F80 FF80 7D80 3800 1000"                           /* .ÄˇÄ}Ä8... */
+};
+
+resource 'MSpr' (514, "big_e", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 9,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"1800 0000 0000 1800 1400 0800 0800 1400"            /* ................ */
+	$"F200 0C00 0C00 F200 8100 7E00 7E00 8100"            /* Ú.....Ú.Å.~.~.Å. */
+	$"8080 7F00 7F00 8080 8100 7E00 7E00 8100"            /* ÄÄ....ÄÄÅ.~.~.Å. */
+	$"F200 0C00 0C00 F200 1400 0800 0800 1400"            /* Ú.....Ú......... */
+	$"1800 0000 0000 1800 1800 1C00 FE00 FF00"            /* ............˛.ˇ. */
+	$"FF80 FF00 FE00 1C00 1800"                           /* ˇÄˇ.˛..... */
+};
+
+resource 'MSpr' (522, "big_se", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 9,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"1000 0000 0000 1000 2800 1000 1000 2800"            /* ........(.....(. */
+	$"4580 3800 3800 4580 8280 7D00 7D00 8280"            /* EÄ8.8.EÄÇÄ}.}.ÇÄ */
+	$"4080 3F00 3F00 4080 2080 1F00 1F00 2080"            /* @Ä?.?.@Ä Ä.... Ä */
+	$"1080 0F00 0F00 1080 2080 1F00 1F00 2080"            /* .Ä.....Ä Ä.... Ä */
+	$"3F80 0000 0000 3F80 1000 3800 7D80 FF80"            /* ?Ä....?Ä..8.}ÄˇÄ */
+	$"7F80 3F80 1F80 3F80 3F80"                           /* .Ä?Ä.Ä?Ä?Ä */
+};
+
+resource 'MSpr' (520, "big_s", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 9,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"3E00 0000 0000 3E00 2200 1C00 1C00 2200"            /* >.....>.".....". */
+	$"2200 1C00 1C00 2200 E380 1C00 1C00 E380"            /* ".....".„Ä....„Ä */
+	$"8080 7F00 7F00 8080 4100 3E00 3E00 4100"            /* ÄÄ....ÄÄA.>.>.A. */
+	$"2200 1C00 1C00 2200 1400 0800 0800 1400"            /* "....."......... */
+	$"0800 0000 0000 0800 3E00 3E00 3E00 FF80"            /* ........>.>.>.ˇÄ */
+	$"FF80 7F00 3E00 1C00 0800"                           /* ˇÄ..>..... */
+};
+
+resource 'MSpr' (521, "big_sw", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 9,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0400 0000 0000 0400 0A00 0400 0400 0A00"            /* ................ */
+	$"D100 0E00 0E00 D100 A080 5F00 5F00 A080"            /* —.....—.†Ä_._.†Ä */
+	$"8100 7E00 7E00 8100 8200 7C00 7C00 8200"            /* Å.~.~.Å.Ç.|.|.Ç. */
+	$"8400 7800 7800 8400 8200 7C00 7C00 8200"            /* Ñ.x.x.Ñ.Ç.|.|.Ç. */
+	$"FE00 0000 0000 FE00 0400 0E00 DF00 FF80"            /* ˛.....˛.....ﬂ.ˇÄ */
+	$"FF00 FE00 FC00 FE00 FE00"                           /* ˇ.˛.¸.˛.˛. */
+};
+
+resource 'MSpr' (513, "big_w", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 9,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"0C00 0000 0000 0C00 1400 0800 0800 1400"            /* ................ */
+	$"2780 1800 1800 2780 4080 3F00 3F00 4080"            /* 'Ä....'Ä@Ä?.?.@Ä */
+	$"8080 7F00 7F00 8080 4080 3F00 3F00 4080"            /* ÄÄ....ÄÄ@Ä?.?.@Ä */
+	$"2780 1800 1800 2780 1400 0800 0800 1400"            /* 'Ä....'Ä........ */
+	$"0C00 0000 0000 0C00 0C00 1C00 3F80 7F80"            /* ............?Ä.Ä */
+	$"FF80 7F80 3F80 1C00 0C00"                           /* ˇÄ.Ä?Ä.... */
+};
+
+resource 'MSpr' (517, "big_nw", locked, preload) {
+	$00000000,                                 /* baseAddr */
+	8,                                         /* rowBytes */
+	0, 0,                                      /* hotspot x, y */
+	16, 9,                                     /* width, height */
+	/* the 4 planes interleaved, then the 1-bit mask */
+	$"FE00 0000 0000 FE00 8200 7C00 7C00 8200"            /* ˛.....˛.Ç.|.|.Ç. */
+	$"8400 7800 7800 8400 8200 7C00 7C00 8200"            /* Ñ.x.x.Ñ.Ç.|.|.Ç. */
+	$"8100 7E00 7E00 8100 A080 5F00 5F00 A080"            /* Å.~.~.Å.†Ä_._.†Ä */
+	$"D100 0E00 0E00 D100 0A00 0400 0400 0A00"            /* —.....—......... */
+	$"0400 0000 0000 0400 FE00 FE00 FC00 FE00"            /* ........˛.˛.¸.˛. */
+	$"FF00 FF80 DF00 0E00 0400"                           /* ˇ.ˇÄﬂ..... */
+};
+
+resource 'PalC' (50, "tavern", locked, preload) {
+	{	/* table A: colour index, variants 1-5 */
+		13, $0501, $0651, $0000, $0320, $0111
+	},
+	{	/* table B: colour index, variants 1-5 */
+		10, $0120, $0003, $0203, $0112, $0301;
+		11, $0343, $0035, $0435, $0134, $0431
+	}
+};
+
+resource 'PalC' (51, "governor", locked, preload) {
+	{	/* table A: colour index, variants 1-5 */
+		5, $0303, $0032, $0310, $0300, $0003;
+		8, $0203, $0021, $0210, $0203, $0102
+	},
+	{	/* table B: colour index, variants 1-5 */
+		11, $0003, $0300, $0022, $0430, $0131;
+		13, $0036, $0522, $0044, $0650, $0353;
+		14, $0004, $0402, $0033, $0540, $0242
+	}
+};
+
+resource 'PalC' (53, "question", purgeable) {
+	{	/* table A: colour index, variants 1-5 */
+		5, $0303, $0003, $0300, $0023, $0304
+	},
+	{	/* table B: colour index, variants 1-5 */
+		11, $0111, $0541, $0321, $0410, $0541
+	}
 };
 
 /* picture: MPS LZW (maximum code width 11), unpacks to 9909 bytes: 'CA', 144 x 112, 8 animation groups */
