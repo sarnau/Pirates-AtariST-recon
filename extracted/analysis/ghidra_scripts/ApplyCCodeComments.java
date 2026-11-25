@@ -8,7 +8,8 @@
 //   pre:   a comment inside a C function that names an address of the assembly becomes a line
 //              [C_CODE file.c] <text>
 //          of the PRE comment there (the decompiler shows these in the function body). So does the comment above a
-//          C function whose address is a label inside an assembly function (sound.c's ChanMute).
+//          C function whose address is a label inside an assembly function (sound.c's ChanMute), or code that
+//          Ghidra holds as data words (the loader's LineA_ShowMouse: its 68000 language has no Line-A opcodes).
 // Re-runnable: the C version sections and [C_CODE ...] lines from an earlier run are replaced; every other comment
 // is kept. Reports what it cannot place.
 //@category Pirates
@@ -44,8 +45,10 @@ public class ApplyCCodeComments extends GhidraScript {
                 if (f == null) f = byName.get(name);
                 if (f == null && name.length() > 16) f = byName.get(name.substring(0, 16));
                 if (f == null && hint) f = fm.getFunctionAt(a);
-                if (f == null && a != null && !hint && listing.getInstructionAt(a) != null) {
-                    // a label inside an assembly function (ChanMute in SoundUpdateChannel): a PRE line there
+                if (f == null && a != null && !hint
+                        && (listing.getInstructionAt(a) != null || listing.getDefinedDataAt(a) != null)) {
+                    // a label inside an assembly function (ChanMute in SoundUpdateChannel), or code that is
+                    // data words in Ghidra (LineA_ShowMouse): a PRE line there
                     pres.computeIfAbsent(a, k -> new ArrayList<>()).add(LINE + file + "] " + name + ": " + norm(text));
                     continue;
                 }
