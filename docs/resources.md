@@ -17,6 +17,7 @@ size below was taken from the files in [`../extracted/files_DiskA/`](../extracte
 ## Contents
 
 1. [The three files](#1-the-three-files)
+   1.1 [Two container formats, six encodings](#11-two-container-formats-six-encodings)
 2. [The layout of a REZ file](#2-the-layout-of-a-rez-file)
 3. [How the game uses the files](#3-how-the-game-uses-the-files)
 4. [The resource types](#4-the-resource-types)
@@ -41,17 +42,63 @@ career has been set up. Everything needed before that point is on disk A: the ti
 and the intro sword fight with its pictures (`TAV`, `GOVERNOR`, `QUESTION`, `BODY`, `HEAD`, `MERCHMAN`, `DECK`) and
 its sprites (the 72 `MSpr` of the two fencers and the large steering arrows).
 
+### 1.1 Two container formats, six encodings
+
+The three files share a name pattern but not a format. `APIRATES.REZ` and `BPIRATES.REZ` have the same format, a
+Macintosh resource fork (section 2). `XPIRATES.REZ` is something else: a plain file with two pictures at fixed
+places (section 6). The `.REZ` name says nothing about the layout.
+
+| | APIRATES.REZ, BPIRATES.REZ | XPIRATES.REZ |
+|---|---|---|
+| Container | Mac resource fork: 16-byte header, 240 bytes not read, data area, resource map | none: a long, then raw data |
+| First 16 bytes | dataOffset 0x100, mapOffset, dataLength, mapLength | 0x00004824 (the offset of the title block), then the logo palette |
+| Directory | the map: types, ids, attributes, names | none; the reader knows the offsets |
+| Found by | type and id (`GetResource`), never by name | fixed offsets (0x4 for the loader, the long at 0x0 for the game) |
+| Read by | the Resource Manager of PIRATES.DAT (resource.c) | the loader PIRATES.PRG and `ShowTitlePicture` |
+
+A tool that takes XPIRATES.REZ for a resource fork reads a "dataOffset" of 0x4824 and a "mapOffset" of 0x10, just
+after the header: it should check that `dataOffset` is 0x100 and that `mapOffset + mapLength` is the file size.
+
+**A and B differ only in their contents** and in the bytes the game does not read. Both files were written by a Mac
+tool, with ResEdit as their creator, and the unread area holds that tool's file record:
+
+| Offset | APIRATES.REZ | BPIRATES.REZ | What |
+|---|---|---|---|
+| 0x30 | `\x0DaPirates.rsrc` | `\x0DbPirates.rsrc` | the Mac file name, a Pascal string |
+| 0x42, again at 0x52 | `rsrc` `RSED` 0x0100, (14, 192) | `rsrc` `RSED` 0x0100, (77, 64) | Finder info: type, creator, flags (inited), the icon's position (v, h) |
+| 0x72 | 0xA0555A4C | 0xA0555A6B | Mac date: 28 Mar 1989, 15:50:36 and 15:51:07 |
+| 0x7A | 0x0001CBA3 = 117,667 | 0x00054278 = 344,696 | the length of the file itself |
+
+The two files were saved 31 seconds apart.
+
+**Inside the containers** the data comes in six encodings, one for each kind of data:
+
+| Encoding | Used by | Details |
+|---|---|---|
+| Text, Mac Roman, NUL-terminated | `CStr`; `CSt#` (a word count, then the strings) | section 4.5, 4.6 |
+| Fixed-layout binary records, big-endian | `City`, `Char`, `Main`, `PalC`, `Data` | sections 4.4, 4.7–4.10 |
+| Raw planar bitmap with a `BitMap` header and a 1-bit mask | `MSpr` | section 4.2 |
+| Raw planar tiles, one byte per plane, no header | `Font` 16 | section 4.3 |
+| Raw planar bitmap, no header, no mask | the logo in XPIRATES.REZ | section 6 |
+| MPS LZW (code width 9 to 11 bits), unpacking to a header and PackBits planar bitmaps | all 65 `Anim`; unpacked to raw data, the title block in XPIRATES.REZ | section 4.1, 6 |
+
+An LZW block is easy to spot: its first word's low byte is the maximum code width, 0x0B. All 65 `Anim` resources
+start with 0x43 0x0B: 0x43 is the first byte of the unpacked `'CA'` signature. The title block starts with
+0x00 0x0B, because its unpacked data begins with the palette. Only the `Anim` pictures use PackBits, inside the
+unpacked data. Nothing else in the three files is compressed.
+
 ---
 
 ## 2. The layout of a REZ file
 
-The two REZ files are copies of a classic Macintosh resource fork, written by a Mac tool (the area at 0x30 still
-holds the name `Pirates.rsrc` and ResEdit's creator code `RSED`). The game reads only the parts marked `*`.
+The two REZ files are copies of a classic Macintosh resource fork, written by a Mac tool. The area at 0x30 still
+holds the Mac file record: the names `aPirates.rsrc` and `bPirates.rsrc`, ResEdit's creator code `RSED`, and the
+date (section 1.1). The game reads only the parts marked `*`.
 
 ```
 file offset
 0x000  header *          16 bytes: dataOffset, mapOffset, dataLength, mapLength (4 longs)
-0x010  reserved           240 bytes, never read (zeros and Mac Finder leftovers)
+0x010  reserved           240 bytes, never read (zeros, and the Mac file record at 0x30)
 0x100  data area *       dataLength bytes: for each resource a 4-byte length, then its bytes
 mapOffset  map *         mapLength bytes:
          +0   16  copy of the header (zeros in the file; the game writes its own copy here)
