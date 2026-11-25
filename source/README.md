@@ -217,7 +217,9 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/D
 - **Function by function:** each module was written against its `.s` file and tested with a differential program
   under Hatari that links both and compares memory and results: 0 differences in about 2.3 million checks for the
   utilities and LZW (all 66 LZW pictures of the game included), 47,902 drawing and input operations, 1,934 blits,
-  616 sword-fight trials.
+  616 sword-fight trials. These four differential tests are in [`tests/`](tests/README.md) and run from there against the current
+  sources (`tests/run.py all`, about 11 minutes); on 25 Nov all four gave the same counts with 0 differences, and a
+  deliberately broken `SDivThunk` was caught (2 differences).
 - **In the game,** each module alone and all ten together, against the unprotected assembly build with the same
   random seed and the same input: per-frame dumps of the engines (about 4,000 sea-battle frames in 16 scenarios, 10
   voyages, 5 fights), the YM register writes of all 24 sounds per Timer A tick, the MIDI bytes, screenshots. All
