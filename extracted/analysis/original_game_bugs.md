@@ -230,7 +230,10 @@ Groups:
   crash"), a won one would be "Sail ho!", a fled one a food message. Seen twice in the emulator: a lost duel on a
   4-sloop fleet ran RemoveShip with an index past the fleet: shipCount 4 → 3, fleetPoints 16 → 14, an eighth of the
   cargo lost.
-* **FIX_BUGS:** not fixed yet.
+* **FIX_BUGS:** SailVoyage passes the engine's own `gVoyageState.eventCode` to VoyageEvent; only the map engine
+  writes it, and it is the byte the engine copied into `gEngineResult.code` (voyage.c). Tested in Hatari: after a
+  lost mutiny duel the fixed build shows the travel menu with the fleet intact, the unfixed one the reef and a ship
+  lost (runtime_verification.md, "FIX_BUGS test of 1.18 and 3.10") [run].
 * **Where:** found in the exploit test of 1.6 (runtime_verification.md "Exploit tests").
 
 ## 2. Latent bugs
@@ -457,6 +460,11 @@ Groups:
 * TradeLoop handles cannon in pairs (`have = gParty.cannon >> 1`) and stores `gParty.cannon = have × 2` when it closes
   (trade.c), so an odd number of cannon loses one gun at every trade, plunder or division screen. Seen in the
   emulator: 5 → 4 at a plunder screen.
+* **FIX_BUGS:** fixed although it is a quirk, since losing a gun is plainly unintended. TradeLoop adds the odd gun
+  back when it stores the cannon (`have × 2 + (gParty.cannon & 1)`), and DrawTradeAllValues shows it. The odd gun
+  still takes no room in the hold, as everywhere in the game (`cannon >> 1` tons). The other side's odd gun
+  (a plundered ship's `guns / 2`) is not offered, as before. Tested in Hatari: 5 cannon through the merchant screen
+  stay 5 and are shown as 5; unfixed 5 → 4 [run].
 
 ## 4. Dead code and unused data
 

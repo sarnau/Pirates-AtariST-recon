@@ -173,7 +173,16 @@ SailVoyage()
 		gCurrentCityIndex = gCurrentCity - gCities;
 		AdvanceDays(gVoyageState.frames / 64 + 1, 96, 80);
 		gCityNation = gCurrentCity->nation;
+#if FIX_BUGS
+	/*
+	 * fix for bug 1.18 (original_game_bugs.md): a mutiny in AdvanceDays runs a
+	 * duel, which leaves its own result in gEngineResult.code; take the
+	 * voyage event from the engine's block, where only the map engine writes it
+	 */
+	} while (!VoyageEvent(gVoyageState.eventCode));
+#else
 	} while (!VoyageEvent(gEngineResult.code));
+#endif
 	ShowCursor();
 }
 

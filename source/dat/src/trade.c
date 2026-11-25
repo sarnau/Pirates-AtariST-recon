@@ -373,7 +373,15 @@ done:
 	gParty.foodTons = CAP255(gTradePartyMode ? have[ROW_PARTY_FOOD] : have[ROW_FOOD]);
 	gParty.goodsTons = CAP255(have[ROW_GOODS]);
 	gParty.cargo2Tons = CAP255(have[ROW_CARGO2]);
+#if FIX_BUGS
+	/*
+	 * fix for quirk 3.10 (original_game_bugs.md): the screen moves cannon in
+	 * pairs; keep the odd gun (gParty.cannon is not changed in the loop)
+	 */
+	gParty.cannon = CAP255(have[ROW_CANNON] * 2 + (gParty.cannon & 1));
+#else
 	gParty.cannon = CAP255(have[ROW_CANNON] * 2);
+#endif
 	if (gTradePartyMode)
 		prices[ROW_HOLD] = holdFree;
 	else
@@ -460,7 +468,15 @@ int holdFree;
 	register int i;
 
 	n = gTradePartyMode ? 6 : 5;
+#if FIX_BUGS
+	/*
+	 * fix for quirk 3.10 (original_game_bugs.md): show the odd gun
+	 * TradeLoop keeps (the >>= 1 below drops it again)
+	 */
+	have[ROW_CANNON] = (have[ROW_CANNON] << 1) + (gParty.cannon & 1);
+#else
 	have[ROW_CANNON] <<= 1;
+#endif
 	amounts[ROW_CANNON] <<= 1;
 	for (i = 1; i < n; i++)
 		DrawTradeRowValues(gTradeNoFreeGold ? i - 1 : i, have[i], amounts[i], prices);

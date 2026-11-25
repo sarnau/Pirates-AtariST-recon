@@ -138,8 +138,8 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downl
 
 | Fixed | Not fixed |
 |---|---|
-| **Real bugs:** 1.1 plunder gold cap; 1.2 mission attitude; 1.3 the squares beside a town; 1.4 villains and garrisons; 1.5 villainPresent; 1.6 dividing the party; 1.7 fort landing fame; 1.9 DrawWrappedLines; 1.11 the January start; 1.12 crew share; 1.13 fame wrap; 1.16 the next voyage starts where PlacePartyNextToTown put the party; 1.17 land-battle damage in 32 bits | **In assembly, fixed only with `C_CODE` (below):** 1.10 (gfxprim.s), 2.6 (seaeng.s), and the LZW / MIDI parts of 2.7. **1.14** PlaceCastawayOnIsland: a working search only finds inlets the ship cannot leave. |
-| **Latent bugs:** 2.1 save-file lengths; 2.2 resource lengths (unprotected build only, because resprot.s branches into resource.c at fixed offsets); 2.3 NearestTown; 2.4 home-town test; 2.5 map piece; 2.7 picture buffers (the C parts); 2.8 Munger hang | **Quirks (section 3):** left as they may be intended |
+| **Real bugs:** 1.1 plunder gold cap; 1.2 mission attitude; 1.3 the squares beside a town; 1.4 villains and garrisons; 1.5 villainPresent; 1.6 dividing the party; 1.7 fort landing fame; 1.9 DrawWrappedLines; 1.11 the January start; 1.12 crew share; 1.13 fame wrap; 1.16 the next voyage starts where PlacePartyNextToTown put the party; 1.17 land-battle damage in 32 bits; 1.18 the mutiny duel no longer replaces the voyage event. **Quirk:** 3.10 the odd cannon the trade screen dropped | **In assembly, fixed only with `C_CODE` (below):** 1.10 (gfxprim.s), 2.6 (seaeng.s), and the LZW / MIDI parts of 2.7. **1.14** PlaceCastawayOnIsland: a working search only finds inlets the ship cannot leave. |
+| **Latent bugs:** 2.1 save-file lengths; 2.2 resource lengths (unprotected build only, because resprot.s branches into resource.c at fixed offsets); 2.3 NearestTown; 2.4 home-town test; 2.5 map piece; 2.7 picture buffers (the C parts); 2.8 Munger hang | **Quirks (section 3):** left as they may be intended, except 3.10 |
 
 **Tested in Hatari (unprotected, fixed against unfixed):**
 - **Results:** every fix in the table works; the numbers are in `extracted/analysis/runtime_verification.md` ("FIX_BUGS test") and the screenshots in `images_runtime/fix_*.png` (1.16: `fix116_*.png`).
@@ -148,6 +148,7 @@ cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downl
   - 1.6 now refuses to divide a party that cannot man every ship. An earlier fix left the main party with one man, which lost the last ship.
 - **Corrupted data:** 2.2 and 2.7 were tested with deliberately corrupted copies of APIRATES.REZ (`images_runtime/fix22_*.png`, `fix27_*.png`). 2.7's fix needed a repair in LoadAnimPicture (see the bug list).
   - 1.16 and 1.17 were fixed after the first test, and tested (`fix116_*.png`, `fix117_*.png`).
+  - 1.18 and 3.10 were fixed on 25 Nov, and tested (`fix118_*.png`, `fix310_*.png`).
 
 ## Building with C instead of assembly (`C_CODE`)
 

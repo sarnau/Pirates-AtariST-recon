@@ -1132,3 +1132,31 @@ the original disk A (STX) in drive A for the disk check. No pokes were used.
   career to Port Royale ([prgc_allc_port_royale](images_runtime/prgc_allc_port_royale.png)). The vectors stay TOS's
   throughout.
 
+## FIX_BUGS test of 1.18 and 3.10 (25 Nov)
+
+`source/build/noprot_fixed` against `source/build/noprot`, both through fx.py with the same steps (a new career, the
+first town, then the set-up below). Both fixes are under `#if FIX_BUGS`.
+
+**3.10, the odd cannon.** Poked `gParty.cannon` = 5 in the first town, then "Trade with a merchant" and "Continue"
+without trading.
+
+| Build | Cannon shown | Cannon after |
+|---|---|---|
+| fixed | 5 ([fix310_fixed_merchant](images_runtime/fix310_fixed_merchant.png)) | 5 |
+| unfixed | 4 | 4 |
+
+**1.18, the mutiny duel.** Set-up pokes, as in the exploit test of 1.6: 4 sloops (fleetPoints 16, ships 1 1 1 1),
+crew 32; then at sea, at the travel menu, `gDay` = 209 (the last day of the month) and `gDiscontent` = 13. "Continue
+travels", then a click ends the voyage step (event 0, the travel menu); the month changes, so the mutiny comes:
+crew 32 → 22, the duel against the mutineer is lost (no input).
+
+| Build | Engine code after the duel | `gVoyageState.eventCode` | Next screen | Fleet |
+|---|---|---|---|---|
+| fixed | 3 | 0 | the travel menu ([fix118_fixed_menu_after_duel](images_runtime/fix118_fixed_menu_after_duel.png)) | 4 sloops, fleetPoints 16, cannon 8 |
+| unfixed | 3 | 0 | "With a jarring crash…" ([fix118_unfixed_reef](images_runtime/fix118_unfixed_reef.png)) | ships 3, fleetPoints 14, cannon 8 → 7, gold 1,380 → 1,210, food 13 → 12 |
+
+In both, the duel itself is unchanged: "disgraced in personal combat", the reputation penalty, crew 22. The unfixed
+ship list still holds four entries after RemoveShip, as seen in the exploit test.
+
+The default build stays byte-identical, and `fixed`, `noprot_fixed` and `noprot_ccode_fixed` link.
+
