@@ -1,8 +1,8 @@
 """Build PIRATES.DAT from source/dat/src and compare it with the original.
 
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp
-  PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_L \\
-      uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py [--no-compile] [--no-protection] [--fix-bugs]
+  PIRATES_TREE=/Users/sarnau/Downloads/Pirates-AtariST-recon/source/build/tree_L \\
+      uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/linkdat.py [--no-compile] [--no-protection] [--fix-bugs]
 
 Compiles all 46 modules (cc -c) and links them in module order, the way cc
 drives ld, with crts0.o and libm from MWC 2.1.7 and libc from 3.0.5:

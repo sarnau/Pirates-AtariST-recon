@@ -3,10 +3,10 @@ odd-length char array in .prvd?  Compiles probe 2's PC.C to an object and dumps
 its PRVD bytes and symbols.
 
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I \
-      /Users/sarnau/Downloads/Pirates/source/dat/probes/probe3_align.py
+      /Users/sarnau/Downloads/Pirates-AtariST-recon/source/dat/probes/probe3_align.py
 """
 import sys
-sys.path.insert(0, '/Users/sarnau/Downloads/Pirates/source/tools')
+sys.path.insert(0, '/Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools')
 import mwcenv, mwcobj
 
 PD = r'''

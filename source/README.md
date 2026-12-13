@@ -15,7 +15,7 @@ The documentation of the program, its graphics, sound and music, the game rules 
 The build runs the real Mark Williams C toolchain inside the Hatari emulator, driven by the `hatari_mcp` package:
 
 ```bash
-cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/mwcbuild.py prg
 ```
 
 `tools/mwcbuild.py`:
@@ -28,7 +28,7 @@ A build takes about a minute. The toolchain itself is not in this repository: it
 **PIRATES.DAT:**
 
 ```bash
-cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_L uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates-AtariST-recon/source/build/tree_L uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/linkdat.py
 ```
 
 `tools/linkdat.py` takes about 3 minutes:
@@ -99,11 +99,11 @@ These are the details that decide byte identity. Each was found by diffing a bui
 `COPY_PROTECTION` (default 1) decides whether the protection is built. With 0, both programs are built without it. They are not the original binaries, but they run from any disk or folder.
 
 ```bash
-cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg --no-protection
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/mwcbuild.py prg --no-protection
 ```
 
 ```bash
-cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_N uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py --no-protection
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates-AtariST-recon/source/build/tree_N uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/linkdat.py --no-protection
 ```
 
 Both write to `build/noprot/`. Build the loader and the game with the same setting, because the protected game checks the vectors that the protected loader installs.
@@ -131,7 +131,7 @@ The C sources use `#if COPY_PROTECTION`, and the default build sees exactly the 
 `FIX_BUGS` (default 0) switches the fixes in. With 1 the game is built with the bugs of `extracted/analysis/original_game_bugs.md` fixed, wherever the code is C. Each fix sits under `#if FIX_BUGS`, next to the original code under `#else`. So the default build sees exactly the original tokens and stays byte-identical.
 
 ```bash
-cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_N uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py --no-protection --fix-bugs
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates-AtariST-recon/source/build/tree_N uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/linkdat.py --no-protection --fix-bugs
 ```
 
 `--fix-bugs` can also be used on its own. The output goes to `build/fixed/` or `build/noprot_fixed/`. Every entry in the bug list has a `**FIX_BUGS:**` line saying what its fix does, or why it is not fixed.
@@ -159,7 +159,7 @@ checksums and patches itself, so `C_CODE` needs `COPY_PROTECTION 0`, and `--c-co
 of compiler output (`tools/handedits.py`) are left out too.
 
 ```bash
-cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_C uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py --c-code [--fix-bugs]
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && PIRATES_TREE=/Users/sarnau/Downloads/Pirates-AtariST-recon/source/build/tree_C uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/linkdat.py --c-code [--fix-bugs]
 ```
 
 The output goes to `build/noprot_ccode/` (`noprot_ccode_fixed/`).
@@ -170,7 +170,7 @@ it, without `vectors.c`). Without `--no-protection`, the output goes to `build/c
 the junk vectors, so it runs the original, protected PIRATES.DAT.
 
 ```bash
-cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg --c-code [--no-protection]
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/mwcbuild.py prg --c-code [--no-protection]
 ```
 
 - `vectors.c`: the supervisor half of `InstallJunkVectors` / `RestoreVectors` is a static function run with

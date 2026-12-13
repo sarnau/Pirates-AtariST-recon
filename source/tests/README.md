@@ -12,7 +12,7 @@ The tests build from the current files in `source/dat/src`: nothing of the game'
 ## Running
 
 ```bash
-cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates/source/tests/run.py all
+cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tests/run.py all
 ```
 
 Or one test, or several: `run.py util`, `run.py gfx blit`, `run.py melee`.
@@ -33,7 +33,7 @@ and boots its own Hatari. So the tests can run in parallel, from separate shells
 
 ```bash
 cd /Users/sarnau/Downloads/Hatari/hatari-mcp
-for t in util gfx blit melee; do uv run python -I /Users/sarnau/Downloads/Pirates/source/tests/run.py $t > /tmp/test_$t.log 2>&1 & done; wait
+for t in util gfx blit melee; do uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tests/run.py $t > /tmp/test_$t.log 2>&1 & done; wait
 ```
 
 **Data:** the LZW pictures and the fencing moves come from the game's resource files, which are copyrighted. They

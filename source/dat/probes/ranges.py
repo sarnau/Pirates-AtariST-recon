@@ -2,7 +2,7 @@
 it (merge the module into the previous one), and over which function starts can
 it move (the other boundaries fixed) without breaking a layout rule?
 
-  python3 -I /Users/sarnau/Downloads/Pirates/source/dat/probes/ranges.py
+  python3 -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/dat/probes/ranges.py
 """
 import sys
 from pathlib import Path

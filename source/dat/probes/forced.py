@@ -2,7 +2,7 @@
 module list: 'cut' constraints (a boundary must lie in (a, b]) and 'nocut'
 constraints (functions a..b must share a module).
 
-  python3 -I /Users/sarnau/Downloads/Pirates/source/dat/probes/forced.py
+  python3 -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/dat/probes/forced.py
 
 A boundary at function x means x starts a module. Rules used (see ../modules.md):
 * per module the shared region is [switch tables][double pool] and the private

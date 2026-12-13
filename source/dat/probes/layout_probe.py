@@ -2,7 +2,7 @@
 across several modules (C and assembly).
 
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I \
-      /Users/sarnau/Downloads/Pirates/source/dat/probes/layout_probe.py
+      /Users/sarnau/Downloads/Pirates-AtariST-recon/source/dat/probes/layout_probe.py
 
 Compiles PA.C, PB.C (C) and PS.S (assembly), links them in several orders, and
 prints every symbol of the linked (unstripped) programs with its segment and
@@ -10,7 +10,7 @@ address, plus a hexdump of the data segment, so the order of the pieces can be
 read off.  Results are written down in ../modules.md.
 """
 import sys, struct
-sys.path.insert(0, '/Users/sarnau/Downloads/Pirates/source/tools')
+sys.path.insert(0, '/Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools')
 import mwcenv, mwcobj
 
 PA = r'''

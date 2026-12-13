@@ -13,7 +13,7 @@ import java.util.regex.*;
 public class CheckSourceEnums extends GhidraScript {
     @Override public void run() throws Exception {
         String path = getScriptArgs().length > 0 ? getScriptArgs()[0]
-            : "/Users/sarnau/Downloads/Pirates/source/dat/src/pirates.h";
+            : "/Users/sarnau/Downloads/Pirates-AtariST-recon/source/dat/src/pirates.h";
         String src = new String(Files.readAllBytes(Paths.get(path)));
         src = src.replaceAll("(?s)/\\*.*?\\*/", "");                       // drop comments
         Matcher m = Pattern.compile("enum\\s+(\\w+)\\s*\\{([^}]*)\\}").matcher(src);

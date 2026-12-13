@@ -889,11 +889,11 @@ checkout:
 
 ```bash
 # the loader (about a minute); add --no-protection for the unprotected one
-uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg
+uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/mwcbuild.py prg
 
 # the game (about 3 minutes); options --no-protection, --fix-bugs, --c-code[=list], --c-check[=list]
-PIRATES_TREE=/Users/sarnau/Downloads/Pirates/source/build/tree_L \
-    uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/linkdat.py
+PIRATES_TREE=/Users/sarnau/Downloads/Pirates-AtariST-recon/source/build/tree_L \
+    uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/linkdat.py
 ```
 
 `linkdat.py` compiles all modules with `cc -c` in one emulator boot (filesel.c and closeres.c through `cc -S`,

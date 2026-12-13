@@ -1,7 +1,7 @@
 """Compile game modules from source/dat/src with MWC 3.0.5 and compare them with PIRATES.DAT.
 
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp
-  uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/trymodule.py soundsel.c [more.c ...] [-S]
+  uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/trymodule.py soundsel.c [more.c ...] [-S]
 
 All files are compiled in one emulator boot. -S also writes the compiler's
 assembly next to each object (build/tree/obj/NAME.S), which is the quickest way

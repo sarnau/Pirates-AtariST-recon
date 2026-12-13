@@ -2,7 +2,7 @@
 
 Usage (from the hatari-mcp checkout, which provides the emulator driver):
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp
-  uv run python -I /Users/sarnau/Downloads/Pirates/source/tools/mwcbuild.py prg
+  uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools/mwcbuild.py prg
 
 --no-protection builds without the copy protection (-DCOPY_PROTECTION=0, and
 without the target's protection_files: vectors.s for the loader) into

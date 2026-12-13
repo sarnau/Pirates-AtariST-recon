@@ -130,7 +130,7 @@ public class CheckSourceConstants extends GhidraScript {
     int problems = 0, notes = 0;
 
     @Override public void run() throws Exception {
-        String dir = getScriptArgs().length > 0 ? getScriptArgs()[0] : "/Users/sarnau/Downloads/Pirates/source/dat/src";
+        String dir = getScriptArgs().length > 0 ? getScriptArgs()[0] : "/Users/sarnau/Downloads/Pirates-AtariST-recon/source/dat/src";
         List<String> files = new ArrayList<>(Arrays.asList("pirates.h", "qdraw.h", "event.h", "strbtn.h"));
         String[] cs = new File(dir).list((d, n) -> n.endsWith(".c"));
         Arrays.sort(cs);

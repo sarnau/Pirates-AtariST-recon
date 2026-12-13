@@ -1,7 +1,7 @@
 """Run the differential tests of the C_CODE modules under Hatari.
 
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp
-  uv run python -I /Users/sarnau/Downloads/Pirates/source/tests/run.py <test>... [options]
+  uv run python -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/tests/run.py <test>... [options]
 
 Tests: util, gfx, blit, melee, or all. Each test links an assembly module of the game
 (source/dat/src/*.s) with its C version (*.c, its functions renamed), calls both with the

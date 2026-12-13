@@ -2,10 +2,10 @@
 pointer-table initialiser go, and the register-save prologue/epilogue shapes.
 
   cd /Users/sarnau/Downloads/Hatari/hatari-mcp && uv run python -I \
-      /Users/sarnau/Downloads/Pirates/source/dat/probes/probe2_chararrays.py
+      /Users/sarnau/Downloads/Pirates-AtariST-recon/source/dat/probes/probe2_chararrays.py
 """
 import sys
-sys.path.insert(0, '/Users/sarnau/Downloads/Pirates/source/tools')
+sys.path.insert(0, '/Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools')
 import mwcenv
 
 PC = r'''

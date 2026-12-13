@@ -2,7 +2,7 @@
 rules against it (every owned item must sit in its module's block, blocks in
 module order, [shrd][link] and [prvd][strn] inside a module).
 
-  python3 -I /Users/sarnau/Downloads/Pirates/source/dat/probes/mkmodules.py
+  python3 -I /Users/sarnau/Downloads/Pirates-AtariST-recon/source/dat/probes/mkmodules.py
 
 Ownership: switch tables by the case labels they hold, pooled doubles (dv_*) and
 string literals by the functions that reference them, BSS statics by their users.
@@ -10,7 +10,7 @@ string literals by the functions that reference them, BSS statics by their users
 import sys, struct, bisect
 from collections import defaultdict
 from pathlib import Path
-sys.path.insert(0, '/Users/sarnau/Downloads/Pirates/source/tools')
+sys.path.insert(0, '/Users/sarnau/Downloads/Pirates-AtariST-recon/source/tools')
 import refs
 
 # (start address, number, file name, kind)

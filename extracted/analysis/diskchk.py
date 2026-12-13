@@ -1,8 +1,8 @@
 import sys, struct
 sys.path.insert(0, '.')
 import stx
-DAT = '/Users/sarnau/Downloads/Pirates/extracted/ghidra_input/PIRATES_DAT_base10000.bin'
-STX = '/Users/sarnau/Downloads/Pirates/pirates!_microprose_software_(usa)/pirates!_microprose_software_(usa).zip.DiskA.stx'
+DAT = '/Users/sarnau/Downloads/Pirates-AtariST-recon/extracted/ghidra_input/PIRATES_DAT_base10000.bin'
+STX = '/Users/sarnau/Downloads/Pirates-AtariST-recon/pirates!_microprose_software_(usa)/pirates!_microprose_software_(usa).zip.DiskA.stx'
 img = open(DAT, 'rb').read()
 def mem(a, n): return img[a-0x10000:a-0x10000+n]
 def crc(data, nwords, init, poly):
